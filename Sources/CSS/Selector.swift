@@ -86,8 +86,11 @@ public struct PseudoElement: Sendable, Equatable, Hashable {
 /// a pseudo-element.
 public struct SimpleSelector: Sendable, Equatable, Hashable {
     public var namespace: Namespace?
-    /// The type name, or nil for the universal selector (*).
+    /// The type name, or nil when there is no type selector.
     public var typeName: String?
+    /// Whether the source had an explicit universal selector (*). This is
+    /// distinct from typeName == nil, which also means "no type selector".
+    public var isUniversal: Bool
     public var classes: [String]
     public var ids: [String]
     public var attributes: [AttributeSelector]
@@ -95,12 +98,14 @@ public struct SimpleSelector: Sendable, Equatable, Hashable {
     public var pseudoElement: PseudoElement?
 
     public init(namespace: Namespace? = nil, typeName: String? = nil,
+                isUniversal: Bool = false,
                 classes: [String] = [], ids: [String] = [],
                 attributes: [AttributeSelector] = [],
                 pseudoClasses: [PseudoClass] = [],
                 pseudoElement: PseudoElement? = nil) {
         self.namespace = namespace
         self.typeName = typeName
+        self.isUniversal = isUniversal
         self.classes = classes
         self.ids = ids
         self.attributes = attributes

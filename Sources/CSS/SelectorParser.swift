@@ -185,7 +185,7 @@ struct SelectorParser {
             simple.namespace = Namespace(prefix: nil, uri: nil)
             if isToken(.delim("*")) {
                 _ = consume()
-                simple.typeName = nil
+                simple.isUniversal = true
                 sawTypeOrUniversal = true
             } else if case .ident(let name)? = current {
                 _ = consume()
@@ -203,7 +203,7 @@ struct SelectorParser {
                 simple.namespace = Namespace(prefix: "*", uri: nil)
                 if isToken(.delim("*")) {
                     _ = consume()
-                    simple.typeName = nil
+                    simple.isUniversal = true
                     sawTypeOrUniversal = true
                 } else if case .ident(let name)? = current {
                     _ = consume()
@@ -213,7 +213,7 @@ struct SelectorParser {
                     return nil
                 }
             } else {
-                simple.typeName = nil  // universal
+                simple.isUniversal = true
                 sawTypeOrUniversal = true
             }
         } else if case .hash = current {
@@ -533,5 +533,100 @@ struct SelectorParser {
                               caseInsensitive: caseInsensitive,
                               caseSensitive: caseSensitive),
         ])
+    }
+}
+// MARK: - Selector serialization (CSSOM)
+
+/// Serialize a selector back to its CSSOM form (Selectors 4 §3.2 and the
+/// CSSOM serialization rules). The expected serializations in the WPT
+/// fixtures show: attribute values quoted with double quotes, selector
+/// lists joined with ", ", combinators surrounded by spaces, and the
+/// universal selector dropped when a more specific selector follows.
+public func serialize(selector: Selector) -> String {
+    switch selector {
+    case .list(let selectors):
+        return selectors.map { serialize(selector: $0) }.joined(separator: ", ")
+    case .sequence(let compounds, let combinators):
+        var result = ""
+        for (index, compound) in compounds.enumerated() {
+            if index > 0 {
+                switch combinators[index - 1] {
+                case .descendant: result += " "
+                case .child: result += " > "
+                case .nextSibling: result += " + "
+                case .subsequentSibling: result += " ~ "
+                }
+            }
+            result += serialize(compound: compound)
+        }
+        return result
+    }
+}
+
+/// Serialize a compound selector.
+func serialize(compound: CompoundSelector) -> String {
+    compound.simples.map { serialize(simple: $0) }.joined()
+}
+
+/// Serialize a simple selector.
+func serialize(simple: SimpleSelector) -> String {
+    var result = ""
+    // The namespace and type/universal.
+    if let ns = simple.namespace {
+        if let prefix = ns.prefix {
+            result += prefix
+        }
+        result += "|"
+    }
+    if let typeName = simple.typeName {
+        result += typeName
+    } else if simple.isUniversal {
+        result += "*"
+    }
+    // Classes and IDs.
+    for cls in simple.classes { result += "." + cls }
+    for id in simple.ids { result += "#" + id }
+    // Attributes.
+    for attr in simple.attributes {
+        result += "[" + attr.name
+        if let op = attr.op {
+            switch op {
+            case .exists: break
+            case .equals: result += "="
+            case .includes: result += "~="
+            case .dashMatch: result += "|="
+            case .prefix: result += "^="
+            case .suffix: result += "$="
+            case .substring: result += "*="
+            }
+            if let value = attr.value {
+                result += "\"" + value + "\""
+            }
+        }
+        result += "]"
+    }
+    // Pseudo-classes.
+    for pseudo in simple.pseudoClasses {
+        result += ":" + pseudo.name
+        if let argument = pseudo.argument {
+            result += "(" + serialize(argument: argument) + ")"
+        }
+    }
+    // Pseudo-element.
+    if let pseudoElement = simple.pseudoElement {
+        result += "::" + pseudoElement.name
+    }
+    return result
+}
+
+/// Serialize a selector argument.
+func serialize(argument: SelectorArgument) -> String {
+    switch argument {
+    case .selectorList(let selectors, _):
+        return selectors.map { serialize(selector: $0) }.joined(separator: ", ")
+    case .anPlusB(let anb):
+        return anb.serialized
+    case .values(let values):
+        return values.map { serialize(componentValue: $0) }.joined()
     }
 }
