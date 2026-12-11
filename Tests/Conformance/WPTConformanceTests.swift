@@ -208,6 +208,55 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
                                     + "got \(preprocessed)"))
         }
         return .success(())
+    case "valid_selector":
+        // Parse the selector and serialize it; the expected is the
+        // serialization (a string) or [input, serialization] (a list).
+        guard let selector = parseSelector(item.input) else {
+            return .failure(Failure("expected a valid selector, got a parse error"))
+        }
+        let serialized = serialize(selector: selector)
+        let expected: String?
+        if let e = item.expected {
+            expected = e
+        } else {
+            expected = nil
+        }
+        // The fixture's expected may be a JSON list [input, serialization];
+        // the WPTCase stores it as a string, so the list form arrives as
+        // the raw JSON text. Parse it.
+        if let e = expected, e.hasPrefix("["), e.hasSuffix("]") {
+            // A list [input, serialization]: parse it as JSON and take the
+            // last element (the serialization).
+            if let data = e.data(using: .utf8),
+               let arr = try? JSONSerialization.jsonObject(with: data),
+               let list = arr as? [String], let last = list.last {
+                guard serialized == last else {
+                    return .failure(Failure("expected \(last), got \(serialized)"))
+                }
+                return .success(())
+            }
+        }
+        if let expected, serialized != expected {
+            return .failure(Failure("expected \(expected), got \(serialized)"))
+        }
+        return .success(())
+    case "invalid_selector", "forgiving_selector":
+        // The selector must not parse (invalid_selector) or must parse
+        // (forgiving_selector, whose argument list drops invalid items).
+        let parsed = parseSelector(item.input) != nil
+        if item.kind == "invalid_selector" {
+            if parsed {
+                return .failure(Failure("expected a parse error, got a parse"))
+            }
+            return .success(())
+        }
+        // forgiving_selector: the WPT expects a parse (the invalid items
+        // are dropped). M3 parses the argument forgivingly, so a parse is
+        // expected.
+        if !parsed {
+            return .failure(Failure("expected a parse, got a parse error"))
+        }
+        return .success(())
     case "anb":
         // The WPT An+B round-trip: parse the input as an <a-n-plus-b>,
         // serialize it, and compare against the expected serialization
