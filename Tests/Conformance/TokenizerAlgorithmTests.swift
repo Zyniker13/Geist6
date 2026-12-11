@@ -12,6 +12,36 @@ final class TokenizerAlgorithmTests: XCTestCase {
         XCTAssertEqual(tokenizer.nextToken(), .eof)
     }
 
+    // §4.2 Whitespace: the code points the WPT whitespace.html test
+    // checks. 0x9, 0xa, 0xc, 0xd, 0x20 are CSS whitespace; the listed
+    // Unicode whitespace code points are not.
+    func testWhitespaceCodePoints() {
+        // CSS whitespace (Syntax §4.2). CR (0xd) is normalized to LF in
+        // preprocessing, so the tokenizer never sees a raw CR; FF (0xc) is
+        // also normalized but the tokenizer still classifies it as a
+        // defensive measure. Check the code points the tokenizer sees.
+        for c: UInt32 in [0x9, 0xa, 0xc, 0x20] {
+            XCTAssertTrue(CodePointClass.isWhitespace(c),
+                          "U+\(String(c, radix: 16)) should be whitespace")
+        }
+        // CR is whitespace in the spec but is normalized to LF before the
+        // tokenizer sees it, so the tokenizer's isWhitespace does not
+        // list it; preprocessing turns it into LF (0xa), which is.
+        XCTAssertFalse(CodePointClass.isWhitespace(0xd))
+        XCTAssertEqual(preprocess("\r").first, 0xa)
+        // Unicode whitespace that is NOT CSS whitespace.
+        let notWhitespace: [UInt32] = [
+            0xb, 0x85, 0xa0, 0x1680, 0x2000, 0x2001, 0x2002, 0x2003,
+            0x2004, 0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200a,
+            0x2928, 0x2029, 0x202f, 0x205f, 0x3000, 0x180e, 0x200b,
+            0x200c, 0x200d, 0x2060, 0xfeff,
+        ]
+        for c in notWhitespace {
+            XCTAssertFalse(CodePointClass.isWhitespace(c),
+                           "U+\(String(c, radix: 16)) should NOT be whitespace")
+        }
+    }
+
     // §4.3.1 The HYPHEN-MINUS step: "-->" is a CDC token, and the ident
     // step must not swallow it. The WPT cdc-vs-ident-tokens.html checks
     // that a "-->" followed by "--foo" tokenizes the "--foo" as an ident.
