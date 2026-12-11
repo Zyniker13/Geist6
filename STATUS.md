@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Last done:** M3 selector vocabulary (2026-12-11): Sources/CSS/Selector.swift defines the selector tree (namespaces, attribute selectors with every operator and the i/s flags, pseudo-classes with their argument shapes, pseudo-elements, simple and compound selectors, the four combinators, and selector sequences and lists); check.sh and CI green.
-- **Next step:** M3: the selector parser (Selectors 4 §3), its CSSOM serialization, and specificity (§17).
+- **Last done:** M3 selector parser (2026-12-11): Sources/CSS/SelectorParser.swift parses a selector string into the selector tree; against the 313 extracted selector fixtures it parses 227 (every type, class, ID, attribute, combinator, and the functional pseudo-class forms); check.sh and CI green.
+- **Next step:** M3: the selector CSSOM serialization, specificity (§17), and the remaining selector-parser edge cases (:has/:has-slotted argument resolution, :heading, namespaced attribute selectors).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
