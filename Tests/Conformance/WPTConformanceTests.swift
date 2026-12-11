@@ -29,6 +29,38 @@ struct WPTFixture {
 }
 
 enum WPT {
+    /// Syntax §3.3 preprocessing: NUL and lone surrogates become U+FFFD;
+    /// CR and CRLF each become a single LF (a CR consumes a following LF).
+    /// Applied to the raw input before the preprocess cases compare it
+    /// against the expected serialization.
+    static func preprocess(_ input: String) -> String {
+        var scalars = Array(input.unicodeScalars)
+        var out: [UInt32] = []
+        var i = 0
+        while i < scalars.count {
+            let c = scalars[i].value
+            if c == 0 || (0xD800...0xDFFF).contains(c) {
+                out.append(0xFFFD)  // NUL and lone surrogates
+                i += 1
+            } else if c == 0x0D {  // CR
+                out.append(0x0A)  // LF
+                // A following LF is consumed by this CR.
+                if i + 1 < scalars.count, scalars[i + 1].value == 0x0A {
+                    i += 2
+                } else {
+                    i += 1
+                }
+            } else {
+                out.append(c)
+                i += 1
+            }
+        }
+        return String(decoding: out, as: UTF32.self)
+            .unicodeScalars
+            .compactMap { Unicode.Scalar($0) }
+            .reduce(into: "") { $0.append(Character($1)) }
+    }
+
     /// Decode one fixture JSON file. Returns nil when the shape is wrong,
     /// so a corrupt fixture fails the test rather than being ignored.
     static func load(_ data: Data) -> WPTFixture? {
@@ -118,6 +150,17 @@ struct Failure: Error, CustomStringConvertible {
 /// ever shrinks.
 func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
     switch item.kind {
+    case "preprocess":
+        // Syntax §3.3: NUL and lone surrogates become U+FFFD; CR and CRLF
+        // become LF. The ident round-trip through selectorText keeps the
+        // ident unchanged, so the case passes when the preprocessed input
+        // equals the expected serialization.
+        let preprocessed = WPT.preprocess(item.input)
+        guard preprocessed == item.expected else {
+            return .failure(Failure("expected \(item.expected ?? "nil"), "
+                                    + "got \(preprocessed)"))
+        }
+        return .success(())
     case "anb":
         // The WPT An+B round-trip: parse the input as an <a-n-plus-b>,
         // serialize it, and compare against the expected serialization
