@@ -61,6 +61,19 @@ enum WPT {
             .reduce(into: "") { $0.append(Character($1)) }
     }
 
+
+    /// Serialize a unicode-range token per Syntax §4.3.10: "U+" the start,
+    /// then "-" the end when they differ. Hex digits uppercase; "?" stays.
+    static func serializeUnicodeRange(start: UInt32, end: UInt32) -> String {
+        func hex(_ v: UInt32) -> String {
+            String(format: "%X", v)
+        }
+        if start == end {
+            return "U+" + hex(start)
+        }
+        return "U+" + hex(start) + "-" + hex(end)
+    }
+
     /// Decode one fixture JSON file. Returns nil when the shape is wrong,
     /// so a corrupt fixture fails the test rather than being ignored.
     static func load(_ data: Data) -> WPTFixture? {
@@ -150,6 +163,40 @@ struct Failure: Error, CustomStringConvertible {
 /// ever shrinks.
 func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
     switch item.kind {
+    case "urange", "urange_invalid":
+        // Syntax §4.3.10: tokenize with unicode ranges allowed. The WPT
+        // test compares uppercased, so the comparison is case-insensitive.
+        var tokenizer = Tokenizer(item.input)
+        var tokens: [Token] = []
+        while true {
+            let token = tokenizer.nextToken(unicodeRangesAllowed: true)
+            if token == .eof { break }
+            tokens.append(token)
+        }
+        let maximumCodePoint: UInt32 = 0x10FFFF
+        guard tokens.count == 1, case .unicodeRange(let start, let end) =
+            tokens[0] else {
+            if item.kind == "urange_invalid" { return .success(()) }
+            return .failure(Failure("expected \(item.expected ?? "nil"), "
+                                    + "got no unicode-range token"))
+        }
+        // setProperty rejects a range whose start or end exceeds the
+        // maximum code point (Syntax §4.3.14 / CSS Values validation).
+        if start > maximumCodePoint || end > maximumCodePoint {
+            if item.kind == "urange_invalid" { return .success(()) }
+            return .failure(Failure("expected \(item.expected ?? "nil"), "
+                                    + "got an out-of-range value"))
+        }
+        if item.kind == "urange_invalid" {
+            return .failure(Failure("expected rejection, got a range"))
+        }
+        let serialized = WPT.serializeUnicodeRange(start: start, end: end)
+        guard serialized.uppercased() ==
+            (item.expected ?? "").uppercased() else {
+            return .failure(Failure("expected \(item.expected ?? "nil"), "
+                                    + "got \(serialized)"))
+        }
+        return .success(())
     case "preprocess":
         // Syntax §3.3: NUL and lone surrogates become U+FFFD; CR and CRLF
         // become LF. The ident round-trip through selectorText keeps the

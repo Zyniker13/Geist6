@@ -76,6 +76,13 @@ LOCAL_KINDS = {
     # parse + serialize of an ident (Syntax §3.3 preprocessing and §4 ident
     # tokens). expected is the serialized ident or "parse error".
     "testParsing": ("preprocess", False),
+    # testUrange(input, expected) from urange-parsing.html: the
+    # unicode-range descriptor round-trip (Syntax §4.3.10). expected is the
+    # serialized unicode-range.
+    "testUrange": ("urange", False),
+    # testInvalidUrange(input) from urange-parsing.html: the input must be
+    # rejected as a unicode-range (no expected value).
+    "testInvalidUrange": ("urange_invalid", False),
 }
 
 # Directories skipped as a whole, with the reason.

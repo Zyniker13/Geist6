@@ -361,10 +361,54 @@ public struct Tokenizer {
 
     /// Would the current code point and the next two start a
     /// unicode-range (Syntax §4.3.11)? Does not consume.
+
+    /// Consume comments until the next code point is not a comment start
+    /// (Syntax §5.5.11 allows comments between the U, the +, and the hex
+    /// digits, but NOT whitespace).
+    mutating func skipUnicodeRangeSeparators() {
+        while next == 0x2F, nextNext == 0x2A {  // /*
+            consumeComments()
+        }
+    }
+
     mutating func startsAUnicodeRange() -> Bool {
-        guard let a = current, a == 0x55 || a == 0x75,  // U or u
-              let b = next, b == 0x2B,  // +
-              let c = nextNext else { return false }
+        guard let a = current, a == 0x55 || a == 0x75 else {
+            return false  // U or u
+        }
+        // Comments may appear between the U, the +, and the first hex
+        // digit or ? (Syntax §5.5.11). Peek past them.
+        var i = index
+        func peekScalar() -> UInt32? {
+            i < input.count ? input[i] : nil
+        }
+        func skipCommentsAndWhitespace() {
+            while true {
+                let c = peekScalar()
+                if c == 0x2F, input.count > i + 1,
+                   input[i + 1] == 0x2A {  // /*
+                    i += 2
+                    var closed = false
+                    while i < input.count {
+                        let d = input[i]
+                        i += 1
+                        if d == 0x2A, i < input.count,
+                           input[i] == 0x2F {
+                            i += 1
+                            closed = true
+                            break
+                        }
+                    }
+                    if !closed { break }
+                    continue
+                }
+                break
+            }
+        }
+        skipCommentsAndWhitespace()
+        guard let b = peekScalar(), b == 0x2B else { return false }  // +
+        i += 1
+        skipCommentsAndWhitespace()
+        guard let c = peekScalar() else { return false }
         return c == 0x3F || CodePointClass.isHexDigit(c)  // ? or hex digit
     }
 
@@ -463,9 +507,11 @@ public struct Tokenizer {
             }
             if c == 0x55 || c == 0x75 {  // U or u
                 if unicodeRangesAllowed, startsAUnicodeRange() {
-                    // startsAUnicodeRange checked current (U), next (+),
-                    // and nextNext (a hex digit or ?); consume the + so
-                    // the range starts at the third code point.
+                    // startsAUnicodeRange checked current (U), a + (possibly
+                    // after comments and whitespace), and a hex digit or ?
+                    // after that. Consume the comments, whitespace, and the
+                    // + so the range starts at the hex digits.
+                    skipUnicodeRangeSeparators()
                     consumeDiscard()  // +
                     return consumeUnicodeRangeToken()
                 }
@@ -767,15 +813,21 @@ public struct Tokenizer {
     // MARK: - Consume a unicode-range token (Syntax §4.3.14)
 
     mutating func consumeUnicodeRangeToken() -> Token {
-        // The U and + are already consumed by the caller.
+        // The U and + are already consumed by the caller. Comments and
+        // whitespace may appear before the hex digits and between the
+        // segments (Syntax §5.5.11).
+        skipUnicodeRangeSeparators()
         var first = ""
         while first.count < 6, let d = next, CodePointClass.isHexDigit(d) {
             consume()
             first.append(Tokenizer.character(d))
+            skipUnicodeRangeSeparators()
         }
+        skipUnicodeRangeSeparators()
         while first.count < 6, let q = next, q == 0x3F {
             consume()
             first.append("?")
+            skipUnicodeRangeSeparators()
         }
         let hasQuestionMark = first.contains("?")
         let start = hexValue(withQuestionMarks: first, replacement: "0")
@@ -783,13 +835,16 @@ public struct Tokenizer {
             let end = hexValue(withQuestionMarks: first, replacement: "F")
             return .unicodeRange(start: start, end: end)
         }
+        skipUnicodeRangeSeparators()
         if next == 0x2D, let d = nextNext, CodePointClass.isHexDigit(d) {
             consume()  // -
+            skipUnicodeRangeSeparators()
             var second = ""
             while second.count < 6, let d = next,
                   CodePointClass.isHexDigit(d) {
                 consume()
                 second.append(Tokenizer.character(d))
+                skipUnicodeRangeSeparators()
             }
             return .unicodeRange(start: start, end: hexValue(second))
         }

@@ -909,7 +909,6 @@ css/css-syntax/trailing-braces.html	file	no statically extractable assertion cal
 css/css-syntax/unclosed-constructs.html	file	no statically extractable assertion calls
 css/css-syntax/unclosed-url-at-eof.html	file	no statically extractable assertion calls
 css/css-syntax/unicode-range-selector.html	file	asserts through computed style or layout
-css/css-syntax/urange-parsing.html	file	no statically extractable assertion calls
 css/css-syntax/url-whitespace-consumption.html	file	no statically extractable assertion calls
 css/css-syntax/var-with-blocks.html	file	no statically extractable assertion calls
 css/css-syntax/vertical-tab-is-not-whitespace.html	file	no statically extractable assertion calls

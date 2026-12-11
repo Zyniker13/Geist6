@@ -1,0 +1,416 @@
+{
+ "file": "css/css-syntax/urange-parsing.html",
+ "cases": [
+  {
+   "kind": "urange",
+   "input": "u+abc",
+   "expected": "U+ABC"
+  },
+  {
+   "kind": "urange",
+   "input": "U+abc",
+   "expected": "U+ABC"
+  },
+  {
+   "kind": "urange",
+   "input": "u+ABC",
+   "expected": "U+ABC"
+  },
+  {
+   "kind": "urange",
+   "input": "U+ABC",
+   "expected": "U+ABC"
+  },
+  {
+   "kind": "urange",
+   "input": "u+AbC",
+   "expected": "U+ABC"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+efg"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+ abc"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u +abc"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u + abc"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "U + a b c"
+  },
+  {
+   "kind": "urange",
+   "input": "u+a",
+   "expected": "U+A"
+  },
+  {
+   "kind": "urange",
+   "input": "u+aa",
+   "expected": "U+AA"
+  },
+  {
+   "kind": "urange",
+   "input": "u+aaa",
+   "expected": "U+AAA"
+  },
+  {
+   "kind": "urange",
+   "input": "u+aaaa",
+   "expected": "U+AAAA"
+  },
+  {
+   "kind": "urange",
+   "input": "u+aaaaa",
+   "expected": "U+AAAAA"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+aaaaaaa"
+  },
+  {
+   "kind": "urange",
+   "input": "u+a?",
+   "expected": "U+A0-AF"
+  },
+  {
+   "kind": "urange",
+   "input": "u+a??",
+   "expected": "U+A00-AFF"
+  },
+  {
+   "kind": "urange",
+   "input": "u+a???",
+   "expected": "U+A000-AFFF"
+  },
+  {
+   "kind": "urange",
+   "input": "u+a????",
+   "expected": "U+A0000-AFFFF"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+aaaaaa?"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+aaaaa??"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+aaaa???"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+aaa????"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+aa?????"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+a??????"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+a?a"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+aaaaaa"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+a?????"
+  },
+  {
+   "kind": "urange",
+   "input": "u/**/+0a/**/?",
+   "expected": "U+A0-AF"
+  },
+  {
+   "kind": "urange",
+   "input": "u+0a",
+   "expected": "U+A"
+  },
+  {
+   "kind": "urange",
+   "input": "U+0a0",
+   "expected": "U+A0"
+  },
+  {
+   "kind": "urange",
+   "input": "u+0aaaaa",
+   "expected": "U+AAAAA"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0aaaaaa"
+  },
+  {
+   "kind": "urange",
+   "input": "u+0a0000",
+   "expected": "U+A0000"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0a00000"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0aaaaa0"
+  },
+  {
+   "kind": "urange",
+   "input": "u+00000a",
+   "expected": "U+A"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+00000aa"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+00000a0"
+  },
+  {
+   "kind": "urange",
+   "input": "u+0a????",
+   "expected": "U+A0000-AFFFF"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0a?????"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+00a????"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+22222a"
+  },
+  {
+   "kind": "urange",
+   "input": "u+1e9a",
+   "expected": "U+1E9A"
+  },
+  {
+   "kind": "urange",
+   "input": "u/**/+0/**/?",
+   "expected": "U+0-F"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u/**/0"
+  },
+  {
+   "kind": "urange",
+   "input": "u+0",
+   "expected": "U+0"
+  },
+  {
+   "kind": "urange",
+   "input": "u+00",
+   "expected": "U+0"
+  },
+  {
+   "kind": "urange",
+   "input": "u+000",
+   "expected": "U+0"
+  },
+  {
+   "kind": "urange",
+   "input": "u+0000",
+   "expected": "U+0"
+  },
+  {
+   "kind": "urange",
+   "input": "u+00000",
+   "expected": "U+0"
+  },
+  {
+   "kind": "urange",
+   "input": "u+000000",
+   "expected": "U+0"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0000000"
+  },
+  {
+   "kind": "urange",
+   "input": "u+00000?",
+   "expected": "U+0-F"
+  },
+  {
+   "kind": "urange",
+   "input": "u+0?????",
+   "expected": "U+0-FFFFF"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0?a"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+000000?"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+00000??"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0??????"
+  },
+  {
+   "kind": "urange",
+   "input": "u+1e3",
+   "expected": "U+1E3"
+  },
+  {
+   "kind": "urange",
+   "input": "u+1e-20",
+   "expected": "U+1E-20"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+222222"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+2?????"
+  },
+  {
+   "kind": "urange",
+   "input": "u/**/+0/**/-0a",
+   "expected": "U+0-A"
+  },
+  {
+   "kind": "urange",
+   "input": "u+0-0a",
+   "expected": "U+0-A"
+  },
+  {
+   "kind": "urange",
+   "input": "u+000000-0aaaaa",
+   "expected": "U+0-AAAAA"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0000000-0a"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0-0aaaaaa"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0-000000a"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0+0a"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0?-0a"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0-0a?"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+222222-22222a"
+  },
+  {
+   "kind": "urange",
+   "input": "u/**/+0/**/-1",
+   "expected": "U+0-1"
+  },
+  {
+   "kind": "urange",
+   "input": "u+0-1",
+   "expected": "U+0-1"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u-0-1"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u-0+1"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0+1"
+  },
+  {
+   "kind": "urange",
+   "input": "u+000000-000001",
+   "expected": "U+0-1"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0000000-1"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0-0000001"
+  },
+  {
+   "kind": "urange",
+   "input": "u+0-10ffff",
+   "expected": "U+0-10FFFF"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0-110000"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+0-222222"
+  },
+  {
+   "kind": "urange",
+   "input": "u/**/+/**/?",
+   "expected": "U+0-F"
+  },
+  {
+   "kind": "urange",
+   "input": "u+?",
+   "expected": "U+0-F"
+  },
+  {
+   "kind": "urange",
+   "input": "u+?????",
+   "expected": "u+0-FFFFF"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+???????"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+?a"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "u+??????"
+  },
+  {
+   "kind": "urange_invalid",
+   "input": "()U+123"
+  }
+ ]
+}
