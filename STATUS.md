@@ -1,9 +1,26 @@
 # Status
 
 - **Current milestone:** M2 (parser and the An+B microsyntax)
-- **Last done:** M2 parser oracles (2026-12-11): the declaration_list, blocks_contents, and stylesheet oracles are landed and green, alongside one_rule, one_declaration, and rule_list; check.sh and CI green.
-- **Next step:** M2 remainder: serialization (§9) beyond An+B.
+- **Last done:** M2 unicode-range oracles (2026-12-11): the 92 WPT unicode-range cases (§4.3.14, §5.5.11) pass, the input-preprocessing cases (§3.3) pass, and the tokenizer's form-feed whitespace is fixed; check.sh and CI green.
+- **Next step:** M2 remainder: serialization (§9) of the tree beyond An+B and unicode-range.
 - **Blocked on:** nothing.
+
+## M2 tokenizer and extractor status
+
+Beyond the parser and An+B work, this session landed:
+
+- **Input preprocessing (§3.3):** the extractor recognizes `testParsing`
+  from input-preprocessing.html as the `preprocess` kind (11 cases); the
+  harness applies `WPT.preprocess` (NUL and lone surrogates → U+FFFD; CR and
+  CRLF → one LF) and all 11 pass.
+- **Unicode range (§4.3.14, §5.5.11):** the extractor recognizes `testUrange`
+  and `testInvalidUrange` as the `urange` / `urange_invalid` kinds (92 cases);
+  the harness tokenizes with unicode ranges allowed and applies the
+  setProperty validation (start or end above U+10FFFF is rejected). All 92
+  pass. The tokenizer now skips comments between the U, the +, the hex
+  digits, and the ? (but not whitespace).
+- **Form feed is whitespace (§4.2):** U+000C is in `CodePointClass.isWhitespace`
+  and the whitespace token case.
 
 ## M2 parser oracle status
 
