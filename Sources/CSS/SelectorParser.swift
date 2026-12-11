@@ -139,6 +139,9 @@ struct SelectorParser {
         var simples: [SimpleSelector] = []
         while !atEOF {
             if isToken(.whitespace) || isToken(.comma) { break }
+            // A combinator delim ends the compound; the caller handles it.
+            if isToken(.delim(">")) || isToken(.delim("+"))
+                || isToken(.delim("~")) { break }
             guard let simple = parseSimpleSelector() else { return nil }
             simples.append(simple)
         }
@@ -197,9 +200,9 @@ struct SelectorParser {
             }
         } else if isToken(.delim("*")) {
             _ = consume()
-            // *|type or *|* or just *.
-            if index + 1 < tokens.count, tokens[index + 1] == .delim("|") {
-                _ = consume()  // the *
+            // *|type or *|* or just *. After consuming the *, the next
+            // token is at index; check it for the | delimiter.
+            if index < tokens.count, tokens[index] == .delim("|") {
                 _ = consume()  // the |
                 simple.namespace = Namespace(prefix: "*", uri: nil)
                 if isToken(.delim("*")) {
@@ -610,12 +613,17 @@ func serialize(compound: CompoundSelector) -> String {
 /// Serialize a simple selector.
 func serialize(simple: SimpleSelector) -> String {
     var result = ""
-    // The namespace and type/universal.
+    // The namespace and type/universal. A "*" namespace with a universal
+    // type is the default, so it is dropped (CSSOM serialization).
     if let ns = simple.namespace {
-        if let prefix = ns.prefix {
-            result += prefix
+        let isDefaultUniversal = ns.prefix == "*" && simple.typeName == nil
+            && simple.isUniversal
+        if !isDefaultUniversal {
+            if let prefix = ns.prefix {
+                result += prefix
+            }
+            result += "|"
         }
-        result += "|"
     }
     if let typeName = simple.typeName {
         result += typeName
