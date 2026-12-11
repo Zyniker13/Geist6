@@ -1,9 +1,25 @@
 # Status
 
 - **Current milestone:** M2 (parser and the An+B microsyntax)
-- **Last done:** M2 parser core (2026-12-11): tree model, §5.4 entry points, §5.5 consume algorithms, and the one_rule / one_declaration / rule_list oracle tests all green; check.sh green.
-- **Next step:** M2 remainder: the An+B microsyntax (§6), serialization (§9), and the remaining oracle files (declaration_list, blocks_contents, stylesheet).
+- **Last done:** M2 An+B (2026-12-11): the <a-n-plus-b> type (§6.2) and its serialization (§9.1) are implemented and all 85 extracted WPT An+B round-trip cases pass; check.sh and CI green.
+- **Next step:** M2 remainder: serialization (§9) and the remaining oracle files (declaration_list, blocks_contents, stylesheet).
 - **Blocked on:** nothing.
+
+## M2 An+B status
+
+`Sources/CSS/ANPlusB.swift` implements the <a-n-plus-b> type:
+
+- `parseANPlusB(_ tokens:)` recognizes every clause of the §6.2 grammar
+  (odd, even, <integer>, <n-dimension>, the '+'? n and -n forms, the
+  ndashdigit and dashndashdigit idents, and the signed/signless integer
+  combinations), working on the tokenizer's ident and dimension tokens.
+- `ANPlusB.serialized` implements the §9.1 serialization (A zero → B;
+  A 1/-1 → n/-n; B signed).
+
+The harness runs the 85 extracted WPT An+B round-trip cases
+(anb-parsing and anb-serialization) against it; all pass, so they are
+removed from expected-failures.txt. The harness's bidirectional
+enforcement keeps the list exact.
 
 ## M2 parser status
 
