@@ -505,6 +505,7 @@ struct Parser {
         while true {
             guard let token = next() else { break }  // EOF
             if token == ending { break }
+            reconsume(token)
             values.append(consumeComponentValue())
         }
         switch opening {

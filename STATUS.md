@@ -1,9 +1,40 @@
 # Status
 
 - **Current milestone:** M2 (parser and the An+B microsyntax)
-- **Last done:** M2 An+B (2026-12-11): the <a-n-plus-b> type (§6.2) and its serialization (§9.1) are implemented and all 85 extracted WPT An+B round-trip cases pass; check.sh and CI green.
-- **Next step:** M2 remainder: serialization (§9) and the remaining oracle files (declaration_list, blocks_contents, stylesheet).
+- **Last done:** M2 parser oracles (2026-12-11): the declaration_list, blocks_contents, and stylesheet oracles are landed and green, alongside one_rule, one_declaration, and rule_list; check.sh and CI green.
+- **Next step:** M2 remainder: serialization (§9) beyond An+B.
 - **Blocked on:** nothing.
+
+## M2 parser oracle status
+
+`Tests/Conformance/ParserOracleTests.swift` runs the vendored
+css-parsing-tests parser oracles against the parser. All six are green:
+
+- `one_rule`, `one_declaration`, `rule_list` (landed earlier).
+- `declaration_list`, `blocks_contents`, `stylesheet` (new): the parser's
+  §5.5 consume loops, compared in the oracle's raw shape (a rule's block is
+  the block's raw component values, not parsed declarations).
+
+Two parser bugs were found and fixed while landing these:
+
+- `simpleBlock` double-consumed each token (it called `next()` to test for
+  the ending token, then `consumeComponentValue()` which called `next()`
+  again), dropping the first token of every simple block. Fixed by
+  reconsuming the token before consuming it as a component value.
+- `oracleComponentValue` dropped bare strings (whitespace, CDO, CDC,
+  single-char delims) inside simple block contents. Fixed by mapping them
+  to their tokens.
+
+Oracle divergences recorded as skipped rows (with written reasons in the
+test):
+
+- Rows where a bad declaration is followed by more content: the oracle
+  keeps parsing after a bad declaration, while Syntax §5.5.6 consumes the
+  full remnants and stops. The parser follows the spec.
+- Rows with a nested block or an at-rule block: the oracle represents the
+  block's raw component values, which the parser's `consumeAtRule` does not
+  produce (it returns parsed `BlockContent`). Skipped until a raw at-rule
+  block parser lands.
 
 ## M2 An+B status
 
