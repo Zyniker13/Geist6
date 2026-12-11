@@ -419,6 +419,30 @@ struct SelectorParser {
     /// collected until the matching close paren (which the caller consumes).
     /// For the selector-list pseudo-classes, the tokens are parsed as a
     /// selector list; for others, they are kept as raw component values.
+
+    /// Whether a selector contains a pseudo-element anywhere (used to
+    /// reject :not(::before), which Selectors 4 forbids).
+    func containsPseudoElement(_ selector: Selector) -> Bool {
+        switch selector {
+        case .list(let selectors):
+            return selectors.contains { containsPseudoElement($0) }
+        case .sequence(let compounds, _):
+            for compound in compounds {
+                for simple in compound.simples {
+                    if simple.pseudoElement != nil { return true }
+                    for pc in simple.pseudoClasses {
+                        if let argument = pc.argument,
+                           case .selectorList(let list, _) = argument,
+                           containsPseudoElement(.list(list)) {
+                            return true
+                        }
+                    }
+                }
+            }
+            return false
+        }
+    }
+
     mutating func parsePseudoArgument(name: String) -> SelectorArgument? {
         // Collect the argument tokens until the matching close paren. A
         // .function token counts as an open paren (it represents "name(").
@@ -470,6 +494,10 @@ struct SelectorParser {
                 list = subParser.parseForgivingSelectorList()
             }
             if let list, subParser.atEOF {
+                // :not() cannot contain a pseudo-element (Selectors 4).
+                if lower == "not", containsPseudoElement(list) {
+                    return nil
+                }
                 let forgiving = lower == "has" || lower == "not"
                     || lower == "has-slotted"
                 return .selectorList([list], forgiving: forgiving)

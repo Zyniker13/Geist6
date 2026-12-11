@@ -10347,7 +10347,6 @@
 {"file": "css/selectors/parsing/parse-heading.html", "input": ":heading(calc(1))", "kind": "invalid_selector"}	selector parser does not handle this yet (M3)
 {"file": "css/selectors/parsing/parse-heading.html", "input": ":heading(max(1, 2))", "kind": "invalid_selector"}	selector parser does not handle this yet (M3)
 {"file": "css/selectors/parsing/parse-heading.html", "input": ":heading(var(--level))", "kind": "invalid_selector"}	selector parser does not handle this yet (M3)
-{"file": "css/selectors/parsing/parse-not.html", "input": ":not(::before)", "kind": "invalid_selector"}	selector parser does not handle this yet (M3)
 {"file": "css/selectors/parsing/parse-not.html", "input": ":not(:unknownpseudo)", "kind": "invalid_selector"}	selector parser does not handle this yet (M3)
 {"file": "css/selectors/parsing/parse-not.html", "input": ":not(.a, :unknownpseudo)", "kind": "invalid_selector"}	selector parser does not handle this yet (M3)
 {"file": "css/selectors/parsing/parse-not.html", "input": ":not(:unknownpseudo, .a)", "kind": "invalid_selector"}	selector parser does not handle this yet (M3)
