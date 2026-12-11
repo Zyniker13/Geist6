@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Last done:** M3 selector combinator and namespace fixes (2026-12-11): a combinator without spaces parses, the *|* universal-with-namespace parses and serializes to *, and the universal normalization is complete; 246 of 313 selector fixtures pass parse plus serialize; check.sh and CI green.
-- **Next step:** M3: the remaining selector-parser edge cases (shadow-DOM :has-slotted/:slotted/:part combinators, :heading, :has()/:not() empty and non-selector arguments, :state).
+- **Last done:** M3 list-pseudo-class rules and the forgiving selector list (2026-12-11): bare/empty :has and :not are invalid, an argument that parses to no valid selector is invalid, and the forgiving list drops invalid items (:is(.a, 123) -> :is(.a)); 255 of 313 selector fixtures pass parse plus serialize; check.sh and CI green.
+- **Next step:** M3: the remaining selector-parser edge cases (shadow-DOM :has-slotted/:slotted/:part combinators, :heading, :state, the class-prefix tentative cases).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
