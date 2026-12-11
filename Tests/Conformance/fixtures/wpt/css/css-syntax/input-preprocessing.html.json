@@ -1,0 +1,60 @@
+{
+ "file": "css/css-syntax/input-preprocessing.html",
+ "cases": [
+  {
+   "kind": "preprocess",
+   "input": "f\u0000oo",
+   "expected": "f�oo"
+  },
+  {
+   "kind": "preprocess",
+   "input": "\u0000foo",
+   "expected": "�foo"
+  },
+  {
+   "kind": "preprocess",
+   "input": "\u0000",
+   "expected": "�"
+  },
+  {
+   "kind": "preprocess",
+   "input": "\u0000\u0000\u0000",
+   "expected": "���"
+  },
+  {
+   "kind": "preprocess",
+   "input": "foo�",
+   "expected": "foo�"
+  },
+  {
+   "kind": "preprocess",
+   "input": "f�oo",
+   "expected": "f�oo"
+  },
+  {
+   "kind": "preprocess",
+   "input": "�foo",
+   "expected": "�foo"
+  },
+  {
+   "kind": "preprocess",
+   "input": "�",
+   "expected": "�"
+  },
+  {
+   "kind": "preprocess",
+   "input": "���",
+   "expected": "���"
+  },
+  {
+   "kind": "preprocess",
+   "input": "\u0000�",
+   "expected": "��"
+  },
+  {
+   "kind": "preprocess",
+   "input": "��\u0000�",
+   "expected": "����"
+  }
+ ]
+}

@@ -896,7 +896,6 @@ css/css-syntax/declarations-trim-whitespace.html	file	asserts through computed s
 css/css-syntax/escaped-eof.html	file	no statically extractable assertion calls
 css/css-syntax/ident-three-code-points.html	file	asserts through computed style or layout
 css/css-syntax/inclusive-ranges.html	file	no statically extractable assertion calls
-css/css-syntax/input-preprocessing.html	file	no statically extractable assertion calls
 css/css-syntax/invalid-margin-trim-block-balancing.html	file	asserts through computed style or layout
 css/css-syntax/invalid-nested-rules.html	file	no statically extractable assertion calls
 css/css-syntax/invalid-shape-block-balancing.html	file	asserts through computed style or layout

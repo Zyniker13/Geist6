@@ -71,6 +71,11 @@ LOCAL_KINDS = {
     # anb-serialization.html: the An+B round-trip through
     # :nth-child(). expected is the serialized An+B or "parse error".
     "testANB": ("anb", False),
+    # testParsing(input, expected) from input-preprocessing.html: the ident
+    # round-trip through a live stylesheet's selectorText, which is a pure
+    # parse + serialize of an ident (Syntax §3.3 preprocessing and §4 ident
+    # tokens). expected is the serialized ident or "parse error".
+    "testParsing": ("preprocess", False),
 }
 
 # Directories skipped as a whole, with the reason.
@@ -256,9 +261,30 @@ class Dynamic(Exception):
 # --------------------------------------------------------------------------
 
 def unescape_js(s):
-    return (s.replace("\\n", "\n").replace("\\t", "\t").replace("\\r", "\r")
-             .replace("\\\\", "\\").replace("\\'", "'").replace('\\"', '"')
-             .replace("\\/", "/"))
+    import re as _re
+    def _hex_escape(m):
+        return chr(int(m.group(1), 16))
+    # \xNN and \uNNNN escapes first (they may contain digits that would
+    # otherwise be misread), then the simple escapes.
+    s = _re.sub(r"\\x([0-9a-fA-F]{2})", _hex_escape, s)
+    s = _re.sub(r"\\u([0-9a-fA-F]{4})", _hex_escape, s)
+    s = (s.replace("\\n", "\n").replace("\\t", "\t").replace("\\r", "\r")
+         .replace("\\\\", "\\").replace("\\'", "'").replace('\\"', '"')
+         .replace("\\/", "/"))
+    # Lone surrogates (U+D800..U+DFFF) cannot be represented in JSON that
+    # Swift's JSONSerialization accepts (it requires a paired low surrogate).
+    # CSS preprocessing turns a lone surrogate into U+FFFD, so replace lone
+    # surrogates with U+FFFD here; the fixture then holds U+FFFD in both the
+    # input and the expected for those cases. The NUL cases still test the
+    # real preprocessing behavior.
+    out = []
+    for ch in s:
+        cp = ord(ch)
+        if 0xD800 <= cp <= 0xDFFF:
+            out.append("\ufffd")
+        else:
+            out.append(ch)
+    return "".join(out)
 
 
 def truthy(v):
