@@ -50,6 +50,7 @@ struct SelectorParser {
         selectors.append(first)
         while isToken(.comma) {
             _ = consume()
+            while isToken(.whitespace) { _ = consume() }
             guard let next = parseSelector() else { return nil }
             selectors.append(next)
         }
@@ -628,5 +629,54 @@ func serialize(argument: SelectorArgument) -> String {
         return anb.serialized
     case .values(let values):
         return values.map { serialize(componentValue: $0) }.joined()
+    }
+}
+
+// MARK: - Specificity (Selectors 4 §17)
+
+/// The specificity of a selector: a tuple (a, b, c) where a counts ID
+/// selectors, b counts class, attribute, and pseudo-class selectors, and c
+/// counts type and pseudo-element selectors. The universal selector and
+/// combinators contribute nothing (§17).
+public struct Specificity: Sendable, Equatable, Hashable, Comparable {
+    public var a: Int
+    public var b: Int
+    public var c: Int
+
+    public init(a: Int, b: Int, c: Int) {
+        self.a = a
+        self.b = b
+        self.c = c
+    }
+
+    /// Compare two specificities lexicographically (a, then b, then c).
+    public static func < (lhs: Specificity, rhs: Specificity) -> Bool {
+        if lhs.a != rhs.a { return lhs.a < rhs.a }
+        if lhs.b != rhs.b { return lhs.b < rhs.b }
+        return lhs.c < rhs.c
+    }
+
+    /// The specificity of a selector.
+    public static func of(_ selector: Selector) -> Specificity {
+        switch selector {
+        case .list(let selectors):
+            // A selector list's specificity is the max of its selectors'
+            // (§17: the list does not add to the specificity).
+            return selectors.map { Specificity.of($0) }.max()
+                ?? Specificity(a: 0, b: 0, c: 0)
+        case .sequence(let compounds, _):
+            var a = 0, b = 0, c = 0
+            for compound in compounds {
+                for simple in compound.simples {
+                    a += simple.ids.count
+                    b += simple.classes.count
+                    b += simple.attributes.count
+                    b += simple.pseudoClasses.count
+                    if simple.typeName != nil { c += 1 }
+                    if simple.pseudoElement != nil { c += 1 }
+                }
+            }
+            return Specificity(a: a, b: b, c: c)
+        }
     }
 }
