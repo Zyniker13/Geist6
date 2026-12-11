@@ -319,6 +319,10 @@ struct SelectorParser {
         } else {
             return nil
         }
+        // A pseudo-class or pseudo-element whose name starts with "-" is
+        // a vendor extension, invalid in standard CSS (the WPT
+        // invalid-pseudos.html lists them as invalid).
+        if name.hasPrefix("-") { return nil }
         if isElement {
             // ::has-slotted is not a pseudo-element; it is invalid.
             if name.lowercased() == "has-slotted" { return nil }
@@ -385,6 +389,18 @@ struct SelectorParser {
         // The selector-list pseudo-classes parse their argument as a
         // selector list; the rest keep raw values.
         let lower = name.lowercased()
+        // The nth-* family takes an An+B argument.
+        let nthPseudos: Set<String> = ["nth-child", "nth-last-child",
+                                       "nth-of-type", "nth-last-of-type"]
+        if nthPseudos.contains(lower) {
+            let argumentString = serializeTokens(argumentTokens)
+            if let anb = parseANPlusB(tokenizeAll(argumentString)) {
+                return .anPlusB(anb)
+            }
+            // "odd" and "even" are handled by parseANPlusB; an
+            // unparseable argument is kept as raw values.
+            return .values(argumentTokens.map { .token($0) })
+        }
         let selectorPseudos: Set<String> = ["is", "where", "not", "has",
                                             "matches", "matches-selector",
                                             "has-slotted"]
@@ -468,6 +484,28 @@ struct SelectorParser {
         guard isToken(.openBracket) else { return nil }
         _ = consume()
         while isToken(.whitespace) { _ = consume() }
+        // An optional namespace: ns|, *|, or |.
+        var namespace: Namespace? = nil
+        if case .ident(let prefix)? = current {
+            // "|" is a namespace delimiter only when it is not the start
+            // of an operator ([att|=val] has "|" then "=").
+            if index + 1 < tokens.count, tokens[index + 1] == .delim("|"),
+               index + 2 >= tokens.count || tokens[index + 2] != .delim("=") {
+                _ = consume()  // the prefix
+                _ = consume()  // the |
+                namespace = Namespace(prefix: prefix, uri: nil)
+            }
+        } else if isToken(.delim("*")) {
+            if index + 1 < tokens.count, tokens[index + 1] == .delim("|") {
+                _ = consume()  // the *
+                _ = consume()  // the |
+                namespace = Namespace(prefix: "*", uri: nil)
+            }
+        } else if isToken(.delim("|")) {
+            _ = consume()  // the |
+            namespace = Namespace(prefix: nil, uri: nil)
+        }
+        while isToken(.whitespace) { _ = consume() }
         guard case .ident(let name)? = current else { return nil }
         _ = consume()
         while isToken(.whitespace) { _ = consume() }
@@ -530,8 +568,8 @@ struct SelectorParser {
         guard isToken(.closeBracket) else { return nil }
         _ = consume()
         return SimpleSelector(attributes: [
-            AttributeSelector(name: name, op: op, value: value,
-                              caseInsensitive: caseInsensitive,
+            AttributeSelector(namespace: namespace, name: name, op: op,
+                              value: value, caseInsensitive: caseInsensitive,
                               caseSensitive: caseSensitive),
         ])
     }
@@ -582,7 +620,14 @@ func serialize(simple: SimpleSelector) -> String {
     if let typeName = simple.typeName {
         result += typeName
     } else if simple.isUniversal {
-        result += "*"
+        // The universal selector is dropped when a class, ID, attribute,
+        // or pseudo-class follows in the same compound (those imply a
+        // type); it is kept otherwise (CSSOM serialization).
+        let impliesType = !simple.classes.isEmpty || !simple.ids.isEmpty
+            || !simple.attributes.isEmpty || !simple.pseudoClasses.isEmpty
+        if !impliesType {
+            result += "*"
+        }
     }
     // Classes and IDs.
     for cls in simple.classes { result += "." + cls }
