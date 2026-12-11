@@ -23,18 +23,8 @@ let package = Package(
             exclude: ["wpt", "css-parsing-tests", "fixtures",
                       "SOURCE.md", "expected-failures.txt",
                       "TokenizerOracleTests.swift",
-                      "TokenizerProbeTests.swift",
-                      "TokenizerDebugTests.swift",
-                      "TokenizerURLProbeTests.swift",
-                      "TokenizerURLTraceTests.swift",
-                      "TokenizerUnicodeRangeTraceTests.swift",
-                      "TokenizerEscapeTraceTests.swift",
-                      "TokenizerURLStringTraceTests.swift",
-                      "TokenizerBlockTraceTests.swift",
-                      "TokenizerFunctionTraceTests.swift",
                       "TokenizerAlgorithmTests.swift",
-                      "TokenizerAlgorithmTraceTests.swift",
-                      "TokenizerPreprocessTraceTests.swift"]
+                      "ParserOracleTests.swift"]
         ),
         .testTarget(
             name: "CSSTokenizerOracleTests",
@@ -45,6 +35,17 @@ let package = Package(
             resources: [
                 .copy("css-parsing-tests/component_value_list.json"),
                 .copy("css-parsing-tests/one_component_value.json")
+            ]
+        ),
+        .testTarget(
+            name: "CSSParserOracleTests",
+            dependencies: ["CSS"],
+            path: "Tests/Conformance",
+            sources: ["ParserOracleTests.swift"],
+            resources: [
+                .copy("css-parsing-tests/one_rule.json"),
+                .copy("css-parsing-tests/one_declaration.json"),
+                .copy("css-parsing-tests/rule_list.json")
             ]
         )
     ]

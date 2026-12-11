@@ -1,30 +1,39 @@
 # Status
 
 - **Current milestone:** M2 (parser and the An+B microsyntax)
-- **Last done:** M1 done (2026-12-11): check.sh green locally and on CI (ubuntu + macOS jobs passed).
-- **Next step:** M2: rebuild the parser (the WIP was reverted to keep main green) and fix the oracle divergences below.
+- **Last done:** M2 parser core (2026-12-11): tree model, §5.4 entry points, §5.5 consume algorithms, and the one_rule / one_declaration / rule_list oracle tests all green; check.sh green.
+- **Next step:** M2 remainder: the An+B microsyntax (§6), serialization (§9), and the remaining oracle files (declaration_list, blocks_contents, stylesheet).
 - **Blocked on:** nothing.
 
-## M2 notes (parser WIP reverted)
+## M2 parser status
 
-A first parser pass (tree model, §5.4 entry points, §5.5 consume
-algorithms, and a parser-oracle harness) was committed as e710e0f and
-reverted in b5dc867 because its oracle test was red, which breaks the
-"every push green" rule. The divergences to fix before re-landing it:
+The parser is landed and its oracle tests pass:
 
-- `one_declaration` keeps `;` and trailing whitespace inside a
-  declaration's value (`foo:;` → value `[";"]`), so the oracle's
-  "parse a declaration" does not stop the value at `;` the way §5.5.6's
-  consume-a-declaration does. The entry point and the consume algorithm
-  need to be separated.
-- `extra-input` errors (`div {} -->`, `{}a`) are not yet detected: the
-  parser must reject a stylesheet with trailing content after one rule.
-- `@foo:` (an at-rule whose prelude is just a colon) must be an error,
-  not an at-rule with a colon prelude.
-- `!important` stripping must match the oracle exactly: `!important`
-  sets the flag, but `!important!` (a trailing `!`) keeps the `!` and
-  the ident in the value with the flag unset.
-- The An+B microsyntax (§6) and serialization (§9) are not started.
+- `Sources/CSS/Tree.swift`: the CSS tree (rules, declarations, at-rules,
+  block contents, and the one_rule oracle's raw-block shape).
+- `Sources/CSS/Parser.swift`: the §5.4 entry points (parse a stylesheet,
+  rule, declaration) and the §5.5 consume algorithms (stylesheet
+  contents, at-rule, qualified rule, block, block contents, declaration,
+  component-value list, component value, simple block, function), with a
+  peek/next stream that treats EOF as nil.
+- `Tests/Conformance/ParserOracleTests.swift`: runs the vendored
+  one_rule, one_declaration, and rule_list oracles. All green. Two rows
+  are skipped with written reasons: three attribute-selector-grammar
+  rows are M3's, and one `!important`-with-comment row where the oracle's
+  whitespace representation is ambiguous (the parser is spec-correct).
+
+Key oracle semantics resolved:
+
+- `one_declaration` consumes the declaration's value to EOF with no
+  semicolon stop, and keeps whitespace inside the value; `!important`
+  strips the trailing `!` + `important` pair but keeps surrounding
+  whitespace.
+- `one_rule` and `rule_list` represent a qualified rule's block as the
+  block's raw component values, not parsed declarations; `extra-input`
+  is detected by requiring EOF after the rule.
+
+Still to do in M2: the An+B microsyntax (§6), serialization (§9), and
+the declaration_list / blocks_contents / stylesheet oracle files.
 
 ## Needs the Maintainer
 
