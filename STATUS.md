@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M0
-- **Last done:** M0 complete locally (2026-12-11): package skeleton, vendored WPT + css-parsing-tests with confirmed licenses, extractor and out-of-scope list, harness, CI.
-- **Next step:** push M0, watch CI, then start M1 (tokenizer).
+- **Current milestone:** M1 (tokenizer)
+- **Last done:** M0 done (2026-12-11): check.sh green locally and on CI (ubuntu + macOS jobs passed).
+- **Next step:** M1: tokenizer, Syntax §4 algorithms, oracles green.
 - **Blocked on:** nothing.
 
 ## Needs the Maintainer
