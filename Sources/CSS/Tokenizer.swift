@@ -113,7 +113,7 @@ enum CodePointClass {
     static func isNewline(_ c: UInt32) -> Bool { c == 0x0A }
 
     static func isWhitespace(_ c: UInt32) -> Bool {
-        isNewline(c) || c == 0x09 || c == 0x20
+        isNewline(c) || c == 0x09 || c == 0x0C || c == 0x20
     }
 
     static let maximumAllowedCodePoint: UInt32 = 0x10FFFF
@@ -377,7 +377,9 @@ public struct Tokenizer {
         guard let c = consume() else { return .eof }  // EOF
         current = c
         switch c {
-        case 0x09, 0x0A, 0x20:  // whitespace
+        case 0x09, 0x0A, 0x0C, 0x20:  // whitespace (FF is preprocessed to
+                                       // LF, but a raw FF reaching the
+                                       // tokenizer is whitespace too)
             reconsume()
             return consumeWhitespace()
         case 0x22:  // QUOTATION MARK
