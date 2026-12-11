@@ -134,10 +134,3 @@ public indirect enum Selector: Sendable, Equatable, Hashable {
     case list([Selector])
 }
 
-/// Parse a selector list (Selectors 4 §3.2). Returns nil when the input is
-/// not a valid selector list.
-public func parseSelector(_ input: String) -> Selector? {
-    // M3 placeholder: the selector parser lands with the milestone's
-    // steps. Until then, every selector is a parse error.
-    return nil
-}
