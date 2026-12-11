@@ -15,7 +15,7 @@ public enum ParseResult<Value>: Sendable where Value: Sendable {
 }
 
 /// The parser over a token stream (Syntax §5.5).
-struct Parser {
+public struct Parser {
     var tokenizer: Tokenizer
     /// The token the parser has peeked at but not consumed, if any.
     var peeked: Token?
@@ -129,7 +129,7 @@ struct Parser {
 
     /// Parse a stylesheet (Syntax §5.4.3): consume a stylesheet's
     /// contents.
-    static func parseStyleSheet(_ input: String) -> [Rule] {
+    public static func parseStyleSheet(_ input: String) -> [Rule] {
         var parser = Parser(input)
         return parser.consumeStylesheetContents()
     }

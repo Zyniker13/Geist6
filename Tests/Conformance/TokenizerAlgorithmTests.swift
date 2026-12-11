@@ -12,6 +12,29 @@ final class TokenizerAlgorithmTests: XCTestCase {
         XCTAssertEqual(tokenizer.nextToken(), .eof)
     }
 
+    // §4.3.1 The HYPHEN-MINUS step: "-->" is a CDC token, and the ident
+    // step must not swallow it. The WPT cdc-vs-ident-tokens.html checks
+    // that a "-->" followed by "--foo" tokenizes the "--foo" as an ident.
+    func testCDCVersusIdentTokens() {
+        var tokenizer = Tokenizer("-->")
+        XCTAssertEqual(tokenizer.nextToken(), .cdc)
+        XCTAssertEqual(tokenizer.nextToken(), .eof)
+        // "--foo" is an ident, not a CDC.
+        var t2 = Tokenizer("--foo")
+        XCTAssertEqual(t2.nextToken(), .ident("--foo"))
+        XCTAssertEqual(t2.nextToken(), .eof)
+        // "--" followed by ">" is a CDC; the ident step does not consume
+        // the "--" when a CDC follows.
+        var t3 = Tokenizer("-->x")
+        XCTAssertEqual(t3.nextToken(), .cdc)
+        XCTAssertEqual(t3.nextToken(), .ident("x"))
+        XCTAssertEqual(t3.nextToken(), .eof)
+        // "<!--" is a CDO.
+        var t4 = Tokenizer("<!--")
+        XCTAssertEqual(t4.nextToken(), .cdo)
+        XCTAssertEqual(t4.nextToken(), .eof)
+    }
+
     // §4.3.2 Consume comments.
     func testConsumeComments() {
         XCTAssertEqual(tokenizeAll("/* x */a"), [.ident("a")])
