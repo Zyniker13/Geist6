@@ -61,8 +61,35 @@ struct SelectorParser {
     /// Parse one selector: a sequence of compound selectors joined by
     /// combinators.
     mutating func parseSelector() -> Selector? {
+        return parseSelector(allowLeadingCombinator: false)
+    }
+
+    /// Parse one selector, optionally allowing a leading combinator (a
+    /// relative selector, as :has() and :has-slotted() accept).
+    mutating func parseSelector(allowLeadingCombinator: Bool) -> Selector? {
         var compounds: [CompoundSelector] = []
         var combinators: [Combinator] = []
+        // A relative selector may start with a combinator.
+        if allowLeadingCombinator {
+            var sawWhitespace = false
+            while isToken(.whitespace) {
+                _ = consume()
+                sawWhitespace = true
+            }
+            if isToken(.delim(">")) {
+                _ = consume()
+                combinators.append(.child)
+            } else if isToken(.delim("+")) {
+                _ = consume()
+                combinators.append(.nextSibling)
+            } else if isToken(.delim("~")) {
+                _ = consume()
+                combinators.append(.subsequentSibling)
+            } else if sawWhitespace {
+                combinators.append(.descendant)
+            }
+            while isToken(.whitespace) { _ = consume() }
+        }
         // A selector may start with a combinator (a descendant combinator
         // is implicit at the start in some contexts, but a leading
         // combinator is invalid except in :has() and similar). For the top
@@ -292,6 +319,8 @@ struct SelectorParser {
             return nil
         }
         if isElement {
+            // ::has-slotted is not a pseudo-element; it is invalid.
+            if name.lowercased() == "has-slotted" { return nil }
             // A pseudo-element may be functional (::part(foo)). Consume
             // the argument and keep the name; the argument is not parsed
             // further in M3.
@@ -301,6 +330,7 @@ struct SelectorParser {
                 while !atEOF, depth > 0 {
                     guard let token = current else { break }
                     if token == .openParen { depth += 1 }
+                    if case .function = token { depth += 1 }
                     if token == .closeParen { depth -= 1 }
                     _ = consume()
                 }
@@ -361,10 +391,19 @@ struct SelectorParser {
             // Parse the tokens as a selector list by re-tokenizing. The
             // list pseudo-classes are forgiving: an unparseable argument
             // does not make the whole pseudo-class invalid; it is kept as
-            // raw values so the selector still parses.
+            // raw values so the selector still parses. :has and
+            // :has-slotted take a relative selector, so their sub-parser
+            // allows a leading combinator.
             let argumentString = serializeTokens(argumentTokens)
             var subParser = SelectorParser(argumentString)
-            if let list = subParser.parseSelectorList(), subParser.atEOF {
+            let relative = lower == "has" || lower == "has-slotted"
+            let list: Selector?
+            if relative {
+                list = subParser.parseRelativeSelectorList()
+            } else {
+                list = subParser.parseSelectorList()
+            }
+            if let list, subParser.atEOF {
                 let forgiving = lower == "has" || lower == "not"
                     || lower == "has-slotted"
                 return .selectorList([list], forgiving: forgiving)
@@ -373,6 +412,25 @@ struct SelectorParser {
             return .values(argumentTokens.map { .token($0) })
         }
         return .values(argumentTokens.map { .token($0) })
+    }
+
+    /// Parse a relative selector list: a list of selectors that may start
+    /// with a combinator (:has() and :has-slotted() arguments).
+    mutating func parseRelativeSelectorList() -> Selector? {
+        var selectors: [Selector] = []
+        guard let first = parseSelector(allowLeadingCombinator: true) else {
+            return nil
+        }
+        selectors.append(first)
+        while isToken(.comma) {
+            _ = consume()
+            while isToken(.whitespace) { _ = consume() }
+            guard let next = parseSelector(allowLeadingCombinator: true)
+            else { return nil }
+            selectors.append(next)
+        }
+        if selectors.count == 1 { return selectors[0] }
+        return .list(selectors)
     }
 
     /// Serialize a token list back to a string, for re-parsing a nested
