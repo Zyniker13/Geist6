@@ -1,8 +1,10 @@
 # Status
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Last done:** M3 list-pseudo-class rules and the forgiving selector list (2026-12-11): bare/empty :has and :not are invalid, an argument that parses to no valid selector is invalid, and the forgiving list drops invalid items (:is(.a, 123) -> :is(.a)); 255 of 313 selector fixtures pass parse plus serialize; check.sh and CI green.
-- **Next step:** M3: the remaining selector-parser edge cases (shadow-DOM :has-slotted/:slotted/:part combinators, :heading, :state, the class-prefix tentative cases).
+- **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
+- **Last done:** M3 :not() pseudo-element rule (2026-12-11): :not(::before) is invalid (Selectors 4); 256 of 313 selector fixtures pass parse plus serialize; check.sh and CI green.
+- **Next step:** M3: the remaining selector-parser edge cases need a known-pseudo-class table (shadow-DOM :has-slotted/:slotted/:part/:state, :heading, unknown pseudo-classes in :not, the class-prefix tentative cases). M3's core (parsing, serialization, specificity) is landed.
+- **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
 ## M2 serialization status
