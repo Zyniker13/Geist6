@@ -862,8 +862,6 @@ css/css-color/xyz-d65-004-ref.html	file	no inline script, not a test
 css/css-color/xyz-d65-004.html	file	no inline script, not a test
 css/css-color/xyz-d65-005.html	file	no inline script, not a test
 css/css-color/yellowsquare-ref.html	file	no inline script, not a test
-css/css-syntax/anb-parsing.html	file	no statically extractable assertion calls
-css/css-syntax/anb-serialization.html	file	no statically extractable assertion calls
 css/css-syntax/at-rule-in-declaration-list.html	file	no statically extractable assertion calls
 css/css-syntax/cdc-vs-ident-tokens.html	file	no statically extractable assertion calls
 css/css-syntax/charset-is-not-a-rule.html	file	no statically extractable assertion calls

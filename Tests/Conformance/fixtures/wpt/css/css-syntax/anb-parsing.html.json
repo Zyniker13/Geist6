@@ -1,0 +1,335 @@
+{
+ "file": "css/css-syntax/anb-parsing.html",
+ "cases": [
+  {
+   "kind": "anb",
+   "input": "even",
+   "expected": "2n"
+  },
+  {
+   "kind": "anb",
+   "input": "1",
+   "expected": "1"
+  },
+  {
+   "kind": "anb",
+   "input": "+1",
+   "expected": "1"
+  },
+  {
+   "kind": "anb",
+   "input": "-1",
+   "expected": "-1"
+  },
+  {
+   "kind": "anb",
+   "input": "5n",
+   "expected": "5n"
+  },
+  {
+   "kind": "anb",
+   "input": "5N",
+   "expected": "5n"
+  },
+  {
+   "kind": "anb",
+   "input": "+n",
+   "expected": "n"
+  },
+  {
+   "kind": "anb",
+   "input": "n",
+   "expected": "n"
+  },
+  {
+   "kind": "anb",
+   "input": "N",
+   "expected": "n"
+  },
+  {
+   "kind": "anb",
+   "input": "+ n",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-n",
+   "expected": "-n"
+  },
+  {
+   "kind": "anb",
+   "input": "-N",
+   "expected": "-n"
+  },
+  {
+   "kind": "anb",
+   "input": "5n-5",
+   "expected": "5n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "+n-5",
+   "expected": "n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "n-5",
+   "expected": "n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "+ n-5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-n-5",
+   "expected": "-n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "5n +5",
+   "expected": "5n+5"
+  },
+  {
+   "kind": "anb",
+   "input": "5n -5",
+   "expected": "5n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "+n +5",
+   "expected": "n+5"
+  },
+  {
+   "kind": "anb",
+   "input": "n +5",
+   "expected": "n+5"
+  },
+  {
+   "kind": "anb",
+   "input": "+n -5",
+   "expected": "n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "+ n +5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "n 5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-n +5",
+   "expected": "-n+5"
+  },
+  {
+   "kind": "anb",
+   "input": "-n -5",
+   "expected": "-n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "-n 5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "5n- 5",
+   "expected": "5n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "5n- -5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "5n- +5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-5n- 5",
+   "expected": "-5n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "+n- 5",
+   "expected": "n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "n- 5",
+   "expected": "n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "+ n- 5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "n- +5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "n- -5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-n- 5",
+   "expected": "-n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "-n- +5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-n- -5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "5n + 5",
+   "expected": "5n+5"
+  },
+  {
+   "kind": "anb",
+   "input": "5n - 5",
+   "expected": "5n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "5n + +5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "5n + -5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "5n - +5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "5n - -5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "+n + 5",
+   "expected": "n+5"
+  },
+  {
+   "kind": "anb",
+   "input": "n + 5",
+   "expected": "n+5"
+  },
+  {
+   "kind": "anb",
+   "input": "+ n + 5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "+n - 5",
+   "expected": "n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "+n + +5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "+n + -5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "+n - +5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "+n - -5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-n + 5",
+   "expected": "-n+5"
+  },
+  {
+   "kind": "anb",
+   "input": "-n - 5",
+   "expected": "-n-5"
+  },
+  {
+   "kind": "anb",
+   "input": "-n + +5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-n + -5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-n - +5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-n - -5",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "1 - n",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "0 - n",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "-1 + n",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "2 n + 2",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "- 2n",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "+ 2n",
+   "expected": "parse error"
+  },
+  {
+   "kind": "anb",
+   "input": "+2 n",
+   "expected": "parse error"
+  }
+ ]
+}

@@ -67,6 +67,10 @@ DIRECT_KINDS = {
 LOCAL_KINDS = {
     "assert_selector_serializes_to": ("valid_selector", True),
     "assert_invalid_selector": ("invalid_selector", False),
+    # testANB(input, expected) from anb-parsing.html and
+    # anb-serialization.html: the An+B round-trip through
+    # :nth-child(). expected is the serialized An+B or "parse error".
+    "testANB": ("anb", False),
 }
 
 # Directories skipped as a whole, with the reason.
