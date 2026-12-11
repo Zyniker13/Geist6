@@ -59,6 +59,37 @@ struct SelectorParser {
         return .list(selectors)
     }
 
+    /// Parse a FORGIVING selector list: each comma-separated item is
+    /// parsed; an invalid item is dropped, and the list is valid when at
+    /// least one item parses (:is, :where, :not, :has, :matches). Returns
+    /// nil when no item parses or there is trailing garbage.
+    mutating func parseForgivingSelectorList() -> Selector? {
+        var selectors: [Selector] = []
+        // Parse items until EOF or a trailing comma with no valid item.
+        while !atEOF {
+            while isToken(.whitespace) { _ = consume() }
+            if atEOF { break }
+            if let selector = parseSelector() {
+                selectors.append(selector)
+            } else {
+                // An invalid item: skip its tokens until the next comma or
+                // EOF so the list can continue with the next item.
+                while !atEOF, !isToken(.comma) { _ = consume() }
+            }
+            // After an item, expect a comma or EOF.
+            while isToken(.whitespace) { _ = consume() }
+            if isToken(.comma) {
+                _ = consume()
+                continue
+            }
+            break
+        }
+        guard atEOF else { return nil }  // trailing garbage
+        guard !selectors.isEmpty else { return nil }
+        if selectors.count == 1 { return selectors[0] }
+        return .list(selectors)
+    }
+
     /// Parse one selector: a sequence of compound selectors joined by
     /// combinators.
     mutating func parseSelector() -> Selector? {
@@ -348,6 +379,10 @@ struct SelectorParser {
         // A functional pseudo-class has an argument in parentheses. For a
         // .function token the open paren is already consumed by the
         // tokenizer; for an .ident followed by an open paren, consume it.
+        let lower = name.lowercased()
+        let listPseudos: Set<String> = ["is", "where", "not", "has",
+                                        "matches", "matches-selector",
+                                        "has-slotted"]
         var argument: SelectorArgument? = nil
         var forgiving = false
         if isFunction {
@@ -363,6 +398,17 @@ struct SelectorParser {
             }
             guard isToken(.closeParen) else { return nil }
             _ = consume()
+        }
+        // The list pseudo-classes require an argument that parses to at
+        // least one valid selector; a bare :has or an empty :has() is
+        // invalid.
+        // :has-slotted is valid bare (no argument); the others require one.
+        if listPseudos.contains(lower), lower != "has-slotted" {
+            guard argument != nil else { return nil }
+            if case .selectorList(let selectors, _) = argument ?? .values([]),
+               selectors.isEmpty {
+                return nil
+            }
         }
         return SimpleSelector(pseudoClasses: [
             PseudoClass(name: name, argument: argument, forgiving: forgiving),
@@ -421,15 +467,17 @@ struct SelectorParser {
             if relative {
                 list = subParser.parseRelativeSelectorList()
             } else {
-                list = subParser.parseSelectorList()
+                list = subParser.parseForgivingSelectorList()
             }
             if let list, subParser.atEOF {
                 let forgiving = lower == "has" || lower == "not"
                     || lower == "has-slotted"
                 return .selectorList([list], forgiving: forgiving)
             }
-            // Forgiving: keep the raw values rather than failing.
-            return .values(argumentTokens.map { .token($0) })
+            // An unparseable argument makes the pseudo-class invalid (the
+            // forgiving list drops invalid items from a valid list, but a
+            // list that parses to nothing is invalid).
+            return nil
         }
         return .values(argumentTokens.map { .token($0) })
     }
