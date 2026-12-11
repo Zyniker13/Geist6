@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M1 (tokenizer) — done locally, pushing.
-- **Last done:** M1 (2026-12-11): tokenizer for every Syntax §4 algorithm, component-value layer (§5.5.7–§5.5.10), oracle tests green, per-algorithm tests, split-anywhere invariant.
-- **Next step:** M2 (parser and the An+B microsyntax).
+- **Current milestone:** M2 (parser and the An+B microsyntax)
+- **Last done:** M1 done (2026-12-11): check.sh green locally and on CI (ubuntu + macOS jobs passed).
+- **Next step:** M2: Syntax §5 entry points and consume algorithms, An+B, serialization.
 - **Blocked on:** nothing.
 
 ## Needs the Maintainer
