@@ -126,6 +126,42 @@ final class TokenizerAlgorithmTests: XCTestCase {
     }
 
     // §4.3.11 Check if three code points would start a unicode-range.
+    // §4.2 Non-ASCII ident code points: the ranges the WPT
+    // non-ascii-codepoints.html test checks.
+    func testNonASCIIIdentCodePointRanges() {
+        // Valid ranges from the WPT test.
+        let validRanges: [(UInt32, UInt32)] = [
+            (0x00B7, 0x00B7), (0x00C0, 0x00D6), (0x00D8, 0x00F6),
+            (0x00F8, 0x037D), (0x037F, 0x1FFF), (0x200C, 0x200D),
+            (0x203F, 0x2040), (0x2070, 0x218F), (0x2C00, 0x2FEF),
+            (0x3001, 0xD7FF), (0xF900, 0xFDCF), (0xFDF0, 0xFFFD),
+        ]
+        for (start, end) in validRanges {
+            var c = start
+            while c <= end {
+                XCTAssertTrue(CodePointClass.isNonASCIIIdentCodePoint(c),
+                              "U+\(String(c, radix: 16)) should be valid")
+                c += 1
+            }
+        }
+        // Code points >= 0x10000 are valid (the spec does not cap them).
+        XCTAssertTrue(CodePointClass.isNonASCIIIdentCodePoint(0x10000))
+        XCTAssertTrue(CodePointClass.isNonASCIIIdentCodePoint(0x1F600))
+        // Gaps between the ranges are invalid.
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0x00D7))
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0x00F7))
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0x037E))
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0x037F - 1))
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0x2000))
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0x2FEF + 1))
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0xD7FF + 1))
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0xFDCF + 1))
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0xFDDF))
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0xFFFE))
+        // ASCII code points are not non-ASCII.
+        XCTAssertFalse(CodePointClass.isNonASCIIIdentCodePoint(0x7F))
+    }
+
     func testCheckIfThreeCodePointsWouldStartAUnicodeRange() {
         // The check looks at the current code point (u) and the next two
         // (+ and the first hex digit or ?).
