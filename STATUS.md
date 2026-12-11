@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Last done:** M3 selector parser (2026-12-11): Sources/CSS/SelectorParser.swift parses a selector string into the selector tree; against the 313 extracted selector fixtures it parses 227 (every type, class, ID, attribute, combinator, and the functional pseudo-class forms); check.sh and CI green.
-- **Next step:** M3: the selector CSSOM serialization, specificity (§17), and the remaining selector-parser edge cases (:has/:has-slotted argument resolution, :heading, namespaced attribute selectors).
+- **Last done:** M3 selector serialization and harness (2026-12-11): serialize(selector:) turns the selector tree back to its CSSOM form; the harness runs the 313 selector fixtures, 217 pass parse plus serialize, and the 96 that fail are listed as expected failures; check.sh and CI green.
+- **Next step:** M3: specificity (§17) and the remaining selector-parser edge cases (shadow-DOM :has-slotted combinators, :heading, vendor pseudo-classes, An+B-in-selector, namespaced attribute selectors, universal normalization).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
