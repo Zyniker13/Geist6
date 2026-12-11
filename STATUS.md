@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Last done:** M3 selector specificity (2026-12-11): Specificity, the (a, b, c) tuple of a selector (§17), is implemented with SelectorSpecificityTests; the selector-list parser skips whitespace after a comma; check.sh and CI green.
-- **Next step:** M3: the remaining selector-parser edge cases (shadow-DOM :has-slotted combinators, :heading, vendor pseudo-classes, An+B-in-selector, namespaced attribute selectors, universal normalization).
+- **Last done:** M3 selector refinements (2026-12-11): the nth-* An+B argument, namespaced attribute selectors, universal normalization, and vendor pseudo-class rejection landed; 241 of 313 selector fixtures pass parse plus serialize; check.sh and CI green.
+- **Next step:** M3: the remaining selector-parser edge cases (shadow-DOM :has-slotted combinators, :heading, :has()/:has-slotted() empty and non-selector arguments).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
