@@ -1,0 +1,250 @@
+{
+ "file": "css/css-color/parsing/color-invalid-relative-color.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rebeccapurple r 10deg 10)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rebeccapurple r 10 10deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rebeccapurple 10deg g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rgb(10%, 20%, 30%, 40%) r 10deg 10)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rgb(10%, 20%, 30%, 40%) r 10 10deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rgb(10%, 20%, 30%, 40%) 10deg g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rebeccapurple red g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rebeccapurple l g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rebeccapurple h g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rebeccapurple, r, g, b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgba(from rgb(10%, 20%, 30%, 40%), r, g, b, alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(from rebeccapurple calc(r + 1%) g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(0 0 0 / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(from rebeccapurple 10% s l)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(from rgb(10%, 20%, 30%, 40%) 10% s l)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(from rebeccapurple hue s l)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(from rebeccapurple x s l)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(from rebeccapurple h g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(from rebeccapurple, h, s, l)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(from rgb(10%, 20%, 30%, 40%), h, s, l, alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(from rebeccapurple calc(h + 1deg) s l)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(from rebeccapurple calc(h + 1%) s l)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(from rebeccapurple 10% w b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(from rgb(10%, 20%, 30%, 40%) 10% w b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(from rebeccapurple hue w b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(from rebeccapurple x w b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(from rebeccapurple h g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(from rebeccapurple calc(h + 1deg) w b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(from rebeccapurple calc(h + 1%) w b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(from lab(.25 20 50) l 10deg 10)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(from lab(.25 20 50) l 10 10deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(from lab(.25 20 50) 10deg a b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(from lab(.25 20 50 / 40%) l 10deg 10)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(from lab(.25 20 50 / 40%) l 10 10deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(from lab(.25 20 50 / 40%) 10deg a b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(from lab(.25 20 50) lightness a b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(from lab(.25 20 50) x a b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(from lab(.25 20 50) h g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(from lab(.25 20 50) l calc(a + 1%) b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(from oklab(.25 20 50) l 10deg 10)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(from oklab(.25 20 50) l 10 10deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(from oklab(.25 20 50) 10deg a b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(from oklab(.25 20 50 / 40%) l 10deg 10)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(from oklab(.25 20 50 / 40%) l 10 10deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(from oklab(.25 20 50 / 40%) 10deg a b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(from oklab(.25 20 50) lightness a b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(from oklab(.25 20 50) x a b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(from oklab(.25 20 50) h g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(from oklab(.25 20 50) l calc(a + 1%) b)",
+   "property": "color"
+  }
+ ]
+}

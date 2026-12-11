@@ -1,0 +1,14 @@
+{
+ "file": "css/selectors/parsing/parse-child.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": "body > p"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "div ol>li p",
+   "expected": "div ol > li p"
+  }
+ ]
+}

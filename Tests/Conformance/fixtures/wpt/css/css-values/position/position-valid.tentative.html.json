@@ -1,0 +1,197 @@
+{
+ "file": "css/css-values/position/position-valid.tentative.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "10%",
+   "property": "object-position",
+   "expected": "10% center"
+  },
+  {
+   "kind": "value_valid",
+   "input": "right 30% top 60px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "-20% -30px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "30px center",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "40px top",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "bottom 10% right 20%",
+   "property": "object-position",
+   "expected": "right 20% bottom 10%"
+  },
+  {
+   "kind": "value_valid",
+   "input": "bottom right",
+   "property": "object-position",
+   "expected": "right bottom"
+  },
+  {
+   "kind": "value_valid",
+   "input": "center 50px",
+   "property": "object-position",
+   "expected": "center 50px"
+  },
+  {
+   "kind": "value_valid",
+   "input": "center bottom",
+   "property": "object-position",
+   "expected": "center bottom"
+  },
+  {
+   "kind": "value_valid",
+   "input": "center left",
+   "property": "object-position",
+   "expected": "left center"
+  },
+  {
+   "kind": "value_valid",
+   "input": "left",
+   "property": "object-position",
+   "expected": "left center"
+  },
+  {
+   "kind": "value_valid",
+   "input": "left bottom",
+   "property": "object-position",
+   "expected": "left bottom"
+  },
+  {
+   "kind": "value_valid",
+   "input": "left center",
+   "property": "object-position",
+   "expected": "left center"
+  },
+  {
+   "kind": "value_valid",
+   "input": "right 40%",
+   "property": "object-position",
+   "expected": "right 40%"
+  },
+  {
+   "kind": "value_valid",
+   "input": "top",
+   "property": "object-position",
+   "expected": "center top"
+  },
+  {
+   "kind": "value_valid",
+   "input": "top center",
+   "property": "object-position",
+   "expected": "center top"
+  },
+  {
+   "kind": "value_valid",
+   "input": "center",
+   "property": "object-position",
+   "expected": "center center"
+  },
+  {
+   "kind": "value_valid",
+   "input": "center center",
+   "property": "object-position",
+   "expected": "center center"
+  },
+  {
+   "kind": "value_valid",
+   "input": "x-start",
+   "property": "object-position",
+   "expected": "x-start center"
+  },
+  {
+   "kind": "value_valid",
+   "input": "x-start 10px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "x-start 10% top 20px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "top 20px x-start 10%",
+   "property": "object-position",
+   "expected": "x-start 10% top 20px"
+  },
+  {
+   "kind": "value_valid",
+   "input": "x-end",
+   "property": "object-position",
+   "expected": "x-end center"
+  },
+  {
+   "kind": "value_valid",
+   "input": "x-end 10%",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "x-end 10px top 20px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "top 20px x-end 10px",
+   "property": "object-position",
+   "expected": "x-end 10px top 20px"
+  },
+  {
+   "kind": "value_valid",
+   "input": "y-start",
+   "property": "object-position",
+   "expected": "center y-start"
+  },
+  {
+   "kind": "value_valid",
+   "input": "10px y-start",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "left 10px y-start 20%",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "y-start 20px left 10px",
+   "property": "object-position",
+   "expected": "left 10px y-start 20px"
+  },
+  {
+   "kind": "value_valid",
+   "input": "y-end",
+   "property": "object-position",
+   "expected": "center y-end"
+  },
+  {
+   "kind": "value_valid",
+   "input": "10px y-end",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "left 10px y-end 20%",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_valid",
+   "input": "y-end 20% left 10px",
+   "property": "object-position",
+   "expected": "left 10px y-end 20%"
+  }
+ ]
+}

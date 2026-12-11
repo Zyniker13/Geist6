@@ -1,0 +1,110 @@
+{
+ "file": "css/css-values/position/position-invalid.tentative.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "auto",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "left top garbage",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "garbage left top",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "left garbage top",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "left 10px top 10px garbage",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "garbage left 10px top 10px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "left 10px garbage top 10px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "left garbage 10px top 10px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "left 10px top garbage 10px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "1px 2px 3px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "left right",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "bottom 10%",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "bottom 10% top 20%",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "center left 1px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "center top 2px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "right 3% center",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "left 4px top",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "right top 5px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "bottom 6% center",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "bottom 7% left",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "bottom right 8%",
+   "property": "object-position"
+  }
+ ]
+}

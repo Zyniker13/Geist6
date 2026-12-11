@@ -1,0 +1,210 @@
+{
+ "file": "css/css-values/sin-cos-tan-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin( ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(,))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(1dag))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(1deg, ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(, 1deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(1deg + ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(1deg - ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(1deg * ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(1deg / ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(1deg 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(1deg, , 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos())",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos( ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos(,))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos(1dag))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos(1deg, ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos(, 1deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos(1deg + ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos(1deg - ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos(1deg * ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos(1deg / ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos(1deg 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos(1deg, , 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan())",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan( ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(,))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(1dag))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(1deg, ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(, 1deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(1deg + ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(1deg - ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(1deg * ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(1deg / ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(1deg 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(1deg, , 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(90px))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(sin(30deg + 1.0471967rad, 0))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos( 0 ,))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(cos( () 30deg - 0.523599rad ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(45deg ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(tan(30deg, + 0.261799rad))",
+   "property": "transform"
+  }
+ ]
+}

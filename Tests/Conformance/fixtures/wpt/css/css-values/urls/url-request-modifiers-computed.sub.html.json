@@ -1,0 +1,126 @@
+{
+ "file": "css/css-values/urls/url-request-modifiers-computed.sub.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\")",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" cross-origin(anonymous))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" cross-origin(use-credentials))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" integrity(\"sha384-foobar\"))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" integrity(\"\"))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(no-referrer))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(no-referrer-when-downgrade))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(same-origin))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(origin))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(strict-origin))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(origin-when-cross-origin))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(strict-origin-when-cross-origin))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(unsafe-url))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" cross-origin(anonymous) integrity(\"sha384-foobar\"))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" integrity(\"sha384-foobar\") cross-origin(anonymous))",
+   "property": "background-image",
+   "expected": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" cross-origin(anonymous) integrity(\"sha384-foobar\"))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" integrity(\"sha384-foobar\") referrer-policy(no-referrer))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(no-referrer) integrity(\"sha384-foobar\"))",
+   "property": "background-image",
+   "expected": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" integrity(\"sha384-foobar\") referrer-policy(no-referrer))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" cross-origin(anonymous) referrer-policy(no-referrer))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(no-referrer) cross-origin(anonymous))",
+   "property": "background-image",
+   "expected": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" cross-origin(anonymous) referrer-policy(no-referrer))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" cross-origin(anonymous) integrity(\"sha384-foobar\") referrer-policy(no-referrer))",
+   "property": "background-image"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" integrity(\"sha384-foobar\") referrer-policy(no-referrer) cross-origin(anonymous))",
+   "property": "background-image",
+   "expected": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" cross-origin(anonymous) integrity(\"sha384-foobar\") referrer-policy(no-referrer))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(no-referrer) cross-origin(anonymous) integrity(\"sha384-foobar\"))",
+   "property": "background-image",
+   "expected": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" cross-origin(anonymous) integrity(\"sha384-foobar\") referrer-policy(no-referrer))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" referrer-policy(no-referrer) integrity(\"sha384-foobar\") cross-origin(anonymous))",
+   "property": "background-image",
+   "expected": "url(\"http://{{hosts[][]}}:{{ports[http][0]}}/css/support/1x1-green.png\" cross-origin(anonymous) integrity(\"sha384-foobar\") referrer-policy(no-referrer))"
+  }
+ ]
+}

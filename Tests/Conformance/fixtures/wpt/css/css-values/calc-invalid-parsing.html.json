@@ -1,0 +1,35 @@
+{
+ "file": "css/css-values/calc-invalid-parsing.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "rotate(calc((0.25turn error)))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(7px * up)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(nearest, 1px, 1px, 1px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(nearest, 1px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc([])",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc( [])",
+   "property": "width"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "file": "css/selectors/parsing/parse-where.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": ":where(ul,ol,.list) > [hidden]",
+   "expected": ":where(ul, ol, .list) > [hidden]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":where(:hover,:focus)",
+   "expected": ":where(:hover, :focus)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "a:where(:not(:hover))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":where(#a)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a.b ~ :where(.c.d ~ .e.f)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a.b ~ .c.d:where(span.e + .f, .g.h > .i.j .k)"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "file": "css/css-color/parsing/color-valid-relative-color-opaque-alpha.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "rgb(from currentcolor r g b / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "hsl(from currentcolor h s l / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "hwb(from currentcolor h w b / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "lab(from currentcolor l a b / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "oklab(from currentcolor l a b / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "lch(from currentcolor l c h / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "oklch(from currentcolor l c h / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(from currentcolor srgb r g b / 1)",
+   "property": "color"
+  }
+ ]
+}

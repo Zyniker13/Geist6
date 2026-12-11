@@ -1,0 +1,19 @@
+{
+ "file": "css/selectors/parsing/parse-universal.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": "*"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "div :first-child",
+   "expected": "[\"div *:first-child\", \"div :first-child\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "div *:first-child",
+   "expected": "[\"div *:first-child\", \"div :first-child\"]"
+  }
+ ]
+}

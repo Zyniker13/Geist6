@@ -1,0 +1,9 @@
+{
+ "file": "css/selectors/parsing/parse-is-where.html",
+ "cases": [
+  {
+   "kind": "invalid_selector",
+   "input": ":is(# C4єанйтж╕/┘ГЁжЮХєа▓┐ЁЭБМєаСеЁЭЖА%=[ямм0)"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "file": "css/css-values/attr-serialization.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "attr(data-foo type(<length>))",
+   "property": "width",
+   "expected": "10px"
+  }
+ ]
+}

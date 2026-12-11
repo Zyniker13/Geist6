@@ -1,0 +1,240 @@
+{
+ "file": "css/css-values/minmax-length-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "min( )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(,)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1py)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(, 1px)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px + )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px - )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px * )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px / )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px 2px)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, , 2px)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max()",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max( )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(,)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1py)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(, 1px)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px + )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px - )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px * )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px / )",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px 2px)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, , 2px)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0%)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0s)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0Hz)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0dpi)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0fr)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, 0)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, 0%)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, 0s)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, 0Hz)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, 0dpi)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, 0fr)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0%)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0s)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0Hz)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0dpi)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0fr)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0%)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0s)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0Hz)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0dpi)",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0fr)",
+   "property": "border-left-width"
+  }
+ ]
+}

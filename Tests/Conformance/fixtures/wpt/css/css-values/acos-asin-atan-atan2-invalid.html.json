@@ -1,0 +1,315 @@
+{
+ "file": "css/css-values/acos-asin-atan-atan2-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin( ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(,))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(1dag))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(1deg, ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(, 1deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(1deg + ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(1deg - ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(1deg * ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(1deg / ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(1deg 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(1deg, , 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos())",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos( ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos(,))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos(1dag))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos(1deg, ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos(, 1deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos(1deg + ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos(1deg - ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos(1deg * ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos(1deg / ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos(1deg 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos(1deg, , 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan())",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan( ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(,))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(1dag))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(1deg, ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(, 1deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(1deg + ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(1deg - ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(1deg * ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(1deg / ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(1deg 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(1deg, , 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(90px))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(asin(30deg + 1.0471967rad, 0))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos( 0 ,))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(acos( () 30deg - 0.523599rad ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(45deg ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan(30deg, + 0.261799rad))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2())",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2( ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(,))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(1dag))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(1deg, ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(, 1deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(1deg + ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(1deg - ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(1deg * ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(1deg / ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(1deg 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(1deg, , 2deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(90px))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(90px, 100%))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(30deg + 1.0471967rad, 0))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2( 0 ,))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2( () 30deg - 0.523599rad ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(45deg ))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(30deg, + 0.261799rad))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(2, 1px))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(atan2(2, 1%))",
+   "property": "transform"
+  }
+ ]
+}

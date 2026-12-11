@@ -1,0 +1,47 @@
+{
+ "file": "css/css-values/calc-nesting.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "calc(20px + calc(80px))",
+   "property": "left",
+   "expected": "calc(100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(calc(100px))",
+   "property": "left",
+   "expected": "calc(100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(calc(2) * calc(50px))",
+   "property": "left",
+   "expected": "calc(100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(calc(150px*2/3))",
+   "property": "left",
+   "expected": "calc(100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(calc(2 * calc(calc(3)) + 4) * 10px)",
+   "property": "left",
+   "expected": "calc(100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(50px + calc(40%))",
+   "property": "left",
+   "expected": "calc(40% + 50px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(calc(10px)) solid pink",
+   "property": "border",
+   "expected": "calc(10px) solid pink"
+  }
+ ]
+}

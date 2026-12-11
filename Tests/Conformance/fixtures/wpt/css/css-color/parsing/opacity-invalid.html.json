@@ -1,0 +1,25 @@
+{
+ "file": "css/css-color/parsing/opacity-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "auto",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "10px",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "0 1",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "1.",
+   "property": "opacity"
+  }
+ ]
+}

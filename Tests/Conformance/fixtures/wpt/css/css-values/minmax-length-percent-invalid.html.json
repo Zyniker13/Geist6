@@ -1,0 +1,100 @@
+{
+ "file": "css/css-values/minmax-length-percent-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, 0s)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, 0Hz)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, 0dpi)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1px, 0fr)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0s)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0Hz)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0dpi)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0fr)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0s)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0Hz)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0dpi)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1px, 0fr)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0s)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0Hz)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0dpi)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0fr)",
+   "property": "margin-left"
+  }
+ ]
+}

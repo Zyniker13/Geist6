@@ -1,0 +1,255 @@
+{
+ "file": "css/css-color/parsing/color-invalid-color-mix-function.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl, hsl(120deg 10% 20%) -10%, hsl(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl, hsl(120deg 10% 20%) 150%, hsl(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl, hsl(120deg 10% 20% 40%) -10%, hsl(30deg 30% 40% 80%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl, hsl(120deg 10% 20% 40%) 150%, hsl(30deg 30% 40% 80%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl hue, hsl(120deg 10% 20%), hsl(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl shorter, hsl(120deg 10% 20%), hsl(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl foo, hsl(120deg 10% 20%), hsl(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl hsl(120deg 10% 20%), hsl(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl, hsl(120deg 10% 20%) hsl(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(hsl(120deg 10% 20%), hsl(30deg 30% 40%), in hsl)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hwb, hwb(120deg 10% 20%) -10%, hwb(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hwb, hwb(120deg 10% 20%) 150%, hwb(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hwb, hwb(120deg 10% 20% 40%) -10%, hwb(30deg 30% 40% 80%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hwb, hwb(120deg 10% 20% 40%) 150%, hwb(30deg 30% 40% 80%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hwb hue, hwb(120deg 10% 20%), hwb(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hwb shorter, hwb(120deg 10% 20%), hwb(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hwb foo, hwb(120deg 10% 20%), hwb(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hwb hwb(120deg 10% 20%), hwb(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hwb, hwb(120deg 10% 20%) hwb(30deg 30% 40%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(hwb(120deg 10% 20%), hwb(30deg 30% 40%), in hwb)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in srgb, red, blue blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in lch, lch(10% 20 30deg) -10%, lch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in lch, lch(10% 20 30deg) 150%, lch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in lch, lch(10% 20 30deg / .4) -10%, lch(50% 60 70deg / .8))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in lch, lch(10% 20 30deg / .4) 150%, lch(50% 60 70deg / .8))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in lch hue, lch(10% 20 30deg), lch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in lch shorter, lch(10% 20 30deg), lch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in lch foo, lch(10% 20 30deg), lch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in lch lch(10% 20 30deg), lch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in lch, lch(10% 20 30deg) lch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(lch(10% 20 30deg), lch(50% 60 70deg), in lch)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in oklch, oklch(10% 20 30deg) -10%, oklch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in oklch, oklch(10% 20 30deg) 150%, oklch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in oklch, oklch(10% 20 30deg / .4) -10%, oklch(50% 60 70deg / .8))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in oklch, oklch(10% 20 30deg / .4) 150%, oklch(50% 60 70deg / .8))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in oklch hue, oklch(10% 20 30deg), oklch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in oklch shorter, oklch(10% 20 30deg), oklch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in oklch foo, oklch(10% 20 30deg), oklch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in oklch oklch(10% 20 30deg), oklch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in oklch, oklch(10% 20 30deg) oklch(50% 60 70deg))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(oklch(10% 20 30deg), oklch(50% 60 70deg), in oklch)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl, hsl(120deg 10% 20%) -10%, hsl(30deg 30% 40%), hsl(60deg 20% 30%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in srgb, red 150%, green 50%, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in hsl, hsl(120deg 10% 20%) 150%, hsl(30deg 30% 40%), hsl(60deg 20% 30%))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix()",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in srgb)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in srgb,)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in srgb, red,)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(red,, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color-mix(in srgb, red 10% 20%)",
+   "property": "color"
+  }
+ ]
+}

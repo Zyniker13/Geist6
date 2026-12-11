@@ -1,0 +1,240 @@
+{
+ "file": "css/css-values/exp-log-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "exp( )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1, )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(, 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1 + )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1 - )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1 * )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1 / )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1, , 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log()",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log( )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1, )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(, 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1 + )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1 - )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1 * )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1 / )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1, , 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(0px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(0s)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(0deg)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(0Hz)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(0dpi)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(0fr)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1, 1%)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1, 0px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1, 0s)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1, 0deg)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1, 0Hz)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1, 0dpi)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "exp(1, 0fr)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(0px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(0s)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(0deg)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(0Hz)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(0dpi)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(0fr)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1, 1%)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1, 0px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1, 0s)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1, 0deg)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1, 0Hz)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1, 0dpi)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "log(1, 0fr)",
+   "property": "opacity"
+  }
+ ]
+}

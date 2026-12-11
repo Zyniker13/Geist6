@@ -1,0 +1,18 @@
+{
+ "file": "css/selectors/parsing/parse-descendant.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": "h1 em"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "div * p"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "div p *[href]",
+   "expected": "[\"div p *[href]\", \"div p [href]\"]"
+  }
+ ]
+}

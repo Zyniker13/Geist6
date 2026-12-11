@@ -1,0 +1,124 @@
+{
+ "file": "css/selectors/parsing/parse-has.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": ":has(a)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(#a)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(.a)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has([a])"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has([a=\"b\"])"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has([a|=\"b\"])"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(:hover)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "*:has(.a)",
+   "expected": "[\"*:has(.a)\", \":has(.a)\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:has(.b)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:has(> .b)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:has(~ .b)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:has(+ .b)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:has(.b) .c"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a .b:has(.c)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a .b:has(.c .d)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a .b:has(.c .d) .e"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:has(.b:is(.c .d))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:is(.b:has(.c) .d)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:not(:has(.b))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:has(:not(.b))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:has(.b):has(.c)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "*|*:has(*)",
+   "expected": ":has(*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(*|*)",
+   "expected": ":has(*)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":has"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ".a:has"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ".a:has b"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":has()"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":has(123)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":has(.a, 123)"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "file": "css/css-color/parsing/color-invalid-hex-color.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "#",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#f",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#ff",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#ffg",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#fffg",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#fffff",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#fffffg",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#fffffff",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#fffffffg",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#fffffffff",
+   "property": "color"
+  }
+ ]
+}

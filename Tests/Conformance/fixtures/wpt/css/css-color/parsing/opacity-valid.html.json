@@ -1,0 +1,198 @@
+{
+ "file": "css/css-color/parsing/opacity-valid.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "1",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_valid",
+   "input": "0.5",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_valid",
+   "input": "0",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_valid",
+   "input": "-2",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_valid",
+   "input": "3",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_valid",
+   "input": "-100%",
+   "property": "opacity",
+   "expected": "-1"
+  },
+  {
+   "kind": "value_valid",
+   "input": "50%",
+   "property": "opacity",
+   "expected": "0.5"
+  },
+  {
+   "kind": "value_valid",
+   "input": "300%",
+   "property": "opacity",
+   "expected": "3"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(-50% - 50%)",
+   "property": "opacity",
+   "expected": "calc(-100%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(25% * 2)",
+   "property": "opacity",
+   "expected": "calc(50%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(100% + 100%)",
+   "property": "opacity",
+   "expected": "calc(200%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(-0.5 - 0.5)",
+   "property": "opacity",
+   "expected": "calc(-1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.25 * 2)",
+   "property": "opacity",
+   "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1 + 1)",
+   "property": "opacity",
+   "expected": "calc(2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(50%, 0%, 70%)",
+   "property": "opacity",
+   "expected": "calc(50%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(50%, 80%, 70%)",
+   "property": "opacity",
+   "expected": "calc(70%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(50%, 60%, 70%)",
+   "property": "opacity",
+   "expected": "calc(60%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(50%, 0%)",
+   "property": "opacity",
+   "expected": "calc(0%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(0%, 50%)",
+   "property": "opacity",
+   "expected": "calc(0%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(50%, 0%)",
+   "property": "opacity",
+   "expected": "calc(50%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(0%, 50%)",
+   "property": "opacity",
+   "expected": "calc(50%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(-40%, 50%)",
+   "property": "opacity",
+   "expected": "calc(-40%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(0.5, 0, 0.7)",
+   "property": "opacity",
+   "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(0.5, 0.8, 0.7)",
+   "property": "opacity",
+   "expected": "calc(0.7)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(0.5, 0.6, 0.7)",
+   "property": "opacity",
+   "expected": "calc(0.6)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(0.5, 0)",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(0, 0.5)",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(0.5, 0)",
+   "property": "opacity",
+   "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(0, 0.5)",
+   "property": "opacity",
+   "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(-0.4, 0.5)",
+   "property": "opacity",
+   "expected": "calc(-0.4)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "2.5e-1",
+   "property": "opacity",
+   "expected": "0.25"
+  },
+  {
+   "kind": "value_valid",
+   "input": "2.5e1%",
+   "property": "opacity",
+   "expected": "0.25"
+  },
+  {
+   "kind": "value_valid",
+   "input": "100.25%",
+   "property": "opacity",
+   "expected": "1.0025"
+  }
+ ]
+}

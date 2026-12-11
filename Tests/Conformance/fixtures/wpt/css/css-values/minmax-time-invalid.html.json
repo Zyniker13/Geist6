@@ -1,0 +1,260 @@
+{
+ "file": "css/css-values/minmax-time-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "min( )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(,)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1mt)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s, )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(, 1s)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s + )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s - )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s * )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s / )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s 2s)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s, , 2s)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max()",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max( )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(,)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1dag)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s, )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(, 1s)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s + )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s - )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s * )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s / )",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s 2s)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s, , 2s)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0%)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0px)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0deg)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0Hz)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0dpi)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0fr)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s, 0)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s, 0%)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s, 0px)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s, 0deg)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s, 0Hz)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s, 0dpi)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1s, 0fr)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0%)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0px)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0deg)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0Hz)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0dpi)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0fr)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s, 0)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s, 0%)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s, 0px)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s, 0deg)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s, 0Hz)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s, 0dpi)",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1s, 0fr)",
+   "property": "transition-delay"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "file": "css/css-color/parsing/contrast-color-function-calc-container.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(color(srgb calc(1 + (sign(20cqw - 10px) * 1)) calc(1 + (sign(20cqw - 10px) * 1)) calc(1 + (sign(20cqw - 10px) * 1))))",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(color(srgb calc(0.5) calc(1 + (sign(20cqw - 10px) * 0.5)) 1 / .5))",
+   "property": "background-color",
+   "expected": "contrast-color(color(srgb calc(0.5) calc(1 + (0.5 * sign(20cqw - 10px))) 1 / 0.5))"
+  }
+ ]
+}

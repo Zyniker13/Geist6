@@ -1,0 +1,175 @@
+{
+ "file": "css/css-values/progress-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "progress( )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(1, )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(50%, 0)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(0, 1,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(from,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(from 1, 0)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(from 1, 0 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(from 1 0)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(0,, 0)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(to,,,,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(0,,, 10,, 200)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(0,,, 10,,, 200)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(0,, 10,, 200)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(0 from 10 to 200)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(no-clamp)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(no-clamp 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(no-clamp 1, 0)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(no-clamp 1 0 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(no-clamp 1, 0 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(no-clamp, 1, 0 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(1 no-clamp, 0, 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(1, 0, 1 no-clamp)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(5%, 0, 8",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(5%, 0deg, 8deg",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(5, 0deg, 8deg",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(5, 0%, 8deg",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(5, 0%, sign(10px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(5%, 0px, 10px",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * progress(10deg, 0, 10))",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * progress(10, 0px, 10))",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(10px * 10px, 10px * 10px, 10px * 10px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "progress(10px, 10px * 10px, 10px * 10px)",
+   "property": "opacity"
+  }
+ ]
+}

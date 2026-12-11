@@ -1,0 +1,114 @@
+{
+ "file": "css/selectors/parsing/parse-not.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": "button:not([disabled])"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "*:not(foo)",
+   "expected": "[\"*:not(foo)\", \":not(foo)\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:link):not(:visited)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "*|*:not(*)",
+   "expected": ":not(*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:hover)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(*|*)",
+   "expected": ":not(*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "foo:not(bar)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:not(foo))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(.a .b)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(.a + .b)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(.a .b ~ c)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(span.a, div.b)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(.a .b ~ c, .d .e)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:host)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:host(.a))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":host(:not(.a))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:host(:not(.a)))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not([disabled][selected])",
+   "expected": ":not([disabled][selected])"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not([disabled],[selected])",
+   "expected": ":not([disabled], [selected])"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":not()"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":not(:not())"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":not(::before)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":not(:unknownpseudo)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":not(.a, :unknownpseudo)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":not(:unknownpseudo, .a)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":host(:not(.a .b))"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "file": "css/selectors/parsing/parse-is.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": ":is(ul,ol,.list) > [hidden]",
+   "expected": ":is(ul, ol, .list) > [hidden]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":is(:hover,:focus)",
+   "expected": ":is(:hover, :focus)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "a:is(:not(:hover))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":is(#a)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a.b ~ :is(.c.d ~ .e.f)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a.b ~ .c.d:is(span.e + .f, .g.h > .i.j .k)"
+  }
+ ]
+}

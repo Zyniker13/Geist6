@@ -1,0 +1,453 @@
+{
+ "file": "css/css-color/parsing/color-computed-rgb.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "rgb(00, 51, 102)",
+   "property": "color",
+   "expected": "rgb(0, 51, 102)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "r\\gb(00, 51, 102)",
+   "property": "color",
+   "expected": "rgb(0, 51, 102)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "r\\67 b(00, 51, 102)",
+   "property": "color",
+   "expected": "rgb(0, 51, 102)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "RGB(153, 204, 255)",
+   "property": "color",
+   "expected": "rgb(153, 204, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgB(0, 0, 0)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgB(0, 51, 255)",
+   "property": "color",
+   "expected": "rgb(0, 51, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0,51,255)",
+   "property": "color",
+   "expected": "rgb(0, 51, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0\t,  51 ,255)",
+   "property": "color",
+   "expected": "rgb(0, 51, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(/* R */0, /* G */51, /* B */255)",
+   "property": "color",
+   "expected": "rgb(0, 51, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(-51, 306, 0)",
+   "property": "color",
+   "expected": "rgb(0, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(42%, 3%, 50%)",
+   "property": "color",
+   "expected": "rgb(107, 8, 128)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "RGB(100%, 100%, 100%)",
+   "property": "color",
+   "expected": "rgb(255, 255, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgB(0%, 0%, 0%)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgB(10%, 20%, 30%)",
+   "property": "color",
+   "expected": "rgb(26, 51, 77)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(10%,20%,30%)",
+   "property": "color",
+   "expected": "rgb(26, 51, 77)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(10%\t,  20% ,30%)",
+   "property": "color",
+   "expected": "rgb(26, 51, 77)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(/* R */ 10%, /* G */ 20%, /* B */ 30%)",
+   "property": "color",
+   "expected": "rgb(26, 51, 77)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(-12%, 110%, 1400%)",
+   "property": "color",
+   "expected": "rgb(0, 255, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0, 0, 0, 0)",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0%, 0%, 0%, 0%)",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0%, 0%, 0%, 0)",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 0, 0, 0)",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(204, 0, 102, 0.3)",
+   "property": "color",
+   "expected": "rgba(204, 0, 102, 0.3)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "RGBA(255, 255, 255, 0)",
+   "property": "color",
+   "expected": "rgba(255, 255, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgBA(0, 51, 255, 1)",
+   "property": "color",
+   "expected": "rgb(0, 51, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 51, 255, 1.1)",
+   "property": "color",
+   "expected": "rgb(0, 51, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 51, 255, 37)",
+   "property": "color",
+   "expected": "rgb(0, 51, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 51, 255, 0.42)",
+   "property": "color",
+   "expected": "rgba(0, 51, 255, 0.42)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 51, 255, 0)",
+   "property": "color",
+   "expected": "rgba(0, 51, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 51, 255, -0.1)",
+   "property": "color",
+   "expected": "rgba(0, 51, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 51, 255, -139)",
+   "property": "color",
+   "expected": "rgba(0, 51, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "RGBA(100%, 100%, 100%, 0)",
+   "property": "color",
+   "expected": "rgba(255, 255, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(42%, 3%, 50%, 0.3)",
+   "property": "color",
+   "expected": "rgba(107, 8, 128, 0.3)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgBA(0%, 20%, 100%, 1)",
+   "property": "color",
+   "expected": "rgb(0, 51, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0%, 20%, 100%, 1.1)",
+   "property": "color",
+   "expected": "rgb(0, 51, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0%, 20%, 100%, 37)",
+   "property": "color",
+   "expected": "rgb(0, 51, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0%, 20%, 100%, 0.42)",
+   "property": "color",
+   "expected": "rgba(0, 51, 255, 0.42)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0%, 20%, 100%, 0)",
+   "property": "color",
+   "expected": "rgba(0, 51, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0%, 20%, 100%, -0.1)",
+   "property": "color",
+   "expected": "rgba(0, 51, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0%, 20%, 100%, -139)",
+   "property": "color",
+   "expected": "rgba(0, 51, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(255, 255, 255, 0%)",
+   "property": "color",
+   "expected": "rgba(255, 255, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0%, 0%, 0%, 0%)",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0%, 0%, 0%)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 0, 0)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(calc(infinity), 0, 0)",
+   "property": "color",
+   "expected": "rgb(255, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0, calc(infinity), 0)",
+   "property": "color",
+   "expected": "rgb(0, 255, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0, 0, calc(infinity))",
+   "property": "color",
+   "expected": "rgb(0, 0, 255)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 0, 0, calc(infinity))",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(calc(-infinity), 0, 0)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0, calc(-infinity), 0)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0, 0, calc(-infinity))",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 0, 0, calc(-infinity))",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(calc(NaN), 0, 0)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0, calc(NaN), 0)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0, 0, calc(NaN))",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 0, 0, calc(NaN))",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(calc(0 / 0), 0, 0)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0, calc(0 / 0), 0)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(0, 0, calc(0 / 0))",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(0, 0, 0, calc(0 / 0))",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(var(--high), 0, 0)",
+   "property": "color",
+   "expected": "rgb(255, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(var(--negative), 64, 128)",
+   "property": "color",
+   "expected": "rgb(0, 64, 128)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(calc(50% + (sign(2cqw - 10px) * 10%)), 0%, 0%, 51%)",
+   "property": "color",
+   "expected": "rgba(153, 0, 0, 0.51)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgba(calc(50% + (sign(2cqw - 10px) * 10%)), 0%, 0%, 52%)",
+   "property": "color",
+   "expected": "rgba(102, 0, 0, 0.52)",
+   "fuzzy": true
+  }
+ ]
+}

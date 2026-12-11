@@ -1,0 +1,45 @@
+{
+ "file": "css/css-values/inherit-function-parsing.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "inherit(--x)",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(inherit(--x) + 1px)",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "inherit(--x,)",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "inherit(--x, )",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "inherit(--x , )",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "inherit(--x, foo)",
+   "property": "left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "inherit(!!, foo)",
+   "property": "left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "inherit(, foo)",
+   "property": "left"
+  }
+ ]
+}

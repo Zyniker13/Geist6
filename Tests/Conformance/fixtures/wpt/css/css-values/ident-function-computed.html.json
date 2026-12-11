@@ -1,0 +1,95 @@
+{
+ "file": "css/css-values/ident-function-computed.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "ident(myident)",
+   "property": "view-transition-name",
+   "expected": "myident"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(\"myident\")",
+   "property": "view-transition-name",
+   "expected": "myident"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(\"myident\" 3)",
+   "property": "view-transition-name",
+   "expected": "myident3"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(3 \"myident\")",
+   "property": "view-transition-name",
+   "expected": "\\33 myident"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(\"my\" \"ident\")",
+   "property": "view-transition-name",
+   "expected": "myident"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(my \"ident\")",
+   "property": "view-transition-name",
+   "expected": "myident"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(\"my\" ident)",
+   "property": "view-transition-name",
+   "expected": "myident"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(my ident)",
+   "property": "view-transition-name",
+   "expected": "myident"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(-- myident)",
+   "property": "view-transition-name",
+   "expected": "--myident"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(my 3 3 3 3 ident)",
+   "property": "view-transition-name",
+   "expected": "my3333ident"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(\"--prop\" calc(1 + 2))",
+   "property": "view-transition-name",
+   "expected": "--prop3"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(5px)",
+   "property": "view-transition-name",
+   "expected": "none"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(rgb(1, 2, 3))",
+   "property": "view-transition-name",
+   "expected": "none"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(\"\")",
+   "property": "view-transition-name",
+   "expected": "none"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(\"myident\" 42)",
+   "property": "view-transition-name",
+   "expected": "myident42"
+  }
+ ]
+}

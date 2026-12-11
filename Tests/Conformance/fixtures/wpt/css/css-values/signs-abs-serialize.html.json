@@ -1,0 +1,95 @@
+{
+ "file": "css/css-values/signs-abs-serialize.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "scale(sign(.1))",
+   "property": "transform",
+   "expected": "scale(calc(1))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(abs(1 + 2 + 3))",
+   "property": "transform",
+   "expected": "scale(calc(6))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(sign(1 + 2 + 3))",
+   "property": "transform",
+   "expected": "scale(calc(1))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(abs(1) + abs(2)))",
+   "property": "transform",
+   "expected": "scale(calc(3))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(sign(.1) + sign(.2)))",
+   "property": "transform",
+   "expected": "scale(calc(2))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(1 + abs(1)))",
+   "property": "transform",
+   "expected": "scale(calc(2))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(sign(.1) + 1))",
+   "property": "transform",
+   "expected": "scale(calc(2))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(abs(inFinity)))",
+   "property": "transform",
+   "expected": "scale(calc(infinity))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(abs(infinity)))",
+   "property": "transform",
+   "expected": "scale(calc(infinity))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(sign(infinity)))",
+   "property": "transform",
+   "expected": "scale(calc(1))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(abs(infinity))",
+   "property": "transform",
+   "expected": "scale(calc(infinity))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(abs(-infinity)))",
+   "property": "transform",
+   "expected": "scale(calc(infinity))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(sign(-1 * infinity)))",
+   "property": "transform",
+   "expected": "scale(calc(-1))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(sign(-1 * NaN)))",
+   "property": "transform",
+   "expected": "scale(calc(NaN))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(sign(1 * NaN)))",
+   "property": "transform",
+   "expected": "scale(calc(NaN))"
+  }
+ ]
+}

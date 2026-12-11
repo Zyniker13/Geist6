@@ -1,0 +1,47 @@
+{
+ "file": "css/css-values/clamp-partial-serialize.tentative.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "clamp(1em, 2px, none)",
+   "property": "margin-top",
+   "expected": "max(1em, 2px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(1px, 2px, clamp(none, 4px, 5em))",
+   "property": "margin-top",
+   "expected": "clamp(1px, 2px, min(4px, 5em))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(1px, 2px, clamp(3em, 4px, none))",
+   "property": "margin-top",
+   "expected": "clamp(1px, 2px, max(3em, 4px))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(clamp(none, 2em, 3px), 4px, clamp(none, 6px, 7em))",
+   "property": "margin-top",
+   "expected": "clamp(min(2em, 3px), 4px, min(6px, 7em))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(clamp(1em, 2px, none), 4px, clamp(none, 6px, 7em))",
+   "property": "margin-top",
+   "expected": "clamp(max(1em, 2px), 4px, min(6px, 7em))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(clamp(none, 2em, 3px), 4px, clamp(5em, 6px, none))",
+   "property": "margin-top",
+   "expected": "clamp(min(2em, 3px), 4px, max(5em, 6px))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(clamp(none, 2em, none), 4px, clamp(none, 6em, none))",
+   "property": "margin-top",
+   "expected": "clamp(2em, 4px, 6em)"
+  }
+ ]
+}

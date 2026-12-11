@@ -1,0 +1,170 @@
+{
+ "file": "css/css-values/viewport-units-compute.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100vi"
+  },
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100vmax"
+  },
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100svw"
+  },
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100svi"
+  },
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100svmax"
+  },
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100lvw"
+  },
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100lvi"
+  },
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100lvmax"
+  },
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100dvw"
+  },
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100dvi"
+  },
+  {
+   "kind": "value_computed",
+   "input": "200px",
+   "property": "100dvmax"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100vh"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100vb"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100vmin"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100svh"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100svb"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100svmin"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100lvh"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100lvb"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100lvmin"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100dvh"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100dvb"
+  },
+  {
+   "kind": "value_computed",
+   "input": "100px",
+   "property": "100dvmin"
+  },
+  {
+   "kind": "value_computed",
+   "input": "2px",
+   "property": "1dvw"
+  },
+  {
+   "kind": "value_computed",
+   "input": "20px",
+   "property": "10dvw"
+  },
+  {
+   "kind": "value_computed",
+   "input": "1px",
+   "property": "1dvh"
+  },
+  {
+   "kind": "value_computed",
+   "input": "10px",
+   "property": "10dvh"
+  },
+  {
+   "kind": "value_computed",
+   "input": "4px",
+   "property": "calc(1dvw + 1dvw)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "3px",
+   "property": "calc(1dvw + 1dvh)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "102px",
+   "property": "calc(1dvw + 100px)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "2px",
+   "property": "max(1svw, 1svh)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "1px",
+   "property": "min(1lvw, 1lvh)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "12px",
+   "property": "calc(1dvw + 10%)"
+  }
+ ]
+}

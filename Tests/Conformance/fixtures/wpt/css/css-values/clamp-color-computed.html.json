@@ -1,0 +1,95 @@
+{
+ "file": "css/css-values/clamp-color-computed.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "rgb(clamp(10, 20, 30) 0 0)",
+   "property": "color",
+   "expected": "rgb(20, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(clamp(none, 30, 33) 0 0)",
+   "property": "color",
+   "expected": "rgb(30, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(clamp(none, 33, 30) 0 0)",
+   "property": "color",
+   "expected": "rgb(30, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(clamp(30, 33, none) 0 0)",
+   "property": "color",
+   "expected": "rgb(33, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(clamp(33, 30, none) 0 0)",
+   "property": "color",
+   "expected": "rgb(33, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(clamp(none, 30, none) 0 0)",
+   "property": "color",
+   "expected": "rgb(30, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from red clamp(r, 30, 300) g b)",
+   "property": "color",
+   "expected": "color(srgb 1 0 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from red clamp(30, 300, r) g b)",
+   "property": "color",
+   "expected": "color(srgb 1 0 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from red clamp(3, r, 300) g b)",
+   "property": "color",
+   "expected": "color(srgb 1 0 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from red clamp(3, r, r + 30) g b)",
+   "property": "color",
+   "expected": "color(srgb 1 0 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from red clamp(r - 30, r, 300) g b)",
+   "property": "color",
+   "expected": "color(srgb 1 0 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from red clamp(3, r, none) g b)",
+   "property": "color",
+   "expected": "color(srgb 1 0 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from red clamp(r, 30, none) g b)",
+   "property": "color",
+   "expected": "color(srgb 1 0 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from red clamp(none, r, 300) g b)",
+   "property": "color",
+   "expected": "color(srgb 1 0 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from red clamp(none, r, r + 30) g b)",
+   "property": "color",
+   "expected": "color(srgb 1 0 0)"
+  }
+ ]
+}

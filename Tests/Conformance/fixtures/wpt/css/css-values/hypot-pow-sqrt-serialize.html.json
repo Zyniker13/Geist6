@@ -1,0 +1,41 @@
+{
+ "file": "css/css-values/hypot-pow-sqrt-serialize.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "hypot(1)",
+   "property": "opacity",
+   "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "sqrt(1)",
+   "property": "opacity",
+   "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(pow(1,1) - 0.5)",
+   "property": "opacity",
+   "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(hypot(1) * 0.5)",
+   "property": "opacity",
+   "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(sqrt(1) - 1)",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "hypot(2px, 40%)",
+   "property": "letter-spacing",
+   "expected": "hypot(2px, 40%)"
+  }
+ ]
+}

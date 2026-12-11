@@ -1,0 +1,172 @@
+{
+ "file": "css/css-values/position/position-computed.tentative.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "10% center",
+   "property": "object-position",
+   "expected": "10% 50%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "right 30% top 60px",
+   "property": "object-position",
+   "expected": "70% 60px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "-20% -30px",
+   "property": "object-position"
+  },
+  {
+   "kind": "value_computed",
+   "input": "30px center",
+   "property": "object-position",
+   "expected": "30px 50%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "40px top",
+   "property": "object-position",
+   "expected": "40px 0%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "right 20% bottom 10%",
+   "property": "object-position",
+   "expected": "80% 90%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "right bottom",
+   "property": "object-position",
+   "expected": "100% 100%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "center 50px",
+   "property": "object-position",
+   "expected": "50% 50px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "center bottom",
+   "property": "object-position",
+   "expected": "50% 100%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "left center",
+   "property": "object-position",
+   "expected": "0% 50%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "left bottom",
+   "property": "object-position",
+   "expected": "0% 100%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "right 40%",
+   "property": "object-position",
+   "expected": "100% 40%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "center top",
+   "property": "object-position",
+   "expected": "50% 0%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "center",
+   "property": "object-position",
+   "expected": "50% 50%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "center center",
+   "property": "object-position",
+   "expected": "50% 50%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "right 20px bottom 10px",
+   "property": "object-position",
+   "expected": "calc(100% - 20px) calc(100% - 10px)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "x-start",
+   "property": "object-position",
+   "expected": "0% 50%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "x-start 10px",
+   "property": "object-position",
+   "expected": "0% 10px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "x-start 10% top 20px",
+   "property": "object-position",
+   "expected": "10% 20px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "x-end",
+   "property": "object-position",
+   "expected": "100% 50%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "x-end 10%",
+   "property": "object-position",
+   "expected": "100% 10%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "x-end 10px top 20px",
+   "property": "object-position",
+   "expected": "calc(100% - 10px) 20px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "y-start",
+   "property": "object-position",
+   "expected": "50% 0%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "10px y-start",
+   "property": "object-position",
+   "expected": "10px 0%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "left 10px y-start 20%",
+   "property": "object-position",
+   "expected": "10px 20%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "y-end",
+   "property": "object-position",
+   "expected": "50% 100%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "10px y-end",
+   "property": "object-position",
+   "expected": "10px 100%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "left 10px y-end 20%",
+   "property": "object-position",
+   "expected": "10px 80%"
+  }
+ ]
+}

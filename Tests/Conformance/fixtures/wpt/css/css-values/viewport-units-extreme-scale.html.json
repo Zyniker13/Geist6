@@ -1,0 +1,20 @@
+{
+ "file": "css/css-values/viewport-units-extreme-scale.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "480px",
+   "property": "100vh"
+  },
+  {
+   "kind": "value_computed",
+   "input": "1000px",
+   "property": "calc((1vw - 6.3999px) * 10000000)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "60000px",
+   "property": "calc((100vh - 479px) * 60000)"
+  }
+ ]
+}

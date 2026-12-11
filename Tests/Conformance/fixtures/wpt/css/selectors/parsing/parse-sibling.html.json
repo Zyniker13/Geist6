@@ -1,0 +1,17 @@
+{
+ "file": "css/selectors/parsing/parse-sibling.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": "math + p"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "h1.opener + h2"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "h1 ~ pre"
+  }
+ ]
+}

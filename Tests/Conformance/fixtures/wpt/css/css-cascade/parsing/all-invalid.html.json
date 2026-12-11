@@ -1,0 +1,40 @@
+{
+ "file": "css/css-cascade/parsing/all-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "auto",
+   "property": "all"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "none",
+   "property": "all"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "filter",
+   "property": "all"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "unset inherit",
+   "property": "all"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "inherit initial",
+   "property": "all"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "initial unset",
+   "property": "all"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "opacity transform",
+   "property": "all"
+  }
+ ]
+}

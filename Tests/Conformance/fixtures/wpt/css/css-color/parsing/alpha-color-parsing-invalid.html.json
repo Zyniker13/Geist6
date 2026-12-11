@@ -1,0 +1,120 @@
+{
+ "file": "css/css-color/parsing/alpha-color-parsing-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "alpha(red / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha()",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from currentcolor)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from rgba(255, 0, 0, 0.3))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from alpha(from currentcolor / 0.5))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from alpha(from currentcolor) / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red / 0.5 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red r g b / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from 42 / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from none / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red /)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red / / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red / 0.5 / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red / alpha alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red / r)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red / l)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red / red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "alpha(from red / calc(r * 0.5))",
+   "property": "color"
+  }
+ ]
+}

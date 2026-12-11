@@ -1,0 +1,120 @@
+{
+ "file": "css/css-color/parsing/color-invalid-hsl.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "hsl(none, none, none)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(none, none, none, none)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(none, 100%, 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(120, 100%, 50%, none)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(10, 50%, 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(50%, 50%, 0%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(0, 0% 0%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(0, 0%, light)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl()",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(0, 0%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(0, 50, 30%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(0, 50%, 30)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(10, 50%, 0, 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(50%, 50%, 0%, 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(0, 0% 0%, 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(0, 0%, light, 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla()",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(0, 0%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(0, 0%, 0%, 1, 0%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(0, 50, 30%, 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(0, 50%, 30, 1)",
+   "property": "color"
+  }
+ ]
+}

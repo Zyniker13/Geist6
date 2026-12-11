@@ -1,0 +1,35 @@
+{
+ "file": "css/css-color/parsing/color-invalid-hwb.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "hwba(120 30% 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwba(120 30% 50% / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(90deg, 50%, 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(90deg, 50%, 50%, 0.2)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(90, 50%, 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hwb(90, 50%, 50%, 0.2)",
+   "property": "color"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "file": "css/css-values/calc-size/interpolate-size-computed.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "numeric-only",
+   "property": "interpolate-size"
+  },
+  {
+   "kind": "value_computed",
+   "input": "allow-keywords",
+   "property": "interpolate-size"
+  }
+ ]
+}

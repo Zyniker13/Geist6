@@ -1,0 +1,53 @@
+{
+ "file": "css/css-color/parsing/color-computed-lab.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "lab(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.51)",
+   "property": "color",
+   "expected": "lab(60 30 50 / 0.51)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "oklab(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 0.5 / 0.51)",
+   "property": "color",
+   "expected": "oklab(0.6 0.3 0.5 / 0.51)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lch(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.51)",
+   "property": "color",
+   "expected": "lch(60 30 50 / 0.51)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "oklch(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 50 / 0.51)",
+   "property": "color",
+   "expected": "oklch(0.6 0.3 50 / 0.51)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lab(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)",
+   "property": "color",
+   "expected": "lab(40 30 50 / 0.52)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "oklab(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 0.5 / 0.52)",
+   "property": "color",
+   "expected": "oklab(0.4 0.3 0.5 / 0.52)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lch(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)",
+   "property": "color",
+   "expected": "lch(40 30 50 / 0.52)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "oklch(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 50 / 0.52)",
+   "property": "color",
+   "expected": "oklch(0.4 0.3 50 / 0.52)"
+  }
+ ]
+}

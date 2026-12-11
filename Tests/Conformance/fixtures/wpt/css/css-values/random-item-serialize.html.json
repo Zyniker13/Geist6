@@ -1,0 +1,80 @@
+{
+ "file": "css/css-values/random-item-serialize.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(--x, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(element-scoped, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(--x element-scoped, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(element-scoped --x, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(fixed 0, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(fixed 0.5, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(fixed 1, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, {Times, serif}, {Arial, sans-serif})",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, {Times, serif}, sans-serif, {monospace})",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, { Times, serif }, { Arial, sans-serif })",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, red, green, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, 1px, 2px, 3px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(--x, var(--a), var(--b))",
+   "property": "width"
+  }
+ ]
+}

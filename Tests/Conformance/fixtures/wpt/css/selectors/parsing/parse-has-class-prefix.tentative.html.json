@@ -1,0 +1,65 @@
+{
+ "file": "css/selectors/parsing/parse-has-class-prefix.tentative.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": ":has(.foo-*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(> .foo-*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(+ .foo-*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(~ .foo-*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(~ .bar > .foo-*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(~ .bar .foo-*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".a:has(.foo-*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".foo-*:has(.a)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(.foo-*) .a"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(> .foo-*) > .a"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:has(.foo-*))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(.foo-*, .bar-*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has(.foo-*):has(.bar-*)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":has(.foo*)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":has(.foo-*, .bar*)"
+  }
+ ]
+}

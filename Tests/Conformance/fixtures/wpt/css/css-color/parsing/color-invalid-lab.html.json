@@ -1,0 +1,65 @@
+{
+ "file": "css/css-color/parsing/color-invalid-lab.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "lab(0% 0 0 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(0% 0 0 10%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(0% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(0% 0% 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lab(40% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(lab 20% 0 10 / 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(0% 0 0 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(0% 0 0 10%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(0% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(0% 0% 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklab(40% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(oklab 20% 0 10 / 50%)",
+   "property": "color"
+  }
+ ]
+}

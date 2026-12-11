@@ -1,0 +1,41 @@
+{
+ "file": "css/css-values/clamp-integer-computed.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "clamp(10, 20, 30)",
+   "property": "z-index",
+   "expected": "20"
+  },
+  {
+   "kind": "value_computed",
+   "input": "clamp(none, 30, 33)",
+   "property": "z-index",
+   "expected": "30"
+  },
+  {
+   "kind": "value_computed",
+   "input": "clamp(none, 33, 30)",
+   "property": "z-index",
+   "expected": "30"
+  },
+  {
+   "kind": "value_computed",
+   "input": "clamp(30, 33, none)",
+   "property": "z-index",
+   "expected": "33"
+  },
+  {
+   "kind": "value_computed",
+   "input": "clamp(33, 30, none)",
+   "property": "z-index",
+   "expected": "33"
+  },
+  {
+   "kind": "value_computed",
+   "input": "clamp(none, 30, none)",
+   "property": "z-index",
+   "expected": "30"
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "file": "css/css-values/progress-serialize.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "progress(10em, 0px, 10em)",
+   "property": "opacity",
+   "expected": "progress(10em, 0px, 10em)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(10em, 0px, 10rem)",
+   "property": "opacity",
+   "expected": "progress(10em, 0px, 10rem)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(100px, (10px - 10px), 100px)",
+   "property": "opacity",
+   "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(1%, (10% - 10%), 100%)",
+   "property": "opacity",
+   "expected": "calc(0.01)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.5 * progress(100px, 0px, 100px))",
+   "property": "opacity",
+   "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.5 * progress(200px, 0px, 100px))",
+   "property": "opacity",
+   "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.5 * progress(-100px, 0px, 100px))",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(2rad, 1rad, 1rad)",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(1rad, 1rad, 1rad)",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(0rad, 1rad, 1rad)",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(50px * progress(100px, 0px, 100px))",
+   "property": "width",
+   "expected": "calc(50px)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(1px * progress(abs(10%), (10% - 10%), 100% / 10))",
+   "property": "width",
+   "expected": "1px"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(no-clamp 100px, 0px, 100px)",
+   "property": "opacity",
+   "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(no-clamp 10em, 0px, 10em)",
+   "property": "opacity",
+   "expected": "progress(no-clamp 10em, 0px, 10em)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(no-clamp 10em, 0px, 10rem)",
+   "property": "opacity",
+   "expected": "progress(no-clamp 10em, 0px, 10rem)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(no-clamp 100px, (10px - 10px), 100px)",
+   "property": "opacity",
+   "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(no-clamp 1%, (10% - 10%), 100%)",
+   "property": "opacity",
+   "expected": "calc(0.01)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.5 * progress(no-clamp 100px, 0px, 100px))",
+   "property": "opacity",
+   "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.5 * progress(no-clamp 200px, 0px, 100px))",
+   "property": "opacity",
+   "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.5 * progress(no-clamp -100px, 0px, 100px))",
+   "property": "opacity",
+   "expected": "calc(-0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(no-clamp 2rad, 1rad, 1rad)",
+   "property": "opacity",
+   "expected": "calc(infinity)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(no-clamp 1rad, 1rad, 1rad)",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "progress(no-clamp 0rad, 1rad, 1rad)",
+   "property": "opacity",
+   "expected": "calc(-infinity)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(50px * progress(no-clamp 100px, 0px, 100px))",
+   "property": "width",
+   "expected": "calc(50px)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(1px * progress(no-clamp abs(10%), (10% - 10%), 100% / 10))",
+   "property": "width",
+   "expected": "1px"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "file": "css/css-color/color-mix-missing-components.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "color-mix(in srgb, oklch(0 none none), white)",
+   "property": "color",
+   "expected": "color(srgb 0.5 0.5 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "color-mix(in srgb, rgb(0 255 0 / 0.5), rgb(0 255 0 / none))",
+   "property": "color",
+   "expected": "color(srgb 0 1 0 / 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "color-mix(in srgb, rgb(0 255 0 / none), rgb(0 255 0 / 0.5))",
+   "property": "color",
+   "expected": "color(srgb 0 1 0 / 0.5)",
+   "fuzzy": true
+  }
+ ]
+}

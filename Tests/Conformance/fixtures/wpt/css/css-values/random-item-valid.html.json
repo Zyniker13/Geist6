@@ -1,0 +1,135 @@
+{
+ "file": "css/css-values/random-item-valid.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, serif, sans-serif, monospace)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto ,serif ,sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto , serif , sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, )",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, serif,)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, , serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, ,)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, {Times, serif}, {Arial, sans-serif})",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, {Times, serif}, sans-serif, {monospace})",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, {Times, serif})",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, { Times, serif }, { Arial, sans-serif })",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, {Times, serif}, { Arial, sans-serif })",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, { monospace })",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, {Times, serif} , sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(auto, {Times, serif} )",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item({fixed 0}, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item({ fixed 0 }, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item({--x}, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(--x, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(fixed 0.5, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(foo, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(fixed -0.5, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(property-scoped, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random-item(var(--key), serif, sans-serif)",
+   "property": "font-family"
+  }
+ ]
+}

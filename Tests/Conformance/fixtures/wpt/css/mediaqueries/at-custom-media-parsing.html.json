@@ -1,0 +1,61 @@
+{
+ "file": "css/mediaqueries/at-custom-media-parsing.html",
+ "cases": [
+  {
+   "kind": "rule_valid",
+   "input": "@custom-media --query (max-width: 30em)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@custom-media --query (color), (hover)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@custom-media --query not all and (hover: hover)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@custom-media --query true"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@custom-media --query false"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@custom-media -- true"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@custom-media --foo/* */(width > 42px)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@custom-media query ()"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@custom-media query (max-width: 30em)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@custom-media --query(max-width: 30em)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@custom-media --query(max-width: 30em) !"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@custom-media -query(max-width: 30em)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@custom-media --query true!"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@custom-media --query false true"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "file": "css/css-values/typed_arithmetic.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "calc(10% / 20%)",
+   "property": "z-index"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc((1% * 1deg) / 1px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc((1% * 1% * 1%) / 1px)",
+   "property": "width"
+  }
+ ]
+}

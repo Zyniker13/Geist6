@@ -1,0 +1,218 @@
+import Foundation
+import XCTest
+@testable import CSS
+
+/// A web-platform-tests parsing and serialization assertion, extracted
+/// from the vendored tests by scripts/extract-wpt.py.
+struct WPTCase: Hashable {
+    let kind: String
+    let input: String
+    let expected: String?
+    let property: String?
+    let fuzzy: Bool
+
+    /// The identity used by expected-failures.txt: file, kind, and every
+    /// field, so a case that starts passing can be found and removed.
+    var key: String {
+        "\(file)\u{0}\(kind)\u{0}\(input)\u{0}\(property ?? "")\u{0}"
+            + "\(expected ?? "")\u{0}\(fuzzy)"
+    }
+
+    /// Set when the fixture is loaded, so the key can name the file.
+    var file: String = ""
+}
+
+/// One fixture file: the vendored test path and its cases in source order.
+struct WPTFixture {
+    let file: String
+    let cases: [WPTCase]
+}
+
+enum WPT {
+    /// Decode one fixture JSON file. Returns nil when the shape is wrong,
+    /// so a corrupt fixture fails the test rather than being ignored.
+    static func load(_ data: Data) -> WPTFixture? {
+        guard let root = try? JSONSerialization.jsonObject(with: data),
+              let dict = root as? [String: Any],
+              let file = dict["file"] as? String,
+              let rawCases = dict["cases"] as? [[String: Any]] else {
+            return nil
+        }
+        var cases: [WPTCase] = []
+        for raw in rawCases {
+            guard let kind = raw["kind"] as? String,
+                  let input = raw["input"] as? String else { continue }
+            var item = WPTCase(
+                kind: kind,
+                input: input,
+                expected: raw["expected"] as? String,
+                property: raw["property"] as? String,
+                fuzzy: raw["fuzzy"] as? Bool ?? false)
+            item.file = file
+            cases.append(item)
+        }
+        return WPTFixture(file: file, cases: cases)
+    }
+
+    /// Every fixture under `directory`, sorted by path for a stable order.
+    static func allFixtures(in directory: String) throws -> [WPTFixture] {
+        let fm = FileManager.default
+        var paths: [String] = []
+        let url = URL(fileURLWithPath: directory)
+        guard let en = fm.enumerator(at: url,
+                                     includingPropertiesForKeys: nil) else {
+            return []
+        }
+        for case let sub as URL in en where sub.pathExtension == "json" {
+            paths.append(sub.path)
+        }
+        return try paths.sorted().compactMap { path in
+            guard let data = fm.contents(atPath: path) else { return nil }
+            return load(data)
+        }
+    }
+
+    /// Parse expected-failures.txt: one line per case, the case as JSON
+    /// then a tab then the reason. Returns (key, reason) pairs.
+    static func expectedFailures(at path: String) throws -> [(String, String)] {
+        let text = try String(contentsOfFile: path, encoding: .utf8)
+        var out: [(String, String)] = []
+        for (number, line) in text.split(separator: "\n", omittingEmptySubsequences: true).enumerated() {
+            guard let tab = line.firstIndex(of: "\t") else {
+                throw Failure("line \(number + 1) of expected-failures.txt "
+                              + "has no tab")
+            }
+            let json = String(line[line.startIndex..<tab])
+            let reason = String(line[line.index(after: tab)...])
+            guard let data = json.data(using: .utf8),
+                  let obj = try? JSONSerialization.jsonObject(with: data),
+                  let dict = obj as? [String: Any],
+                  let file = dict["file"] as? String,
+                  let kind = dict["kind"] as? String,
+                  let input = dict["input"] as? String else {
+                throw Failure("line \(number + 1) of expected-failures.txt "
+                              + "is not a case object")
+            }
+            var item = WPTCase(
+                kind: kind,
+                input: input,
+                expected: dict["expected"] as? String,
+                property: dict["property"] as? String,
+                fuzzy: dict["fuzzy"] as? Bool ?? false)
+            item.file = file
+            out.append((item.key, reason))
+        }
+        return out
+    }
+}
+
+struct Failure: Error, CustomStringConvertible {
+    let description: String
+    init(_ description: String) { self.description = description }
+}
+
+/// Run one extracted case against the parser. M0 implements nothing: the
+/// tokenizer lands in M1 and the parser in M2, and this dispatch grows
+/// with them. Every case is an expected failure until then, and the
+/// harness fails when a listed case starts passing, so the list only
+/// ever shrinks.
+func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
+    switch item.kind {
+    default:
+        return .failure(Failure("no parser implements \(item.kind) yet (M1+)"))
+    }
+}
+
+/// The conformance harness: loads every fixture, runs every case, prints
+/// its pass count per file, and enforces expected-failures.txt in both
+/// directions: a failing case must be listed, and a listed case that
+/// passes fails the run.
+final class WPTConformanceTests: XCTestCase {
+    /// The package root: swift test runs with the package root as its
+    /// working directory, and CI checks out to a different path than the
+    /// machine that runs it, so the compiled-in source path cannot be
+    /// used.
+    static var packageRoot: String {
+        FileManager.default.currentDirectoryPath
+    }
+
+    var fixturesDirectory: String {
+        Self.packageRoot + "/Tests/Conformance/fixtures/wpt"
+    }
+
+    var wptDirectory: String {
+        Self.packageRoot + "/Tests/Conformance/wpt"
+    }
+
+    var expectedFailuresPath: String {
+        Self.packageRoot + "/Tests/Conformance/expected-failures.txt"
+    }
+
+    func testFixturesLoadAndMatchVendoredTree() throws {
+        let fixtures = try WPT.allFixtures(in: fixturesDirectory)
+        XCTAssertFalse(fixtures.isEmpty, "no fixtures found in \(fixturesDirectory)")
+        let fm = FileManager.default
+        for fixture in fixtures {
+            let source = wptDirectory + "/" + fixture.file
+            XCTAssertTrue(fm.fileExists(atPath: source),
+                          "fixture \(fixture.file) has no vendored source "
+                          + "under Tests/Conformance/wpt; re-run "
+                          + "scripts/extract-wpt.py")
+        }
+    }
+
+    func testEveryCaseRunsAndExpectedFailuresAreExact() throws {
+        let fixtures = try WPT.allFixtures(in: fixturesDirectory)
+        XCTAssertFalse(fixtures.isEmpty)
+        let listedPairs = try WPT.expectedFailures(at: expectedFailuresPath)
+        let listed = Dictionary(listedPairs.map { ($0.0, $0.1) },
+                                 uniquingKeysWith: { a, _ in a })
+
+        var total = 0
+        var passed = 0
+        var failures: [String] = []
+        var seenListed: Set<String> = []
+
+        for fixture in fixtures {
+            var filePassed = 0
+            for item in fixture.cases {
+                total += 1
+                switch runWPTCase(item) {
+                case .success:
+                    passed += 1
+                    filePassed += 1
+                    if listed[item.key] != nil {
+                        failures.append(
+                            "\(item.file): \(item.kind) \(item.input) is "
+                            + "listed in expected-failures.txt but passes; "
+                            + "remove the line")
+                    }
+                case .failure(let reason):
+                    if listed[item.key] == nil {
+                        failures.append(
+                            "\(item.file): \(item.kind) \(item.input) fails "
+                            + "but is not listed in expected-failures.txt "
+                            + "(\(reason.description))")
+                    }
+                }
+                seenListed.insert(item.key)
+            }
+            print("WPT \(fixture.file): \(filePassed)/\(fixture.cases.count) "
+                  + "passed")
+        }
+
+        // Listed cases that no fixture contains are stale and must go.
+        for (key, _) in listedPairs where !seenListed.contains(key) {
+            failures.append("expected-failures.txt lists \(key) but no "
+                            + "fixture contains that case")
+        }
+
+        if !failures.isEmpty {
+            XCTFail(failures.prefix(20).joined(separator: "\n")
+                    + (failures.count > 20
+                       ? "\n... and \(failures.count - 20) more" : ""))
+        }
+        print("WPT total: \(passed)/\(total) cases passed across "
+              + "\(fixtures.count) files")
+    }
+}

@@ -1,0 +1,10 @@
+{
+ "file": "css/mediaqueries/aspect-ratio-serialization.html",
+ "cases": [
+  {
+   "kind": "media_query_serialization",
+   "input": "(aspect-ratio: 1/3)",
+   "expected": "(aspect-ratio: 1 / 3)"
+  }
+ ]
+}

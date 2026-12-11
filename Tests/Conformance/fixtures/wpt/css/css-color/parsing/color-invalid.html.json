@@ -1,0 +1,65 @@
+{
+ "file": "css/css-color/parsing/color-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "auto",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "123",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#12",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "#123456789",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(1,2,3,4,5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsla(1,2,3,4,5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(10%, 20, 30%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgba(-2, 300, 400%, -0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(sign(0% - 0px), 0, 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(calc(0.56turn * -0.43turn), 47%, 4884.6%)",
+   "property": "color"
+  }
+ ]
+}

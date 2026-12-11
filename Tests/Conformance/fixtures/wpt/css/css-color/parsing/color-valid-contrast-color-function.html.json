@@ -1,0 +1,91 @@
+{
+ "file": "css/css-color/parsing/color-valid-contrast-color-function.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(white)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(black)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(pink)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(color(srgb 1 0 1 / 0.5))",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(lab(0.2 0.5 0.2))",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(color(srgb 10 10 10))",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(color(srgb -10 -10 -10))",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(contrast-color(pink))",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(currentcolor)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(color(srgb calc(0.5) calc(1 + 1 / 1) 1 / .5))",
+   "property": "background-color",
+   "expected": "[\"contrast-color(color(srgb calc(0.5) calc(2) 1 / 0.5))\", \"contrast-color(color(srgb 0.5 2 1 / 0.5))\"]"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-mix(contrast-color(blue) 100%, purple 0%)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(from contrast-color(blue) r g b)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(color-mix(blue, green))",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(rgb(from blue r g b))",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(buttonface)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(transparent)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "contrast-color(rgba(255, 255, 255, 0.2))",
+   "property": "background-color"
+  }
+ ]
+}

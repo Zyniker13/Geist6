@@ -1,0 +1,1817 @@
+{
+ "file": "css/css-color/parsing/color-computed-named-color.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "/**/transparent",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "transparent",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": " transparent\n",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "TransParent",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "currentColor",
+   "property": "color",
+   "expected": "rgb(255, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "CURRENTcolor",
+   "property": "color",
+   "expected": "rgb(255, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "black",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "white",
+   "property": "color",
+   "expected": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "fuchsia",
+   "property": "color",
+   "expected": "rgb(255, 0, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "cyan",
+   "property": "color",
+   "expected": "rgb(0, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "CyAn",
+   "property": "color",
+   "expected": "rgb(0, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "TRANSPARENT",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "aliceblue",
+   "property": "color",
+   "expected": "rgb(240, 248, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ALICEBLUE",
+   "property": "color",
+   "expected": "rgb(240, 248, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "antiquewhite",
+   "property": "color",
+   "expected": "rgb(250, 235, 215)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ANTIQUEWHITE",
+   "property": "color",
+   "expected": "rgb(250, 235, 215)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "aqua",
+   "property": "color",
+   "expected": "rgb(0, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "AQUA",
+   "property": "color",
+   "expected": "rgb(0, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "aquamarine",
+   "property": "color",
+   "expected": "rgb(127, 255, 212)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "AQUAMARINE",
+   "property": "color",
+   "expected": "rgb(127, 255, 212)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "azure",
+   "property": "color",
+   "expected": "rgb(240, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "AZURE",
+   "property": "color",
+   "expected": "rgb(240, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "beige",
+   "property": "color",
+   "expected": "rgb(245, 245, 220)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "BEIGE",
+   "property": "color",
+   "expected": "rgb(245, 245, 220)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "bisque",
+   "property": "color",
+   "expected": "rgb(255, 228, 196)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "BISQUE",
+   "property": "color",
+   "expected": "rgb(255, 228, 196)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "BLACK",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "blanchedalmond",
+   "property": "color",
+   "expected": "rgb(255, 235, 205)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "BLANCHEDALMOND",
+   "property": "color",
+   "expected": "rgb(255, 235, 205)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "blue",
+   "property": "color",
+   "expected": "rgb(0, 0, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "BLUE",
+   "property": "color",
+   "expected": "rgb(0, 0, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "blueviolet",
+   "property": "color",
+   "expected": "rgb(138, 43, 226)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "BLUEVIOLET",
+   "property": "color",
+   "expected": "rgb(138, 43, 226)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "brown",
+   "property": "color",
+   "expected": "rgb(165, 42, 42)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "BROWN",
+   "property": "color",
+   "expected": "rgb(165, 42, 42)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "burlywood",
+   "property": "color",
+   "expected": "rgb(222, 184, 135)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "BURLYWOOD",
+   "property": "color",
+   "expected": "rgb(222, 184, 135)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "cadetblue",
+   "property": "color",
+   "expected": "rgb(95, 158, 160)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "CADETBLUE",
+   "property": "color",
+   "expected": "rgb(95, 158, 160)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "chartreuse",
+   "property": "color",
+   "expected": "rgb(127, 255, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "CHARTREUSE",
+   "property": "color",
+   "expected": "rgb(127, 255, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "chocolate",
+   "property": "color",
+   "expected": "rgb(210, 105, 30)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "CHOCOLATE",
+   "property": "color",
+   "expected": "rgb(210, 105, 30)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "coral",
+   "property": "color",
+   "expected": "rgb(255, 127, 80)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "CORAL",
+   "property": "color",
+   "expected": "rgb(255, 127, 80)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "cornflowerblue",
+   "property": "color",
+   "expected": "rgb(100, 149, 237)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "CORNFLOWERBLUE",
+   "property": "color",
+   "expected": "rgb(100, 149, 237)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "cornsilk",
+   "property": "color",
+   "expected": "rgb(255, 248, 220)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "CORNSILK",
+   "property": "color",
+   "expected": "rgb(255, 248, 220)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "crimson",
+   "property": "color",
+   "expected": "rgb(220, 20, 60)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "CRIMSON",
+   "property": "color",
+   "expected": "rgb(220, 20, 60)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "CYAN",
+   "property": "color",
+   "expected": "rgb(0, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkblue",
+   "property": "color",
+   "expected": "rgb(0, 0, 139)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKBLUE",
+   "property": "color",
+   "expected": "rgb(0, 0, 139)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkcyan",
+   "property": "color",
+   "expected": "rgb(0, 139, 139)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKCYAN",
+   "property": "color",
+   "expected": "rgb(0, 139, 139)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkgoldenrod",
+   "property": "color",
+   "expected": "rgb(184, 134, 11)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKGOLDENROD",
+   "property": "color",
+   "expected": "rgb(184, 134, 11)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkgray",
+   "property": "color",
+   "expected": "rgb(169, 169, 169)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKGRAY",
+   "property": "color",
+   "expected": "rgb(169, 169, 169)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkgreen",
+   "property": "color",
+   "expected": "rgb(0, 100, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKGREEN",
+   "property": "color",
+   "expected": "rgb(0, 100, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkgrey",
+   "property": "color",
+   "expected": "rgb(169, 169, 169)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKGREY",
+   "property": "color",
+   "expected": "rgb(169, 169, 169)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkkhaki",
+   "property": "color",
+   "expected": "rgb(189, 183, 107)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKKHAKI",
+   "property": "color",
+   "expected": "rgb(189, 183, 107)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkmagenta",
+   "property": "color",
+   "expected": "rgb(139, 0, 139)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKMAGENTA",
+   "property": "color",
+   "expected": "rgb(139, 0, 139)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkolivegreen",
+   "property": "color",
+   "expected": "rgb(85, 107, 47)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKOLIVEGREEN",
+   "property": "color",
+   "expected": "rgb(85, 107, 47)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkorange",
+   "property": "color",
+   "expected": "rgb(255, 140, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKORANGE",
+   "property": "color",
+   "expected": "rgb(255, 140, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkorchid",
+   "property": "color",
+   "expected": "rgb(153, 50, 204)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKORCHID",
+   "property": "color",
+   "expected": "rgb(153, 50, 204)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkred",
+   "property": "color",
+   "expected": "rgb(139, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKRED",
+   "property": "color",
+   "expected": "rgb(139, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darksalmon",
+   "property": "color",
+   "expected": "rgb(233, 150, 122)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKSALMON",
+   "property": "color",
+   "expected": "rgb(233, 150, 122)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkseagreen",
+   "property": "color",
+   "expected": "rgb(143, 188, 143)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKSEAGREEN",
+   "property": "color",
+   "expected": "rgb(143, 188, 143)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkslateblue",
+   "property": "color",
+   "expected": "rgb(72, 61, 139)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKSLATEBLUE",
+   "property": "color",
+   "expected": "rgb(72, 61, 139)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkslategray",
+   "property": "color",
+   "expected": "rgb(47, 79, 79)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKSLATEGRAY",
+   "property": "color",
+   "expected": "rgb(47, 79, 79)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkslategrey",
+   "property": "color",
+   "expected": "rgb(47, 79, 79)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKSLATEGREY",
+   "property": "color",
+   "expected": "rgb(47, 79, 79)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkturquoise",
+   "property": "color",
+   "expected": "rgb(0, 206, 209)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKTURQUOISE",
+   "property": "color",
+   "expected": "rgb(0, 206, 209)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "darkviolet",
+   "property": "color",
+   "expected": "rgb(148, 0, 211)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DARKVIOLET",
+   "property": "color",
+   "expected": "rgb(148, 0, 211)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "deeppink",
+   "property": "color",
+   "expected": "rgb(255, 20, 147)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DEEPPINK",
+   "property": "color",
+   "expected": "rgb(255, 20, 147)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "deepskyblue",
+   "property": "color",
+   "expected": "rgb(0, 191, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DEEPSKYBLUE",
+   "property": "color",
+   "expected": "rgb(0, 191, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "dimgray",
+   "property": "color",
+   "expected": "rgb(105, 105, 105)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DIMGRAY",
+   "property": "color",
+   "expected": "rgb(105, 105, 105)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "dimgrey",
+   "property": "color",
+   "expected": "rgb(105, 105, 105)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DIMGREY",
+   "property": "color",
+   "expected": "rgb(105, 105, 105)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "dodgerblue",
+   "property": "color",
+   "expected": "rgb(30, 144, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "DODGERBLUE",
+   "property": "color",
+   "expected": "rgb(30, 144, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "firebrick",
+   "property": "color",
+   "expected": "rgb(178, 34, 34)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "FIREBRICK",
+   "property": "color",
+   "expected": "rgb(178, 34, 34)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "floralwhite",
+   "property": "color",
+   "expected": "rgb(255, 250, 240)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "FLORALWHITE",
+   "property": "color",
+   "expected": "rgb(255, 250, 240)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "forestgreen",
+   "property": "color",
+   "expected": "rgb(34, 139, 34)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "FORESTGREEN",
+   "property": "color",
+   "expected": "rgb(34, 139, 34)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "FUCHSIA",
+   "property": "color",
+   "expected": "rgb(255, 0, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "gainsboro",
+   "property": "color",
+   "expected": "rgb(220, 220, 220)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "GAINSBORO",
+   "property": "color",
+   "expected": "rgb(220, 220, 220)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ghostwhite",
+   "property": "color",
+   "expected": "rgb(248, 248, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "GHOSTWHITE",
+   "property": "color",
+   "expected": "rgb(248, 248, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "gold",
+   "property": "color",
+   "expected": "rgb(255, 215, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "GOLD",
+   "property": "color",
+   "expected": "rgb(255, 215, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "goldenrod",
+   "property": "color",
+   "expected": "rgb(218, 165, 32)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "GOLDENROD",
+   "property": "color",
+   "expected": "rgb(218, 165, 32)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "gray",
+   "property": "color",
+   "expected": "rgb(128, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "GRAY",
+   "property": "color",
+   "expected": "rgb(128, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "green",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "GREEN",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "greenyellow",
+   "property": "color",
+   "expected": "rgb(173, 255, 47)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "GREENYELLOW",
+   "property": "color",
+   "expected": "rgb(173, 255, 47)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "grey",
+   "property": "color",
+   "expected": "rgb(128, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "GREY",
+   "property": "color",
+   "expected": "rgb(128, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "honeydew",
+   "property": "color",
+   "expected": "rgb(240, 255, 240)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "HONEYDEW",
+   "property": "color",
+   "expected": "rgb(240, 255, 240)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hotpink",
+   "property": "color",
+   "expected": "rgb(255, 105, 180)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "HOTPINK",
+   "property": "color",
+   "expected": "rgb(255, 105, 180)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "indianred",
+   "property": "color",
+   "expected": "rgb(205, 92, 92)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "INDIANRED",
+   "property": "color",
+   "expected": "rgb(205, 92, 92)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "indigo",
+   "property": "color",
+   "expected": "rgb(75, 0, 130)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "INDIGO",
+   "property": "color",
+   "expected": "rgb(75, 0, 130)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ivory",
+   "property": "color",
+   "expected": "rgb(255, 255, 240)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "IVORY",
+   "property": "color",
+   "expected": "rgb(255, 255, 240)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "khaki",
+   "property": "color",
+   "expected": "rgb(240, 230, 140)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "KHAKI",
+   "property": "color",
+   "expected": "rgb(240, 230, 140)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lavender",
+   "property": "color",
+   "expected": "rgb(230, 230, 250)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LAVENDER",
+   "property": "color",
+   "expected": "rgb(230, 230, 250)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lavenderblush",
+   "property": "color",
+   "expected": "rgb(255, 240, 245)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LAVENDERBLUSH",
+   "property": "color",
+   "expected": "rgb(255, 240, 245)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lawngreen",
+   "property": "color",
+   "expected": "rgb(124, 252, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LAWNGREEN",
+   "property": "color",
+   "expected": "rgb(124, 252, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lemonchiffon",
+   "property": "color",
+   "expected": "rgb(255, 250, 205)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LEMONCHIFFON",
+   "property": "color",
+   "expected": "rgb(255, 250, 205)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightblue",
+   "property": "color",
+   "expected": "rgb(173, 216, 230)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTBLUE",
+   "property": "color",
+   "expected": "rgb(173, 216, 230)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightcoral",
+   "property": "color",
+   "expected": "rgb(240, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTCORAL",
+   "property": "color",
+   "expected": "rgb(240, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightcyan",
+   "property": "color",
+   "expected": "rgb(224, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTCYAN",
+   "property": "color",
+   "expected": "rgb(224, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightgoldenrodyellow",
+   "property": "color",
+   "expected": "rgb(250, 250, 210)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTGOLDENRODYELLOW",
+   "property": "color",
+   "expected": "rgb(250, 250, 210)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightgray",
+   "property": "color",
+   "expected": "rgb(211, 211, 211)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTGRAY",
+   "property": "color",
+   "expected": "rgb(211, 211, 211)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightgreen",
+   "property": "color",
+   "expected": "rgb(144, 238, 144)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTGREEN",
+   "property": "color",
+   "expected": "rgb(144, 238, 144)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightgrey",
+   "property": "color",
+   "expected": "rgb(211, 211, 211)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTGREY",
+   "property": "color",
+   "expected": "rgb(211, 211, 211)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightpink",
+   "property": "color",
+   "expected": "rgb(255, 182, 193)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTPINK",
+   "property": "color",
+   "expected": "rgb(255, 182, 193)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightsalmon",
+   "property": "color",
+   "expected": "rgb(255, 160, 122)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTSALMON",
+   "property": "color",
+   "expected": "rgb(255, 160, 122)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightseagreen",
+   "property": "color",
+   "expected": "rgb(32, 178, 170)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTSEAGREEN",
+   "property": "color",
+   "expected": "rgb(32, 178, 170)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightskyblue",
+   "property": "color",
+   "expected": "rgb(135, 206, 250)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTSKYBLUE",
+   "property": "color",
+   "expected": "rgb(135, 206, 250)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightslategray",
+   "property": "color",
+   "expected": "rgb(119, 136, 153)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTSLATEGRAY",
+   "property": "color",
+   "expected": "rgb(119, 136, 153)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightslategrey",
+   "property": "color",
+   "expected": "rgb(119, 136, 153)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTSLATEGREY",
+   "property": "color",
+   "expected": "rgb(119, 136, 153)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightsteelblue",
+   "property": "color",
+   "expected": "rgb(176, 196, 222)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTSTEELBLUE",
+   "property": "color",
+   "expected": "rgb(176, 196, 222)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lightyellow",
+   "property": "color",
+   "expected": "rgb(255, 255, 224)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIGHTYELLOW",
+   "property": "color",
+   "expected": "rgb(255, 255, 224)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "lime",
+   "property": "color",
+   "expected": "rgb(0, 255, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIME",
+   "property": "color",
+   "expected": "rgb(0, 255, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "limegreen",
+   "property": "color",
+   "expected": "rgb(50, 205, 50)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LIMEGREEN",
+   "property": "color",
+   "expected": "rgb(50, 205, 50)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "linen",
+   "property": "color",
+   "expected": "rgb(250, 240, 230)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "LINEN",
+   "property": "color",
+   "expected": "rgb(250, 240, 230)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "magenta",
+   "property": "color",
+   "expected": "rgb(255, 0, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MAGENTA",
+   "property": "color",
+   "expected": "rgb(255, 0, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "maroon",
+   "property": "color",
+   "expected": "rgb(128, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MAROON",
+   "property": "color",
+   "expected": "rgb(128, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mediumaquamarine",
+   "property": "color",
+   "expected": "rgb(102, 205, 170)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MEDIUMAQUAMARINE",
+   "property": "color",
+   "expected": "rgb(102, 205, 170)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mediumblue",
+   "property": "color",
+   "expected": "rgb(0, 0, 205)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MEDIUMBLUE",
+   "property": "color",
+   "expected": "rgb(0, 0, 205)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mediumorchid",
+   "property": "color",
+   "expected": "rgb(186, 85, 211)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MEDIUMORCHID",
+   "property": "color",
+   "expected": "rgb(186, 85, 211)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mediumpurple",
+   "property": "color",
+   "expected": "rgb(147, 112, 219)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MEDIUMPURPLE",
+   "property": "color",
+   "expected": "rgb(147, 112, 219)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mediumseagreen",
+   "property": "color",
+   "expected": "rgb(60, 179, 113)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MEDIUMSEAGREEN",
+   "property": "color",
+   "expected": "rgb(60, 179, 113)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mediumslateblue",
+   "property": "color",
+   "expected": "rgb(123, 104, 238)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MEDIUMSLATEBLUE",
+   "property": "color",
+   "expected": "rgb(123, 104, 238)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mediumspringgreen",
+   "property": "color",
+   "expected": "rgb(0, 250, 154)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MEDIUMSPRINGGREEN",
+   "property": "color",
+   "expected": "rgb(0, 250, 154)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mediumturquoise",
+   "property": "color",
+   "expected": "rgb(72, 209, 204)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MEDIUMTURQUOISE",
+   "property": "color",
+   "expected": "rgb(72, 209, 204)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mediumvioletred",
+   "property": "color",
+   "expected": "rgb(199, 21, 133)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MEDIUMVIOLETRED",
+   "property": "color",
+   "expected": "rgb(199, 21, 133)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "midnightblue",
+   "property": "color",
+   "expected": "rgb(25, 25, 112)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MIDNIGHTBLUE",
+   "property": "color",
+   "expected": "rgb(25, 25, 112)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mintcream",
+   "property": "color",
+   "expected": "rgb(245, 255, 250)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MINTCREAM",
+   "property": "color",
+   "expected": "rgb(245, 255, 250)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mistyrose",
+   "property": "color",
+   "expected": "rgb(255, 228, 225)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MISTYROSE",
+   "property": "color",
+   "expected": "rgb(255, 228, 225)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "moccasin",
+   "property": "color",
+   "expected": "rgb(255, 228, 181)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "MOCCASIN",
+   "property": "color",
+   "expected": "rgb(255, 228, 181)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "navajowhite",
+   "property": "color",
+   "expected": "rgb(255, 222, 173)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "NAVAJOWHITE",
+   "property": "color",
+   "expected": "rgb(255, 222, 173)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "navy",
+   "property": "color",
+   "expected": "rgb(0, 0, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "NAVY",
+   "property": "color",
+   "expected": "rgb(0, 0, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "oldlace",
+   "property": "color",
+   "expected": "rgb(253, 245, 230)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "OLDLACE",
+   "property": "color",
+   "expected": "rgb(253, 245, 230)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "olive",
+   "property": "color",
+   "expected": "rgb(128, 128, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "OLIVE",
+   "property": "color",
+   "expected": "rgb(128, 128, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "olivedrab",
+   "property": "color",
+   "expected": "rgb(107, 142, 35)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "OLIVEDRAB",
+   "property": "color",
+   "expected": "rgb(107, 142, 35)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "orange",
+   "property": "color",
+   "expected": "rgb(255, 165, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ORANGE",
+   "property": "color",
+   "expected": "rgb(255, 165, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "orangered",
+   "property": "color",
+   "expected": "rgb(255, 69, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ORANGERED",
+   "property": "color",
+   "expected": "rgb(255, 69, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "orchid",
+   "property": "color",
+   "expected": "rgb(218, 112, 214)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ORCHID",
+   "property": "color",
+   "expected": "rgb(218, 112, 214)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "palegoldenrod",
+   "property": "color",
+   "expected": "rgb(238, 232, 170)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "PALEGOLDENROD",
+   "property": "color",
+   "expected": "rgb(238, 232, 170)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "palegreen",
+   "property": "color",
+   "expected": "rgb(152, 251, 152)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "PALEGREEN",
+   "property": "color",
+   "expected": "rgb(152, 251, 152)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "paleturquoise",
+   "property": "color",
+   "expected": "rgb(175, 238, 238)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "PALETURQUOISE",
+   "property": "color",
+   "expected": "rgb(175, 238, 238)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "palevioletred",
+   "property": "color",
+   "expected": "rgb(219, 112, 147)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "PALEVIOLETRED",
+   "property": "color",
+   "expected": "rgb(219, 112, 147)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "papayawhip",
+   "property": "color",
+   "expected": "rgb(255, 239, 213)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "PAPAYAWHIP",
+   "property": "color",
+   "expected": "rgb(255, 239, 213)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "peachpuff",
+   "property": "color",
+   "expected": "rgb(255, 218, 185)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "PEACHPUFF",
+   "property": "color",
+   "expected": "rgb(255, 218, 185)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "peru",
+   "property": "color",
+   "expected": "rgb(205, 133, 63)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "PERU",
+   "property": "color",
+   "expected": "rgb(205, 133, 63)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "pink",
+   "property": "color",
+   "expected": "rgb(255, 192, 203)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "PINK",
+   "property": "color",
+   "expected": "rgb(255, 192, 203)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "plum",
+   "property": "color",
+   "expected": "rgb(221, 160, 221)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "PLUM",
+   "property": "color",
+   "expected": "rgb(221, 160, 221)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "powderblue",
+   "property": "color",
+   "expected": "rgb(176, 224, 230)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "POWDERBLUE",
+   "property": "color",
+   "expected": "rgb(176, 224, 230)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "purple",
+   "property": "color",
+   "expected": "rgb(128, 0, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "PURPLE",
+   "property": "color",
+   "expected": "rgb(128, 0, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "red",
+   "property": "color",
+   "expected": "rgb(255, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "RED",
+   "property": "color",
+   "expected": "rgb(255, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rosybrown",
+   "property": "color",
+   "expected": "rgb(188, 143, 143)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ROSYBROWN",
+   "property": "color",
+   "expected": "rgb(188, 143, 143)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "royalblue",
+   "property": "color",
+   "expected": "rgb(65, 105, 225)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ROYALBLUE",
+   "property": "color",
+   "expected": "rgb(65, 105, 225)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "saddlebrown",
+   "property": "color",
+   "expected": "rgb(139, 69, 19)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SADDLEBROWN",
+   "property": "color",
+   "expected": "rgb(139, 69, 19)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "salmon",
+   "property": "color",
+   "expected": "rgb(250, 128, 114)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SALMON",
+   "property": "color",
+   "expected": "rgb(250, 128, 114)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "sandybrown",
+   "property": "color",
+   "expected": "rgb(244, 164, 96)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SANDYBROWN",
+   "property": "color",
+   "expected": "rgb(244, 164, 96)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "seagreen",
+   "property": "color",
+   "expected": "rgb(46, 139, 87)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SEAGREEN",
+   "property": "color",
+   "expected": "rgb(46, 139, 87)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "seashell",
+   "property": "color",
+   "expected": "rgb(255, 245, 238)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SEASHELL",
+   "property": "color",
+   "expected": "rgb(255, 245, 238)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "sienna",
+   "property": "color",
+   "expected": "rgb(160, 82, 45)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SIENNA",
+   "property": "color",
+   "expected": "rgb(160, 82, 45)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "silver",
+   "property": "color",
+   "expected": "rgb(192, 192, 192)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SILVER",
+   "property": "color",
+   "expected": "rgb(192, 192, 192)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "skyblue",
+   "property": "color",
+   "expected": "rgb(135, 206, 235)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SKYBLUE",
+   "property": "color",
+   "expected": "rgb(135, 206, 235)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "slateblue",
+   "property": "color",
+   "expected": "rgb(106, 90, 205)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SLATEBLUE",
+   "property": "color",
+   "expected": "rgb(106, 90, 205)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "slategray",
+   "property": "color",
+   "expected": "rgb(112, 128, 144)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SLATEGRAY",
+   "property": "color",
+   "expected": "rgb(112, 128, 144)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "slategrey",
+   "property": "color",
+   "expected": "rgb(112, 128, 144)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SLATEGREY",
+   "property": "color",
+   "expected": "rgb(112, 128, 144)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "snow",
+   "property": "color",
+   "expected": "rgb(255, 250, 250)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SNOW",
+   "property": "color",
+   "expected": "rgb(255, 250, 250)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "springgreen",
+   "property": "color",
+   "expected": "rgb(0, 255, 127)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "SPRINGGREEN",
+   "property": "color",
+   "expected": "rgb(0, 255, 127)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "steelblue",
+   "property": "color",
+   "expected": "rgb(70, 130, 180)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "STEELBLUE",
+   "property": "color",
+   "expected": "rgb(70, 130, 180)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "tan",
+   "property": "color",
+   "expected": "rgb(210, 180, 140)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "TAN",
+   "property": "color",
+   "expected": "rgb(210, 180, 140)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "teal",
+   "property": "color",
+   "expected": "rgb(0, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "TEAL",
+   "property": "color",
+   "expected": "rgb(0, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "thistle",
+   "property": "color",
+   "expected": "rgb(216, 191, 216)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "THISTLE",
+   "property": "color",
+   "expected": "rgb(216, 191, 216)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "tomato",
+   "property": "color",
+   "expected": "rgb(255, 99, 71)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "TOMATO",
+   "property": "color",
+   "expected": "rgb(255, 99, 71)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "turquoise",
+   "property": "color",
+   "expected": "rgb(64, 224, 208)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "TURQUOISE",
+   "property": "color",
+   "expected": "rgb(64, 224, 208)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "violet",
+   "property": "color",
+   "expected": "rgb(238, 130, 238)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "VIOLET",
+   "property": "color",
+   "expected": "rgb(238, 130, 238)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "wheat",
+   "property": "color",
+   "expected": "rgb(245, 222, 179)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "WHEAT",
+   "property": "color",
+   "expected": "rgb(245, 222, 179)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "WHITE",
+   "property": "color",
+   "expected": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "whitesmoke",
+   "property": "color",
+   "expected": "rgb(245, 245, 245)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "WHITESMOKE",
+   "property": "color",
+   "expected": "rgb(245, 245, 245)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "yellow",
+   "property": "color",
+   "expected": "rgb(255, 255, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "YELLOW",
+   "property": "color",
+   "expected": "rgb(255, 255, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "yellowgreen",
+   "property": "color",
+   "expected": "rgb(154, 205, 50)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "YELLOWGREEN",
+   "property": "color",
+   "expected": "rgb(154, 205, 50)"
+  }
+ ]
+}

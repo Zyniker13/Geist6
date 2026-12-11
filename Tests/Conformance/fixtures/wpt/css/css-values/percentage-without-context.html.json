@@ -1,0 +1,65 @@
+{
+ "file": "css/css-values/percentage-without-context.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "oblique calc(sign(50%) * 1deg)",
+   "property": "font-style"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "linear-gradient(calc(sign(50%) * 1turn), #3f87a6, #ebf8e1, #f69d3c)",
+   "property": "background"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "conic-gradient(from calc(sign(50%) * 1rad) at 10% 50%, #e66465, #9198e5)",
+   "property": "background"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hue-rotate(calc(sign(50%) * 1deg))",
+   "property": "filter"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(sign(50%) * 1deg)",
+   "property": "offset-rotate"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ray(calc(sign(50%) * 1deg))",
+   "property": "offset-path"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hsl(calc(sign(50%) * 1deg) 82% 43%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rotate(calc(sign(50%) * 1deg))",
+   "property": "transform"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(sign(50%) * 1s)",
+   "property": "animation-duration"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(sign(50%) * 1s)",
+   "property": "animation-delay"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(sign(50%) * 1s)",
+   "property": "transition-duration"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(sign(50%) * 1s)",
+   "property": "transition-delay"
+  }
+ ]
+}

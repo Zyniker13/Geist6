@@ -1,0 +1,119 @@
+{
+ "file": "css/css-color/parsing/color-valid-system-color.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "ActiveText",
+   "property": "color",
+   "expected": "activetext"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ButtonBorder",
+   "property": "color",
+   "expected": "buttonborder"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ButtonFace",
+   "property": "color",
+   "expected": "buttonface"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ButtonText",
+   "property": "color",
+   "expected": "buttontext"
+  },
+  {
+   "kind": "value_valid",
+   "input": "Canvas",
+   "property": "color",
+   "expected": "canvas"
+  },
+  {
+   "kind": "value_valid",
+   "input": "CanvasText",
+   "property": "color",
+   "expected": "canvastext"
+  },
+  {
+   "kind": "value_valid",
+   "input": "Field",
+   "property": "color",
+   "expected": "field"
+  },
+  {
+   "kind": "value_valid",
+   "input": "FieldText",
+   "property": "color",
+   "expected": "fieldtext"
+  },
+  {
+   "kind": "value_valid",
+   "input": "GrayText",
+   "property": "color",
+   "expected": "graytext"
+  },
+  {
+   "kind": "value_valid",
+   "input": "Highlight",
+   "property": "color",
+   "expected": "highlight"
+  },
+  {
+   "kind": "value_valid",
+   "input": "HighlightText",
+   "property": "color",
+   "expected": "highlighttext"
+  },
+  {
+   "kind": "value_valid",
+   "input": "LinkText",
+   "property": "color",
+   "expected": "linktext"
+  },
+  {
+   "kind": "value_valid",
+   "input": "Mark",
+   "property": "color",
+   "expected": "mark"
+  },
+  {
+   "kind": "value_valid",
+   "input": "MarkText",
+   "property": "color",
+   "expected": "marktext"
+  },
+  {
+   "kind": "value_valid",
+   "input": "VisitedText",
+   "property": "color",
+   "expected": "visitedtext"
+  },
+  {
+   "kind": "value_valid",
+   "input": "SelectedItem",
+   "property": "color",
+   "expected": "selecteditem"
+  },
+  {
+   "kind": "value_valid",
+   "input": "SelectedItemText",
+   "property": "color",
+   "expected": "selecteditemtext"
+  },
+  {
+   "kind": "value_valid",
+   "input": "AccentColor",
+   "property": "color",
+   "expected": "accentcolor"
+  },
+  {
+   "kind": "value_valid",
+   "input": "AccentColorText",
+   "property": "color",
+   "expected": "accentcolortext"
+  }
+ ]
+}

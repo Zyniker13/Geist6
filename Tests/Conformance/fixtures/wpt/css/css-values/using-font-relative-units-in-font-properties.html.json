@@ -1,0 +1,59 @@
+{
+ "file": "css/css-values/using-font-relative-units-in-font-properties.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "\"swsh\" calc(1em / 1px)",
+   "property": "font-feature-settings",
+   "expected": "\"swsh\" 10"
+  },
+  {
+   "kind": "value_computed",
+   "input": "ident(\"--test-\" calc(1em / 1px))",
+   "property": "font-palette",
+   "expected": "--test-10"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(1em / 1px)",
+   "property": "font-size-adjust",
+   "expected": "10"
+  },
+  {
+   "kind": "value_computed",
+   "input": "oblique calc(1em / 1px * 1deg)",
+   "property": "font-style",
+   "expected": "oblique 10deg"
+  },
+  {
+   "kind": "value_computed",
+   "input": "stylistic(ident(\"test-\" calc(1em / 1px)))",
+   "property": "font-variant-alternates",
+   "expected": "stylistic(test-10)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "\"xhgt\" calc(1em / 1px)",
+   "property": "font-variation-settings",
+   "expected": "\"xhgt\" 10"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(1em / 1px)",
+   "property": "font-weight",
+   "expected": "10"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(1em / 1px * 1%)",
+   "property": "font-width",
+   "expected": "10%"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(1em / 1)",
+   "property": "font-size",
+   "expected": "10px"
+  }
+ ]
+}

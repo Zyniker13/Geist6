@@ -1,0 +1,25 @@
+{
+ "file": "css/css-color/parsing/opacity-auto-valid.tentative.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "auto",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "auto 0.5",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "auto auto",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(auto)",
+   "property": "opacity"
+  }
+ ]
+}

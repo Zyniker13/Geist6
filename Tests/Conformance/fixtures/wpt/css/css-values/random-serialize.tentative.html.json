@@ -1,0 +1,401 @@
+{
+ "file": "css/css-values/random-serialize.tentative.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "random(0px, 100px)",
+   "property": "width",
+   "expected": "random(element-scoped ua-width-1, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(fixed 0.5, 0px, 100px)",
+   "property": "width",
+   "expected": "calc(50px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(auto, 0px, 100px)",
+   "property": "height",
+   "expected": "random(element-scoped ua-height-1, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 0px, 100px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo element-scoped, 0px, 100px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(element-scoped, 0px, 100px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(property-scoped, 0px, 100px)",
+   "property": "font-size",
+   "expected": "random(ua-font-size, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo property-scoped, 0px, 100px)",
+   "property": "font-size",
+   "expected": "random(--foo ua-font-size, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(property-index-scoped, 0px, 100px)",
+   "property": "width",
+   "expected": "random(ua-width-1, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo property-index-scoped, 0px, 100px)",
+   "property": "width",
+   "expected": "random(--foo ua-width-1, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(element-scoped property-scoped, 0px, 100px)",
+   "property": "width",
+   "expected": "random(element-scoped ua-width, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo element-scoped property-scoped, 0px, 100px)",
+   "property": "width",
+   "expected": "random(--foo element-scoped ua-width, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(property-scoped element-scoped, 0px, 100px)",
+   "property": "height",
+   "expected": "random(element-scoped ua-height, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo property-scoped element-scoped, 0px, 100px)",
+   "property": "height",
+   "expected": "random(--foo element-scoped ua-height, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(element-scoped property-index-scoped, 0px, 100px)",
+   "property": "width",
+   "expected": "random(element-scoped ua-width-1, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo element-scoped property-index-scoped, 0px, 100px)",
+   "property": "width",
+   "expected": "random(--foo element-scoped ua-width-1, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(property-index-scoped element-scoped , 0px, 100px)",
+   "property": "width",
+   "expected": "random(element-scoped ua-width-1, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo property-index-scoped element-scoped , 0px, 100px)",
+   "property": "width",
+   "expected": "random(--foo element-scoped ua-width-1, 0px, 100px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(0px, 100px, 3px)",
+   "property": "height",
+   "expected": "random(element-scoped ua-height-1, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(fixed 0.5, 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "calc(51px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(auto, 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(element-scoped ua-width-1, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 0px, 100px, 3px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(element-scoped, 0px, 100px, 3px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo element-scoped, 0px, 100px, 3px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(property-scoped, 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(ua-width, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo property-scoped, 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(--foo ua-width, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(property-index-scoped, 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(ua-width-1, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo property-index-scoped, 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(--foo ua-width-1, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(element-scoped property-scoped, 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(element-scoped ua-width, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo element-scoped property-scoped, 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(--foo element-scoped ua-width, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(property-scoped element-scoped , 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(element-scoped ua-width, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo property-scoped element-scoped , 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(--foo element-scoped ua-width, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(element-scoped property-index-scoped, 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(element-scoped ua-width-1, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo element-scoped property-index-scoped, 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(--foo element-scoped ua-width-1, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(property-index-scoped element-scoped , 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(element-scoped ua-width-1, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo property-index-scoped element-scoped , 0px, 100px, 3px)",
+   "property": "width",
+   "expected": "random(--foo element-scoped ua-width-1, 0px, 100px, 3px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--\\{ element-scoped, 0px, 100px, 3px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(element-scoped ua-\\{, 0px, 100px, 3px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 10px, 20%)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 100px, 0px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, -100px, -10px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, -100px, -10px, -5px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 1em, 200rem)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(10 * 100px, 200em / 2)",
+   "property": "width",
+   "expected": "random(element-scoped ua-width-1, 1000px, 100em)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 10 * 100px, 200em / 2)",
+   "property": "width",
+   "expected": "random(--foo, 1000px, 100em)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(fixed calc(2 / 4), 0%, 100%)",
+   "property": "width",
+   "expected": "random(fixed calc(0.5), 0%, 100%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(2 * random(--foo, 0px, 100px))",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "add(random(--foo, 0, 3))",
+   "property": "math-depth"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(random(--foo, 0, 255) random(--foo, 0, 255) random(--foo, 0, 255))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(from blue r g random(--foo, b, 150 + b))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-mix(in srgb, rgb(random(--foo, 0, 255) 0 random(--foo, 0, 255)), rgb(0 random(--foo, 0, 255) 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 25, 50)",
+   "property": "z-index"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 25, 50, 5)",
+   "property": "z-index"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 0.5, 2.5)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 0.5, 2.5, 0.1)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(25deg, 1turn)",
+   "property": "rotate",
+   "expected": "random(element-scoped ua-rotate-1, 25deg, 360deg)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 25deg, 1turn, 5deg)",
+   "property": "rotate",
+   "expected": "random(--foo, 25deg, 360deg, 5deg)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(25ms, 50s)",
+   "property": "transition-delay",
+   "expected": "random(element-scoped ua-transition-delay-1, 0.025s, 50s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo, 25ms, 50s, 5s)",
+   "property": "transition-delay",
+   "expected": "random(--foo, 0.025s, 50s, 5s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(ua-width, 10px, 20%)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo ua-width, 10px, 20%)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(ua-width-1, 10px, 20%)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo ua-width-1, 10px, 20%)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(element-scoped ua-height-1, 10px, 20%)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo element-scoped ua-height-1, 10px, 20%)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(ua-height-1 element-scoped, 10px, 20%)",
+   "property": "width",
+   "expected": "random(element-scoped ua-height-1, 10px, 20%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo ua-height-1 element-scoped, 10px, 20%)",
+   "property": "width",
+   "expected": "random(--foo element-scoped ua-height-1, 10px, 20%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(ua-x, 10px, 20%)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo ua-x, 10px, 20%)",
+   "property": "width"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(ua-x element-scoped, 10px, 20%)",
+   "property": "width",
+   "expected": "random(element-scoped ua-x, 10px, 20%)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "random(--foo ua-x element-scoped, 10px, 20%)",
+   "property": "width",
+   "expected": "random(--foo element-scoped ua-x, 10px, 20%)"
+  }
+ ]
+}

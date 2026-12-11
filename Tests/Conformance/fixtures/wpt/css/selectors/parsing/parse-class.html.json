@@ -1,0 +1,23 @@
+{
+ "file": "css/selectors/parsing/parse-class.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": "*.pastoral",
+   "expected": "[\"*.pastoral\", \".pastoral\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".pastoral",
+   "expected": "[\"*.pastoral\", \".pastoral\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "h1.pastoral"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "p.pastoral.marine"
+  }
+ ]
+}

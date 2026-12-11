@@ -1,0 +1,925 @@
+{
+ "file": "css/css-color/parsing/color-invalid-named-color.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": " /* hey */\n",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "4",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "top",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "current-Color",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ransparent",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "aiceblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "aniquewhite",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "aqu",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "aquaarine",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "zure",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "bige",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "bsque",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "blak",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "blacK",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "blanchedamond",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ble",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "bueviolet",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "brwn",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "burlwood",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "cadetlue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "charteuse",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "chocolae",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "coal",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "cornlowerblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "corsilk",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "cornsilK",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "crimso",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "can",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkble",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkcya",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKcyan",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkgoldenrd",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKgoldenrod",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "drkgray",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKgray",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkgree",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKgreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "dargrey",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKgrey",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "drkkhaki",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKkhaki",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkmagnta",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKmagenta",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "dakolivegreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKolivegreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "drkorange",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKorange",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "dakorchid",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKorchid",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkrd",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKred",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkalmon",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKsalmon",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkseagree",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKseagreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkslatebue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKslateblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkslategry",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKslategray",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darkslategre",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKslategrey",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "arkturquoise",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKturquoise",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "arkviolet",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "darKviolet",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "deppink",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "deeppinK",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "deepskyble",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "deepsKyblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "dmgray",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "digrey",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "dodgeblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "frebrick",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "firebricK",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "floalwhite",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "foretgreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "uchsia",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "gainsoro",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "gostwhite",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "old",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "goldenro",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "gry",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "reen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "geenyellow",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "gey",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hoeydew",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hotink",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hotpinK",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "indianed",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "idigo",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ivry",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "khai",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "Khaki",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "avender",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "avenderblush",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lawgreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lemonchffon",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightlue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightcora",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightcyn",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightgoldenodyellow",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ightgray",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ligtgreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lihtgrey",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ligtpink",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightpinK",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightsalmo",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightseagree",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightsyblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightsKyblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightslatgray",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightslaterey",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightsteelbue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lightellow",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "lim",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "limgreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "inen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "maenta",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "maron",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mediumaqamarine",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mediumblu",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mediumrchid",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mediumprple",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mediumsegreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "medumslateblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mediumsprnggreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mediuturquoise",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mediumioletred",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mdnightblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mintcrea",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "istyrose",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "moccsin",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "naajowhite",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "nay",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oldlae",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oliv",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "olivedab",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "orane",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "orangere",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rchid",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "palegldenrod",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "paegreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "paleturuoise",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "palevioltred",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "papyawhip",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "peachpff",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "per",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ink",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pinK",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pum",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "powderble",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "purpl",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ed",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rosyrown",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "royallue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sadlebrown",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "salmn",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sandyrown",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "seagren",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "seashel",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sinna",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "siler",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "skybue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sKyblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "slatelue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "slategay",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "slategry",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "snw",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sprnggreen",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "seelblue",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ta",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "tel",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "thistl",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "toato",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "turquose",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "violt",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "whet",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "whit",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "whitemoke",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "whitesmoKe",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "yelow",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "yellwgreen",
+   "property": "color"
+  }
+ ]
+}

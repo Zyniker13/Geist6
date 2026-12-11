@@ -1,0 +1,11 @@
+{
+ "file": "css/css-color/parsing/opacity-auto-computed.tentative.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "auto",
+   "property": "opacity",
+   "expected": "1"
+  }
+ ]
+}

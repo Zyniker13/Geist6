@@ -1,0 +1,175 @@
+{
+ "file": "css/mediaqueries/match-media-parsing.html",
+ "cases": [
+  {
+   "kind": "media_query_serialization",
+   "input": "(min-resolution: 1x)",
+   "expected": "(min-resolution: 1x)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(min-resolution: calc(1x))",
+   "expected": "(min-resolution: calc(1dppx))"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(resolution: 2x)",
+   "expected": "(resolution: 2x)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(resolution: calc(2x))",
+   "expected": "(resolution: calc(2dppx))"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(max-resolution: 7x)",
+   "expected": "(max-resolution: 7x)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(max-resolution: calc(7x))",
+   "expected": "(max-resolution: calc(7dppx))"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(resolution: 2dppx)",
+   "expected": "(resolution: 2dppx)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(resolution: 600dpi)",
+   "expected": "(resolution: 600dpi)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(resolution: 77dpcm)",
+   "expected": "(resolution: 77dpcm)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(resolution: calc(1x + 2x))",
+   "expected": "(resolution: calc(3dppx))"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(resolution: calc(5x - 2x))",
+   "expected": "(resolution: calc(3dppx))"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(resolution: calc(1x * 3))",
+   "expected": "(resolution: calc(3dppx))"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(resolution: calc(6x / 2))",
+   "expected": "(resolution: calc(3dppx))"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "",
+   "expected": ""
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": " ",
+   "expected": ""
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "all",
+   "expected": "all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": " all",
+   "expected": "all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "   all   ",
+   "expected": "all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "all,all",
+   "expected": "all, all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": " all , all ",
+   "expected": "all, all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(color)",
+   "expected": "(color)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "(color",
+   "expected": "(color)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": " (color)",
+   "expected": "(color)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": " ( color  )  ",
+   "expected": "(color)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": " ( color   ",
+   "expected": "(color)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "color)",
+   "expected": "not all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "  color)",
+   "expected": "not all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "  color ), ( color",
+   "expected": "not all, (color)"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": " foo ",
+   "expected": "foo"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": ",",
+   "expected": "not all, not all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": " , ",
+   "expected": "not all, not all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": ",,",
+   "expected": "not all, not all, not all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": "  ,  ,  ",
+   "expected": "not all, not all, not all"
+  },
+  {
+   "kind": "media_query_serialization",
+   "input": " foo,",
+   "expected": "foo, not all"
+  }
+ ]
+}

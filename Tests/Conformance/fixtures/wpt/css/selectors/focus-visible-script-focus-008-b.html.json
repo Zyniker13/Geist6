@@ -1,0 +1,9 @@
+{
+ "file": "css/selectors/focus-visible-script-focus-008-b.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": ":focus-visible"
+  }
+ ]
+}

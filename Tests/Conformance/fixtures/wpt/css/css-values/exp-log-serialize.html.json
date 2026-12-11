@@ -1,0 +1,41 @@
+{
+ "file": "css/css-values/exp-log-serialize.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "log(1)",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(exp(0) + log(1) + log(1))",
+   "property": "opacity",
+   "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(log(1) + 0.5)",
+   "property": "opacity",
+   "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(log(0))",
+   "property": "opacity",
+   "expected": "calc(-infinity)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(log(0)))",
+   "property": "transform",
+   "expected": "scale(calc(-infinity))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(log(0))",
+   "property": "opacity",
+   "expected": "0"
+  }
+ ]
+}

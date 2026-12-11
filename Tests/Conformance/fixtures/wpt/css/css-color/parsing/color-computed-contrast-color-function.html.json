@@ -1,0 +1,107 @@
+{
+ "file": "css/css-color/parsing/color-computed-contrast-color-function.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(white)",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(black)",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(pink)",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(color(srgb 1 0 1 / 0.5))",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(lab(0.2 0.5 0.2))",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(color(srgb 10 10 10))",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(color(srgb -10 -10 -10))",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(contrast-color(pink))",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(currentcolor)",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(color(srgb calc(1 + 1 / 1) calc(1 + 1 / 1) calc(1 + 1 / 1)))",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "color-mix(in srgb, contrast-color(blue) 100%, purple)",
+   "property": "background-color",
+   "expected": "[\"color(srgb 0 0 0)\", \"color(srgb 1 1 1)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from contrast-color(blue) r g b)",
+   "property": "background-color",
+   "expected": "[\"color(srgb 0 0 0)\", \"color(srgb 1 1 1)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(color-mix(blue, green))",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(rgb(from orange r g b))",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(buttonface)",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(transparent)",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "contrast-color(rgba(255, 255, 255, 0.2))",
+   "property": "background-color",
+   "expected": "[\"rgb(0, 0, 0)\", \"rgb(255, 255, 255)\"]"
+  }
+ ]
+}

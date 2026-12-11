@@ -1,0 +1,119 @@
+{
+ "file": "css/css-values/random-item-computed.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed 0, rgb(1, 0, 0), rgb(0, 1, 0), rgb(0, 0, 1))",
+   "property": "color",
+   "expected": "rgb(1, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed 0.5, rgb(1, 0, 0), rgb(0, 1, 0), rgb(0, 0, 1))",
+   "property": "color",
+   "expected": "rgb(0, 1, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed 0.999, rgb(1, 0, 0), rgb(0, 1, 0), rgb(0, 0, 1))",
+   "property": "color",
+   "expected": "rgb(0, 0, 1)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed 1, rgb(1, 0, 0), rgb(0, 1, 0), rgb(0, 0, 1))",
+   "property": "color",
+   "expected": "rgb(0, 0, 1)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed 0, rgb(1, 0, 0))",
+   "property": "color",
+   "expected": "rgb(1, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(auto, rgb(1, 0, 0))",
+   "property": "color",
+   "expected": "rgb(1, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(auto, rgb(1, 0, 0), rgb(0, 1, 0), rgb(0, 0, 1))",
+   "property": "color",
+   "expected": "[\"rgb(1, 0, 0)\", \"rgb(0, 1, 0)\", \"rgb(0, 0, 1)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(--key, rgb(1, 0, 0), rgb(0, 1, 0), rgb(0, 0, 1))",
+   "property": "color",
+   "expected": "[\"rgb(1, 0, 0)\", \"rgb(0, 1, 0)\", \"rgb(0, 0, 1)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(element-scoped, rgb(1, 0, 0), rgb(0, 1, 0))",
+   "property": "color",
+   "expected": "[\"rgb(1, 0, 0)\", \"rgb(0, 1, 0)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(--key element-scoped, rgb(1, 0, 0), rgb(0, 1, 0))",
+   "property": "color",
+   "expected": "[\"rgb(1, 0, 0)\", \"rgb(0, 1, 0)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed 0, {Times, serif}, {Arial, sans-serif})",
+   "property": "font-family",
+   "expected": "Times, serif"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed 0.999, {Times, serif}, {Arial, sans-serif})",
+   "property": "font-family",
+   "expected": "Arial, sans-serif"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed 0, { Times, serif }, { Arial, sans-serif })",
+   "property": "font-family",
+   "expected": "Times, serif"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed 0.999, { Times, serif }, { Arial, sans-serif })",
+   "property": "font-family",
+   "expected": "Arial, sans-serif"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed calc(0.5), rgb(1, 0, 0), rgb(0, 1, 0), rgb(0, 0, 1))",
+   "property": "color",
+   "expected": "rgb(0, 1, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed calc(1 / 4), rgb(1, 0, 0), rgb(0, 1, 0), rgb(0, 0, 1))",
+   "property": "color",
+   "expected": "rgb(1, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(fixed 1, rgb(1, 0, 0))",
+   "property": "color",
+   "expected": "rgb(1, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(element-scoped --key, rgb(1, 0, 0), rgb(0, 1, 0))",
+   "property": "color",
+   "expected": "[\"rgb(1, 0, 0)\", \"rgb(0, 1, 0)\"]"
+  },
+  {
+   "kind": "value_computed",
+   "input": "random-item(--, rgb(1, 0, 0), rgb(0, 1, 0))",
+   "property": "color",
+   "expected": "[\"rgb(1, 0, 0)\", \"rgb(0, 1, 0)\"]"
+  }
+ ]
+}

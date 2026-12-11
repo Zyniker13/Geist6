@@ -1,0 +1,249 @@
+{
+ "file": "css/css-values/tree-counting/calc-sibling-function-parsing.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "calc(1px * sibling-index())",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1px * sibling-index( ))",
+   "property": "left",
+   "expected": "calc(1px * sibling-index())"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1em * sibling-index())",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1rem * sibling-count())",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1vh * sibling-index())",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1ch * sibling-count())",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1% * sibling-index())",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(5% * sibling-count())",
+   "property": "left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * sibling-index(100px))",
+   "property": "left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * sibling-index(1))",
+   "property": "left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(10 * sibling-index())",
+   "property": "left"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(10deg * sibling-index())",
+   "property": "rotate"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(sibling-index() * 2rad * pi)",
+   "property": "rotate",
+   "expected": "calc(360deg * sibling-index())"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1turn * sibling-count())",
+   "property": "rotate",
+   "expected": "calc(360deg * sibling-count())"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(sibling-count() * 1rad * pi)",
+   "property": "rotate",
+   "expected": "calc(180deg * sibling-count())"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * sibling-index())",
+   "property": "rotate"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1s * sibling-index())",
+   "property": "rotate"
+  },
+  {
+   "kind": "value_valid",
+   "input": "sibling-index()",
+   "property": "z-index"
+  },
+  {
+   "kind": "value_valid",
+   "input": "sibling-count()",
+   "property": "z-index"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(2 * sibling-index())",
+   "property": "z-index"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(sibling-index())",
+   "property": "z-index",
+   "expected": "sibling-index()"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(sibling-count())",
+   "property": "z-index",
+   "expected": "sibling-count()"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sibling-index(100px)",
+   "property": "z-index"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sibling-count(1)",
+   "property": "z-index"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.1 * sibling-index())",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.5 * sibling-count())",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(2 * sibling-index())",
+   "property": "scale"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.5 * sibling-count())",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1ms * sibling-index())",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * sibling-count())",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1s * sibling-index())",
+   "property": "animation-duration"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1s * sibling-count( ))",
+   "property": "animation-duration",
+   "expected": "calc(1s * sibling-count())"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(100ms * sibling-count())",
+   "property": "animation-duration",
+   "expected": "calc(0.1s * sibling-count())"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0.5s * sibling-index())",
+   "property": "animation-duration"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(250ms * sibling-index())",
+   "property": "animation-duration",
+   "expected": "calc(0.25s * sibling-index())"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * sibling-index())",
+   "property": "animation-duration"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1deg * sibling-index())",
+   "property": "animation-duration"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb calc(0.1 * sibling-index()) 0.5 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0 calc(0.1 * sibling-count()) 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0 0 calc(0.1 * sibling-index()))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0.5 0.5 0.5 / calc(0.1 * sibling-count()))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "oklch(calc(0.1 * sibling-index()) 0.2 180)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "oklch(0.5 calc(0.05 * sibling-count()) 180)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "oklch(0.5 0.2 calc(30deg * sibling-index()))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "oklch(0.5 0.2 180 / calc(0.1 * sibling-index()))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb calc(1px * sibling-index()) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "oklch(calc(1px * sibling-index()) 0 0)",
+   "property": "color"
+  }
+ ]
+}

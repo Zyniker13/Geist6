@@ -1,0 +1,245 @@
+{
+ "file": "css/css-values/hypot-pow-sqrt-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "hypot( )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(1, )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(, 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(1 + )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(1 - )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(1 * )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(1 / )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(1 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(1, , 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt()",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt( )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt(,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt(1, )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt(, 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt(1 + )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt(1 - )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt(1 * )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt(1 / )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt(1 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt(1, , 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sqrt(1, 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow( )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(1, )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(, 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(1 + )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(1 - )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(1 * )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(1 / )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(1 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(1, , 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(2px, 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(10, 1px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * pow(1))",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * pow(2px, 3px))",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(sqrt(100px)",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(2px, 3)",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(3, ,4)",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot(1, 2)",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * pow(2 3))",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "hypot()",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(pow(2))",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow())",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(1, 2)",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(sqrt())",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(sqrt(100, 200))",
+   "property": "outline-offset"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "pow(10px, 1)",
+   "property": "outline-offset"
+  }
+ ]
+}

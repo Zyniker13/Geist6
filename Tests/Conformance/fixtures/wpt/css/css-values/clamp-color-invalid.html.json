@@ -1,0 +1,75 @@
+{
+ "file": "css/css-values/clamp-color-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(10, -none, 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(10, none, 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(10, 15 + none, 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(none + 10, 15, 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(none / 10, 15, 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(-none, 15, 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(-none, -none, -none) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(10, abs(none), 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(10, 15, abs(none)) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(10, abs(none + 15), 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(10, sign(none), 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(10, sign(none + 1), 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(10, progress(none, none, none), 20) 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rgb(clamp(10, progress(none + 1, none + 1, none + 1), 20) 0 0)",
+   "property": "color"
+  }
+ ]
+}

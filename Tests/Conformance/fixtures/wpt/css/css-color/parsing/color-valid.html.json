@@ -1,0 +1,100 @@
+{
+ "file": "css/css-color/parsing/color-valid.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "currentcolor",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "transparent",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "red",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "magenta",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "#234",
+   "property": "color",
+   "expected": "rgb(34, 51, 68)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "#FEDCBA",
+   "property": "color",
+   "expected": "rgb(254, 220, 186)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(2, 3, 4)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(100%, 0%, 0%)",
+   "property": "color",
+   "expected": "rgb(255, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgba(2, 3, 4, 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgba(2, 3, 4, 50%)",
+   "property": "color",
+   "expected": "rgba(2, 3, 4, 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "hsl(120, 100%, 50%)",
+   "property": "color",
+   "expected": "rgb(0, 255, 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "hsla(120, 100%, 50%, 0.25)",
+   "property": "color",
+   "expected": "rgba(0, 255, 0, 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(-2, 3, 4)",
+   "property": "color",
+   "expected": "rgb(0, 3, 4)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(100, 200, 300)",
+   "property": "color",
+   "expected": "rgb(100, 200, 255)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(20, 10, 0, -10)",
+   "property": "color",
+   "expected": "rgba(20, 10, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(100%, 200%, 300%)",
+   "property": "color",
+   "expected": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "light-dark(black, white)",
+   "property": "color"
+  }
+ ]
+}

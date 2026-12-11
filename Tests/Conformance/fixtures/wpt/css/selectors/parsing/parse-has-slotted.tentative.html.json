@@ -1,0 +1,97 @@
+{
+ "file": "css/selectors/parsing/parse-has-slotted.tentative.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(bar)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted([attr=\"foo\"])"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(.class)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(#id)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(:not(foo))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(:not(:nth-last-of-type(2)):not([slot=\"foo\"]))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(:first-child)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(:hover)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(foo):first-child"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(foo):hover"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(foo):focus"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(foo):lang(en)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(foo):dir(ltr)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(foo) + :has-slotted(bar)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:has-slotted(foo))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(div + div)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted(div:has(> span))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":has-slotted"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::has-slotted(foo)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":has-slotted()"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":has-slotted(0)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":has-slotted(div > span)"
+  }
+ ]
+}

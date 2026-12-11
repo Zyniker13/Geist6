@@ -1,0 +1,59 @@
+{
+ "file": "css/css-values/minmax-number-serialize.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "max(.1)",
+   "property": "opacity",
+   "expected": "calc(0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(.1, .2, .3)",
+   "property": "opacity",
+   "expected": "calc(0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(.1, .2, .3)",
+   "property": "opacity",
+   "expected": "calc(0.3)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(.3, .2, .1)",
+   "property": "opacity",
+   "expected": "calc(0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(.3, .2, .1)",
+   "property": "opacity",
+   "expected": "calc(0.3)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(min(.1) + min(.2))",
+   "property": "opacity",
+   "expected": "calc(0.3)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(max(.1) + max(.2))",
+   "property": "opacity",
+   "expected": "calc(0.3)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(.1 + min(.1))",
+   "property": "opacity",
+   "expected": "calc(0.2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(max(.1) + .1)",
+   "property": "opacity",
+   "expected": "calc(0.2)"
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "file": "css/css-values/clamp-length-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "clamp( )",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(,)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(1px, )",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(, 1px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(1px, 1px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(1px, , 1px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(, 1px, 1px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(1px, 1px, )",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(1px, 1px, 1px, )",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(1px 1px 1px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(0, 10rem, 100%)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(none, none, none)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(none, none + none, none)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(none, none + 1, none)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(-none, 1px, 1px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(10px, none * none, 20px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(10px, 2px * none, 20px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(10px, 2px + none, 20px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(10px + none, 10px / 2px + none, 20px / none)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(10px, -none, 20px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(10px, 15px, abs(none) * 1px)",
+   "property": "letter-spacing"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "clamp(10px, 15px, abs(none * 1px))",
+   "property": "letter-spacing"
+  }
+ ]
+}

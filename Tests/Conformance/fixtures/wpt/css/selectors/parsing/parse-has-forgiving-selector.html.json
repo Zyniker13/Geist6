@@ -1,0 +1,17 @@
+{
+ "file": "css/selectors/parsing/parse-has-forgiving-selector.html",
+ "cases": [
+  {
+   "kind": "forgiving_selector",
+   "input": ":has(:is(:has(*)))"
+  },
+  {
+   "kind": "forgiving_selector",
+   "input": ":has(:where(:has(*)))"
+  },
+  {
+   "kind": "forgiving_selector",
+   "input": ":has(:is(.a, 123))"
+  }
+ ]
+}

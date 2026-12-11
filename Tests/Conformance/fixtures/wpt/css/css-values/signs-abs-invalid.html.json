@@ -1,0 +1,260 @@
+{
+ "file": "css/css-values/signs-abs-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "abs( )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(,)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1, )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(, 1)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1 + )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1 - )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1 * )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1 / )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1 2)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1, , 2)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1, 2)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1, 1%)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1, 0px)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1, 0s)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1, 0deg)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1, 0Hz)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1, 0dpi)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1, 0fr)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign()",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign( )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(,)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1, )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(, 1)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1 + )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1 - )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1 * )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1 / )",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1 2)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1, , 2)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1, 2)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1, 1%)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1, 0px)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1, 0s)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1, 0deg)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1, 0Hz)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1, 0dpi)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(1, 0fr)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(0px)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(0s)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(0deg)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(0Hz)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(0dpi)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(0fr)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(1%)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(10px + 5rad)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "sign(10%)",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "abs(10%)",
+   "property": "tab-size"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * sign(10%))",
+   "property": "tab-size"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * sign(1em + 10%))",
+   "property": "tab-size"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(1px * sign(10px + 5rad))",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(100% + abs(1vmin * 10%))",
+   "property": "tab-size"
+  }
+ ]
+}

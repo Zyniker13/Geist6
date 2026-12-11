@@ -1,0 +1,41 @@
+{
+ "file": "css/css-color/parsing/color-computed-hex-color.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "#fff",
+   "property": "color",
+   "expected": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "#ffff",
+   "property": "color",
+   "expected": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "#ffffff",
+   "property": "color",
+   "expected": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "#ffffffff",
+   "property": "color",
+   "expected": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "#FFCc99",
+   "property": "color",
+   "expected": "rgb(255, 204, 153)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "#369",
+   "property": "color",
+   "expected": "rgb(51, 102, 153)"
+  }
+ ]
+}

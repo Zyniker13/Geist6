@@ -1,0 +1,39 @@
+{
+ "file": "css/css-values/attr-fallback-braces.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "attr(data-missing type(<color>), {rgb(1, 2, 3)})",
+   "property": "color",
+   "expected": "rgb(1, 2, 3)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "attr(data-missing type(<color>), { rgb(1, 2, 3) })",
+   "property": "color",
+   "expected": "rgb(1, 2, 3)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "attr(data-missing type(<color>), {rgb(1, 2, 3)} )",
+   "property": "color",
+   "expected": "rgb(1, 2, 3)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "attr(data-missing, {Arial, sans-serif})",
+   "property": "font-family",
+   "expected": "Arial, sans-serif"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "attr(data-missing type(<color>), {rgb(1, 2, 3)} rgb(4, 5, 6))",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "attr(data-missing, {Arial}, sans-serif)",
+   "property": "font-family"
+  }
+ ]
+}

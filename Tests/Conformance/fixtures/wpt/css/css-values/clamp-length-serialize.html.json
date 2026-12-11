@@ -1,0 +1,155 @@
+{
+ "file": "css/css-values/clamp-length-serialize.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "clamp(1px, 2px, clamp(2px, 3px, 4px))",
+   "property": "margin-top",
+   "expected": "calc(2px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(10px, 5px, 30px)",
+   "property": "margin-top",
+   "expected": "calc(10px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(10px, 35px, 30px)",
+   "property": "margin-top",
+   "expected": "calc(30px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(10px, 35px , 30px)",
+   "property": "margin-top",
+   "expected": "calc(30px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(10px, 35px /*foo*/, 30px)",
+   "property": "margin-top",
+   "expected": "calc(30px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(10px /* foo */ , 35px, 30px)",
+   "property": "margin-top",
+   "expected": "calc(30px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(10px , 35px, 30px)",
+   "property": "margin-top",
+   "expected": "calc(30px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(30px, 100px, 20px)",
+   "property": "margin-top",
+   "expected": "calc(30px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(-30px, -20px, -10px)",
+   "property": "margin-top",
+   "expected": "calc(-20px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(-30px, -100px, -10px)",
+   "property": "margin-top",
+   "expected": "calc(-30px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(-30px, 100px, -10px)",
+   "property": "margin-top",
+   "expected": "calc(-10px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(-10px, 100px, -30px)",
+   "property": "margin-top",
+   "expected": "calc(-10px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(-10px, -100px, -30px)",
+   "property": "margin-top",
+   "expected": "calc(-10px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0px + clamp(10px, 20px, 30px))",
+   "property": "margin-top",
+   "expected": "calc(20px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0px - clamp(10px, 20px, 30px))",
+   "property": "margin-top",
+   "expected": "calc(-20px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0px + clamp(30px, 100px, 20px))",
+   "property": "margin-top",
+   "expected": "calc(30px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0px - clamp(30px, 100px, 20px))",
+   "property": "margin-top",
+   "expected": "calc(-30px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(1px, 1em, 1vh)",
+   "property": "margin-top",
+   "expected": "clamp(1px, 1em, 1vh)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(-18px, 3vw, -3vw)",
+   "property": "margin-top",
+   "expected": "clamp(-18px, 3vw, -3vw)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0px + clamp(1px, 1em, 1vh))",
+   "property": "margin-top",
+   "expected": "calc(0px + clamp(1px, 1em, 1vh))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(0px - clamp(1px, 1em, 1vh))",
+   "property": "margin-top",
+   "expected": "calc(0px - clamp(1px, 1em, 1vh))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(1px - clamp(1px, 1em, 3px))",
+   "property": "margin-top",
+   "expected": "calc(1px - clamp(1px, 1em, 3px))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(none, 33px, 30px)",
+   "property": "margin-top",
+   "expected": "calc(30px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(33px, 30px, none)",
+   "property": "margin-top",
+   "expected": "calc(33px)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "clamp(none, 30px, none)",
+   "property": "margin-top",
+   "expected": "calc(30px)"
+  }
+ ]
+}

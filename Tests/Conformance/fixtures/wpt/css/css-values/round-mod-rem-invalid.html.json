@@ -1,0 +1,460 @@
+{
+ "file": "css/css-values/round-mod-rem-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "round( )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(, 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1 + )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1 - )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1 * )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1 / )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(nearest, 1 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, nearest, 12)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, nearest)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(nearest, 1, nearest)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, , 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod()",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod( )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1, )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(, 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1 + )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1 - )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1 * )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1 / )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1, , 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem()",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem( )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(,)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1, )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(, 1)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1 + )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1 - )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1 * )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1 / )",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1, , 2)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0s)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0deg)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0Hz)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0dpi)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0fr)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, 1%)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, 0px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, 0s)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, 0deg)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, 0Hz)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, 0dpi)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(1, 0fr)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0s)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0deg)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0Hz)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0dpi)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0fr)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1, 1%)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1, 0px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1, 0s)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1, 0deg)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1, 0Hz)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1, 0dpi)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(1, 0fr)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0s)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0deg)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0Hz)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0dpi)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0fr)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1, 1%)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1, 0px)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1, 0s)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1, 0deg)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1, 0Hz)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1, 0dpi)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(1, 0fr)",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0px)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0px, 0s)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0px, 0deg)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0px, 0Hz)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0px, 0dpi)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "round(0px, 0fr)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0px, 0s)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0px, 0deg)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0px, 0Hz)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0px, 0dpi)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "mod(0px, 0fr)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0px, 0s)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0px, 0deg)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0px, 0Hz)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0px, 0dpi)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rem(0px, 0fr)",
+   "property": "height"
+  }
+ ]
+}

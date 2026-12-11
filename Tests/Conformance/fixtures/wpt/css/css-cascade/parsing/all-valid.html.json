@@ -1,0 +1,20 @@
+{
+ "file": "css/css-cascade/parsing/all-valid.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "initial",
+   "property": "all"
+  },
+  {
+   "kind": "value_valid",
+   "input": "inherit",
+   "property": "all"
+  },
+  {
+   "kind": "value_valid",
+   "input": "unset",
+   "property": "all"
+  }
+ ]
+}

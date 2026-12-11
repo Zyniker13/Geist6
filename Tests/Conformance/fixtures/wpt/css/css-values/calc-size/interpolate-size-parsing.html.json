@@ -1,0 +1,30 @@
+{
+ "file": "css/css-values/calc-size/interpolate-size-parsing.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "numeric-only",
+   "property": "interpolate-size"
+  },
+  {
+   "kind": "value_valid",
+   "input": "allow-keywords",
+   "property": "interpolate-size"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "auto",
+   "property": "interpolate-size"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "none",
+   "property": "interpolate-size"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "100%",
+   "property": "interpolate-size"
+  }
+ ]
+}

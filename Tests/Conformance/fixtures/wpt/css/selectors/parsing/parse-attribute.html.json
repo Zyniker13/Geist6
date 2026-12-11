@@ -1,0 +1,79 @@
+{
+ "file": "css/selectors/parsing/parse-attribute.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": "[att]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "[att=val]",
+   "expected": "[att=\"val\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "[att~=val]",
+   "expected": "[att~=\"val\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "[att|=val]",
+   "expected": "[att|=\"val\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "h1[title]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "span[class='example']",
+   "expected": "span[class=\"example\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "a[hreflang=fr]",
+   "expected": "a[hreflang=\"fr\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "a[hreflang|='en']",
+   "expected": "a[hreflang|=\"en\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "[att^=val]",
+   "expected": "[att^=\"val\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "[att$=val]",
+   "expected": "[att$=\"val\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "[att*=val]",
+   "expected": "[att*=\"val\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "object[type^=\"image/\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "a[href$=\".html\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "p[title*=\"hello\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "[*|att]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "[|att]",
+   "expected": "[att]"
+  }
+ ]
+}

@@ -1,0 +1,1134 @@
+#!/usr/bin/env python3
+"""Extract parsing and serialization assertions from the vendored
+web-platform-tests into JSON fixtures, and list everything else out of
+scope with a reason.
+
+Usage: scripts/extract-wpt.py
+
+Reads Tests/Conformance/wpt/css/{css-syntax,selectors,css-color,css-values,
+mediaqueries,css-cascade} and writes:
+
+  Tests/Conformance/fixtures/wpt/<relative path>.json
+      One fixture per test file that yields at least one statically
+      extractable case: {"file": ..., "cases": [{kind, input, property?,
+      expected?, fuzzy?}, ...]}, cases in source order, exact duplicates
+      removed (browsers report duplicate test names as their own failure).
+
+  Tests/Conformance/fixtures/wpt/out-of-scope.txt
+      One line per file or skipped call that is not in a fixture, with its
+      reason: "<path>\\t<detail>\\t<reason>" tab-separated. Nothing is
+      dropped silently.
+
+The output is deterministic, so scripts/check.sh can verify the committed
+fixtures with `git diff --exit-code`.
+
+Kinds: valid_selector, invalid_selector, forgiving_selector, rule_valid,
+rule_invalid, keyframes_name_valid, keyframes_name_invalid, value_valid,
+value_invalid, value_computed, media_query_serialization.
+"""
+
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WPT = os.path.join(ROOT, "Tests", "Conformance", "wpt")
+OUT = os.path.join(ROOT, "Tests", "Conformance", "fixtures", "wpt")
+CSS_DIR = os.path.join(WPT, "css")
+DIRS = ["css-syntax", "selectors", "css-color", "css-values", "mediaqueries",
+        "css-cascade"]
+TEST_EXTS = {".html", ".htm", ".xht", ".xhtml", ".xml"}
+
+# Helpers from css/support/parsing-testcommon.js, computed-testcommon.js,
+# color-testcommon.js, and serialize-testcommon.js, with the fixture kind
+# each produces. test_used_serialization is listed with None: it needs
+# layout, so calls to it are recorded as out of scope.
+DIRECT_KINDS = {
+    "test_valid_selector": "valid_selector",
+    "test_invalid_selector": "invalid_selector",
+    "test_valid_forgiving_selector": "forgiving_selector",
+    "test_valid_rule": "rule_valid",
+    "test_invalid_rule": "rule_invalid",
+    "test_valid_value": "value_valid",
+    "test_invalid_value": "value_invalid",
+    "test_computed_value": "value_computed",
+    "fuzzy_test_computed_color": "value_computed",
+    "fuzzy_test_computed_color_property": "value_computed",
+    "test_specified_serialization": "value_valid",
+    "test_computed_serialization": "value_computed",
+    "test_used_serialization": None,
+    "test_keyframes_name_valid": "keyframes_name_valid",
+    "test_keyframes_name_invalid": "keyframes_name_invalid",
+}
+
+# File-local helpers with a fixed shape this extractor knows how to expand.
+# Each maps to (fixture kind, whether the second argument is optional).
+LOCAL_KINDS = {
+    "assert_selector_serializes_to": ("valid_selector", True),
+    "assert_invalid_selector": ("invalid_selector", False),
+}
+
+# Directories skipped as a whole, with the reason.
+SKIP_DIRS = {
+    "support": "support files, not tests",
+    "resources": "support files, not tests",
+    "old-tests": "legacy test format, superseded",
+    "crashtests": "crashtest, no assertions",
+    "i18n": "translation fixtures, not tests",
+    "charset": "needs HTTP charset decoding, outside the Syntax module",
+    "urls": "needs network fetches, outside parsing and serialization",
+}
+
+# Step budget: the straight-line interpreter must make progress on every
+# statement, but a malformed file must not spin. 100k statements is far
+# beyond any real test file.
+MAX_STATEMENTS = 100000
+
+
+# --------------------------------------------------------------------------
+# JavaScript scraping
+# --------------------------------------------------------------------------
+
+def script_blocks(html):
+    """Inline <script> bodies, in order (scripts with src= are skipped)."""
+    out = []
+    for m in re.finditer(r"<script\b([^>]*)>(.*?)</script\s*>", html,
+                         re.S | re.I):
+        if re.search(r"\bsrc\s*=", m.group(1), re.I):
+            continue
+        out.append(m.group(2))
+    return out
+
+
+def strip_comments(js):
+    """Remove // and /* */ comments, respecting string literals."""
+    out = []
+    i, n = 0, len(js)
+    while i < n:
+        c = js[i]
+        if c in "\"'`":
+            j = i + 1
+            while j < n:
+                if js[j] == "\\":
+                    j += 2
+                    continue
+                if js[j] == c:
+                    j += 1
+                    break
+                j += 1
+            out.append(js[i:j])
+            i = j
+            continue
+        if c == "/" and i + 1 < n:
+            nxt = js[i + 1]
+            if nxt == "/":
+                j = js.find("\n", i)
+                i = n if j < 0 else j
+                continue
+            if nxt == "*":
+                j = js.find("*/", i + 2)
+                i = n if j < 0 else j + 2
+                out.append(" ")
+                continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def skip_string(js, i):
+    """i points at a quote; return the index just past the closing quote."""
+    q = js[i]
+    i += 1
+    while i < len(js):
+        if js[i] == "\\":
+            i += 2
+            continue
+        if js[i] == q:
+            return i + 1
+        i += 1
+    return i
+
+
+def find_call(js, name, start=0):
+    """Yield (args_text, start, end) for each call of `name` in js. The
+    definition `function name(` is skipped."""
+    pat = re.compile(r"(?<![\w$.])" + re.escape(name) + r"\s*\(")
+    for m in pat.finditer(js, start):
+        head = js[:m.start()].rstrip()
+        if head.endswith("function"):
+            continue
+        depth = 0
+        i = m.end() - 1
+        while i < len(js):
+            c = js[i]
+            if c in "\"'`":
+                i = skip_string(js, i)
+                continue
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    yield js[m.end():i], m.start(), i + 1
+                    break
+            i += 1
+
+
+def split_top(t, seps=","):
+    """Split on top-level separators from `seps` (default a comma)."""
+    parts, depth, cur = [], 0, ""
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if c in "\"'`":
+            end = skip_string(t, i)
+            cur += t[i:end]
+            i = end
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c in seps and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += c
+        i += 1
+    if cur.strip():
+        parts.append(cur)
+    return parts
+
+
+def find_function_body(js, m):
+    """Given a match ending at `{`, return the balanced body text."""
+    depth = 1
+    i = m.end()
+    while i < len(js) and depth:
+        c = js[i]
+        if c in "\"'`":
+            i = skip_string(js, i)
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        i += 1
+    return js[m.end():i - 1]
+
+
+def function_spans(js):
+    """(start, end) offsets of every `function name(...) {...}` body, so
+    calls inside a definition are not counted as page-level test calls."""
+    spans = []
+    for m in re.finditer(r"function\s*[\w$]*\s*\([^)]*\)\s*\{", js):
+        depth = 1
+        i = m.end()
+        while i < len(js) and depth:
+            c = js[i]
+            if c in "\"'`":
+                i = skip_string(js, i)
+                continue
+            if c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+            i += 1
+        spans.append((m.start(), i))
+    return spans
+
+
+def inside(spans, pos):
+    return any(a <= pos < b for a, b in spans)
+
+
+class Dynamic(Exception):
+    """An expression this extractor cannot evaluate statically."""
+
+
+# --------------------------------------------------------------------------
+# Expression evaluation (a small JS subset)
+# --------------------------------------------------------------------------
+
+def unescape_js(s):
+    return (s.replace("\\n", "\n").replace("\\t", "\t").replace("\\r", "\r")
+             .replace("\\\\", "\\").replace("\\'", "'").replace('\\"', '"')
+             .replace("\\/", "/"))
+
+
+def truthy(v):
+    """JS truthiness for the values this evaluator produces."""
+    if v is None or v is False:
+        return False
+    if v is True:
+        return True
+    if isinstance(v, (int, float)):
+        return v != 0
+    if isinstance(v, str):
+        return v != ""
+    return bool(v)
+
+
+def find_closing(t, open_c, close_c):
+    """Index of the matching close bracket for the open bracket at t[0],
+    or -1."""
+    depth = 0
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if c in "\"'`":
+            i = skip_string(t, i)
+            continue
+        if c == open_c:
+            depth += 1
+        elif c == close_c:
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def find_top(t, sub, not_before=()):
+    """Index of the first top-level occurrence of the substring `sub` (not
+    inside strings or brackets, and not at an offset starting with any of
+    `not_before`), or -1."""
+    depth = 0
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if c in "\"'`":
+            i = skip_string(t, i)
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif depth == 0 and t.startswith(sub, i) and \
+                not any(t.startswith(s, i) for s in not_before):
+            return i
+        i += 1
+    return -1
+
+
+def find_method(t, name):
+    """Index of the first top-level `.name(` at depth 0, or -1."""
+    depth = 0
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if c in "\"'`":
+            i = skip_string(t, i)
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif depth == 0 and t.startswith("." + name + "(", i):
+            return i
+        i += 1
+    return -1
+
+
+def split_concat(t):
+    """Split `a + b + c` on top-level + signs (not inside strings/brackets)."""
+    parts, depth, cur = [], 0, ""
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if c in "\"'`":
+            end = skip_string(t, i)
+            cur += t[i:end]
+            i = end
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c == "+" and depth == 0 and cur.strip():
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += c
+        i += 1
+    if cur.strip():
+        parts.append(cur)
+    return parts
+
+
+def split_logical_or(t):
+    """Split `a || b` on top-level || signs (not inside strings/brackets)."""
+    parts, depth, cur = [], 0, ""
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if c in "\"'`":
+            end = skip_string(t, i)
+            cur += t[i:end]
+            i = end
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c == "|" and i + 1 < len(t) and t[i + 1] == "|" and depth == 0:
+            parts.append(cur)
+            cur = ""
+            i += 2
+            continue
+        cur += c
+        i += 1
+    if cur.strip():
+        parts.append(cur)
+    return parts
+
+
+def eval_expr(text, env):
+    """Evaluate a small JS expression subset: literals, concatenation with
+    +, array literals, env variables, env[...] indexing, template literals,
+    `a || b`, `a ? b : c`, `a == b`, `a != b`, `name = value` (an assignment
+    argument evaluates to the assigned value), and `str.replace(a, b)`.
+    Anything else raises Dynamic."""
+    t = text.strip()
+    if not t:
+        raise Dynamic("empty argument")
+    if t.startswith("!") and not t.startswith("!="):
+        return not truthy(eval_expr(t[1:], env))
+    if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'":
+        return unescape_js(t[1:-1])
+    if t[0] == "`":
+        if len(t) < 2 or t[-1] != "`":
+            raise Dynamic("bad template literal")
+        return eval_template(t[1:-1], env)
+    if re.fullmatch(r"[-+]?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?", t):
+        f = float(t)
+        return int(f) if f.is_integer() else f
+    if t in ("true", "false"):
+        return t == "true"
+    if t in ("null", "undefined"):
+        return None
+    if t.startswith("[") and t.endswith("]"):
+        return [eval_expr(p, env) for p in split_top(t[1:-1])]
+    if t.startswith("(") and t.endswith(")"):
+        return eval_expr(t[1:-1], env)
+    ri = find_method(t, "replace")
+    if ri >= 0:
+        base = eval_expr(t[:ri], env)
+        if not isinstance(base, str):
+            raise Dynamic("replace on a non-string")
+        rargs = t[ri + len(".replace("):-1]
+        rvals = [eval_expr(p, env) for p in split_top(rargs)]
+        if len(rvals) < 2 or not isinstance(rvals[0], str):
+            raise Dynamic("replace arguments")
+        return base.replace(rvals[0], rvals[1])
+    qi = find_top(t, "?", not_before=("?.",))
+    if qi >= 0:
+        colon = find_top(t[qi + 1:], ":")
+        if colon >= 0:
+            cond = eval_expr(t[:qi], env)
+            branch = (t[qi + 1:qi + 1 + colon] if truthy(cond)
+                      else t[qi + 1 + colon + 1:])
+            return eval_expr(branch, env)
+    for op in ("===", "!==", "==", "!="):
+        ci = find_top(t, op)
+        if ci >= 0:
+            left = eval_expr(t[:ci], env)
+            right = eval_expr(t[ci + len(op):], env)
+            equal = left == right
+            if op == "===" or op == "==":
+                return equal
+            return not equal
+    eq = find_top(t, "=")
+    if eq >= 0 and t[eq + 1:eq + 2] not in ("=", "") and \
+            t[eq - 1:eq] not in ("!", "<", ">"):
+        return eval_expr(t[eq + 1:], env)
+    parts = split_logical_or(t)
+    if len(parts) > 1:
+        result = None
+        for p in parts:
+            result = eval_expr(p, env)
+            if truthy(result):
+                return result
+        return result
+    parts = split_concat(t)
+    if len(parts) > 1:
+        return "".join(str(eval_expr(p, env)) for p in parts)
+    m = re.fullmatch(r"([\w$]+)\s*\[\s*(.+?)\s*\]", t)
+    if m:
+        base, idx = m.group(1), m.group(2)
+        if base not in env:
+            raise Dynamic(f"unknown variable {base}")
+        val = env[base]
+        key = eval_expr(idx, env)
+        if isinstance(val, dict):
+            if key not in val:
+                raise Dynamic(f"missing key {key}")
+            return val[key]
+        if isinstance(val, list):
+            if not isinstance(key, int):
+                raise Dynamic("list index not an integer")
+            if key < 0 or key >= len(val):
+                raise Dynamic("list index out of range")
+            return val[key]
+        raise Dynamic(f"cannot index {base}")
+    if re.fullmatch(r"[\w$]+", t):
+        if t not in env:
+            raise Dynamic(f"unknown variable {t}")
+        return env[t]
+    raise Dynamic(t[:60])
+
+
+def eval_template(t, env):
+    """Evaluate a backtick template body (without the backticks)."""
+    out = []
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if c == "\\":
+            out.append(unescape_js("\\" + t[i + 1]))
+            i += 2
+            continue
+        if c == "$" and i + 1 < len(t) and t[i + 1] == "{":
+            depth = 1
+            j = i + 2
+            while j < len(t) and depth:
+                if t[j] == "{":
+                    depth += 1
+                elif t[j] == "}":
+                    depth -= 1
+                j += 1
+            out.append(str(eval_expr(t[i + 2:j - 1], env)))
+            i = j
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def eval_literal(t):
+    """Evaluate a static literal: strings, numbers, arrays, objects."""
+    t = t.strip()
+    if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'":
+        return unescape_js(t[1:-1])
+    if t[0] == "`" and "${" not in t:
+        return unescape_js(t[1:-1])
+    if re.fullmatch(r"[-+]?[0-9]+(\.[0-9]+)?", t):
+        f = float(t)
+        return int(f) if f.is_integer() else f
+    if t.startswith("[") and t.endswith("]"):
+        return [eval_literal(p) for p in split_top(t[1:-1])]
+    if t.startswith("{") and t.endswith("}"):
+        out = {}
+        for p in split_top(t[1:-1]):
+            m = re.match(r"\s*(?:\"([^\"]*)\"|'([^']*)'|([\w$-]+))\s*:\s*(.*)$",
+                         p, re.S)
+            if not m:
+                raise Dynamic(p[:40])
+            key = m.group(1) or m.group(2) or m.group(3)
+            out[key] = eval_literal(m.group(4))
+        return out
+    raise Dynamic(t[:40])
+
+
+def balanced_literal(js, start):
+    """js[start] is [ or {; return the text of the balanced literal."""
+    depth = 0
+    i = start
+    while i < len(js):
+        c = js[i]
+        if c in "\"'`":
+            i = skip_string(js, i)
+            continue
+        if c in "[{":
+            depth += 1
+        elif c in "]}":
+            depth -= 1
+            if depth == 0:
+                return js[start:i + 1]
+        i += 1
+    return None
+
+
+def split_statements(js):
+    """Split top-level JS text into statements ending at top-level `;`,
+    keeping braces balanced. Returns [(text, start)] where start is the
+    offset in js."""
+    out = []
+    depth = 0
+    start = 0
+    i = 0
+    while i < len(js):
+        c = js[i]
+        if c in "\"'`":
+            i = skip_string(js, i)
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        elif c == ";" and depth == 0:
+            text = js[start:i + 1]
+            if text.strip():
+                out.append((text, start))
+            start = i + 1
+        i += 1
+    tail = js[start:]
+    if tail.strip():
+        out.append((tail, start))
+    return out
+
+
+# --------------------------------------------------------------------------
+# Case collection
+# --------------------------------------------------------------------------
+
+class Collector:
+    def __init__(self, relpath):
+        self.relpath = relpath
+        self.cases = []
+        self.seen = set()
+        self.skips = []  # (detail, reason)
+
+    def add(self, kind, input_, expected=None, property=None, fuzzy=False):
+        if not isinstance(input_, str):
+            self.skips.append((kind, f"input is not a string: {input_!r}"))
+            return
+        if not isinstance(expected, str) and expected is not None:
+            expected = json.dumps(expected)
+        key = (kind, input_, expected, property, fuzzy)
+        if key in self.seen:
+            self.skips.append((f"{kind} {input_}",
+                               "duplicate of an earlier case"))
+            return
+        self.seen.add(key)
+        case = {"kind": kind, "input": input_}
+        if property is not None:
+            case["property"] = property
+        if expected is not None:
+            case["expected"] = expected
+        if fuzzy:
+            case["fuzzy"] = True
+        self.cases.append(case)
+
+    def skip(self, detail, reason):
+        self.skips.append((detail, reason))
+
+
+def call_to_case(helper, values, fuzzy, col):
+    """Turn one recognized helper call with evaluated argument values into
+    fixture case(s)."""
+    kind = DIRECT_KINDS[helper]
+    if kind is None:  # test_used_serialization
+        col.skip(helper, "used values need layout")
+        return
+    if helper in ("test_valid_selector", "test_invalid_selector",
+                  "test_valid_forgiving_selector", "test_valid_rule",
+                  "test_invalid_rule", "test_keyframes_name_valid",
+                  "test_keyframes_name_invalid"):
+        if not values:
+            return col.skip(helper, "no arguments")
+        expected = values[1] if len(values) > 1 else None
+        if not isinstance(values[0], str):
+            return col.skip(helper, "input is not a string")
+        col.add(kind, values[0], expected)
+    elif helper in ("test_valid_value", "test_invalid_value",
+                    "test_computed_value", "test_specified_serialization",
+                    "test_computed_serialization"):
+        if len(values) < 2:
+            return col.skip(helper, "not enough arguments")
+        prop, value = values[0], values[1]
+        expected = values[2] if len(values) > 2 else None
+        if isinstance(expected, (int, float)):
+            expected = str(expected)
+        if not isinstance(value, str):
+            return col.skip(helper, "value is not a string")
+        col.add(kind, value, expected, prop, fuzzy)
+    elif helper in ("fuzzy_test_computed_color",
+                    "fuzzy_test_computed_color_property"):
+        if not values:
+            return col.skip(helper, "no arguments")
+        if helper == "fuzzy_test_computed_color_property":
+            # (property, specified, computed, epsilon, titleExtra)
+            if len(values) < 2 or not isinstance(values[0], str) \
+                    or not isinstance(values[1], str):
+                return col.skip(helper, "not enough arguments")
+            expected = values[2] if len(values) > 2 else None
+            col.add("value_computed", values[1], expected, values[0], True)
+            return
+        expected = values[1] if len(values) > 1 else None
+        if not isinstance(values[0], str):
+            return col.skip(helper, "input is not a string")
+        col.add("value_computed", values[0], expected, "color", True)
+
+
+# --------------------------------------------------------------------------
+# The statement interpreter
+# --------------------------------------------------------------------------
+
+class Interpreter:
+    """Runs the straight-line JavaScript of one test file, binding static
+    variables, expanding for-of loops over static iterables, and calling
+    recognized helpers and file-local wrapper functions. Anything it cannot
+    evaluate statically is recorded as skipped, never dropped silently."""
+
+    def __init__(self, js, col):
+        self.js = js
+        self.col = col
+        self.env = {}
+        self.funcs = {}  # name -> (params, body)
+        self.steps = 0
+
+    def run(self):
+        # Register every function definition first (its body is a statement
+        # on its own only after spans are removed), then run the rest.
+        self.func_spans = function_spans(self.js)
+        for m in re.finditer(r"function\s+([\w$]+)\s*\(([^)]*)\)\s*\{",
+                             self.js):
+            self.funcs[m.group(1)] = (m.group(2),
+                                      find_function_body(self.js, m))
+        self.execute(self.js)
+
+    def execute(self, js, env=None):
+        if env is None:
+            env = self.env
+        for text, start in split_statements(js):
+            self.steps += 1
+            if self.steps > MAX_STATEMENTS:
+                self.col.skip("interpreter", "statement budget exhausted")
+                return
+            if inside(getattr(self, "func_spans", []), start):
+                continue
+            self.statement(text, env)
+
+    def statement(self, text, env):
+        t = text.strip()
+        if not t:
+            return
+        # for (const/let/var v of/in <iterable>) <body or statement>
+        lm = re.match(r"for\s*\(\s*(?:const|let|var)\s+([\w$]+)\s+(of|in)\s*", t)
+        if lm:
+            self.for_loop(t, lm, env)
+            return
+        # Control flow: interpret the shapes this corpus uses.
+        ifm = re.match(r"if\s*\(", t)
+        if ifm:
+            self.if_statement(t, ifm, env)
+            return
+        if t.startswith(("while", "do ", "try", "class ", "return", "switch",
+                         "catch", "else", "function")):
+            return
+        # Variable declaration.
+        vm = re.match(r"(?:let|const|var)\s+([\w$]+)\s*=\s*(.*)", t, re.S)
+        if vm:
+            try:
+                env[vm.group(1)] = eval_expr(vm.group(2).rstrip(";"), env)
+            except Dynamic:
+                env.pop(vm.group(1), None)
+            return
+        # A bare assignment: `serialized = rule;`
+        am = re.match(r"([\w$]+)\s*=\s*(.*)", t, re.S)
+        if am and not t.startswith(("return", "else")):
+            try:
+                env[am.group(1)] = eval_expr(am.group(2).rstrip(";"), env)
+            except Dynamic:
+                pass
+            return
+        # A call statement: helper, local wrapper, or registered function.
+        cm = re.match(r"(?<![\w$.])([\w$]+)\s*\(", t)
+        if cm:
+            self.call_statement(t, cm, env)
+            return
+
+    def if_statement(self, t, ifm, env):
+        """Interpret `if (<cond>) <body>` and `if (<cond>) <body> else
+        <body>`, where <cond> is `x`, `!x`, `x == y`, or `x != y` and the
+        bodies are a {...} block or one statement."""
+        i = ifm.end() - 1
+        depth = 0
+        while i < len(t):
+            c = t[i]
+            if c in "\"'`":
+                i = skip_string(t, i)
+                continue
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        cond = t[ifm.end():i]
+        try:
+            value = eval_expr(cond, env)
+        except Dynamic:
+            self.col.skip("if", f"dynamic condition ({cond[:40]})")
+            return
+        rest = t[i + 1:].lstrip()
+        if rest.startswith("{"):
+            then_body = rest[1:find_closing(rest, "{", "}")]
+        else:
+            semi = rest.find(";")
+            then_body = rest[:semi + 1] if semi >= 0 else rest
+        after = rest[len(then_body):].lstrip()
+        else_body = None
+        if after.startswith("else"):
+            after2 = after[4:].lstrip()
+            if after2.startswith("{"):
+                else_body = after2[1:find_closing(after2, "{", "}")]
+            else:
+                semi = after2.find(";")
+                else_body = after2[:semi + 1] if semi >= 0 else after2
+        if truthy(value):
+            self.execute(then_body, env)
+        elif else_body is not None:
+            self.execute(else_body, env)
+
+    def for_loop(self, t, lm, env):
+        var, kind = lm.group(1), lm.group(2)
+        rest = t[lm.end():]
+        if rest[:1] == "[":
+            lit = balanced_literal(t, lm.end())
+            if lit is None:
+                return
+            iterable = self.eval_iterable(lit, env)
+            body_start = lm.end() + len(lit)
+        else:
+            im = re.match(r"\s*([\w$]+)", rest)
+            if not im:
+                return
+            iterable = self.eval_iterable(im.group(1), env,
+                                          for_in=(kind == "in"))
+            body_start = lm.end() + im.end()
+        if iterable is None:
+            return
+        # The body: after the closing ")".
+        i = body_start
+        while i < len(t) and t[i] in " \t\n":
+            i += 1
+        if i < len(t) and t[i] == ")":
+            i += 1
+        while i < len(t) and t[i] in " \t\n":
+            i += 1
+        if i < len(t) and t[i] == "{":
+            depth = 0
+            j = i
+            while j < len(t):
+                c = t[j]
+                if c in "\"'`":
+                    j = skip_string(t, j)
+                    continue
+                if c == "{":
+                    depth += 1
+                elif c == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            body = t[i + 1:j]
+        else:
+            body = t[i:]
+        saved = {k: env.get(k) for k in env if k == var}
+        for row in iterable:
+            env[var] = row
+            self.execute(body, env)
+        for k, v in saved.items():
+            env[k] = v
+
+    def eval_iterable(self, text, env, for_in=False):
+        t = text.strip()
+        if re.fullmatch(r"[\w$]+", t):
+            if t in env:
+                v = env[t]
+                if isinstance(v, dict):
+                    return list(v.keys()) if for_in else list(v.values())
+                if isinstance(v, list):
+                    return list(v)
+            return None
+        if t.startswith("[") and t.endswith("]"):
+            out = []
+            for part in split_top(t[1:-1]):
+                p = part.strip()
+                if p.startswith("..."):
+                    name = p[3:].strip()
+                    if name in env and isinstance(env[name], list):
+                        out.extend(env[name])
+                    else:
+                        return None
+                else:
+                    try:
+                        out.append(eval_literal(p))
+                    except Dynamic:
+                        return None
+            return out
+        return None
+
+    def call_statement(self, t, cm, env):
+        name = cm.group(1)
+        depth = 0
+        j = cm.end() - 1
+        while j < len(t):
+            c = t[j]
+            if c in "\"'`":
+                j = skip_string(t, j)
+                continue
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        args = t[cm.end():j]
+        if name in DIRECT_KINDS:
+            try:
+                values = [eval_expr(x, env) for x in split_top(args)]
+            except Dynamic as e:
+                self.col.skip(name, f"dynamic arguments ({e})")
+                return
+            call_to_case(name, values, "comparisonFunction" in args, self.col)
+            return
+        if name in LOCAL_KINDS:
+            kind, _ = LOCAL_KINDS[name]
+            try:
+                values = [eval_expr(x, env) for x in split_top(args)]
+            except Dynamic as e:
+                self.col.skip(name, f"dynamic arguments ({e})")
+                return
+            if not values or not isinstance(values[0], str):
+                self.col.skip(name, "input is not a string")
+                return
+            expected = values[1] if len(values) > 1 else None
+            self.col.add(kind, values[0], expected)
+            return
+        if name in self.funcs:
+            self.call_function(name, args, env)
+            return
+        # An unknown call: not a test helper, ignore silently (it is not an
+        # assertion). DOM manipulation and harness setup land here.
+
+    def call_function(self, name, args, env):
+        params, body = self.funcs[name]
+        cvals = split_top(args)
+        pnames = [p.strip() for p in params.split(",") if p.strip()]
+        child = dict(env)
+        for idx, pname in enumerate(pnames):
+            if pname.startswith("{"):
+                # Destructured optional parameter: {prop="width"}={} binds
+                # prop to its default unless the call passes one.
+                dm = re.search(r"([\w$]+)\s*=\s*[\"']([^\"']*)[\"']", pname)
+                if dm:
+                    child[dm.group(1)] = dm.group(2)
+                continue
+            if idx < len(cvals):
+                try:
+                    child[pname] = eval_expr(cvals[idx], env)
+                except Dynamic:
+                    self.col.skip(name, self.dynamic_reason(body))
+                    return
+            else:
+                # A missing argument is undefined in JS; bind None so the
+                # wrapper's own default (`if (x === undefined) x = y`)
+                # still works.
+                child[pname] = None
+        self.execute(body, child)
+
+    def dynamic_reason(self, body):
+        """Why a call's arguments could not be evaluated, specific enough
+        that the out-of-scope list says what is actually missing."""
+        if "cssText" in body or "cssRules" in body \
+                or "sheet.rules" in body:
+            return ("asserts rule parsing through a live stylesheet; "
+                    "needs the stylesheet model (M8)")
+        return "dynamic arguments"
+
+
+# --------------------------------------------------------------------------
+# Media queries and replaceSync wrappers (fixed shapes)
+# --------------------------------------------------------------------------
+
+def expand_match_media(js, col):
+    if "matchMedia" not in js:
+        return
+    for m in re.finditer(
+            r"assert_equals\(\s*matchMedia\(\s*(\"[^\"]*\"|'[^']*')\s*\)"
+            r"\.media\s*,\s*(\"[^\"]*\"|'[^']*')\s*\)", js):
+        try:
+            q = eval_expr(m.group(1), {})
+            e = eval_expr(m.group(2), {})
+        except Dynamic:
+            continue
+        col.add("media_query_serialization", q, e)
+    wrapper = None
+    for fm in re.finditer(r"function\s+([\w$]+)\s*\(([^)]*)\)\s*\{", js):
+        body = find_function_body(js, fm)
+        if "matchMedia" in body and "assert_equals" in body:
+            wrapper = fm
+            break
+    if not wrapper:
+        return
+    body = find_function_body(js, wrapper)
+    params = [p.strip() for p in wrapper.group(2).split(",") if p.strip()]
+    for args, _, _ in find_call(js, wrapper.group(1)):
+        if args.strip() == wrapper.group(2):
+            continue
+        try:
+            values = [eval_expr(a, {}) for a in split_top(args)]
+        except Dynamic:
+            continue
+        if not values:
+            continue
+        q = values[0]
+        e = values[1] if len(values) > 1 and values[1] is not None else q
+        if isinstance(q, str):
+            col.add("media_query_serialization", q,
+                    e if isinstance(e, str) else q)
+
+
+def expand_replace_sync(js, col):
+    """Files whose wrapper does `new CSSStyleSheet().replaceSync(rule)` and
+    checks cssRules.length (at-custom-media-parsing.html)."""
+    if "replaceSync" not in js:
+        return
+    for name, kind in (("test_valid", "rule_valid"),
+                       ("test_invalid", "rule_invalid")):
+        wrapper = None
+        for fm in re.finditer(r"function\s+" + name +
+                              r"\s*\(([^)]*)\)\s*\{", js):
+            body = find_function_body(js, fm)
+            if "replaceSync" in body:
+                wrapper = fm
+                break
+        if not wrapper:
+            continue
+        spans = function_spans(js)
+        for args, pos, _ in find_call(js, name):
+            if inside(spans, pos):
+                continue
+            try:
+                value = eval_expr(args, {})
+            except Dynamic:
+                col.skip(name, "dynamic arguments")
+                continue
+            if isinstance(value, str):
+                col.add(kind, value)
+
+
+# --------------------------------------------------------------------------
+# Per-file extraction
+# --------------------------------------------------------------------------
+
+def extract_file(path, relpath):
+    col = Collector(relpath)
+    with open(path, encoding="utf-8", errors="replace") as f:
+        html = f.read()
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".xml", ".xht", ".xhtml", ".htm"):
+        col.skip("file", "matches against a document tree (M4), "
+                         "not a parsing assertion")
+        return col
+    js = "\n".join(strip_comments(b) for b in script_blocks(html))
+    if not js.strip():
+        return col
+    interp = Interpreter(js, col)
+    interp.run()
+    expand_match_media(js, col)
+    expand_replace_sync(js, col)
+    return col
+
+
+def file_reason(path, has_cases):
+    if has_cases:
+        return None
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".xml", ".xht", ".xhtml"):
+        return "matches against a document tree (M4), not a parsing assertion"
+    with open(path, encoding="utf-8", errors="replace") as f:
+        html = f.read()
+    js = "\n".join(strip_comments(b) for b in script_blocks(html))
+    if not js.strip():
+        return "no inline script, not a test"
+    if re.search(r"getComputedStyle|getBoundingClientRect|offsetWidth|"
+                 r"clientWidth|clientHeight", js):
+        return "asserts through computed style or layout"
+    if "matchMedia" in js:
+        return "needs media query evaluation against a device"
+    if not re.search(r"(?<![\w$.])test\s*\(|\basync_test\s*\(|"
+                     r"\bpromise_test\s*\(", js):
+        return "contains no test() calls"
+    return "no statically extractable assertion calls"
+
+
+def main():
+    fixtures = {}
+    oos = []  # (path, detail, reason)
+    for d in DIRS:
+        base = os.path.join(CSS_DIR, d)
+        if not os.path.isdir(base):
+            print(f"extract-wpt: missing directory {base}", file=sys.stderr)
+            return 1
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames.sort()
+            filenames.sort()
+            rel = os.path.relpath(dirpath, CSS_DIR)
+            top = rel.split(os.sep)[0]
+            if top in SKIP_DIRS:
+                for fn in filenames:
+                    if os.path.splitext(fn)[1].lower() in TEST_EXTS:
+                        r = os.path.relpath(os.path.join(dirpath, fn), WPT)
+                        oos.append((r, "file", SKIP_DIRS[top]))
+                continue
+            for fn in filenames:
+                if os.path.splitext(fn)[1].lower() not in TEST_EXTS:
+                    continue
+                p = os.path.join(dirpath, fn)
+                r = os.path.relpath(p, WPT)
+                col = extract_file(p, r)
+                if col.cases:
+                    fixtures[r] = {"file": r, "cases": col.cases}
+                for detail, reason in col.skips:
+                    oos.append((r, detail, reason))
+                reason = file_reason(p, bool(col.cases))
+                if reason:
+                    oos.append((r, "file", reason))
+
+    os.makedirs(OUT, exist_ok=True)
+    for dirpath, dirnames, filenames in os.walk(OUT):
+        for fn in filenames:
+            if fn.endswith(".json"):
+                p = os.path.join(dirpath, fn)
+                rel = os.path.relpath(p, OUT)[:-5]
+                if rel not in fixtures:
+                    os.remove(p)
+    for rel, data in sorted(fixtures.items()):
+        p = os.path.join(OUT, rel + ".json")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+
+    oos.sort()
+    seen = set()
+    with open(os.path.join(OUT, "out-of-scope.txt"), "w",
+              encoding="utf-8") as f:
+        for path, detail, reason in oos:
+            key = (path, detail, reason)
+            if key in seen:
+                continue
+            seen.add(key)
+            f.write(f"{path}\t{detail}\t{reason}\n")
+
+    total = sum(len(v["cases"]) for v in fixtures.values())
+    by_kind = {}
+    for v in fixtures.values():
+        for c in v["cases"]:
+            by_kind[c["kind"]] = by_kind.get(c["kind"], 0) + 1
+    print(f"extract-wpt: {len(fixtures)} fixture files, {total} cases")
+    for k in sorted(by_kind):
+        print(f"  {k}: {by_kind[k]}")
+    print(f"extract-wpt: {len(seen)} out-of-scope entries")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

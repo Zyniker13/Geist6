@@ -1,0 +1,17 @@
+{
+ "file": "css/selectors/parsing/parse-focus-visible.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": ":focus-visible"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "a:focus-visible"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":focus:not(:focus-visible)"
+  }
+ ]
+}

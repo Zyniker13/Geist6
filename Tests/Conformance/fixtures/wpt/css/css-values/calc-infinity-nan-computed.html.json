@@ -1,0 +1,149 @@
+{
+ "file": "css/css-values/calc-infinity-nan-computed.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "calc(NaN * 1px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(NaN * 1%)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(NaN * 1rem)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(10.135262721212548pc - 199pt / NaN)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "max(15px, NaN * 1px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "max(NaN * 1px, 15px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "max(-15px, NaN * 1px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "max(NaN * 1px, -15px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "min(15px, NaN * 1px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "min(NaN * 1px, 15px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "min(-15px, NaN * 1px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "min(NaN * 1px, -15px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "min(50%, NaN * 1px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "min(NaN * 1px, 50%)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "max(50%, NaN * 1px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "max(NaN * 1px, 50%)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "clamp(50%, NaN * 1px, 100px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "clamp(10px, 50%, NaN * 1px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "clamp(NaN * 1px, 50%, 100px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(min(50%, NaN * 1px) + 10px)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(infinity * 1px - infinity * 1%)",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(min(NaN * 1px, infinity * 1px) + max(infinity * 1px, -infinity * 1px))",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(infinity * 1px - max(infinity * 1%, 0%))",
+   "property": "width",
+   "expected": "0px"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(NaN * 1s)",
+   "property": "animation-duration",
+   "expected": "0s"
+  }
+ ]
+}

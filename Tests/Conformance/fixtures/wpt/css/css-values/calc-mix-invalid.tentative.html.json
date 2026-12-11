@@ -1,0 +1,90 @@
+{
+ "file": "css/css-values/calc-mix-invalid.tentative.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix( )",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(,)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1, )",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(0,1,)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(0,, 0)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1 50, 3)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1 150%, 3)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1 -50%, 3)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1px 50%, 3px 50%)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1deg 50%, 3turn 50%)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1% 50%, 3 50%)",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1 50%, 3 50%)",
+   "property": "transform-origin-z"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1deg 50%, 3turn 50%)",
+   "property": "transform-origin-z"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1% 50%, 3 50%)",
+   "property": "transform-origin-z"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1 50%, 3 50%)",
+   "property": "text-indent"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1deg 50%, 3turn 50%)",
+   "property": "text-indent"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc-mix(1% 50%, 3 50%)",
+   "property": "text-indent"
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "file": "css/css-color/parsing/color-invalid-contrast-color-function.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "contrast-color()",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "contrast-color(1)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "contrast-color(max)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "contrast-color(max max)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "contrast-color(max white)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "contrast-color(white white)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "contrast-color(white max)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "contrast-color(white min)",
+   "property": "background-color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "contrast-color(white max bar)",
+   "property": "background-color"
+  }
+ ]
+}

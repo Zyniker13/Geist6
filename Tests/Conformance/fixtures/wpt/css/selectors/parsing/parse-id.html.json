@@ -1,0 +1,18 @@
+{
+ "file": "css/selectors/parsing/parse-id.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": "h1#chapter1"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "#chapter1"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "*#z98y",
+   "expected": "[\"*#z98y\", \"#z98y\"]"
+  }
+ ]
+}

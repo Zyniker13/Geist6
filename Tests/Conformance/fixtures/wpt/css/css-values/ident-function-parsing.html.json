@@ -1,0 +1,115 @@
+{
+ "file": "css/css-values/ident-function-parsing.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "ident()",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ident( )",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ident({})",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ident(a {})",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "ident(a, b)",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(rgb(1, 2, 3))",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(5px)",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(())",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(b ())",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(myident)",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident( myident)",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(myident )",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(\"myident\")",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(\"myident\" 3)",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(3 \"myident\")",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(\"my\" \"ident\")",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(my \"ident\")",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(\"my\" ident)",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(my ident)",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(-- myident)",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(my 3 3 3 3 ident)",
+   "property": "view-transition-name"
+  },
+  {
+   "kind": "value_valid",
+   "input": "ident(\"myident\" 42)",
+   "property": "view-transition-name"
+  }
+ ]
+}

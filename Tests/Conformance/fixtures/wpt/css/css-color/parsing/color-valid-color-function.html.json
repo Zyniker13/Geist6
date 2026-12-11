@@ -1,0 +1,2045 @@
+{
+ "file": "css/css-color/parsing/color-valid-color-function.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0% 0% 0%)",
+   "property": "color",
+   "expected": "color(srgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 10% 10% 10%)",
+   "property": "color",
+   "expected": "color(srgb 0.1 0.1 0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb .2 .2 25%)",
+   "property": "color",
+   "expected": "color(srgb 0.2 0.2 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0 0 0 / 1)",
+   "property": "color",
+   "expected": "color(srgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0% 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(srgb 0 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 20% 0 10/0.5)",
+   "property": "color",
+   "expected": "color(srgb 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 20% 0 10/50%)",
+   "property": "color",
+   "expected": "color(srgb 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 400% 0 10/50%)",
+   "property": "color",
+   "expected": "color(srgb 4 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 50% -160 160)",
+   "property": "color",
+   "expected": "color(srgb 0.5 -160 160)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 50% -200 200)",
+   "property": "color",
+   "expected": "color(srgb 0.5 -200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0 0 0 / -10%)",
+   "property": "color",
+   "expected": "color(srgb 0 0 0 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0 0 0 / 110%)",
+   "property": "color",
+   "expected": "color(srgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0 0 0 / 300%)",
+   "property": "color",
+   "expected": "color(srgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 200 200 200)",
+   "property": "color",
+   "expected": "color(srgb 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 200 200 200 / 200)",
+   "property": "color",
+   "expected": "color(srgb 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb -200 -200 -200)",
+   "property": "color",
+   "expected": "color(srgb -200 -200 -200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb -200 -200 -200 / -200)",
+   "property": "color",
+   "expected": "color(srgb -200 -200 -200 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 200% 200% 200%)",
+   "property": "color",
+   "expected": "color(srgb 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 200% 200% 200% / 200%)",
+   "property": "color",
+   "expected": "color(srgb 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb -200% -200% -200% / -200%)",
+   "property": "color",
+   "expected": "color(srgb -2 -2 -2 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))",
+   "property": "color",
+   "expected": "color(srgb calc(1.5) calc(-0.5) calc(0.5) / calc(0.5))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))",
+   "property": "color",
+   "expected": "color(srgb calc(150%) calc(-50%) calc(50%) / calc(-150%))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb calc(50%) 50% 0.5)",
+   "property": "color",
+   "expected": "color(srgb calc(50%) 0.5 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb none none none / none)",
+   "property": "color",
+   "expected": "color(srgb none none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb none none none)",
+   "property": "color",
+   "expected": "color(srgb none none none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 10% none none / none)",
+   "property": "color",
+   "expected": "color(srgb 0.1 none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb none none none / 0.5)",
+   "property": "color",
+   "expected": "color(srgb none none none / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0 0 0 / none)",
+   "property": "color",
+   "expected": "color(srgb 0 0 0 / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0 calc(infinity) 0)",
+   "property": "color",
+   "expected": "color(srgb 0 calc(infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0 calc(-infinity) 0)",
+   "property": "color",
+   "expected": "color(srgb 0 calc(-infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb calc(NaN) 0 0)",
+   "property": "color",
+   "expected": "color(srgb calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb calc(0 / 0) 0 0)",
+   "property": "color",
+   "expected": "color(srgb calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(srgb calc(50% + (10% * sign(1em - 10px))) 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "color(srgb 0.5 0 0 / calc(50% + (10% * sign(1em - 10px))))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 0% 0% 0%)",
+   "property": "color",
+   "expected": "color(srgb-linear 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 10% 10% 10%)",
+   "property": "color",
+   "expected": "color(srgb-linear 0.1 0.1 0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear .2 .2 25%)",
+   "property": "color",
+   "expected": "color(srgb-linear 0.2 0.2 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 0 0 0 / 1)",
+   "property": "color",
+   "expected": "color(srgb-linear 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 0% 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(srgb-linear 0 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 20% 0 10/0.5)",
+   "property": "color",
+   "expected": "color(srgb-linear 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 20% 0 10/50%)",
+   "property": "color",
+   "expected": "color(srgb-linear 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 400% 0 10/50%)",
+   "property": "color",
+   "expected": "color(srgb-linear 4 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 50% -160 160)",
+   "property": "color",
+   "expected": "color(srgb-linear 0.5 -160 160)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 50% -200 200)",
+   "property": "color",
+   "expected": "color(srgb-linear 0.5 -200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 0 0 0 / -10%)",
+   "property": "color",
+   "expected": "color(srgb-linear 0 0 0 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 0 0 0 / 110%)",
+   "property": "color",
+   "expected": "color(srgb-linear 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 0 0 0 / 300%)",
+   "property": "color",
+   "expected": "color(srgb-linear 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 200 200 200)",
+   "property": "color",
+   "expected": "color(srgb-linear 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 200 200 200 / 200)",
+   "property": "color",
+   "expected": "color(srgb-linear 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear -200 -200 -200)",
+   "property": "color",
+   "expected": "color(srgb-linear -200 -200 -200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear -200 -200 -200 / -200)",
+   "property": "color",
+   "expected": "color(srgb-linear -200 -200 -200 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 200% 200% 200%)",
+   "property": "color",
+   "expected": "color(srgb-linear 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 200% 200% 200% / 200%)",
+   "property": "color",
+   "expected": "color(srgb-linear 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear -200% -200% -200% / -200%)",
+   "property": "color",
+   "expected": "color(srgb-linear -2 -2 -2 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))",
+   "property": "color",
+   "expected": "color(srgb-linear calc(1.5) calc(-0.5) calc(0.5) / calc(0.5))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))",
+   "property": "color",
+   "expected": "color(srgb-linear calc(150%) calc(-50%) calc(50%) / calc(-150%))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear calc(50%) 50% 0.5)",
+   "property": "color",
+   "expected": "color(srgb-linear calc(50%) 0.5 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear none none none / none)",
+   "property": "color",
+   "expected": "color(srgb-linear none none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear none none none)",
+   "property": "color",
+   "expected": "color(srgb-linear none none none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 10% none none / none)",
+   "property": "color",
+   "expected": "color(srgb-linear 0.1 none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear none none none / 0.5)",
+   "property": "color",
+   "expected": "color(srgb-linear none none none / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 0 0 0 / none)",
+   "property": "color",
+   "expected": "color(srgb-linear 0 0 0 / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 0 calc(infinity) 0)",
+   "property": "color",
+   "expected": "color(srgb-linear 0 calc(infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 0 calc(-infinity) 0)",
+   "property": "color",
+   "expected": "color(srgb-linear 0 calc(-infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear calc(NaN) 0 0)",
+   "property": "color",
+   "expected": "color(srgb-linear calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear calc(0 / 0) 0 0)",
+   "property": "color",
+   "expected": "color(srgb-linear calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(srgb-linear calc(50% + (10% * sign(1em - 10px))) 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(srgb-linear 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "color(srgb-linear 0.5 0 0 / calc(50% + (10% * sign(1em - 10px))))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 0% 0% 0%)",
+   "property": "color",
+   "expected": "color(a98-rgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 10% 10% 10%)",
+   "property": "color",
+   "expected": "color(a98-rgb 0.1 0.1 0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb .2 .2 25%)",
+   "property": "color",
+   "expected": "color(a98-rgb 0.2 0.2 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 0 0 0 / 1)",
+   "property": "color",
+   "expected": "color(a98-rgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 0% 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(a98-rgb 0 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 20% 0 10/0.5)",
+   "property": "color",
+   "expected": "color(a98-rgb 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 20% 0 10/50%)",
+   "property": "color",
+   "expected": "color(a98-rgb 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 400% 0 10/50%)",
+   "property": "color",
+   "expected": "color(a98-rgb 4 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 50% -160 160)",
+   "property": "color",
+   "expected": "color(a98-rgb 0.5 -160 160)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 50% -200 200)",
+   "property": "color",
+   "expected": "color(a98-rgb 0.5 -200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 0 0 0 / -10%)",
+   "property": "color",
+   "expected": "color(a98-rgb 0 0 0 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 0 0 0 / 110%)",
+   "property": "color",
+   "expected": "color(a98-rgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 0 0 0 / 300%)",
+   "property": "color",
+   "expected": "color(a98-rgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 200 200 200)",
+   "property": "color",
+   "expected": "color(a98-rgb 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 200 200 200 / 200)",
+   "property": "color",
+   "expected": "color(a98-rgb 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb -200 -200 -200)",
+   "property": "color",
+   "expected": "color(a98-rgb -200 -200 -200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb -200 -200 -200 / -200)",
+   "property": "color",
+   "expected": "color(a98-rgb -200 -200 -200 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 200% 200% 200%)",
+   "property": "color",
+   "expected": "color(a98-rgb 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 200% 200% 200% / 200%)",
+   "property": "color",
+   "expected": "color(a98-rgb 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb -200% -200% -200% / -200%)",
+   "property": "color",
+   "expected": "color(a98-rgb -2 -2 -2 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))",
+   "property": "color",
+   "expected": "color(a98-rgb calc(1.5) calc(-0.5) calc(0.5) / calc(0.5))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))",
+   "property": "color",
+   "expected": "color(a98-rgb calc(150%) calc(-50%) calc(50%) / calc(-150%))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb calc(50%) 50% 0.5)",
+   "property": "color",
+   "expected": "color(a98-rgb calc(50%) 0.5 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb none none none / none)",
+   "property": "color",
+   "expected": "color(a98-rgb none none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb none none none)",
+   "property": "color",
+   "expected": "color(a98-rgb none none none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 10% none none / none)",
+   "property": "color",
+   "expected": "color(a98-rgb 0.1 none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb none none none / 0.5)",
+   "property": "color",
+   "expected": "color(a98-rgb none none none / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 0 0 0 / none)",
+   "property": "color",
+   "expected": "color(a98-rgb 0 0 0 / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 0 calc(infinity) 0)",
+   "property": "color",
+   "expected": "color(a98-rgb 0 calc(infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 0 calc(-infinity) 0)",
+   "property": "color",
+   "expected": "color(a98-rgb 0 calc(-infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb calc(NaN) 0 0)",
+   "property": "color",
+   "expected": "color(a98-rgb calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb calc(0 / 0) 0 0)",
+   "property": "color",
+   "expected": "color(a98-rgb calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(a98-rgb calc(50% + (10% * sign(1em - 10px))) 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(a98-rgb 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "color(a98-rgb 0.5 0 0 / calc(50% + (10% * sign(1em - 10px))))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 0% 0% 0%)",
+   "property": "color",
+   "expected": "color(rec2020 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 10% 10% 10%)",
+   "property": "color",
+   "expected": "color(rec2020 0.1 0.1 0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 .2 .2 25%)",
+   "property": "color",
+   "expected": "color(rec2020 0.2 0.2 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 0 0 0 / 1)",
+   "property": "color",
+   "expected": "color(rec2020 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 0% 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(rec2020 0 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 20% 0 10/0.5)",
+   "property": "color",
+   "expected": "color(rec2020 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 20% 0 10/50%)",
+   "property": "color",
+   "expected": "color(rec2020 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 400% 0 10/50%)",
+   "property": "color",
+   "expected": "color(rec2020 4 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 50% -160 160)",
+   "property": "color",
+   "expected": "color(rec2020 0.5 -160 160)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 50% -200 200)",
+   "property": "color",
+   "expected": "color(rec2020 0.5 -200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 0 0 0 / -10%)",
+   "property": "color",
+   "expected": "color(rec2020 0 0 0 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 0 0 0 / 110%)",
+   "property": "color",
+   "expected": "color(rec2020 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 0 0 0 / 300%)",
+   "property": "color",
+   "expected": "color(rec2020 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 200 200 200)",
+   "property": "color",
+   "expected": "color(rec2020 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 200 200 200 / 200)",
+   "property": "color",
+   "expected": "color(rec2020 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 -200 -200 -200)",
+   "property": "color",
+   "expected": "color(rec2020 -200 -200 -200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 -200 -200 -200 / -200)",
+   "property": "color",
+   "expected": "color(rec2020 -200 -200 -200 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 200% 200% 200%)",
+   "property": "color",
+   "expected": "color(rec2020 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 200% 200% 200% / 200%)",
+   "property": "color",
+   "expected": "color(rec2020 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 -200% -200% -200% / -200%)",
+   "property": "color",
+   "expected": "color(rec2020 -2 -2 -2 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))",
+   "property": "color",
+   "expected": "color(rec2020 calc(1.5) calc(-0.5) calc(0.5) / calc(0.5))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))",
+   "property": "color",
+   "expected": "color(rec2020 calc(150%) calc(-50%) calc(50%) / calc(-150%))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 calc(50%) 50% 0.5)",
+   "property": "color",
+   "expected": "color(rec2020 calc(50%) 0.5 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 none none none / none)",
+   "property": "color",
+   "expected": "color(rec2020 none none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 none none none)",
+   "property": "color",
+   "expected": "color(rec2020 none none none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 10% none none / none)",
+   "property": "color",
+   "expected": "color(rec2020 0.1 none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 none none none / 0.5)",
+   "property": "color",
+   "expected": "color(rec2020 none none none / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 0 0 0 / none)",
+   "property": "color",
+   "expected": "color(rec2020 0 0 0 / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 0 calc(infinity) 0)",
+   "property": "color",
+   "expected": "color(rec2020 0 calc(infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 0 calc(-infinity) 0)",
+   "property": "color",
+   "expected": "color(rec2020 0 calc(-infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 calc(NaN) 0 0)",
+   "property": "color",
+   "expected": "color(rec2020 calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 calc(0 / 0) 0 0)",
+   "property": "color",
+   "expected": "color(rec2020 calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(rec2020 calc(50% + (10% * sign(1em - 10px))) 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(rec2020 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "color(rec2020 0.5 0 0 / calc(50% + (10% * sign(1em - 10px))))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 0% 0% 0%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 10% 10% 10%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0.1 0.1 0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb .2 .2 25%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0.2 0.2 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 0 0 0 / 1)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 0% 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 20% 0 10/0.5)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 20% 0 10/50%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 400% 0 10/50%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 4 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 50% -160 160)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0.5 -160 160)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 50% -200 200)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0.5 -200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 0 0 0 / -10%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0 0 0 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 0 0 0 / 110%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 0 0 0 / 300%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 200 200 200)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 200 200 200 / 200)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb -200 -200 -200)",
+   "property": "color",
+   "expected": "color(prophoto-rgb -200 -200 -200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb -200 -200 -200 / -200)",
+   "property": "color",
+   "expected": "color(prophoto-rgb -200 -200 -200 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 200% 200% 200%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 200% 200% 200% / 200%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb -200% -200% -200% / -200%)",
+   "property": "color",
+   "expected": "color(prophoto-rgb -2 -2 -2 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))",
+   "property": "color",
+   "expected": "color(prophoto-rgb calc(1.5) calc(-0.5) calc(0.5) / calc(0.5))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))",
+   "property": "color",
+   "expected": "color(prophoto-rgb calc(150%) calc(-50%) calc(50%) / calc(-150%))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb calc(50%) 50% 0.5)",
+   "property": "color",
+   "expected": "color(prophoto-rgb calc(50%) 0.5 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb none none none / none)",
+   "property": "color",
+   "expected": "color(prophoto-rgb none none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb none none none)",
+   "property": "color",
+   "expected": "color(prophoto-rgb none none none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 10% none none / none)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0.1 none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb none none none / 0.5)",
+   "property": "color",
+   "expected": "color(prophoto-rgb none none none / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 0 0 0 / none)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0 0 0 / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 0 calc(infinity) 0)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0 calc(infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 0 calc(-infinity) 0)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0 calc(-infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb calc(NaN) 0 0)",
+   "property": "color",
+   "expected": "color(prophoto-rgb calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb calc(0 / 0) 0 0)",
+   "property": "color",
+   "expected": "color(prophoto-rgb calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(prophoto-rgb calc(50% + (10% * sign(1em - 10px))) 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(prophoto-rgb 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0.5 0 0 / calc(50% + (10% * sign(1em - 10px))))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 0% 0% 0%)",
+   "property": "color",
+   "expected": "color(display-p3 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 10% 10% 10%)",
+   "property": "color",
+   "expected": "color(display-p3 0.1 0.1 0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 .2 .2 25%)",
+   "property": "color",
+   "expected": "color(display-p3 0.2 0.2 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 0 0 0 / 1)",
+   "property": "color",
+   "expected": "color(display-p3 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 0% 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(display-p3 0 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 20% 0 10/0.5)",
+   "property": "color",
+   "expected": "color(display-p3 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 20% 0 10/50%)",
+   "property": "color",
+   "expected": "color(display-p3 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 400% 0 10/50%)",
+   "property": "color",
+   "expected": "color(display-p3 4 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 50% -160 160)",
+   "property": "color",
+   "expected": "color(display-p3 0.5 -160 160)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 50% -200 200)",
+   "property": "color",
+   "expected": "color(display-p3 0.5 -200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 0 0 0 / -10%)",
+   "property": "color",
+   "expected": "color(display-p3 0 0 0 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 0 0 0 / 110%)",
+   "property": "color",
+   "expected": "color(display-p3 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 0 0 0 / 300%)",
+   "property": "color",
+   "expected": "color(display-p3 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 200 200 200)",
+   "property": "color",
+   "expected": "color(display-p3 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 200 200 200 / 200)",
+   "property": "color",
+   "expected": "color(display-p3 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 -200 -200 -200)",
+   "property": "color",
+   "expected": "color(display-p3 -200 -200 -200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 -200 -200 -200 / -200)",
+   "property": "color",
+   "expected": "color(display-p3 -200 -200 -200 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 200% 200% 200%)",
+   "property": "color",
+   "expected": "color(display-p3 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 200% 200% 200% / 200%)",
+   "property": "color",
+   "expected": "color(display-p3 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 -200% -200% -200% / -200%)",
+   "property": "color",
+   "expected": "color(display-p3 -2 -2 -2 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))",
+   "property": "color",
+   "expected": "color(display-p3 calc(1.5) calc(-0.5) calc(0.5) / calc(0.5))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))",
+   "property": "color",
+   "expected": "color(display-p3 calc(150%) calc(-50%) calc(50%) / calc(-150%))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 calc(50%) 50% 0.5)",
+   "property": "color",
+   "expected": "color(display-p3 calc(50%) 0.5 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 none none none / none)",
+   "property": "color",
+   "expected": "color(display-p3 none none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 none none none)",
+   "property": "color",
+   "expected": "color(display-p3 none none none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 10% none none / none)",
+   "property": "color",
+   "expected": "color(display-p3 0.1 none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 none none none / 0.5)",
+   "property": "color",
+   "expected": "color(display-p3 none none none / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 0 0 0 / none)",
+   "property": "color",
+   "expected": "color(display-p3 0 0 0 / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 0 calc(infinity) 0)",
+   "property": "color",
+   "expected": "color(display-p3 0 calc(infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 0 calc(-infinity) 0)",
+   "property": "color",
+   "expected": "color(display-p3 0 calc(-infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 calc(NaN) 0 0)",
+   "property": "color",
+   "expected": "color(display-p3 calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 calc(0 / 0) 0 0)",
+   "property": "color",
+   "expected": "color(display-p3 calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(display-p3 calc(50% + (10% * sign(1em - 10px))) 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "color(display-p3 0.5 0 0 / calc(50% + (10% * sign(1em - 10px))))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 0% 0% 0%)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 10% 10% 10%)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0.1 0.1 0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear .2 .2 25%)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0.2 0.2 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 0 0 0 / 1)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 0% 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 20% 0 10/0.5)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 20% 0 10/50%)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 400% 0 10/50%)",
+   "property": "color",
+   "expected": "color(display-p3-linear 4 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 50% -160 160)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0.5 -160 160)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 50% -200 200)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0.5 -200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 0 0 0 / -10%)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0 0 0 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 0 0 0 / 110%)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 0 0 0 / 300%)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 200 200 200)",
+   "property": "color",
+   "expected": "color(display-p3-linear 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 200 200 200 / 200)",
+   "property": "color",
+   "expected": "color(display-p3-linear 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear -200 -200 -200)",
+   "property": "color",
+   "expected": "color(display-p3-linear -200 -200 -200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear -200 -200 -200 / -200)",
+   "property": "color",
+   "expected": "color(display-p3-linear -200 -200 -200 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 200% 200% 200%)",
+   "property": "color",
+   "expected": "color(display-p3-linear 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 200% 200% 200% / 200%)",
+   "property": "color",
+   "expected": "color(display-p3-linear 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear -200% -200% -200% / -200%)",
+   "property": "color",
+   "expected": "color(display-p3-linear -2 -2 -2 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))",
+   "property": "color",
+   "expected": "color(display-p3-linear calc(1.5) calc(-0.5) calc(0.5) / calc(0.5))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))",
+   "property": "color",
+   "expected": "color(display-p3-linear calc(150%) calc(-50%) calc(50%) / calc(-150%))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear calc(50%) 50% 0.5)",
+   "property": "color",
+   "expected": "color(display-p3-linear calc(50%) 0.5 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear none none none / none)",
+   "property": "color",
+   "expected": "color(display-p3-linear none none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear none none none)",
+   "property": "color",
+   "expected": "color(display-p3-linear none none none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 10% none none / none)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0.1 none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear none none none / 0.5)",
+   "property": "color",
+   "expected": "color(display-p3-linear none none none / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 0 0 0 / none)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0 0 0 / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 0 calc(infinity) 0)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0 calc(infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 0 calc(-infinity) 0)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0 calc(-infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear calc(NaN) 0 0)",
+   "property": "color",
+   "expected": "color(display-p3-linear calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear calc(0 / 0) 0 0)",
+   "property": "color",
+   "expected": "color(display-p3-linear calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(display-p3-linear calc(50% + (10% * sign(1em - 10px))) 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(display-p3-linear 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "color(display-p3-linear 0.5 0 0 / calc(50% + (10% * sign(1em - 10px))))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 0% 0% 0%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 10% 10% 10%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.1 0.1 0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz .2 .2 25%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.2 0.2 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 0 0 0 / 1)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 0% 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 20% 0 10/0.5)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 20% 0 10/50%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 400% 0 10/50%)",
+   "property": "color",
+   "expected": "color(xyz-d65 4 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 50% -160 160)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.5 -160 160)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 50% -200 200)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.5 -200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 0 0 0 / -10%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 0 0 0 / 110%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 0 0 0 / 300%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 200 200 200)",
+   "property": "color",
+   "expected": "color(xyz-d65 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 200 200 200 / 200)",
+   "property": "color",
+   "expected": "color(xyz-d65 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz -200 -200 -200)",
+   "property": "color",
+   "expected": "color(xyz-d65 -200 -200 -200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz -200 -200 -200 / -200)",
+   "property": "color",
+   "expected": "color(xyz-d65 -200 -200 -200 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 200% 200% 200%)",
+   "property": "color",
+   "expected": "color(xyz-d65 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 200% 200% 200% / 200%)",
+   "property": "color",
+   "expected": "color(xyz-d65 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz -200% -200% -200% / -200%)",
+   "property": "color",
+   "expected": "color(xyz-d65 -2 -2 -2 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(1.5) calc(-0.5) calc(0.5) / calc(0.5))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(150%) calc(-50%) calc(50%) / calc(-150%))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz calc(50%) 50% 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(50%) 0.5 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz none none none / none)",
+   "property": "color",
+   "expected": "color(xyz-d65 none none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz none none none)",
+   "property": "color",
+   "expected": "color(xyz-d65 none none none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 10% none none / none)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.1 none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz none none none / 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d65 none none none / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 0 0 0 / none)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0 / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 0 calc(infinity) 0)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 calc(infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 0 calc(-infinity) 0)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 calc(-infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz calc(NaN) 0 0)",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz calc(0 / 0) 0 0)",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(50% + (10% * sign(1em - 10px))) 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "color(xyz-d65 0.5 0 0 / calc(50% + (10% * sign(1em - 10px))))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 0% 0% 0%)",
+   "property": "color",
+   "expected": "color(xyz-d50 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 10% 10% 10%)",
+   "property": "color",
+   "expected": "color(xyz-d50 0.1 0.1 0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 .2 .2 25%)",
+   "property": "color",
+   "expected": "color(xyz-d50 0.2 0.2 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 0 0 0 / 1)",
+   "property": "color",
+   "expected": "color(xyz-d50 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 0% 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d50 0 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 20% 0 10/0.5)",
+   "property": "color",
+   "expected": "color(xyz-d50 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 20% 0 10/50%)",
+   "property": "color",
+   "expected": "color(xyz-d50 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 400% 0 10/50%)",
+   "property": "color",
+   "expected": "color(xyz-d50 4 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 50% -160 160)",
+   "property": "color",
+   "expected": "color(xyz-d50 0.5 -160 160)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 50% -200 200)",
+   "property": "color",
+   "expected": "color(xyz-d50 0.5 -200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 0 0 0 / -10%)",
+   "property": "color",
+   "expected": "color(xyz-d50 0 0 0 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 0 0 0 / 110%)",
+   "property": "color",
+   "expected": "color(xyz-d50 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 0 0 0 / 300%)",
+   "property": "color",
+   "expected": "color(xyz-d50 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 200 200 200)",
+   "property": "color",
+   "expected": "color(xyz-d50 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 200 200 200 / 200)",
+   "property": "color",
+   "expected": "color(xyz-d50 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 -200 -200 -200)",
+   "property": "color",
+   "expected": "color(xyz-d50 -200 -200 -200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 -200 -200 -200 / -200)",
+   "property": "color",
+   "expected": "color(xyz-d50 -200 -200 -200 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 200% 200% 200%)",
+   "property": "color",
+   "expected": "color(xyz-d50 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 200% 200% 200% / 200%)",
+   "property": "color",
+   "expected": "color(xyz-d50 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 -200% -200% -200% / -200%)",
+   "property": "color",
+   "expected": "color(xyz-d50 -2 -2 -2 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))",
+   "property": "color",
+   "expected": "color(xyz-d50 calc(1.5) calc(-0.5) calc(0.5) / calc(0.5))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))",
+   "property": "color",
+   "expected": "color(xyz-d50 calc(150%) calc(-50%) calc(50%) / calc(-150%))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 calc(50%) 50% 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d50 calc(50%) 0.5 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 none none none / none)",
+   "property": "color",
+   "expected": "color(xyz-d50 none none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 none none none)",
+   "property": "color",
+   "expected": "color(xyz-d50 none none none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 10% none none / none)",
+   "property": "color",
+   "expected": "color(xyz-d50 0.1 none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 none none none / 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d50 none none none / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 0 0 0 / none)",
+   "property": "color",
+   "expected": "color(xyz-d50 0 0 0 / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 0 calc(infinity) 0)",
+   "property": "color",
+   "expected": "color(xyz-d50 0 calc(infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 0 calc(-infinity) 0)",
+   "property": "color",
+   "expected": "color(xyz-d50 0 calc(-infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 calc(NaN) 0 0)",
+   "property": "color",
+   "expected": "color(xyz-d50 calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 calc(0 / 0) 0 0)",
+   "property": "color",
+   "expected": "color(xyz-d50 calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d50 calc(50% + (10% * sign(1em - 10px))) 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d50 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "color(xyz-d50 0.5 0 0 / calc(50% + (10% * sign(1em - 10px))))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 0% 0% 0%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 10% 10% 10%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.1 0.1 0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 .2 .2 25%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.2 0.2 0.25)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 0 0 0 / 1)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 0% 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 20% 0 10/0.5)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 20% 0 10/50%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.2 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 400% 0 10/50%)",
+   "property": "color",
+   "expected": "color(xyz-d65 4 0 10 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 50% -160 160)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.5 -160 160)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 50% -200 200)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.5 -200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 0 0 0 / -10%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 0 0 0 / 110%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 0 0 0 / 300%)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 200 200 200)",
+   "property": "color",
+   "expected": "color(xyz-d65 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 200 200 200 / 200)",
+   "property": "color",
+   "expected": "color(xyz-d65 200 200 200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 -200 -200 -200)",
+   "property": "color",
+   "expected": "color(xyz-d65 -200 -200 -200)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 -200 -200 -200 / -200)",
+   "property": "color",
+   "expected": "color(xyz-d65 -200 -200 -200 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 200% 200% 200%)",
+   "property": "color",
+   "expected": "color(xyz-d65 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 200% 200% 200% / 200%)",
+   "property": "color",
+   "expected": "color(xyz-d65 2 2 2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 -200% -200% -200% / -200%)",
+   "property": "color",
+   "expected": "color(xyz-d65 -2 -2 -2 / 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(1.5) calc(-0.5) calc(0.5) / calc(0.5))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(150%) calc(-50%) calc(50%) / calc(-150%))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 calc(50%) 50% 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(50%) 0.5 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 none none none / none)",
+   "property": "color",
+   "expected": "color(xyz-d65 none none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 none none none)",
+   "property": "color",
+   "expected": "color(xyz-d65 none none none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 10% none none / none)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.1 none none / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 none none none / 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d65 none none none / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 0 0 0 / none)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 0 0 / none)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 0 calc(infinity) 0)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 calc(infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 0 calc(-infinity) 0)",
+   "property": "color",
+   "expected": "color(xyz-d65 0 calc(-infinity) 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 calc(NaN) 0 0)",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 calc(0 / 0) 0 0)",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(NaN) 0 0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)",
+   "property": "color",
+   "expected": "color(xyz-d65 calc(50% + (10% * sign(1em - 10px))) 0 0 / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(xyz-d65 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "color(xyz-d65 0.5 0 0 / calc(50% + (10% * sign(1em - 10px))))"
+  }
+ ]
+}

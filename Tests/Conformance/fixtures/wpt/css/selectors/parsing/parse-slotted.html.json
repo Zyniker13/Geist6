@@ -1,0 +1,81 @@
+{
+ "file": "css/selectors/parsing/parse-slotted.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": "::slotted(bar)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::slotted([attr=\"foo\"])"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::slotted(*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::slotted(.class)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::slotted(:not(foo))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::slotted(:not(:nth-last-of-type(2)):not([slot=\"foo\"]))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::slotted(:first-child)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::slotted(:hover)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::slotted(:has(:first-child:last-child))"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::slotted"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::slotted()"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::slotted(0)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":slotted(foo)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::slotted(foo):first-child"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::slotted(foo):hover"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::slotted(foo):focus"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::slotted(foo):lang(en)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::slotted(foo):dir(ltr)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::slotted(foo) + ::slotted(bar)"
+  }
+ ]
+}

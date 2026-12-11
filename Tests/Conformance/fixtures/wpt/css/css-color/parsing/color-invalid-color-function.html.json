@@ -1,0 +1,430 @@
+{
+ "file": "css/css-color/parsing/color-invalid-color-function.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 0 0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 0deg 0% 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 0% 0 0 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 0% 0 0 10%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 0% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 0% 0% 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 40% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 50% -200)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 50% -200 / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 50% / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 0 0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 0deg 0% 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 0% 0 0 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 0% 0 0 10%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 0% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 0% 0% 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 40% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 50% -200)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 50% -200 / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear 50% / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb-linear / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 0 0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 0deg 0% 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 0% 0 0 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 0% 0 0 10%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 0% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 0% 0% 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 40% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 50% -200)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 50% -200 / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb 50% / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(a98-rgb / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 0 0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 0deg 0% 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 0% 0 0 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 0% 0 0 10%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 0% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 0% 0% 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 40% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 50% -200)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 50% -200 / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 50% / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(rec2020 / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 0 0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 0deg 0% 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 0% 0 0 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 0% 0 0 10%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 0% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 0% 0% 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 40% 0 0deg)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 50% -200)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 50% -200 / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb 50% / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(prophoto-rgb / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(banana 1 1 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(displayp3 1 1 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(1 1 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 1 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 0, 0, 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(unknown 1 2 3, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 1 1 1 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 1 1 1 1 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 1 eggs 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 1 1 1 / bacon)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "color(srgb 1 1 1 / 1 cucumber)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "srgb(0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "srgb-linear(0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "a98-rgb(0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "rec2020(0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "prophoto-rgb(0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "xyz(0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "xyz-d50(0 0 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "xyz-d65(0 0 0)",
+   "property": "color"
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "file": "css/css-values/minmax-time-serialize.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "min(1s)",
+   "property": "transition-delay",
+   "expected": "calc(1s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(1ms)",
+   "property": "transition-delay",
+   "expected": "calc(0.001s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(1s)",
+   "property": "transition-delay",
+   "expected": "calc(1s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(1s, 2s, 3s)",
+   "property": "transition-delay",
+   "expected": "calc(1s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(3s, 2s, 1s)",
+   "property": "transition-delay",
+   "expected": "calc(1s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(1s, 2s, 3s)",
+   "property": "transition-delay",
+   "expected": "calc(3s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(3s, 2s, 1s)",
+   "property": "transition-delay",
+   "expected": "calc(3s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "min(900ms, 1s)",
+   "property": "transition-delay",
+   "expected": "calc(0.9s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "max(1100ms, 1s)",
+   "property": "transition-delay",
+   "expected": "calc(1.1s)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(min(1s, 2s) + max(3s, 4s) + 10s)",
+   "property": "transition-delay",
+   "expected": "calc(15s)"
+  }
+ ]
+}

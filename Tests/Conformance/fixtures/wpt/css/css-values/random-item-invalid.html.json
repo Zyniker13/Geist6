@@ -1,0 +1,75 @@
+{
+ "file": "css/css-values/random-item-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "random-item()",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item( )",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(auto)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(auto, !)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(auto, ;)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(auto, })",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(auto, ])",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(auto, {serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(auto, serif})",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(auto, {Times, serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item({auto, serif, sans-serif)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(auto, {Times, serif} extra)",
+   "property": "font-family"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random-item(auto, extra {Times, serif})",
+   "property": "font-family"
+  }
+ ]
+}

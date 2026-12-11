@@ -1,0 +1,238 @@
+{
+ "file": "css/css-color/parsing/alpha-color-parsing-valid.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "alpha(from red / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from blue / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from green / 0)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from rgba(0, 0, 0, 0.5) / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from currentcolor / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from currentcolor / 100%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from alpha(from currentcolor / 0.5) / 1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from red / 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from red / 0%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from red / 100%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from red / none)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from currentcolor / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from currentcolor / calc(alpha * 0.5))",
+   "property": "color",
+   "expected": "alpha(from currentcolor / calc(0.5 * alpha))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from currentcolor / calc(alpha + 0.1))",
+   "property": "color",
+   "expected": "alpha(from currentcolor / calc(0.1 + alpha))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-mix(in srgb, alpha(from red / 0.5), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(from alpha(from currentcolor / 0.5) r g b)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from color-mix(in srgb, red, blue) / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from rgb(from red r g b) / 0.8)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from color(display-p3 1 0 0) / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from lab(50 20 -30) / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from oklch(0.5 0.2 120) / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from currentcolor / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from red / 2)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from red / -1)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from rgba(255, 0, 0, 0.8) / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from color(srgb 1 0 0) / 50%)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from oklab(0.5 0.2 -0.3) / 0.5)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from lch(50% 20 30) / 0.5)",
+   "property": "color",
+   "expected": "alpha(from lch(50 20 30) / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from hsl(120 50% 50%) / 0.5)",
+   "property": "color",
+   "expected": "alpha(from rgb(64, 191, 64) / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from hwb(120 0% 0%) / 0.5)",
+   "property": "color",
+   "expected": "alpha(from rgb(0, 255, 0) / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from ActiveText / 0.5)",
+   "property": "color",
+   "expected": "alpha(from activetext / 0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from green / sibling-index())",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from green / sibling-count())",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from green / calc(sibling-index() * 0.2))",
+   "property": "color",
+   "expected": "alpha(from green / calc(0.2 * sibling-index()))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from red / var(--alpha))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from alpha(from currentcolor / 0.5) / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "alpha(from alpha(from currentcolor / 0.5) / calc(alpha + 0.25))",
+   "property": "color",
+   "expected": "alpha(from alpha(from currentcolor / 0.5) / calc(0.25 + alpha))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rgb(from alpha(from red / 0.5) r g b / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "hsl(from alpha(from currentcolor / 0.5) h s l / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "hwb(from alpha(from currentcolor / 0.5) h w b / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "lab(from alpha(from currentcolor / 0.5) l a b / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "lch(from alpha(from currentcolor / 0.5) l c h / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "oklab(from alpha(from currentcolor / 0.5) l a b / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "oklch(from alpha(from currentcolor / 0.5) l c h / alpha)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color(from alpha(from currentcolor / 0.5) display-p3 r g b / alpha)",
+   "property": "color"
+  }
+ ]
+}

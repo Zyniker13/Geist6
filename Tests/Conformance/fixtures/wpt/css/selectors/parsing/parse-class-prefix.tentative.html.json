@@ -1,0 +1,70 @@
+{
+ "file": "css/selectors/parsing/parse-class-prefix.tentative.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": ".foo-*"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".foo--*"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".foo---*"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".foo-bar-*"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "*.foo-*",
+   "expected": "[\"*.foo-*\", \".foo-*\"]"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "h1.foo-*"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "p.foo-*.bar-*"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".foo-*:hover"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(.foo-*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":is(.foo-*)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".foo-* .bar"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ".foo- *"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ".foo*"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ".foo-**"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ".-*"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ".*"
+  }
+ ]
+}

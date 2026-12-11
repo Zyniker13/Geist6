@@ -1,0 +1,194 @@
+{
+ "file": "css/css-color/parsing/relative-color-out-of-gamut.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "rgb(from color(display-p3 0 1 0) r g b / alpha)",
+   "property": "color",
+   "expected": "color(srgb -0.5116 1.01827 -0.31067)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from lab(100 104.3 -50.9) r g b)",
+   "property": "color",
+   "expected": "color(srgb 1.5935 0.58776 1.40555)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from lab(0 104.3 -50.9) r g b)",
+   "property": "color",
+   "expected": "color(srgb 0.35137 -0.21392 0.29945)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from lch(100 116 334) r g b)",
+   "property": "color",
+   "expected": "color(srgb 1.59336 0.58802 1.40517)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from lch(0 116 334) r g b)",
+   "property": "color",
+   "expected": "color(srgb 0.3513 -0.21385 0.29918)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from oklab(1 0.365 -0.16) r g b)",
+   "property": "color",
+   "expected": "color(srgb 1.59297 0.3602 1.38555)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from oklab(0 0.365 -0.16) r g b)",
+   "property": "color",
+   "expected": "color(srgb 0.07636 -0.04559 0.09322)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from oklch(1 0.399 336.3) r g b)",
+   "property": "color",
+   "expected": "color(srgb 1.59331 0.35856 1.38647)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from oklch(0 0.399 336.3) r g b)",
+   "property": "color",
+   "expected": "color(srgb 0.07651 -0.04579 0.0937)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from color(display-p3 0 1 0) h s l / alpha)",
+   "property": "color",
+   "expected": "color(srgb -0.5116 1.01827 -0.31067)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from lab(100 104.3 -50.9) h s l)",
+   "property": "color",
+   "expected": "color(srgb 1.5935 0.58776 1.40555)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from lab(0 104.3 -50.9) h s l)",
+   "property": "color",
+   "expected": "color(srgb 0.35137 -0.21392 0.29945)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from lch(100 116 334) h s l)",
+   "property": "color",
+   "expected": "color(srgb 1.59336 0.58802 1.40517)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from lch(0 116 334) h s l)",
+   "property": "color",
+   "expected": "color(srgb 0.3513 -0.21385 0.29918)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from oklab(1 0.365 -0.16) h s l)",
+   "property": "color",
+   "expected": "color(srgb 1.59297 0.3602 1.38555)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from oklab(0 0.365 -0.16) h s l)",
+   "property": "color",
+   "expected": "color(srgb 0.07636 -0.04559 0.09322)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from oklch(1 0.399 336.3) h s l)",
+   "property": "color",
+   "expected": "color(srgb 1.59331 0.35856 1.38647)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from oklch(0 0.399 336.3) h s l)",
+   "property": "color",
+   "expected": "color(srgb 0.07651 -0.04579 0.0937)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(from color(display-p3 0 1 0) h w b / alpha)",
+   "property": "color",
+   "expected": "color(srgb -0.5116 1.01827 -0.31067)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(from lab(100 104.3 -50.9) h w b)",
+   "property": "color",
+   "expected": "color(srgb 1.5935 0.58776 1.40555)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(from lab(0 104.3 -50.9) h w b)",
+   "property": "color",
+   "expected": "color(srgb 0.35137 -0.21392 0.29945)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(from lch(100 116 334) h w b)",
+   "property": "color",
+   "expected": "color(srgb 1.59336 0.58802 1.40517)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(from lch(0 116 334) h w b)",
+   "property": "color",
+   "expected": "color(srgb 0.3513 -0.21385 0.29918)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(from oklab(1 0.365 -0.16) h w b)",
+   "property": "color",
+   "expected": "color(srgb 1.59297 0.3602 1.38555)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(from oklab(0 0.365 -0.16) h w b)",
+   "property": "color",
+   "expected": "color(srgb 0.07636 -0.04559 0.09322)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(from oklch(1 0.399 336.3) h w b)",
+   "property": "color",
+   "expected": "color(srgb 1.59331 0.35856 1.38647)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(from oklch(0 0.399 336.3) h w b)",
+   "property": "color",
+   "expected": "color(srgb 0.07651 -0.04579 0.0937)",
+   "fuzzy": true
+  }
+ ]
+}

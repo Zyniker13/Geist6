@@ -1,0 +1,53 @@
+{
+ "file": "css/selectors/parsing/invalid-pseudos.html",
+ "cases": [
+  {
+   "kind": "invalid_selector",
+   "input": ":-internal-animating-full-screen-transition"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":-internal-fullscreen-document"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":-internal-html-document"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":-internal-media-document"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":-khtml-drag"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":-webkit-animating-full-screen-transition"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":-webkit-full-page-media"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":-webkit-full-screen-ancestor"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":-webkit-full-screen-controls-hidden"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":-webkit-full-screen-document"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::-apple-attachment-controls-container"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::-internal-loading-auto-fill-button"
+  }
+ ]
+}

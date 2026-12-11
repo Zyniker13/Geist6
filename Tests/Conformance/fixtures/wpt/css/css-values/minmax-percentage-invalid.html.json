@@ -1,0 +1,240 @@
+{
+ "file": "css/css-values/minmax-percentage-invalid.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "min( )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(,)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1#)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(%1)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(, 1%)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1% + )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1% - )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1% * )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1% / )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1% 2%)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, , 2%)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max()",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max( )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(,)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1#)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(%1)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(, 1%)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1% + )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1% - )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1% * )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1% / )",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1% 2%)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, , 2%)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0s)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0deg)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0Hz)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0dpi)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(0fr)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0s)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0deg)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0Hz)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0dpi)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "min(1%, 0fr)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0s)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0deg)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0Hz)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0dpi)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(0fr)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0s)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0deg)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0Hz)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0dpi)",
+   "property": "margin-left"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "max(1%, 0fr)",
+   "property": "margin-left"
+  }
+ ]
+}

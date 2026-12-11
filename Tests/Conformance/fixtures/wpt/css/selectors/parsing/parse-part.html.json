@@ -1,0 +1,133 @@
+{
+ "file": "css/selectors/parsing/parse-part.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": "::part(--foo)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(bar)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(--)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(--0)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo bar)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(-foo bar)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo):focus"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo):hover"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo):focus-within"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo)::before"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo)::after"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo)::placeholder"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo)::first-line"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo)::first-letter"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo)::file-selector-button"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo):is(:focus)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":lang(en)::part(foo)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":dir(ltr)::part(foo)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo):lang(en)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo):dir(ltr)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo):disabled"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo):checked"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":part()"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":part(0)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":part('foo')"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":part([foo])"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::part(foo) + ::part(bar)"
+  },
+  {
+   "kind": "forgiving_selector",
+   "input": "::part(foo):is(ul)"
+  },
+  {
+   "kind": "forgiving_selector",
+   "input": "::part(foo):is(nav ul)"
+  },
+  {
+   "kind": "forgiving_selector",
+   "input": "::part(foo):where(ul)"
+  },
+  {
+   "kind": "forgiving_selector",
+   "input": "::part(foo):where(nav ul)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::part(foo):has(li)"
+  }
+ ]
+}

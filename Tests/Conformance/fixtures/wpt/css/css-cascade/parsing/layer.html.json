@@ -1,0 +1,49 @@
+{
+ "file": "css/css-cascade/parsing/layer.html",
+ "cases": [
+  {
+   "kind": "rule_valid",
+   "input": "@layer A;"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@layer A, B, C;"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@layer A.A;"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@layer A, B.C.D, C;"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@layer;"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@layer A . A;"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@layer {\n}"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@layer A {\n}"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@layer A.B {\n}"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@layer A . B {\n}"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@layer A, B, C {\n}"
+  }
+ ]
+}

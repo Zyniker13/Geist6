@@ -1,0 +1,11 @@
+{
+ "file": "css/css-color/relative-currentcolor-visited-getcomputedstyle.html",
+ "cases": [
+  {
+   "kind": "value_computed",
+   "input": "rgb(from currentcolor r g b)",
+   "property": "background-color",
+   "expected": "color(srgb 0 1 0)"
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "file": "css/selectors/parsing/parse-state.html",
+ "cases": [
+  {
+   "kind": "valid_selector",
+   "input": ":state(--foo)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":state(bar)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":state(--)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":state(--0)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":host(:state(--foo))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "my-input[type=\"foo\"]:state(checked)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "my-input[type=\"foo\"]:state(--0)::before"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "my-input[type=\"foo\"]:state(--0)::part(inner)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "my-input[type=\"foo\"]:state(--0)::part(inner):state(bar)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(inner):state(bar)::before"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(inner):state(bar)::after"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":state"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":state("
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":state()"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":state(0)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":state(0rem)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":state(url())"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":state(foo(1))"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":state(:host)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "my-input::after:state(foo)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::part(inner):state(bar)::before:state(foo)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::part(inner):state(bar)::after:state(foo)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "my-input::first-letter:state(foo)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": "::slotted(foo):state(foo)"
+  }
+ ]
+}

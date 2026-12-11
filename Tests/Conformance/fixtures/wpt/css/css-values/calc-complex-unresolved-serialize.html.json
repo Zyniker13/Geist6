@@ -1,0 +1,35 @@
+{
+ "file": "css/css-values/calc-complex-unresolved-serialize.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "calc(pow(sign(1em - 18px), 2))",
+   "property": "orphans",
+   "expected": "calc(pow(sign(1em - 18px), 2))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(pow(sign(1em - 18px), sign(1em - 18px)))",
+   "property": "orphans",
+   "expected": "calc(pow(sign(1em - 18px), sign(1em - 18px)))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(pow(2, sibling-index())",
+   "property": "orphans",
+   "expected": "calc(pow(2, sibling-index()))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(pow(sibling-index(), 2)",
+   "property": "orphans",
+   "expected": "calc(pow(sibling-index(), 2))"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(pow(sibling-index(), sibling-index())",
+   "property": "orphans",
+   "expected": "calc(pow(sibling-index(), sibling-index()))"
+  }
+ ]
+}

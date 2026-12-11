@@ -1,0 +1,35 @@
+{
+ "file": "css/css-values/round-mod-rem-serialize.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "mod(1,1)",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "rem(1,1)",
+   "property": "opacity",
+   "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(round(1,0))",
+   "property": "opacity",
+   "expected": "calc(NaN)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(mod(1,0))",
+   "property": "opacity",
+   "expected": "calc(NaN)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "calc(rem(1,0))",
+   "property": "opacity",
+   "expected": "calc(NaN)"
+  }
+ ]
+}
