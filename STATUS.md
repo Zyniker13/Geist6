@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Last done:** M3 selector serialization and harness (2026-12-11): serialize(selector:) turns the selector tree back to its CSSOM form; the harness runs the 313 selector fixtures, 217 pass parse plus serialize, and the 96 that fail are listed as expected failures; check.sh and CI green.
-- **Next step:** M3: specificity (§17) and the remaining selector-parser edge cases (shadow-DOM :has-slotted combinators, :heading, vendor pseudo-classes, An+B-in-selector, namespaced attribute selectors, universal normalization).
+- **Last done:** M3 selector specificity (2026-12-11): Specificity, the (a, b, c) tuple of a selector (§17), is implemented with SelectorSpecificityTests; the selector-list parser skips whitespace after a comma; check.sh and CI green.
+- **Next step:** M3: the remaining selector-parser edge cases (shadow-DOM :has-slotted combinators, :heading, vendor pseudo-classes, An+B-in-selector, namespaced attribute selectors, universal normalization).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
