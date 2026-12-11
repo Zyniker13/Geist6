@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M1 (tokenizer)
-- **Last done:** M0 done (2026-12-11): check.sh green locally and on CI (ubuntu + macOS jobs passed).
-- **Next step:** M1: tokenizer, Syntax §4 algorithms, oracles green.
+- **Current milestone:** M1 (tokenizer) — done locally, pushing.
+- **Last done:** M1 (2026-12-11): tokenizer for every Syntax §4 algorithm, component-value layer (§5.5.7–§5.5.10), oracle tests green, per-algorithm tests, split-anywhere invariant.
+- **Next step:** M2 (parser and the An+B microsyntax).
 - **Blocked on:** nothing.
 
 ## Needs the Maintainer
@@ -23,6 +23,25 @@
 - Out of scope: 2677 entries in
   `Tests/Conformance/fixtures/wpt/out-of-scope.txt`, each with a reason.
 
+## M1 status
+
+- Tokenizer: `Sources/CSS/Token.swift`, `Tokenizer.swift` (every Syntax
+  §4 algorithm, step for step, plus a `feed`/`finish` streaming API).
+- Component-value layer: `Sources/CSS/ComponentValue.swift`
+  (§5.5.7–§5.5.10), which the css-parsing-tests component-value oracles
+  compare against.
+- Oracle tests: `Tests/Conformance/TokenizerOracleTests.swift` — every
+  `component_value_list` row passes except three attribute-selector
+  rows (M3's selector parser) and one stale-oracle row (expects
+  `\x80\x81` as an ident; current Syntax §4.2 excludes those code
+  points), each skipped with a written reason. The flat rows of
+  `one_component_value` pass; its parser-level rows are M2's.
+- Algorithm tests: `Tests/Conformance/TokenizerAlgorithmTests.swift` —
+  one test named after each §4 algorithm, plus the split-anywhere
+  invariant (feeding the input in arbitrary chunks yields the same token
+  stream as one-shot tokenization).
+- check.sh green locally.
+
 ## Log
 
 - 2026-12-11: repository set up with README, AGENTS, ROADMAP, and STATUS.
@@ -30,3 +49,6 @@
   css-parsing-tests@203ce36b, licenses confirmed), scripts/extract-wpt.py
   (167 fixtures, 10637 cases, 2677 out-of-scope entries), harness with
   expected-failures.txt, check.sh, CI on ubuntu+macOS. check.sh green.
+- 2026-12-11: M1: tokenizer (every Syntax §4 algorithm), component-value
+  layer, oracle and per-algorithm tests, split-anywhere invariant.
+  check.sh green.
