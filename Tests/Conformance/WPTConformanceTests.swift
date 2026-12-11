@@ -118,6 +118,22 @@ struct Failure: Error, CustomStringConvertible {
 /// ever shrinks.
 func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
     switch item.kind {
+    case "anb":
+        // The WPT An+B round-trip: parse the input as an <a-n-plus-b>,
+        // serialize it, and compare against the expected serialization
+        // (or "parse error" when the input does not match the grammar).
+        let tokens = tokenizeAll(item.input)
+        guard let anb = parseANPlusB(tokens) else {
+            if item.expected == "parse error" {
+                return .success(())
+            }
+            return .failure(Failure("expected \(item.expected ?? "nil"), got parse error"))
+        }
+        let serialized = anb.serialized
+        guard serialized == item.expected else {
+            return .failure(Failure("expected \(item.expected ?? "nil"), got \(serialized)"))
+        }
+        return .success(())
     default:
         return .failure(Failure("no parser implements \(item.kind) yet (M1+)"))
     }
