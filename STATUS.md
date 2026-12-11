@@ -1,9 +1,42 @@
 # Status
 
 - **Current milestone:** M2 (parser and the An+B microsyntax)
-- **Last done:** M2 unicode-range oracles (2026-12-11): the 92 WPT unicode-range cases (§4.3.14, §5.5.11) pass, the input-preprocessing cases (§3.3) pass, and the tokenizer's form-feed whitespace is fixed; check.sh and CI green.
-- **Next step:** M2 remainder: serialization (§9) of the tree beyond An+B and unicode-range.
+- **Last done:** M2 serialization (§9) and the §4.2/§4.3.1 unit tests (2026-12-11): the tree serializer round-trips every stylesheet-oracle input, and the non-ASCII ident, CDC-versus-ident, and whitespace code-point ranges have unit tests; check.sh and CI green.
+- **Next step:** M2 is complete (every §5 entry point, An+B, and serialization are landed; the css-syntax WPT cases in scope pass or are unit-tested). Begin M3 (selectors).
 - **Blocked on:** nothing.
+
+## M2 serialization status
+
+`Sources/CSS/Serializer.swift` serializes the tree back to CSS: rules,
+declarations, at-rules, component values, tokens, simple blocks, and
+functions. It implements §9's three concrete rules — a backslash delim
+serializes as a backslash plus a newline, an unrestricted hash may need
+less escaping than an id hash, and a dimension unit may need escaping to
+disambiguate from scientific notation — and the §9 pair table that
+requires a `/**/` comment between consecutive token pairs.
+
+`Tests/Conformance/SerializerRoundTripTests.swift` verifies §9's
+round-trip requirement against the css-parsing-tests stylesheet oracle's
+inputs: parse, serialize, parse again, and compare the two trees with
+consecutive whitespace collapsed. All 16 stylesheet inputs round-trip.
+
+`Parser` and `parseStyleSheet` are now public so the serializer and later
+milestones can use them from outside the module.
+
+## M2 unit tests for the css-syntax WPT cases
+
+The css-syntax WPT files that assert through a live stylesheet's DOM
+cannot be extracted statically, so their behavior is covered by unit
+tests named after the WPT case:
+
+- `testNonASCIIIdentCodePointRanges` (§4.2): the non-ASCII ident code
+  point ranges, checked against the WPT non-ascii-codepoints.html range
+  list.
+- `testCDCVersusIdentTokens` (§4.3.1): "-->" is a CDC and "--foo" is an
+  ident, checked against the WPT cdc-vs-ident-tokens.html.
+- `testWhitespaceCodePoints` (§4.2): the whitespace code points, checked
+  against the WPT whitespace.html lists (CR is normalized to LF in
+  preprocessing before the tokenizer sees it).
 
 ## M2 tokenizer and extractor status
 
