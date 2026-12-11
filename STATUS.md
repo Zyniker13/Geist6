@@ -2,8 +2,29 @@
 
 - **Current milestone:** M2 (parser and the An+B microsyntax)
 - **Last done:** M1 done (2026-12-11): check.sh green locally and on CI (ubuntu + macOS jobs passed).
-- **Next step:** M2: Syntax §5 entry points and consume algorithms, An+B, serialization.
+- **Next step:** M2: rebuild the parser (the WIP was reverted to keep main green) and fix the oracle divergences below.
 - **Blocked on:** nothing.
+
+## M2 notes (parser WIP reverted)
+
+A first parser pass (tree model, §5.4 entry points, §5.5 consume
+algorithms, and a parser-oracle harness) was committed as e710e0f and
+reverted in b5dc867 because its oracle test was red, which breaks the
+"every push green" rule. The divergences to fix before re-landing it:
+
+- `one_declaration` keeps `;` and trailing whitespace inside a
+  declaration's value (`foo:;` → value `[";"]`), so the oracle's
+  "parse a declaration" does not stop the value at `;` the way §5.5.6's
+  consume-a-declaration does. The entry point and the consume algorithm
+  need to be separated.
+- `extra-input` errors (`div {} -->`, `{}a`) are not yet detected: the
+  parser must reject a stylesheet with trailing content after one rule.
+- `@foo:` (an at-rule whose prelude is just a colon) must be an error,
+  not an at-rule with a colon prelude.
+- `!important` stripping must match the oracle exactly: `!important`
+  sets the flag, but `!important!` (a trailing `!`) keeps the `!` and
+  the ident in the value with the flag unset.
+- The An+B microsyntax (§6) and serialization (§9) are not started.
 
 ## Needs the Maintainer
 
