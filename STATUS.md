@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M2 (parser and the An+B microsyntax)
-- **Last done:** M2 serialization (§9) and the §4.2/§4.3.1 unit tests (2026-12-11): the tree serializer round-trips every stylesheet-oracle input, and the non-ASCII ident, CDC-versus-ident, and whitespace code-point ranges have unit tests; check.sh and CI green.
-- **Next step:** M2 is complete (every §5 entry point, An+B, and serialization are landed; the css-syntax WPT cases in scope pass or are unit-tested). Begin M3 (selectors).
+- **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
+- **Last done:** M3 selector vocabulary (2026-12-11): Sources/CSS/Selector.swift defines the selector tree (namespaces, attribute selectors with every operator and the i/s flags, pseudo-classes with their argument shapes, pseudo-elements, simple and compound selectors, the four combinators, and selector sequences and lists); check.sh and CI green.
+- **Next step:** M3: the selector parser (Selectors 4 §3), its CSSOM serialization, and specificity (§17).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
