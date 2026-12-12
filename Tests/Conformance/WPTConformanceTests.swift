@@ -423,6 +423,19 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             return .failure(Failure("expected \(expected), got \(serialized)"))
         }
         return .success(())
+    case "rule_valid":
+        // The rule must match its at-rule grammar (@custom-media, @layer, and
+        // the others the WPT tests).
+        if !validateRuleGrammar(item.input) {
+            return .failure(Failure("expected a valid rule, got an invalid one"))
+        }
+        return .success(())
+    case "rule_invalid":
+        // The rule must NOT match its at-rule grammar.
+        if validateRuleGrammar(item.input) {
+            return .failure(Failure("expected an invalid rule, got a valid one"))
+        }
+        return .success(())
     default:
         return .failure(Failure("no parser implements \(item.kind) yet (M1+)"))
     }
