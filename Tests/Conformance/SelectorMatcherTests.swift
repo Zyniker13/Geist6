@@ -347,3 +347,40 @@ final class NthOfSTests: XCTestCase {
         }
     }
 }
+
+// MARK: - Case sensitivity per document mode (M4)
+
+final class CaseSensitivityTests: XCTestCase {
+    func makeElement() -> TestElement {
+        let e = TestElement(typeName: "div")
+        e.attributes["foo"] = "BAR"
+        return e
+    }
+
+    func testHTMLModeCaseInsensitive() {
+        let e = makeElement()
+        // In HTML mode, [foo='bar'] matches foo="BAR" (case-insensitive).
+        XCTAssertTrue(matches(parseSelector("[foo='bar']")!, e, mode: .html))
+        XCTAssertTrue(matches(parseSelector("[foo='BAR']")!, e, mode: .html))
+    }
+
+    func testXMLModeCaseSensitive() {
+        let e = makeElement()
+        // In XML mode, [foo='bar'] does NOT match foo="BAR".
+        XCTAssertFalse(matches(parseSelector("[foo='bar']")!, e, mode: .xml))
+        XCTAssertTrue(matches(parseSelector("[foo='BAR']")!, e, mode: .xml))
+    }
+
+    func testIFlagForcesCaseInsensitive() {
+        let e = makeElement()
+        // The i flag forces case-insensitive even in XML mode.
+        XCTAssertTrue(matches(parseSelector("[foo='bar' i]")!, e, mode: .xml))
+    }
+
+    func testSFlagForcesCaseSensitive() {
+        let e = makeElement()
+        // The s flag forces case-sensitive even in HTML mode.
+        XCTAssertFalse(matches(parseSelector("[foo='bar' s]")!, e, mode: .html))
+        XCTAssertTrue(matches(parseSelector("[foo='BAR' s]")!, e, mode: .html))
+    }
+}

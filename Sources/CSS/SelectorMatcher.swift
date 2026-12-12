@@ -7,6 +7,16 @@
 // siblings, and its children. The matcher walks right to left, which is the
 // order that lets a combinator prune the search early.
 
+/// The document mode controls attribute name and value case sensitivity
+/// (Selectors 4 §3.3.3 and the HTML/XHTML document modes).
+public enum DocumentMode: Sendable {
+    /// HTML document mode: attribute names and values are matched
+    /// ASCII-case-insensitively unless the i or s flag says otherwise.
+    case html
+    /// XML, XHTML, and other case-sensitive modes.
+    case xml
+}
+
 /// A DOM-like element a selector can be matched against (Selectors 4).
 ///
 /// The caller's own tree (for example a parsed HTML tree) conforms to this
@@ -52,21 +62,30 @@ public protocol SelectorElement: AnyObject {
 /// element, then each combinator steps to the candidate the combinator
 /// relates to, and the next compound must match that candidate.
 public func matches(_ selector: Selector, _ element: SelectorElement) -> Bool {
+    return matches(selector, element, mode: .html)
+}
+
+/// Match a selector against an element in a document mode. The mode controls
+/// attribute name and value case sensitivity (Selectors 4 §3.3.3).
+public func matches(_ selector: Selector, _ element: SelectorElement,
+                    mode: DocumentMode) -> Bool {
     switch selector {
     case .list(let selectors):
         // A selector list matches when any of its selectors matches.
-        return selectors.contains { matches($0, element) }
+        return selectors.contains { matches($0, element, mode: mode) }
     case .sequence(let compounds, let combinators):
-        return matchesSequence(compounds, combinators, element)
+        return matchesSequence(compounds, combinators, element, mode: mode)
     }
 }
 
 /// Match a compound sequence right to left.
 func matchesSequence(_ compounds: [CompoundSelector],
                      _ combinators: [Combinator],
-                     _ element: SelectorElement) -> Bool {
+                     _ element: SelectorElement,
+                     mode: DocumentMode = .html) -> Bool {
     // The rightmost compound must match the element.
-    guard matchesCompound(compounds[compounds.count - 1], element) else {
+    guard matchesCompound(compounds[compounds.count - 1], element,
+                          mode: mode) else {
         return false
     }
     // Walk the combinators right to left. A leading combinator (a relative
@@ -83,7 +102,7 @@ func matchesSequence(_ compounds: [CompoundSelector],
             var sibling = candidate.previousElementSibling
             var matched = false
             while let s = sibling {
-                if matchesCompound(compounds[compoundIndex], s) {
+                if matchesCompound(compounds[compoundIndex], s, mode: mode) {
                     candidate = s
                     matched = true
                     break
@@ -107,7 +126,8 @@ func matchesSequence(_ compounds: [CompoundSelector],
             next = nil  // handled above
         }
         guard let stepped = next else { return false }
-        guard matchesCompound(compounds[compoundIndex], stepped) else {
+        guard matchesCompound(compounds[compoundIndex], stepped,
+                              mode: mode) else {
             return false
         }
         candidate = stepped
@@ -134,16 +154,18 @@ func previousSiblings(of element: SelectorElement) -> SelectorElement? {
 /// Match a compound selector against an element: every simple selector in
 /// the compound must match.
 func matchesCompound(_ compound: CompoundSelector,
-                     _ element: SelectorElement) -> Bool {
+                     _ element: SelectorElement,
+                     mode: DocumentMode = .html) -> Bool {
     for simple in compound.simples {
-        guard matchesSimple(simple, element) else { return false }
+        guard matchesSimple(simple, element, mode: mode) else { return false }
     }
     return true
 }
 
 /// Match a simple selector against an element.
 func matchesSimple(_ simple: SimpleSelector,
-                   _ element: SelectorElement) -> Bool {
+                   _ element: SelectorElement,
+                   mode: DocumentMode = .html) -> Bool {
     // Type or universal.
     if let typeName = simple.typeName {
         guard element.typeName?.lowercased() == typeName.lowercased() else {
@@ -163,11 +185,15 @@ func matchesSimple(_ simple: SimpleSelector,
     }
     // Attributes.
     for attr in simple.attributes {
-        guard matchesAttribute(attr, element) else { return false }
+        guard matchesAttribute(attr, element, mode: mode) else {
+            return false
+        }
     }
     // Pseudo-classes.
     for pseudo in simple.pseudoClasses {
-        guard matchesPseudoClass(pseudo, element) else { return false }
+        guard matchesPseudoClass(pseudo, element, mode: mode) else {
+            return false
+        }
     }
     // A pseudo-element never matches an element (it matches a pseudo-element
     // of an element, which this matcher does not model).
@@ -179,7 +205,8 @@ func matchesSimple(_ simple: SimpleSelector,
 
 /// Match an attribute selector against an element.
 func matchesAttribute(_ attr: AttributeSelector,
-                      _ element: SelectorElement) -> Bool {
+                      _ element: SelectorElement,
+                      mode: DocumentMode = .html) -> Bool {
     guard let value = element.attributes[attr.name] else {
         // An absent attribute never matches: the bare [attr] requires the
         // attribute to be present, and every operator requires a value.
@@ -189,26 +216,36 @@ func matchesAttribute(_ attr: AttributeSelector,
     case nil, .exists:
         return true
     case .equals:
-        return compare(attr, value) == compare(attr, attr.value ?? "")
+        return compare(attr, value, mode: mode) == compare(attr, attr.value ?? "", mode: mode)
     case .includes:
         let words = value.split(separator: " ").map(String.init)
-        return words.contains { compare(attr, $0) == compare(attr, attr.value ?? "") }
+        return words.contains { compare(attr, $0) == compare(attr, attr.value ?? "", mode: mode) }
     case .dashMatch:
-        let target = compare(attr, attr.value ?? "")
+        let target = compare(attr, attr.value ?? "", mode: mode)
         return value == target || value.hasPrefix(target + "-")
     case .prefix:
-        return value.hasPrefix(compare(attr, attr.value ?? ""))
+        return value.hasPrefix(compare(attr, attr.value ?? "", mode: mode))
     case .suffix:
-        return value.hasSuffix(compare(attr, attr.value ?? ""))
+        return value.hasSuffix(compare(attr, attr.value ?? "", mode: mode))
     case .substring:
-        return value.contains(compare(attr, attr.value ?? ""))
+        return value.contains(compare(attr, attr.value ?? "", mode: mode))
     }
 }
 
 /// Compare an attribute value against the selector's value, applying the
 /// case flags.
-func compare(_ attr: AttributeSelector, _ value: String) -> String {
+func compare(_ attr: AttributeSelector, _ value: String,
+             mode: DocumentMode = .html) -> String {
+    // The i flag forces case-insensitive matching; the s flag forces
+    // case-sensitive. Without a flag, the document mode decides: HTML is
+    // case-insensitive, XML case-sensitive (Selectors 4 §3.3.3).
     if attr.caseInsensitive {
+        return value.lowercased()
+    }
+    if attr.caseSensitive {
+        return value
+    }
+    if mode == .html {
         return value.lowercased()
     }
     return value
@@ -216,7 +253,8 @@ func compare(_ attr: AttributeSelector, _ value: String) -> String {
 
 /// Match a pseudo-class against an element.
 func matchesPseudoClass(_ pseudo: PseudoClass,
-                        _ element: SelectorElement) -> Bool {
+                        _ element: SelectorElement,
+                        mode: DocumentMode = .html) -> Bool {
     switch pseudo.name.lowercased() {
     case "first-child":
         return element.previousElementSibling == nil
