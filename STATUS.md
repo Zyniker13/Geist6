@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 color-mix weights (2026-12-12): the color-mix weight normalization falls back to 50/50 when both percentages sum to zero, the alpha clamps to [0, 1], and a trailing calc() percentage is accepted as a weight; 12 cases pass (WPT total 7910/10875); check.sh and CI green.
+- **Last done:** M5 color-mix multi-color (2026-12-12): parseColorMix handles 1 or more colors (CSS Color 5 §color-mix); a single color is the color itself (alpha = the weight when given), 3+ colors interpolate as a weighted average, 2 colors keep the dedicated path; 15 cases pass (WPT total 7953/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
