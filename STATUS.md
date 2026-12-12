@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M7 media query serialization (2026-12-12): Sources/CSS/MediaQuery.swift parses and serializes a media query list (comma-join, not-all recovery, unclosed-feature close, resolution x->dppx in calc); 27/35 media_query_serialization cases pass (WPT total 7376/10875); check.sh and CI green.
-- **Next step:** M7 (media queries): calc() evaluation inside the resolution feature (calc(1x + 2x) => calc(3dppx)), the @custom-media/@layer rule grammar (rule_valid/rule_invalid), and the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions).
+- **Last done:** M7 media query calc + aspect-ratio (2026-12-12): the resolution calc evaluates (calc(1x + 2x) => calc(3dppx)), bare-feature whitespace removed, stray-close split fixed, aspect-ratio slash spaced; all 35 media_query_serialization cases pass (WPT total 7384/10875); check.sh and CI green.
+- **Next step:** M7 (media queries): the @custom-media/@layer rule grammar (rule_valid/rule_invalid), media query evaluation against a MediaEnvironment, and the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
