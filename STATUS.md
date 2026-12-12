@@ -2,8 +2,8 @@
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
 - **Current milestone:** M4 (selectors: matching)
-- **Last done:** M4 :nth-child(An+B of S) (2026-12-12): the nth-* family parses and matches the "of S" form, with the index computed among the S-matching siblings; NthOfSTests covers it; check.sh and CI green.
-- **Next step:** M4: extract the matching cases from css/selectors into fixtures, and case sensitivity per document mode as a parameter.
+- **Last done:** M4 case sensitivity per document mode (2026-12-12): the matcher takes a DocumentMode (html/xml) controlling attribute case sensitivity, with the i/s flags overriding; CaseSensitivityTests covers it; check.sh and CI green.
+- **Next step:** M4: extract the matching cases from css/selectors into fixtures. M4's other items (right-to-left matching, structural pseudo-classes incl. of S, :has with every relative combinator, :scope, querySelectorAll, case sensitivity, and the scaling test) are landed.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
