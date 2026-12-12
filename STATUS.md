@@ -2,8 +2,8 @@
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
 - **Current milestone:** M4 (selectors: matching)
-- **Last done:** M4 scaling test and docs/PERF.md (2026-12-12): ScalingTests builds adversarial chain trees and shows :has() and :nth-child grow at most quadratically; the numbers are recorded in docs/PERF.md; check.sh and CI green.
-- **Next step:** M4: extract the matching cases from css/selectors into fixtures, case sensitivity per document mode, and :nth-child(of S) with a selector argument (the matcher currently handles the An+B-only nth-* family).
+- **Last done:** M4 :nth-child(An+B of S) (2026-12-12): the nth-* family parses and matches the "of S" form, with the index computed among the S-matching siblings; NthOfSTests covers it; check.sh and CI green.
+- **Next step:** M4: extract the matching cases from css/selectors into fixtures, and case sensitivity per document mode as a parameter.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
