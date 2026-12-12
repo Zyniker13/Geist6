@@ -242,9 +242,11 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
         guard parts.count == 3 || parts.count == 4 else { return nil }
         guard let h = parseHue(parts[0]) else { return nil }
         hue = h
-        // A none component is stored as ColorComponent.none.
-        guard let s = parseColorComponent(parts[1]),
-              let l = parseColorComponent(parts[2]) else { return nil }
+        // A none component is stored as ColorComponent.none; a bare number for
+        // the saturation or lightness is treated as a percentage (the WPT uses
+        // "0" for 0%).
+        guard let s = parseHSLComponent(parts[1]),
+              let l = parseHSLComponent(parts[2]) else { return nil }
         components = [s, l]
         if parts.count == 4 {
             guard let a = parseAlpha(parts[3]) else { return nil }
@@ -271,7 +273,7 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
                     hue = h
                 }
             } else if components.count < 2 {
-                guard let c = parseColorComponent(token) else { return nil }
+                guard let c = parseHSLComponent(token) else { return nil }
                 components.append(c)
             } else {
                 return nil
@@ -429,13 +431,17 @@ func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent)
         return [.number(gray.rounded()), .number(gray.rounded()),
                 .number(gray.rounded())]
     }
-    // Convert HWB to HSL first, then to sRGB.
-    let l = (b + (1 - b - w) / 2) * 100
-    let s = l == 0 || l == 100 ? 0 : ((1 - b - w) /
-        min(l, 100 - l)) * 100
-    guard let rgb = hslToSRGB(hue: h, s: .percentage(s),
-                              l: .percentage(l)) else { return nil }
-    return rgb
+    // The pure hue at full saturation (HSL(H, 100%, 50%)) mixed with white (W)
+    // and black (B): each channel = W*255 + (1-W-B)*pureChannel (Color 4 §8.4.9).
+    guard let pure = hslToSRGB(hue: h, s: .percentage(100),
+                               l: .percentage(50)) else { return nil }
+    var result: [ColorComponent] = []
+    for c in pure {
+        guard case .number(let p) = c else { return nil }
+        let mixed = w * 255 + (1 - w - b) * p
+        result.append(.number(mixed.rounded()))
+    }
+    return result
 }
 
 
@@ -876,8 +882,18 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
         resultSpace = .sRGB
         isColorFunction = true  // serializes as color(srgb)
     case "hsl", "hsla":
-        resultSpace = .hsl
-        isColorFunction = false  // serializes as hsl()
+        // An hsl(from ...) with all-numeric components converts to sRGB and
+        // serializes as color(srgb); a none component keeps the hsl() form.
+        if components.allSatisfy({
+            if case .none = $0 { return false }
+            return true
+        }) {
+            resultSpace = .sRGB
+            isColorFunction = true
+        } else {
+            resultSpace = .hsl
+            isColorFunction = false
+        }
     case "lab":
         resultSpace = .lab
         isColorFunction = true
@@ -894,8 +910,33 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
         resultSpace = .sRGB
         isColorFunction = true
     }
-    // For hsl, the components are hue/saturation/lightness; store them as the
-    // HSL space color. For the others, store in the result space.
+    // For hsl with all-numeric components, convert the hue/saturation/lightness
+    // to sRGB; otherwise store the components in the result space.
+    if resultSpace == .sRGB, funcName == "hsl" || funcName == "hsla" {
+        var h: Double = 0
+        var s: Double = 0
+        var l: Double = 0
+        for (i, c) in components.enumerated() {
+            switch c {
+            case .number(let v):
+                if i == 0 { h = v } else if i == 1 { s = v } else { l = v }
+            case .percentage(let v):
+                if i == 1 { s = v } else if i == 2 { l = v }
+            case .none:
+                break
+            }
+        }
+        if let rgb = hslToSRGB(hue: h, s: .percentage(s), l: .percentage(l)) {
+            let normalized = rgb.map { component -> ColorComponent in
+                switch component {
+                case .number(let v): return .number(v / 255.0)
+                default: return component
+                }
+            }
+            return CSSColor(space: .sRGB, components: normalized, alpha: alpha,
+                            isColorFunction: true)
+        }
+    }
     return CSSColor(space: resultSpace, components: components, alpha: alpha,
                     isColorFunction: isColorFunction)
 }
@@ -1185,6 +1226,19 @@ func interpolateHue(_ h1: Double, _ h2: Double, t: Double) -> Double {
     if h < 0 { h += 360 }
     if h >= 360 { h -= 360 }
     return h
+}
+
+
+/// Parse an hsl()/hsla() saturation or lightness component: a percentage, none,
+/// or a bare number (treated as a percentage, since the WPT uses "0" for 0%).
+func parseHSLComponent(_ token: String) -> ColorComponent? {
+    if token.lowercased() == "none" { return ColorComponent.none }
+    if token.hasSuffix("%") {
+        guard let v = Double(token.dropLast()) else { return nil }
+        return .percentage(v)
+    }
+    if let v = Double(token) { return .percentage(v) }
+    return nil
 }
 
 /// Parse a color component: a number, a percentage, or none.
