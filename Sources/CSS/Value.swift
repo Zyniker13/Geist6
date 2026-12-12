@@ -731,7 +731,23 @@ public func serialize(value: CSSValue) -> String {
     case .color(let color):
         return serialize(color: color)
     case .ident(let name):
-        return name
+        // The logical position keywords and "center" resolve as a bare box-position
+        // (x-start/x-end set the horizontal axis, y-start/y-end the vertical, and
+        // "center" sets both to 50%).
+        switch name.lowercased() {
+        case "center":
+            return "50% 50%"
+        case "x-start":
+            return "0% 50%"
+        case "x-end":
+            return "100% 50%"
+        case "y-start":
+            return "50% 0%"
+        case "y-end":
+            return "50% 100%"
+        default:
+            return name
+        }
     case .string(let s):
         return "\"" + s + "\""
     case .url(let u):
@@ -822,98 +838,146 @@ func evaluateChannel(_ value: ComponentValue) -> Double? {
 /// 100%, and a length or percentage with left/top stays as-is while with right/bottom
 /// is 100% minus it. The result is "x y" (horizontal then vertical). Returns nil when
 /// the list is not a box-position.
+/// A box-position component: a keyword, a percentage, or a length.
+struct PositionComponent {
+    var keyword: String?   // left/top/center/right/bottom/x-start/x-end/y-start/y-end
+    var number: Double?    // a numeric value for a percentage or length
+    var isPercentage: Bool
+    var unit: String       // "%" or a length unit, "" for a keyword
+}
+
 func evaluatePosition(_ items: [CSSValue]) -> String? {
-    // Collect the components as (keyword, value) pairs.
-    struct Component {
-        var keyword: String?  // left/top/center/right/bottom
-        var value: Double?    // a percentage value (0-100) for a length/percentage
-        var unit: String      // "%" for a percentage
-    }
-    var components: [Component] = []
+    var components: [PositionComponent] = []
     for item in items {
         switch item {
         case .ident(let name):
             let lower = name.lowercased()
-            if ["left", "top", "center", "right", "bottom"].contains(lower) {
-                components.append(Component(keyword: lower, value: nil, unit: ""))
+            let keywords = ["left", "top", "center", "right", "bottom",
+                            "x-start", "x-end", "y-start", "y-end"]
+            if keywords.contains(lower) {
+                components.append(PositionComponent(keyword: lower, number: nil,
+                                            isPercentage: false, unit: ""))
             } else {
                 return nil  // not a position keyword
             }
         case .number(_, let v, isPercentage: true):
-            components.append(Component(keyword: nil, value: v, unit: "%"))
+            components.append(PositionComponent(keyword: nil, number: v,
+                                        isPercentage: true, unit: "%"))
         case .dimension(let v, let unit):
-            // A length in a position resolves against the container; without layout
-            // it stays as-is (the WPT keeps the length).
-            components.append(Component(keyword: nil, value: nil, unit: ""))
-            // Store the length for serialization.
-            components[components.count - 1] = Component(
-                keyword: nil, value: v, unit: unit)
+            components.append(PositionComponent(keyword: nil, number: v,
+                                        isPercentage: false, unit: unit))
         default:
             return nil
         }
     }
-    guard !components.isEmpty, components.count <= 4 else { return nil }
-    // Resolve each component to a horizontal and vertical value.
-    // The pairing rules (simplified for the common cases):
-    // - 1 component: it is both x and y if a keyword, else x with y = center.
-    // - 2 components: x then y (a keyword pair orders by convention).
-    // - 4 components: "right 30% top 60px" => x from right/top, y from bottom.
-    func resolve(_ c: Component, fromEnd: Bool) -> String? {
+    guard components.count == 1 || components.count == 2
+        || components.count == 4 else { return nil }
+    // Resolve a component to a horizontal or vertical string, given whether it is
+    // measured from the end (right/bottom/x-end/y-end).
+    func resolve(_ c: PositionComponent, fromEnd: Bool) -> String {
         if let keyword = c.keyword {
             switch keyword {
-            case "left", "top": return "0%"
+            case "left", "top", "x-start", "y-start": return "0%"
             case "center": return "50%"
-            case "right", "bottom": return "100%"
-            default: return nil
+            case "right", "bottom", "x-end", "y-end": return "100%"
+            default: return "0%"
             }
         }
-        guard let v = c.value else { return nil }
-        if c.unit == "%" {
-            // A percentage: from the start as-is, from the end as 100% - v.
+        guard let v = c.number else { return "0%" }
+        if c.isPercentage {
             return fromEnd ? serializeNumber(100 - v) + "%"
                            : serializeNumber(v) + "%"
         }
-        // A length: kept as-is (no container to resolve against).
+        // A length: from the start as-is; from the end as calc(100% - length).
+        if fromEnd {
+            return "calc(100% - " + serializeNumber(v) + c.unit + ")"
+        }
         return serializeNumber(v) + c.unit
     }
-    // Determine x and y.
-    var x: String? = nil
-    var y: String? = nil
+    // A keyword that measures from the end.
+    func isFromEnd(_ c: PositionComponent) -> Bool {
+        guard let k = c.keyword else { return false }
+        return k == "right" || k == "bottom" || k == "x-end" || k == "y-end"
+    }
+    var x: String
+    var y: String
     if components.count == 1 {
         let c = components[0]
-        if c.keyword != nil {
-            // A single keyword: x = y = the keyword's value, EXCEPT left/right are
-            // horizontal and top/bottom vertical; a single "center" is both.
-            x = resolve(c, fromEnd: false)
-            y = x
+        if let keyword = c.keyword {
+            // A single keyword: a horizontal keyword sets x with y = center; a
+            // vertical keyword sets y with x = center; "center" sets both.
+            switch keyword {
+            case "left", "right", "x-start", "x-end":
+                x = resolve(c, fromEnd: isFromEnd(c))
+                y = "50%"
+            case "top", "bottom", "y-start", "y-end":
+                x = "50%"
+                y = resolve(c, fromEnd: isFromEnd(c))
+            case "center":
+                x = "50%"
+                y = "50%"
+            default:
+                x = "50%"
+                y = "50%"
+            }
         } else {
+            // A single length/percentage: x with y = center.
             x = resolve(c, fromEnd: false)
             y = "50%"
         }
     } else if components.count == 2 {
-        // x then y. A keyword pair: if the first is vertical (top/bottom) and the
-        // second horizontal, swap.
         let first = components[0]
         let second = components[1]
-        let firstVertical = ["top", "bottom"].contains(first.keyword ?? "")
-        let secondHorizontal = ["left", "right", "center"].contains(second.keyword ?? "")
-            || second.keyword == nil
-        if firstVertical && secondHorizontal {
-            x = resolve(second, fromEnd: second.keyword == "right"
-                                     || second.keyword == "bottom")
-            y = resolve(first, fromEnd: first.keyword == "bottom")
+        // Order by axis: a vertical-first pair (top/bottom/y-*) swaps.
+        let firstVertical = ["top", "bottom", "y-start", "y-end"]
+            .contains(first.keyword ?? "")
+        if firstVertical {
+            x = resolve(second, fromEnd: isFromEnd(second))
+            y = resolve(first, fromEnd: isFromEnd(first))
         } else {
-            x = resolve(first, fromEnd: first.keyword == "right"
-                                     || first.keyword == "bottom")
-            y = resolve(second, fromEnd: second.keyword == "bottom")
+            x = resolve(first, fromEnd: isFromEnd(first))
+            y = resolve(second, fromEnd: isFromEnd(second))
         }
     } else {
-        // 3 or 4 components (the "right 30% top 60px" form) needs the full
-        // box-position pairing; it is left for a later step.
-        return nil
+        // 4 components: [h-keyword|h-value] [v-keyword|v-value] form, where the
+        // first pair is horizontal and the second vertical. The WPT form is
+        // "right 30% top 60px": a keyword + value for each axis.
+        // Pair 1: components[0] (keyword) + components[1] (value) = horizontal.
+        // Pair 2: components[2] (keyword) + components[3] (value) = vertical.
+        let hKeyword = components[0]
+        let hValue = components[1]
+        let vKeyword = components[2]
+        let vValue = components[3]
+        // The horizontal: the keyword's position + the value's offset.
+        x = resolvePair(hKeyword, hValue)
+        y = resolvePair(vKeyword, vValue)
     }
-    guard let xs = x, let ys = y else { return nil }
-    return xs + " " + ys
+    return x + " " + y
+}
+
+/// Resolve a keyword + value pair (the 4-component position form): the keyword gives
+/// the anchor (left/top = start, right/bottom = end) and the value the offset.
+func resolvePair(_ keyword: PositionComponent, _ value: PositionComponent) -> String {
+    func isFromEnd(_ c: PositionComponent) -> Bool {
+        guard let k = c.keyword else { return false }
+        return k == "right" || k == "bottom" || k == "x-end" || k == "y-end"
+    }
+    // The anchor: a from-end keyword anchors at 100%, a start keyword at 0%.
+    let anchorFromEnd = isFromEnd(keyword)
+    // The value: a percentage or length offset from the anchor.
+    guard let v = value.number else {
+        return isFromEnd(keyword) ? "100%" : "0%"
+    }
+    if value.isPercentage {
+        // From the start: the value as-is; from the end: 100% - value.
+        return anchorFromEnd ? serializeNumber(100 - v) + "%"
+                             : serializeNumber(v) + "%"
+    }
+    // A length: from the start as-is; from the end as calc(100% - length).
+    if anchorFromEnd {
+        return "calc(100% - " + serializeNumber(v) + value.unit + ")"
+    }
+    return serializeNumber(v) + value.unit
 }
 
 /// Evaluate a parsed value to its computed serialization (Values 4 §10, §11). The M6
@@ -924,7 +988,23 @@ func evaluatePosition(_ items: [CSSValue]) -> String? {
 public func evaluateValue(_ value: CSSValue) -> String? {
     switch value {
     case .ident(let name):
-        return name
+        // The logical position keywords and "center" resolve as a bare box-position
+        // (x-start/x-end set the horizontal axis, y-start/y-end the vertical, and
+        // "center" sets both to 50%).
+        switch name.lowercased() {
+        case "center":
+            return "50% 50%"
+        case "x-start":
+            return "0% 50%"
+        case "x-end":
+            return "100% 50%"
+        case "y-start":
+            return "50% 0%"
+        case "y-end":
+            return "50% 100%"
+        default:
+            return name
+        }
     case .string(let s):
         return s
     case .number(let text, _, _):
