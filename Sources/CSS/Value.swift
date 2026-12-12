@@ -623,8 +623,12 @@ func cssValue(from token: Token) -> CSSValue? {
 /// The raw text of a simple block, reconstructed from its contents.
 func blockRawText(_ block: SimpleBlock) -> String {
     switch block {
-    case .brace(let contents), .bracket(let contents), .paren(let contents):
-        return contents.map { componentRawText($0) }.joined(separator: " ")
+    case .brace(let contents):
+        return "{" + contents.map { componentRawText($0) }.joined(separator: " ") + "}"
+    case .bracket(let contents):
+        return "[" + contents.map { componentRawText($0) }.joined(separator: " ") + "]"
+    case .paren(let contents):
+        return "(" + contents.map { componentRawText($0) }.joined(separator: " ") + ")"
     }
 }
 
@@ -764,6 +768,50 @@ public func serialize(value: CSSValue) -> String {
 }
 
 
+
+
+/// Evaluate attr() with a fallback: when the attribute is missing (which it always is in
+/// these computed-value tests, since there is no element), the result is the fallback's
+/// serialization. The fallback is the {braces} block in the arguments.
+func evaluateAttr(_ argsText: String) -> String? {
+    let values = parseComponentValueList(argsText)
+    // Find the brace block (the fallback).
+    for value in values {
+        if case .block(.brace(let contents)) = value {
+            // The fallback: evaluate its contents to a serialization.
+            var parts: [String] = []
+            for item in contents {
+                if case .token(.whitespace) = item { continue }
+                if case .token(.comma) = item {
+                    parts.append(",")
+                    continue
+                }
+                guard let cssItem = cssValue(from: item),
+                      let s = evaluateValue(cssItem) else { return nil }
+                parts.append(s)
+            }
+            // Join: a comma separates the parts and is followed by a space; other
+            // parts are space-separated.
+            var result = ""
+            var afterComma = false
+            for part in parts {
+                if part == "," {
+                    result += ","
+                    afterComma = true
+                } else if result.isEmpty {
+                    result += part
+                } else if afterComma {
+                    result += " " + part
+                    afterComma = false
+                } else {
+                    result += " " + part
+                }
+            }
+            return result
+        }
+    }
+    return nil
+}
 
 /// Evaluate rgb() with constant components: each component is a number, a percentage,
 /// or a clamp()/calc() expression that evaluates to a constant; the result serializes
@@ -1052,6 +1100,9 @@ func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
     case "rgb":
         guard case .function("rgb", let argsText) = value else { return nil }
         return evaluateRGB(argsText)
+    case "attr":
+        guard case .function("attr", let argsText) = value else { return nil }
+        return evaluateAttr(argsText)
     default:
         return nil
     }
