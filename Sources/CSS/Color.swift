@@ -43,14 +43,20 @@ public struct CSSColor: Sendable, Equatable, Hashable {
     /// value serializes in the color() form (keeping its space); a color from
     /// rgb(), a named color, hex, hsl(), or hwb() serializes as rgb()/rgba().
     public var isColorFunction: Bool
+    /// The name of a system color (Color 4 §9), whose value depends on the
+    /// user agent; nil for a resolved color. A system color serializes as its
+    /// name.
+    public var systemColorName: String?
 
     public init(space: ColorSpace, components: [ColorComponent],
                 alpha: ColorComponent? = nil,
-                isColorFunction: Bool = false) {
+                isColorFunction: Bool = false,
+                systemColorName: String? = nil) {
         self.space = space
         self.components = components
         self.alpha = alpha
         self.isColorFunction = isColorFunction
+        self.systemColorName = systemColorName
     }
 }
 
@@ -84,6 +90,13 @@ public func parseColor(_ input: String) -> CSSColor? {
                         components: [.number(Double(rgb.0)),
                                      .number(Double(rgb.1)),
                                      .number(Double(rgb.2))])
+    }
+    // System colors (Color 4 §9): their value depends on the user agent, so
+    // they parse to a color that carries the name and serializes as the name.
+    if let systemName = systemColorName(for: trimmed) {
+        return CSSColor(space: .sRGB, components: [.number(0), .number(0),
+                                                   .number(0)],
+                        systemColorName: systemName)
     }
     // Functional notations: rgb(), rgba(), hsl(), hsla(), hwb(), color(), and
     // the lab/lch/oklab/oklch family.
@@ -177,6 +190,26 @@ func asciiLowercased(_ s: String) -> String {
         }
     }
     return result
+}
+
+
+/// The CSS system colors (Color 4 §9), whose value depends on the user agent.
+/// The set holds the lowercased names; the canonical (camelCase) name is
+/// recovered from the input.
+let systemColorNames: Set<String> = [
+    "accentcolor", "accentcolortext", "activetext", "buttonborder",
+    "buttonface", "buttontext", "canvas", "canvastext", "field", "fieldtext",
+    "graytext", "highlight", "highlighttext", "linktext", "mark", "marktext",
+    "selecteditem", "selecteditemtext", "visitedtext",
+]
+
+/// The canonical name of a system color for the input, or nil when the input
+/// (matched case-insensitively) is not a system color. The canonical name is
+/// the input's original casing when it is a system color.
+func systemColorName(for input: String) -> String? {
+    let lower = asciiLowercased(input)
+    guard systemColorNames.contains(lower) else { return nil }
+    return input
 }
 
 func parseHexColor(_ input: String) -> CSSColor? {
@@ -1427,6 +1460,11 @@ func angleToDegrees(_ v: Double, _ unit: String) -> Double {
 /// Serialize a color to its computed sRGB form (Color 4 §8.5). For the M5
 /// spaces (sRGB), the computed value is rgb() or rgba().
 public func serialize(color: CSSColor) -> String {
+    // A system color serializes as its name (its value depends on the user
+    // agent).
+    if let name = color.systemColorName {
+        return name
+    }
     // A color() notation serializes in the color() form, keeping its space:
     // color(<space> <c1> <c2> <c3> [/ <alpha>]?), with each component as a
     // number (a percentage becomes a fraction).
