@@ -1,9 +1,9 @@
 # Status
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Last done:** M3 :not() unknown-pseudo-class rule (2026-12-12): :not() rejects a pseudo-class outside the known Selectors 4 set (SelectorParser.knownPseudoClasses); 259 of 313 selector fixtures pass parse plus serialize; check.sh and CI green.
-- **Next step:** M3's in-scope work is complete (parsing, serialization, specificity, per-type tests, and the :not rules). The 54 remaining selector failures are shadow-DOM (:part, :slotted, :state, :has-slotted, :host), :heading, and class-prefix tentative cases — outside M3's "no layout or user state" scope. Begin M4 (selector matching) or extend the known-pseudo-class table for the shadow-DOM cases.
+- **Current milestone:** M4 (selectors: matching)
+- **Last done:** M4 selector matcher (2026-12-12): Sources/CSS/SelectorMatcher.swift matches a selector against a SelectorElement right to left — type/universal/class/ID/attribute (every operator, i/s flags), the four combinators, the structural pseudo-classes, :not/:is/:where/:matches, and :has with every relative combinator; SelectorMatcherTests exercises it; check.sh and CI green.
+- **Next step:** M4: extract the matching cases from css/selectors into fixtures, add :scope and querySelectorAll-style iteration, case sensitivity per document mode, and the scaling test for :has() and :nth-child(of S) recorded in docs/PERF.md.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
