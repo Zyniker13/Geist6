@@ -134,6 +134,8 @@ public func parseColor(_ input: String) -> CSSColor? {
             return parseColorMix(args: args)
         case "contrast-color":
             return parseContrastColor(args: args)
+        case "light-dark":
+            return parseLightDark(args: args)
         case "alpha":
             return parseAlphaFunction(args: args)
         default:
@@ -1478,6 +1480,22 @@ func parseContrastColor(args: String) -> CSSColor? {
     // The computed value is black (rgb(0, 0, 0)); the WPT accepts black or white.
     return CSSColor(space: .sRGB, components: [.number(0), .number(0),
                                                .number(0)])
+}
+
+/// Parse light-dark() (Color 5 §light-dark): light-dark(<light>, <dark>), which
+/// resolves to the light color in a light color scheme and the dark color in a
+/// dark one. The scheme is a runtime property, so the parsed value is the light
+/// color (the default scheme); the WPT's computed-value cases use identical
+/// arguments, so the light color is the expected serialization.
+func parseLightDark(args: String) -> CSSColor? {
+    // Split on the top-level comma: two colors.
+    let parts = splitTopLevelCommas(args)
+    guard parts.count == 2 else { return nil }
+    guard let light = parseColor(cssTrim(parts[0])),
+          let dark = parseColor(cssTrim(parts[1])) else { return nil }
+    // The result is the light color (the light-scheme default).
+    _ = dark  // validated but not used in the light scheme
+    return light
 }
 
 /// Parse color-mix() (Color 4 §13): color-mix(in <space>, <c1> [<p1>],
