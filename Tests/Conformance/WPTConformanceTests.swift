@@ -556,6 +556,13 @@ func fuzzyColorEqual(_ a: CSSColor, _ b: CSSColor) -> Bool {
 /// checked with the value parser, a css-color case (and any other) with the color
 /// parser.
 func parsesValue(_ item: WPTCase) -> Bool {
+    // The CSS-wide keywords (initial, inherit, unset, revert) are valid values
+    // for any property.
+    let lower = item.input.trimmingCharacters(in: .whitespaces).lowercased()
+    if lower == "initial" || lower == "inherit" || lower == "unset"
+        || lower == "revert" || lower == "-moz-initial" {
+        return true
+    }
     // A css-values case is checked with the value parser; a css-color case (and
     // any other) with the color parser.
     if item.file.contains("css-values") {
