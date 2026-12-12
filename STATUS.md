@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 ASCII-only named colors (2026-12-12): the named-color lookup uses ASCII-only lowercase, so a Unicode case-foldable (Kelvin sign, long s) never matches; 31 cases pass (WPT total 7639/10875); check.sh and CI green.
-- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), and the M8 cascade (the cascade sort, layers, inheritance).
+- **Last done:** M6/M5 non-color computed values (2026-12-12): a css-color value_computed case that is not a color (opacity) routes to the value evaluator; a no-expected value_computed stays an expected failure; 12 opacity cases pass (WPT total 7651/10875); check.sh and CI green.
+- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, opacity clamping, color conversions), and the M8 cascade (the cascade sort, layers, inheritance).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
