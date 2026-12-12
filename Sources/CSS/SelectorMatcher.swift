@@ -1,0 +1,459 @@
+// Selector matching against a SelectorElement (Selectors 4 §3 and the M4
+// milestone): right-to-left matching of a selector sequence against a tree
+// of elements.
+//
+// A SelectorElement is the caller's DOM node: it exposes its type name, its
+// classes, IDs, attributes, its parent, its previous and next element
+// siblings, and its children. The matcher walks right to left, which is the
+// order that lets a combinator prune the search early.
+
+/// A DOM-like element a selector can be matched against (Selectors 4).
+///
+/// The caller's own tree (for example a parsed HTML tree) conforms to this
+/// protocol, so no conversion is needed. The matcher uses these to walk the
+/// tree right to left.
+public protocol SelectorElement: AnyObject {
+    /// The element's type (tag) name, lowercased, or nil for a fragment
+    /// root or document.
+    var typeName: String? { get }
+
+    /// The element's class names.
+    var classNames: [String] { get }
+
+    /// The element's ID, or nil.
+    var identifier: String? { get }
+
+    /// The element's attributes: name to value.
+    var attributes: [String: String] { get }
+
+    /// The element's parent, or nil for a root.
+    var parentElement: SelectorElement? { get }
+
+    /// The element's previous element sibling, or nil.
+    var previousElementSibling: SelectorElement? { get }
+
+    /// The element's next element sibling, or nil.
+    var nextElementSibling: SelectorElement? { get }
+
+    /// The element's element children.
+    var children: [SelectorElement] { get }
+
+    /// Whether the element matches a pseudo-class that needs document state
+    /// (:hover, :focus, :active, and the like). The matcher consults this
+    /// for the user-action and dynamic pseudo-classes; a tree that models no
+    /// such state returns false for all of them.
+    func matchesPseudoClass(_ name: String) -> Bool
+}
+
+/// Match a selector against an element, right to left (Selectors 4 §3).
+///
+/// Returns true when the element matches. The match walks the selector's
+/// compound sequence right to left: the rightmost compound must match the
+/// element, then each combinator steps to the candidate the combinator
+/// relates to, and the next compound must match that candidate.
+public func matches(_ selector: Selector, _ element: SelectorElement) -> Bool {
+    switch selector {
+    case .list(let selectors):
+        // A selector list matches when any of its selectors matches.
+        return selectors.contains { matches($0, element) }
+    case .sequence(let compounds, let combinators):
+        return matchesSequence(compounds, combinators, element)
+    }
+}
+
+/// Match a compound sequence right to left.
+func matchesSequence(_ compounds: [CompoundSelector],
+                     _ combinators: [Combinator],
+                     _ element: SelectorElement) -> Bool {
+    // The rightmost compound must match the element.
+    guard matchesCompound(compounds[compounds.count - 1], element) else {
+        return false
+    }
+    // Walk the combinators right to left. A leading combinator (a relative
+    // selector, :has) has one more combinator than the gap between
+    // compounds; it is handled by the caller (:has), not here.
+    var candidate: SelectorElement = element
+    var compoundIndex = compounds.count - 2
+    var combinatorIndex = combinators.count - 1
+    while compoundIndex >= 0, combinatorIndex >= 0 {
+        let combinator = combinators[combinatorIndex]
+        if combinator == .subsequentSibling {
+            // ~ matches any previous sibling that satisfies the compound;
+            // walk previous siblings until one matches.
+            var sibling = candidate.previousElementSibling
+            var matched = false
+            while let s = sibling {
+                if matchesCompound(compounds[compoundIndex], s) {
+                    candidate = s
+                    matched = true
+                    break
+                }
+                sibling = s.previousElementSibling
+            }
+            guard matched else { return false }
+            compoundIndex -= 1
+            combinatorIndex -= 1
+            continue
+        }
+        let next: SelectorElement?
+        switch combinator {
+        case .descendant:
+            next = ancestor(of: candidate)
+        case .child:
+            next = candidate.parentElement
+        case .nextSibling:
+            next = candidate.previousElementSibling
+        case .subsequentSibling:
+            next = nil  // handled above
+        }
+        guard let stepped = next else { return false }
+        guard matchesCompound(compounds[compoundIndex], stepped) else {
+            return false
+        }
+        candidate = stepped
+        compoundIndex -= 1
+        combinatorIndex -= 1
+    }
+    // If there are compounds left but no combinators, the sequence is
+    // malformed; treat it as no match.
+    return compoundIndex < 0
+}
+
+/// The ancestor chain of an element, outermost-last (for the descendant
+/// combinator, walk up until a match is found).
+func ancestor(of element: SelectorElement) -> SelectorElement? {
+    return element.parentElement
+}
+
+/// The element's previous siblings, nearest first (for the subsequent-sibling
+/// combinator, ~).
+func previousSiblings(of element: SelectorElement) -> SelectorElement? {
+    return element.previousElementSibling
+}
+
+/// Match a compound selector against an element: every simple selector in
+/// the compound must match.
+func matchesCompound(_ compound: CompoundSelector,
+                     _ element: SelectorElement) -> Bool {
+    for simple in compound.simples {
+        guard matchesSimple(simple, element) else { return false }
+    }
+    return true
+}
+
+/// Match a simple selector against an element.
+func matchesSimple(_ simple: SimpleSelector,
+                   _ element: SelectorElement) -> Bool {
+    // Type or universal.
+    if let typeName = simple.typeName {
+        guard element.typeName?.lowercased() == typeName.lowercased() else {
+            return false
+        }
+    }
+    // A namespace on the simple selector: match the element's namespace.
+    // (M4 models namespaces as prefixes; a full namespace match needs the
+    // element's namespace URI, which SelectorElement does not expose yet.)
+    // Classes.
+    for cls in simple.classes {
+        guard element.classNames.contains(cls) else { return false }
+    }
+    // IDs.
+    for id in simple.ids {
+        guard element.identifier == id else { return false }
+    }
+    // Attributes.
+    for attr in simple.attributes {
+        guard matchesAttribute(attr, element) else { return false }
+    }
+    // Pseudo-classes.
+    for pseudo in simple.pseudoClasses {
+        guard matchesPseudoClass(pseudo, element) else { return false }
+    }
+    // A pseudo-element never matches an element (it matches a pseudo-element
+    // of an element, which this matcher does not model).
+    if simple.pseudoElement != nil {
+        return false
+    }
+    return true
+}
+
+/// Match an attribute selector against an element.
+func matchesAttribute(_ attr: AttributeSelector,
+                      _ element: SelectorElement) -> Bool {
+    guard let value = element.attributes[attr.name] else {
+        // An absent attribute never matches: the bare [attr] requires the
+        // attribute to be present, and every operator requires a value.
+        return false
+    }
+    switch attr.op {
+    case nil, .exists:
+        return true
+    case .equals:
+        return compare(attr, value) == compare(attr, attr.value ?? "")
+    case .includes:
+        let words = value.split(separator: " ").map(String.init)
+        return words.contains { compare(attr, $0) == compare(attr, attr.value ?? "") }
+    case .dashMatch:
+        let target = compare(attr, attr.value ?? "")
+        return value == target || value.hasPrefix(target + "-")
+    case .prefix:
+        return value.hasPrefix(compare(attr, attr.value ?? ""))
+    case .suffix:
+        return value.hasSuffix(compare(attr, attr.value ?? ""))
+    case .substring:
+        return value.contains(compare(attr, attr.value ?? ""))
+    }
+}
+
+/// Compare an attribute value against the selector's value, applying the
+/// case flags.
+func compare(_ attr: AttributeSelector, _ value: String) -> String {
+    if attr.caseInsensitive {
+        return value.lowercased()
+    }
+    return value
+}
+
+/// Match a pseudo-class against an element.
+func matchesPseudoClass(_ pseudo: PseudoClass,
+                        _ element: SelectorElement) -> Bool {
+    switch pseudo.name.lowercased() {
+    case "first-child":
+        return element.previousElementSibling == nil
+    case "last-child":
+        return element.nextElementSibling == nil
+    case "only-child":
+        return element.previousElementSibling == nil
+            && element.nextElementSibling == nil
+    case "first-of-type":
+        return firstOfType(element) === element
+    case "last-of-type":
+        return lastOfType(element) === element
+    case "only-of-type":
+        return firstOfType(element) === element && lastOfType(element) === element
+    case "root":
+        return element.parentElement == nil
+    case "empty":
+        return element.children.isEmpty
+    case "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type":
+        return matchesNth(pseudo, element)
+    case "not":
+        // :not(S) matches when the element does NOT match S.
+        if case .selectorList(let list, _)? = pseudo.argument {
+            return !list.contains { matches($0, element) }
+        }
+        return false
+    case "is", "where", "matches", "matches-selector":
+        // :is(S), :where(S), :matches(S) match when the element matches S.
+        if case .selectorList(let list, _)? = pseudo.argument {
+            return list.contains { matches($0, element) }
+        }
+        return false
+    case "has":
+        // :has(S) matches when the element has a matching relative selector.
+        return matchesHas(pseudo, element)
+    default:
+        // A pseudo-class the matcher does not model (user-action, dynamic,
+        // or language) defers to the element.
+        return element.matchesPseudoClass(pseudo.name)
+    }
+}
+
+/// The first element of the element's type among its parent's children.
+func firstOfType(_ element: SelectorElement) -> SelectorElement? {
+    guard let parent = element.parentElement,
+          let typeName = element.typeName else { return element }
+    return parent.children.first { $0.typeName?.lowercased() == typeName.lowercased() }
+}
+
+/// The last element of the element's type among its parent's children.
+func lastOfType(_ element: SelectorElement) -> SelectorElement? {
+    guard let parent = element.parentElement,
+          let typeName = element.typeName else { return element }
+    return parent.children.last { $0.typeName?.lowercased() == typeName.lowercased() }
+}
+
+/// Match an nth-* pseudo-class against an element.
+func matchesNth(_ pseudo: PseudoClass, _ element: SelectorElement) -> Bool {
+    guard case .anPlusB(let anb)? = pseudo.argument else { return false }
+    let (index, total): (Int, Int)
+    switch pseudo.name.lowercased() {
+    case "nth-child":
+        index = childIndex(element) + 1
+        total = siblingCount(element)
+    case "nth-last-child":
+        index = siblingCount(element) - childIndex(element)
+        total = siblingCount(element)
+    case "nth-of-type":
+        index = typeIndex(element) + 1
+        total = typeCount(element)
+    case "nth-last-of-type":
+        index = typeCount(element) - typeIndex(element)
+        total = typeCount(element)
+    default:
+        return false
+    }
+    _ = total
+    // An+B matches index when index = A*n + B for some n >= 0.
+    return anbMatches(anb, index)
+}
+
+/// Whether an An+B matches a 1-based index: index = A*n + B for some n >= 0.
+func anbMatches(_ anb: ANPlusB, _ index: Int) -> Bool {
+    let a = anb.a
+    let b = anb.b
+    if a == 0 {
+        return index == b
+    }
+    // index - B must be a non-negative multiple of A.
+    let diff = index - b
+    if diff % a != 0 { return false }
+    let n = diff / a
+    return n >= 0
+}
+
+/// The 0-based index of an element among its parent's element children.
+func childIndex(_ element: SelectorElement) -> Int {
+    guard let parent = element.parentElement else { return 0 }
+    return parent.children.firstIndex { $0 === element } ?? 0
+}
+
+/// The number of the element's element siblings (including itself).
+func siblingCount(_ element: SelectorElement) -> Int {
+    guard let parent = element.parentElement else { return 1 }
+    return parent.children.count
+}
+
+/// The 0-based index of an element among its parent's children of the same
+/// type.
+func typeIndex(_ element: SelectorElement) -> Int {
+    guard let parent = element.parentElement,
+          let typeName = element.typeName else { return 0 }
+    let sameType = parent.children.filter {
+        $0.typeName?.lowercased() == typeName.lowercased()
+    }
+    return sameType.firstIndex { $0 === element } ?? 0
+}
+
+/// The number of the element's siblings of the same type (including itself).
+func typeCount(_ element: SelectorElement) -> Int {
+    guard let parent = element.parentElement,
+          let typeName = element.typeName else { return 1 }
+    return parent.children.filter {
+        $0.typeName?.lowercased() == typeName.lowercased()
+    }.count
+}
+
+/// Match a :has() pseudo-class against an element: the element has a
+/// matching relative selector among its descendants or siblings.
+func matchesHas(_ pseudo: PseudoClass, _ element: SelectorElement) -> Bool {
+    guard case .selectorList(let list, _)? = pseudo.argument else {
+        return false
+    }
+    for selector in list {
+        if matchesRelative(selector, element) { return true }
+    }
+    return false
+}
+
+/// Match a relative selector against an element: the relative selector's
+/// first compound is matched against a descendant or sibling, and the rest
+/// of the sequence against the element.
+func matchesRelative(_ selector: Selector, _ element: SelectorElement) -> Bool {
+    guard case .sequence(let compounds, let combinators) = selector else {
+        return matches(selector, element)
+    }
+    // A relative selector starts with a combinator. A bare selector with no
+    // leading combinator (:has(span)) is treated as starting with a
+    // descendant combinator (the implicit case).
+    let hadLeading = !combinators.isEmpty
+    let firstCombinator: Combinator = combinators.first ?? .descendant
+    // The candidate the combinator relates to: a descendant, child, or
+    // sibling of the element.
+    let candidates: [SelectorElement]
+    switch firstCombinator {
+    case .descendant, .child:
+        candidates = descendants(of: element)
+    case .nextSibling, .subsequentSibling:
+        candidates = siblings(of: element)
+    }
+    // When the selector had a leading combinator, the first compound is
+    // compounds[0] and the rest is compounds[1...]. When it had none (a bare
+    // :has(span)), the whole sequence is the first compound with no rest.
+    let restCompounds = hadLeading ? Array(compounds.dropFirst()) : []
+    let restCombinators = hadLeading ? Array(combinators.dropFirst()) : []
+    for candidate in candidates {
+        guard matchesCompound(compounds[0], candidate) else { continue }
+        if restCompounds.isEmpty {
+            return true
+        }
+        if matchesSequenceFrom(restCompounds, restCombinators, element,
+                               startingAt: candidate) {
+            return true
+        }
+    }
+    return false
+}
+
+/// Match a compound sequence against an element, starting from a candidate
+/// that already matched the first compound.
+func matchesSequenceFrom(_ compounds: [CompoundSelector],
+                         _ combinators: [Combinator],
+                         _ element: SelectorElement,
+                         startingAt candidate: SelectorElement) -> Bool {
+    // The sequence's rightmost compound must match the element.
+    guard matchesCompound(compounds[compounds.count - 1], element) else {
+        return false
+    }
+    // Walk the combinators right to left from the candidate.
+    var current: SelectorElement = candidate
+    var compoundIndex = compounds.count - 2
+    var combinatorIndex = combinators.count - 1
+    while compoundIndex >= 0, combinatorIndex >= 0 {
+        let next: SelectorElement?
+        switch combinators[combinatorIndex] {
+        case .descendant:
+            next = ancestor(of: current)
+        case .child:
+            next = current.parentElement
+        case .nextSibling:
+            next = current.previousElementSibling
+        case .subsequentSibling:
+            next = previousSiblings(of: current)
+        }
+        guard let stepped = next else { return false }
+        guard matchesCompound(compounds[compoundIndex], stepped) else {
+            return false
+        }
+        current = stepped
+        compoundIndex -= 1
+        combinatorIndex -= 1
+    }
+    return compoundIndex < 0
+}
+
+/// The element's descendants, in document order.
+func descendants(of element: SelectorElement) -> [SelectorElement] {
+    var result: [SelectorElement] = []
+    for child in element.children {
+        result.append(child)
+        result.append(contentsOf: descendants(of: child))
+    }
+    return result
+}
+
+/// The element's element siblings (previous and next).
+func siblings(of element: SelectorElement) -> [SelectorElement] {
+    var result: [SelectorElement] = []
+    var prev = element.previousElementSibling
+    while let p = prev {
+        result.append(p)
+        prev = p.previousElementSibling
+    }
+    var next = element.nextElementSibling
+    while let n = next {
+        result.append(n)
+        next = n.nextElementSibling
+    }
+    return result
+}
