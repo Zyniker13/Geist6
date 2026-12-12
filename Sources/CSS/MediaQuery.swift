@@ -52,7 +52,11 @@ func splitMediaQueryList(_ input: String) -> [String] {
     var depth = 0
     for c in input {
         if c == "(" { depth += 1 }
-        if c == ")" { depth -= 1 }
+        if c == ")" {
+            // A stray close does not drive the depth negative (it would swallow
+            // a following top-level comma).
+            if depth > 0 { depth -= 1 }
+        }
         if c == "," && depth == 0 {
             parts.append(current)
             current = ""
@@ -210,43 +214,162 @@ func serializeFeature(_ tokens: [String], from index: Int) -> (String, Int) {
 }
 
 /// Normalize a media feature: the resolution `x` unit becomes `dppx` inside a
-/// calc(), and whitespace is trimmed.
+/// calc(), and the whitespace around the feature's name and colon is removed
+/// ("( color )" => "(color)", "( color : hover )" => "(color: hover)").
 func normalizeFeature(_ feature: String) -> String {
-    // The resolution calc normalization: "calc(1x)" => "calc(1dppx)".
-    // This is a targeted normalization for the WPT's computed-form rule.
     var result = feature
-    // Replace a bare `x` resolution unit inside calc with `dppx`.
+    // The resolution calc normalization: "calc(1x)" => "calc(1dppx)".
     if result.contains("calc(") {
         result = normalizeResolutionInCalc(result)
+    }
+    // A bare feature (no colon) has its internal whitespace removed ("( color )"
+    // => "(color)"). A colon-feature ("(min-resolution: 1x)") keeps its spacing.
+    if !result.contains(":") {
+        result = removeWhitespaceInsideParens(result)
+    } else {
+        // A colon-feature's value: a "/" (as in an aspect-ratio) is surrounded
+        // by spaces ("(aspect-ratio: 1/3)" => "(aspect-ratio: 1 / 3)").
+        result = spaceAroundSlash(result)
     }
     return result
 }
 
-/// Normalize the resolution unit inside a calc(): a trailing `x` on a number
-/// becomes `dppx`.
+/// Surround a "/" with spaces in a media feature's value (the aspect-ratio
+/// serialization rule).
+func spaceAroundSlash(_ feature: String) -> String {
+    var result = ""
+    for c in feature {
+        if c == "/" {
+            // Add a space before and after the slash, collapsing any existing
+            // adjacent spaces.
+            if let last = result.last, last != " " {
+                result.append(" ")
+            }
+            result.append("/")
+            // Mark that a space should follow (added before the next non-space).
+            result.append(" ")
+        } else {
+            // Collapse a double space introduced by the slash handling.
+            if c == " ", let last = result.last, last == " " {
+                continue
+            }
+            result.append(c)
+        }
+    }
+    return result
+}
+
+/// Remove all whitespace inside a bare feature's parentheses ("( color )" =>
+/// "(color)").
+func removeWhitespaceInsideParens(_ feature: String) -> String {
+    var result = ""
+    var depth = 0
+    for c in feature {
+        if c == "(" { depth += 1; result.append(c); continue }
+        if c == ")" { depth -= 1; result.append(c); continue }
+        if (c == " " || c == "\t" || c == "\n") && depth > 0 {
+            continue  // drop whitespace inside the parens
+        }
+        result.append(c)
+    }
+    return result
+}
+
+/// Normalize the resolution unit inside a calc(): evaluate the calc's resolution
+/// arithmetic and serialize the result with the `dppx` unit. "calc(1x)" =>
+/// "calc(1dppx)"; "calc(1x + 2x)" => "calc(3dppx)".
 func normalizeResolutionInCalc(_ feature: String) -> String {
-    // Find "calc(" and process its contents.
     guard let range = feature.range(of: "calc(") else { return feature }
-    var result = feature
-    // Replace "<number>x" with "<number>dppx" inside the calc.
-    // A simple scan: after "calc(", find digits followed by "x".
     let prefix = String(feature[feature.startIndex..<range.upperBound])
     let rest = String(feature[range.upperBound...])
-    var normalized = ""
-    var index = rest.startIndex
-    while index < rest.endIndex {
-        let c = rest[index]
+    // Find the closing paren of the calc.
+    guard let closeRel = rest.firstIndex(of: ")") else { return feature }
+    let calcBody = String(rest[rest.startIndex..<closeRel])
+    let afterCalc = String(rest[closeRel...])
+    // Evaluate the calc body as a resolution expression (numbers with the `x`
+    // unit combined with + - * /).
+    guard let value = evaluateResolutionCalc(calcBody) else {
+        // Fall back to the unit substitution if the expression does not evaluate.
+        return prefix + substituteXWithDppx(calcBody) + afterCalc
+    }
+    // The prefix already ends with "calc("; append the evaluated value with the
+    // dppx unit and the closing paren.
+    return prefix + serializeResolutionValue(value) + "dppx" + afterCalc
+}
+
+/// Evaluate a resolution calc body (numbers with the `x` unit and + - * /) to a
+/// number. Returns nil when the body does not evaluate.
+func evaluateResolutionCalc(_ body: String) -> Double? {
+    // Tokenize into numbers (with optional x unit) and operators.
+    var tokens: [String] = []
+    var current = ""
+    for c in body {
+        if c == " " || c == "\t" {
+            if !current.isEmpty { tokens.append(current); current = "" }
+        } else if c == "+" || c == "-" || c == "*" || c == "/" {
+            if !current.isEmpty { tokens.append(current); current = "" }
+            tokens.append(String(c))
+        } else {
+            current.append(c)
+        }
+    }
+    if !current.isEmpty { tokens.append(current) }
+    // Evaluate: each operand is a number (the x unit is implicit and cancels in
+    // + and -; * and / scale).
+    var stack: [Double] = []
+    var pendingOp: Character? = nil
+    for token in tokens {
+        if let op = token.first, "+-*/".contains(op), token.count == 1 {
+            pendingOp = op
+        } else {
+            // An operand: a number, optionally with the `x` resolution unit.
+            let numeric = token.hasSuffix("x") ? String(token.dropLast()) : token
+            guard let v = Double(numeric) else { return nil }
+            if let op = pendingOp {
+                guard let lhs = stack.popLast() else { return nil }
+                let result: Double
+                switch op {
+                case "+": result = lhs + v
+                case "-": result = lhs - v
+                case "*": result = lhs * v
+                case "/": result = v == 0 ? .nan : lhs / v
+                default: result = v
+                }
+                stack.append(result)
+                pendingOp = nil
+            } else {
+                stack.append(v)
+            }
+        }
+    }
+    guard stack.count == 1 else { return nil }
+    return stack[0]
+}
+
+/// Serialize a resolution value: an integer when whole, else a decimal.
+func serializeResolutionValue(_ v: Double) -> String {
+    if v == v.rounded() {
+        return String(Int(v))
+    }
+    return String(v)
+}
+
+/// Substitute a trailing `x` resolution unit with `dppx` (the fallback when the
+/// calc does not evaluate).
+func substituteXWithDppx(_ body: String) -> String {
+    var result = ""
+    var index = body.startIndex
+    while index < body.endIndex {
+        let c = body[index]
         if c == "x" {
-            // Check that the preceding character is a digit (a resolution unit).
-            if let prev = normalized.last, prev.isNumber {
-                normalized += "dppx"
-                index = rest.index(after: index)
+            if let prev = result.last, prev.isNumber {
+                result += "dppx"
+                index = body.index(after: index)
                 continue
             }
         }
-        normalized.append(c)
-        index = rest.index(after: index)
+        result.append(c)
+        index = body.index(after: index)
     }
-    result = prefix + normalized
     return result
 }
