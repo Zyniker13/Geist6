@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 color(from ...) (2026-12-12): the relative-color dispatch routes color(from <color> <space> ...) to the color() relative parser; 43 cases pass (WPT total 5023/10875); check.sh and CI green.
+- **Last done:** M5 relative-color alpha + keywords (2026-12-12): the relative alpha clamps to [0, 1]; component keywords are valid as the alpha and the alpha keyword as a component; 14 cases pass (WPT total 5037/10875); check.sh and CI green.
 - **Next step:** M5 (colors): the space-to-space conversions through the spec's sample matrices (lab/lch/oklab/oklch/hwb interpolation), gamut mapping to sRGB, and the lab/lch/oklab/oklch relative keyword resolution.
 - **Blocked on:** nothing.
 
