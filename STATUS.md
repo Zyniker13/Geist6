@@ -2,8 +2,8 @@
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Last done:** M3 selector-type unit tests and leading-combinator serialization (2026-12-12): SelectorTypeTests covers every selector type the done-when names; :has(> .b) serializes with its leading combinator; 256 of 313 selector fixtures pass parse plus serialize; check.sh and CI green.
-- **Next step:** M3: the remaining selector-parser edge cases need a known-pseudo-class table (shadow-DOM :has-slotted/:slotted/:part/:state, :heading, unknown pseudo-classes in :not, the class-prefix tentative cases). M3's core (parsing, serialization, specificity, and the per-type tests) is landed.
+- **Last done:** M3 :not() unknown-pseudo-class rule (2026-12-12): :not() rejects a pseudo-class outside the known Selectors 4 set (SelectorParser.knownPseudoClasses); 259 of 313 selector fixtures pass parse plus serialize; check.sh and CI green.
+- **Next step:** M3's in-scope work is complete (parsing, serialization, specificity, per-type tests, and the :not rules). The 54 remaining selector failures are shadow-DOM (:part, :slotted, :state, :has-slotted, :host), :heading, and class-prefix tentative cases — outside M3's "no layout or user state" scope. Begin M4 (selector matching) or extend the known-pseudo-class table for the shadow-DOM cases.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
