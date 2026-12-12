@@ -393,6 +393,18 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             return .failure(Failure("expected \(expSorted), got \(gotSorted)"))
         }
         return .success(())
+    case "value_invalid":
+        // The color must not parse (the WPT's invalid color cases).
+        if parseColor(item.input) != nil {
+            return .failure(Failure("expected a parse error, got a parse"))
+        }
+        return .success(())
+    case "value_valid":
+        // The color must parse (the WPT's valid color cases).
+        if parseColor(item.input) == nil {
+            return .failure(Failure("expected a parse, got a parse error"))
+        }
+        return .success(())
     default:
         return .failure(Failure("no parser implements \(item.kind) yet (M1+)"))
     }
