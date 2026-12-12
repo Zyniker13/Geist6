@@ -1746,7 +1746,10 @@ func splitTopLevelCommas(_ s: String) -> [String] {
 /// Parse one color-mix argument: a color optionally followed by a percentage
 /// weight. Returns the color and the weight (nil when no percentage is given).
 func parseColorMixColor(_ s: String) -> (CSSColor, Double?)? {
-    let tokens = s.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+    // splitColorTokens keeps a calc() (and any balanced parentheses) intact, so
+    // a calc weight with spaces inside it (calc(50% + (sign(...) * 10%))) stays
+    // one token.
+    let tokens = splitColorTokens(s)
     guard !tokens.isEmpty else { return nil }
     // A trailing percentage is the weight; a trailing calc() that evaluates to a
     // percentage is also a weight.
