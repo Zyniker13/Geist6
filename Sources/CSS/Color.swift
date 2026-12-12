@@ -295,7 +295,10 @@ func parseRGBish(funcName: String, args: String) -> CSSColor? {
             continue
         }
         if seenSlash {
-            guard alpha == nil, let a = parseAlpha(token) else { return nil }
+            // The alpha is a number, percentage, none, or calc(); parseColorComponent
+            // handles all of them (a bare `.none` must be ColorComponent.none, not
+            // Optional.none).
+            guard alpha == nil, let a = parseColorComponent(token) else { return nil }
             alpha = a
         } else {
             guard components.count < 3, let c = parseColorComponent(token)
@@ -1376,9 +1379,17 @@ func parseAlphaFunction(args: String) -> CSSColor? {
     let alphaLower = alphaText.lowercased()
     let alpha: ColorComponent?
     if alphaLower == "none" {
-        alpha = .none
+        // ColorComponent.none explicitly: a bare `.none` here reads as
+        // Optional.none (nil), which would drop the none alpha.
+        alpha = ColorComponent.none
     } else if alphaLower == "alpha" {
         alpha = source.alpha ?? .number(1)
+    } else if alphaLower.hasPrefix("calc("), alphaText.hasSuffix(")") {
+        // A calc() alpha: substitute the "alpha" keyword with the source's alpha
+        // and evaluate the calc.
+        guard let a = evaluateAlphaCalc(alphaText, sourceAlpha: source.alpha)
+        else { return nil }
+        alpha = a
     } else {
         guard let a = parseAlpha(alphaText) else { return nil }
         alpha = a
@@ -1401,6 +1412,57 @@ func parseAlphaFunction(args: String) -> CSSColor? {
     }
     return CSSColor(space: source.space, components: components,
                     alpha: clampAlpha(alpha), isColorFunction: true)
+}
+
+
+/// Evaluate a calc() alpha for alpha(from <color> / <calc>): substitute the
+/// "alpha" keyword with the source's alpha (a [0,1] number, 1 when the source
+/// has none) and evaluate the calc. Returns nil when the calc does not evaluate
+/// to a constant number or percentage.
+func evaluateAlphaCalc(_ token: String, sourceAlpha: ColorComponent?)
+    -> ColorComponent? {
+    guard token.lowercased().hasPrefix("calc("), token.hasSuffix(")") else {
+        return nil
+    }
+    var inner = String(token.dropFirst(5).dropLast())
+    // Substitute the whole-word "alpha" keyword with the source's alpha.
+    let alphaValue: String
+    if let sourceAlpha {
+        switch sourceAlpha {
+        case .number(let v): alphaValue = serializeNumber(v)
+        case .percentage(let v): alphaValue = serializeNumber(v / 100.0)
+        case .none: alphaValue = "none"
+        }
+    } else {
+        alphaValue = "1"
+    }
+    var result = ""
+    var i = inner.startIndex
+    while i < inner.endIndex {
+        let end = inner.index(i, offsetBy: 5, limitedBy: inner.endIndex)
+        if let end = end, inner[i..<end].lowercased() == "alpha" {
+            let beforeOk = i == inner.startIndex ||
+                !(inner[inner.index(before: i)].isLetter ||
+                  inner[inner.index(before: i)].isNumber)
+            let afterOk = end == inner.endIndex ||
+                !(inner[end].isLetter || inner[end].isNumber)
+            if beforeOk && afterOk {
+                result += alphaValue
+                i = end
+                continue
+            }
+        }
+        result.append(inner[i])
+        i = inner.index(after: i)
+    }
+    inner = result
+    guard let evaluated = evaluateCalc(inner) else { return nil }
+    if evaluated.hasSuffix("%") {
+        guard let v = Double(evaluated.dropLast()) else { return nil }
+        return .percentage(v)
+    }
+    guard let v = Double(evaluated) else { return nil }
+    return .number(v)
 }
 
 /// Parse contrast-color() (Color 5 §contrast-color): contrast-color(<color>),
