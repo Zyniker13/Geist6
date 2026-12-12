@@ -186,10 +186,23 @@ func validateFunction(_ function: Function) -> Bool {
     case "abs", "sign":
         return groups.count == 1 && noEmptyGroups()
     case "sin", "cos", "tan", "asin", "acos", "atan":
+        // A trig function takes one <angle> or <number> argument (not a length or
+        // percentage), possibly a calc expression. The non-math functions are not
+        // valid inside a trig argument.
         guard groups.count == 1, noEmptyGroups() else { return false }
-        return validateNumericExpression(function.value)
+        guard validateNumericExpression(function.value) else { return false }
+        guard !containsNonMathFunction(function.value) else { return false }
+        return validateTrigArgument(groups[0], allowAngle: true)
     case "atan2":
-        return groups.count == 2 && noEmptyGroups()
+        // atan2 takes two arguments, both <angle> or both <number>.
+        guard groups.count == 2, noEmptyGroups() else { return false }
+        guard validateNumericExpression(groups[0]),
+              validateNumericExpression(groups[1]) else { return false }
+        guard !containsNonMathFunction(function.value) else { return false }
+        let kind1 = trigArgumentKind(groups[0])
+        let kind2 = trigArgumentKind(groups[1])
+        guard let k1 = kind1, let k2 = kind2 else { return false }
+        return k1 == k2
     case "pow", "hypot":
         // pow takes two; hypot takes one or more.
         if name == "pow" { return groups.count == 2 && noEmptyGroups() }
@@ -245,6 +258,80 @@ func validateCalcContents(_ values: [ComponentValue]) -> Bool {
 }
 
 
+
+
+
+/// Whether a component value list contains a non-math function (calc-size, calc-mix,
+/// random, progress, and the layout family) at any depth.
+func containsNonMathFunction(_ values: [ComponentValue]) -> Bool {
+    for value in values {
+        switch value {
+        case .function(let function):
+            if nonMathFunctions.contains(function.name.lowercased()) {
+                return true
+            }
+            if containsNonMathFunction(function.value) { return true }
+        case .block(let block):
+            switch block {
+            case .brace(let contents), .bracket(let contents),
+                    .paren(let contents):
+                if containsNonMathFunction(contents) { return true }
+            }
+        default:
+            break
+        }
+    }
+    return false
+}
+
+/// The type category of a trig argument: "angle" (deg/grad/rad/turn), "number" (no
+/// unit), or nil for a length, percentage, or anything else (invalid for trig).
+func trigArgumentKind(_ group: [ComponentValue]) -> String? {
+    // Collect the dimensions and numbers in the argument (a calc expression may have
+    // several terms, but they must all be the same category).
+    var sawAngle = false
+    var sawNumber = false
+    var sawOther = false
+    for value in group {
+        switch value {
+        case .token(.dimension(_, _, _, _, let unit)):
+            if unit == "deg" || unit == "grad" || unit == "rad"
+                || unit == "turn" {
+                sawAngle = true
+            } else {
+                sawOther = true
+            }
+        case .token(.number):
+            sawNumber = true
+        case .token(.percentage), .token(.ident), .token(.string),
+                .token(.url), .token(.hash), .token(.atKeyword):
+            sawOther = true
+        case .function, .block:
+            // A nested function or block: assume it resolves to a compatible type
+            // (the nested validation already ran).
+            break
+        case .token(.delim):
+            break  // an operator
+        case .token(.whitespace), .token(.comma), .token(.openParen),
+                .token(.closeParen):
+            break
+        default:
+            sawOther = true
+        }
+    }
+    if sawOther { return nil }
+    if sawAngle && !sawNumber { return "angle" }
+    if sawNumber && !sawAngle { return "number" }
+    if sawAngle && sawNumber { return nil }  // mixed
+    return "number"  // empty (no dimensions/numbers found) — treat as number
+}
+
+/// Validate a trig function's argument: it must be an <angle> or <number>, not a
+/// length or percentage.
+func validateTrigArgument(_ group: [ComponentValue], allowAngle: Bool) -> Bool {
+    let kind = trigArgumentKind(group)
+    return kind != nil
+}
 
 /// The functions that are not valid arguments inside min()/max()/clamp()/round():
 /// layout-, size-, and progress-dependent functions belong outside the math family.
