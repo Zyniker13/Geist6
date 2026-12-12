@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 color-mix calc weight (2026-12-12): parseColorMixColor uses splitColorTokens so a calc() weight with spaces inside it (calc(50% + (sign(100em - 1px) * 10%))) stays one token; 1 case pass (WPT total 8037/10875); check.sh and CI green.
+- **Last done:** M5 srgbChannels color() percentage (2026-12-12): a color()-form percentage is a [0, 1] fraction (200% = 2.0), not 0-255; the fuzzy comparison of color(from ...) with color(srgb ...) matches; 2 cases pass (WPT total 8039/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
