@@ -153,6 +153,38 @@ enum WPT {
         }
         return out
     }
+
+    /// One expected-failures.txt line for a failing case: the case as JSON
+    /// (the fields the parser reads, in the file's alphabetical key order),
+    /// a tab, and the reason.
+    static func expectedFailureLine(_ item: WPTCase, reason: String) -> String {
+        func json(_ s: String) -> String {
+            let data = try! JSONSerialization.data(
+                withJSONObject: [s], options: [.fragmentsAllowed])
+            let text = String(data: data, encoding: .utf8)!
+            return String(text.dropFirst().dropLast())  // strip the [ and ]
+        }
+        var fields = [
+            "\"file\": \(json(item.file))",
+            "\"kind\": \(json(item.kind))",
+            "\"input\": \(json(item.input))",
+        ]
+        if let expected = item.expected {
+            fields.append("\"expected\": \(json(expected))")
+        }
+        if let property = item.property {
+            fields.append("\"property\": \(json(property))")
+        }
+        if item.fuzzy {
+            fields.append("\"fuzzy\": true")
+        }
+        if let tree = item.tree {
+            fields.append("\"tree\": \(json(tree))")
+        }
+        // The file lists the keys alphabetically; sort to match.
+        fields.sort()
+        return "{" + fields.joined(separator: ", ") + "}\t" + reason
+    }
 }
 
 struct Failure: Error, CustomStringConvertible {
@@ -365,14 +397,10 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             return .failure(Failure("expected one of \(expected), got \(serialized)"))
         }
         if item.fuzzy {
-            // A fuzzy case: the expected value is the author's rounded
-            // serialization. Compare the parsed colors component-wise within a
-            // tolerance instead of comparing strings.
-            guard let expectedColor = parseColor(expected) else {
-                return .failure(
-                    Failure("could not parse the expected color \(expected)"))
-            }
-            guard fuzzyColorEqual(color, expectedColor) else {
+            // A fuzzy case: compare the serializations the way the WPT's
+            // fuzzy_compare_colors does — the numbers within epsilon and the
+            // format identical — instead of an exact string comparison.
+            guard wptFuzzyColorEqual(serialized, expected) else {
                 return .failure(
                     Failure("expected \(expected), got \(serialized)"))
             }
@@ -505,6 +533,7 @@ final class WPTConformanceTests: XCTestCase {
         var passed = 0
         var failures: [String] = []
         var seenListed: Set<String> = []
+        var dumpLines: [String] = []
 
         for fixture in fixtures {
             var filePassed = 0
@@ -521,6 +550,8 @@ final class WPTConformanceTests: XCTestCase {
                             + "remove the line")
                     }
                 case .failure(let reason):
+                    dumpLines.append(
+                        WPT.expectedFailureLine(item, reason: reason.description))
                     if listed[item.key] == nil {
                         failures.append(
                             "\(item.file): \(item.kind) \(item.input) fails "
@@ -540,6 +571,19 @@ final class WPTConformanceTests: XCTestCase {
                             + "fixture contains that case")
         }
 
+        // Debugging aid: when WPT_DUMP_EXPECTED_FAILURES names a path, write
+        // every failing case as an expected-failures.txt line, so the list
+        // can be regenerated after a behavior change instead of edited by
+        // hand.
+        if let dumpPath = ProcessInfo.processInfo.environment["WPT_DUMP_EXPECTED_FAILURES"] {
+            do {
+                try (dumpLines.joined(separator: "\n") + "\n")
+                    .write(toFile: dumpPath, atomically: true, encoding: .utf8)
+            } catch {
+                XCTFail("could not write \(dumpPath): \(error)")
+            }
+        }
+
         if !failures.isEmpty {
             XCTFail(failures.prefix(20).joined(separator: "\n")
                     + (failures.count > 20
@@ -548,23 +592,6 @@ final class WPTConformanceTests: XCTestCase {
         print("WPT total: \(passed)/\(total) cases passed across "
               + "\(fixtures.count) files")
     }
-}
-
-/// Compare two colors within the WPT's rounding tolerance: the sRGB channels
-/// (in [0, 255]) and the alpha (in [0, 1]) each within 1.5 (the WPT rounds the
-/// 0-1 components to as few as 2 decimal places, a 0.005 error, which is 1.275
-/// in [0, 255]).
-func fuzzyColorEqual(_ a: CSSColor, _ b: CSSColor) -> Bool {
-    guard let ca = srgbChannels(a), let cb = srgbChannels(b) else {
-        return false
-    }
-    guard ca.count == 3, cb.count == 3 else { return false }
-    for i in 0..<3 {
-        if abs(ca[i] - cb[i]) > 1.5 { return false }
-    }
-    let aa = srgbAlpha(a) ?? 1
-    let ab = srgbAlpha(b) ?? 1
-    return abs(aa - ab) <= 0.006
 }
 
 /// Whether a value_valid/value_invalid case's input parses: a css-values case is
