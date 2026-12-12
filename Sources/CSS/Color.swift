@@ -1315,8 +1315,31 @@ func evaluateCalcComponent(_ token: String) -> ColorComponent? {
     guard token.hasPrefix("calc("), token.hasSuffix(")") else { return nil }
     let inner = String(token.dropFirst(5).dropLast())
     guard let result = evaluateCalc(inner) else { return nil }
-    // The result is a number or percentage (e.g. "1.5" or "50%").
-    return parseColorComponent(result)
+    // The result is a number or percentage (e.g. "1.5" or "50%"). A color
+    // component is unitless, so strip a length unit the calc evaluator added
+    // (calc(NaN) => "0px" for a color component is 0).
+    let stripped = stripTrailingUnit(result)
+    return parseColorComponent(stripped)
+}
+
+/// Strip a trailing unit from a serialized number ("0px" => "0", "50%" => "50%").
+func stripTrailingUnit(_ s: String) -> String {
+    // Keep a trailing "%" (a percentage is valid); strip a length/angle unit.
+    if s.hasSuffix("%") { return s }
+    var i = s.endIndex
+    // Skip an optional sign.
+    if let first = s.first, first == "+" || first == "-" {
+        // keep
+    }
+    var digits = ""
+    for c in s {
+        if c.isNumber || c == "." || c == "e" || c == "E" || c == "+" || c == "-" {
+            digits.append(c)
+        } else {
+            break
+        }
+    }
+    return digits.isEmpty ? s : digits
 }
 
 func parseColorComponent(_ token: String) -> ColorComponent? {
@@ -1329,8 +1352,46 @@ func parseColorComponent(_ token: String) -> ColorComponent? {
         guard let v = Double(token.dropLast()) else { return nil }
         return .percentage(v)
     }
+    // A dimension with an angle unit (the lch/oklch hue): the hue is the angle in
+    // degrees.
+    if let (v, unit) = splitDimension(token),
+       unit == "deg" || unit == "grad" || unit == "rad" || unit == "turn" {
+        return .number(angleToDegrees(v, unit))
+    }
     guard let v = Double(token) else { return nil }
     return .number(v)
+}
+
+/// Split a dimension token into its number and unit, or nil when the token is
+/// not a dimension.
+func splitDimension(_ token: String) -> (Double, String)? {
+    var i = token.startIndex
+    // An optional sign.
+    if i < token.endIndex, token[i] == "+" || token[i] == "-" {
+        i = token.index(after: i)
+    }
+    var digits = ""
+    while i < token.endIndex, token[i].isNumber || token[i] == "." ||
+            token[i] == "e" || token[i] == "E" ||
+            ((token[i] == "+" || token[i] == "-") &&
+             (digits.hasSuffix("e") || digits.hasSuffix("E"))) {
+        digits.append(token[i])
+        i = token.index(after: i)
+    }
+    guard !digits.isEmpty, i < token.endIndex,
+          let v = Double(digits) else { return nil }
+    return (v, String(token[i...]))
+}
+
+/// Convert an angle to degrees.
+func angleToDegrees(_ v: Double, _ unit: String) -> Double {
+    switch unit {
+    case "deg": return v
+    case "grad": return v * 0.9
+    case "rad": return v * 180.0 / Double.pi
+    case "turn": return v * 360
+    default: return v
+    }
 }
 
 /// Serialize a color to its computed sRGB form (Color 4 §8.5). For the M5
