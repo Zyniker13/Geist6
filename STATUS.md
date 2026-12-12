@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6/M5 calc() in color components (2026-12-12): splitColorTokens keeps calc() intact; parseColorComponent evaluates it; parseRGBish/parseColorFunction/parseLabLike use it; serializeNumber/Alpha guard Int against inf/NaN; 118 cases pass (WPT total 7530/10875); check.sh and CI green.
-- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions, alpha()), and the M8 cascade (the cascade sort, layers, inheritance).
+- **Last done:** M5 alpha() (2026-12-12): parseColor handles alpha(from <color> / <alpha>), normalizing an rgb-source's 0-255 components to [0,1] for the color() result; 37 cases pass (WPT total 7567/10875); check.sh and CI green.
+- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), and the M8 cascade (the cascade sort, layers, inheritance).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
