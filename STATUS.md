@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 hsl(from)/hwb fixes (2026-12-12): hsl(from) with all-numeric components serializes as color(srgb); bare-number hsl s/l parse as percentages; hwbToSRGB mixes the pure hue with white/black (§8.4.9); 37 cases pass (WPT total 5074/10875); check.sh and CI green.
+- **Last done:** M5 value_invalid/value_valid (2026-12-12): the harness runs the WPT's invalid/valid color cases (parseColor nil / parses); expected-failures regenerated for the three color kinds; 1753 cases pass (WPT total 6827/10875); check.sh and CI green.
 - **Next step:** M5 (colors): the space-to-space conversions through the spec's sample matrices (lab/lch/oklab/oklch interpolation), gamut mapping to sRGB, and the lab/lch/oklab/oklch relative keyword resolution.
 - **Blocked on:** nothing.
 
