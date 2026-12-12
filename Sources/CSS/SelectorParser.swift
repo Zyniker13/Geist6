@@ -516,6 +516,22 @@ struct SelectorParser {
                                        "nth-of-type", "nth-last-of-type"]
         if nthPseudos.contains(lower) {
             let argumentString = serializeTokens(argumentTokens)
+            // :nth-child(An+B of S): split on " of " and parse the An+B and
+            // the selector list separately.
+            // Split on " of " manually (the library is dependency-free).
+            if let ofIndex = argumentString.firstRange(of: " of ") {
+                let anbString = String(argumentString[argumentString.startIndex
+                    ..< ofIndex.lowerBound])
+                let sString = String(argumentString[ofIndex.upperBound...])
+                if let anb = parseANPlusB(tokenizeAll(anbString)) {
+                    var subParser = SelectorParser(sString)
+                    if let list = subParser.parseSelectorList(),
+                       subParser.atEOF {
+                        return .anPlusBOfS(anb, [list])
+                    }
+                }
+                return nil
+            }
             if let anb = parseANPlusB(tokenizeAll(argumentString)) {
                 return .anPlusB(anb)
             }
@@ -830,6 +846,9 @@ func serialize(argument: SelectorArgument) -> String {
         return selectors.map { serialize(selector: $0) }.joined(separator: ", ")
     case .anPlusB(let anb):
         return anb.serialized
+    case .anPlusBOfS(let anb, let selectors):
+        return anb.serialized + " of "
+            + selectors.map { serialize(selector: $0) }.joined(separator: ", ")
     case .values(let values):
         return values.map { serialize(componentValue: $0) }.joined()
     }

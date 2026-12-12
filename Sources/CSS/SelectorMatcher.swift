@@ -279,7 +279,53 @@ func lastOfType(_ element: SelectorElement) -> SelectorElement? {
 
 /// Match an nth-* pseudo-class against an element.
 func matchesNth(_ pseudo: PseudoClass, _ element: SelectorElement) -> Bool {
-    guard case .anPlusB(let anb)? = pseudo.argument else { return false }
+    let anb: ANPlusB
+    var ofS: [Selector]? = nil
+    switch pseudo.argument {
+    case .anPlusB(let a):
+        anb = a
+    case .anPlusBOfS(let a, let selectors):
+        anb = a
+        ofS = selectors
+    default:
+        return false
+    }
+    // :nth-child(An+B of S): the element must also match S, and the index
+    // is among the S-matching siblings.
+    if let selectors = ofS {
+        let matchedS = selectors.contains { matches($0, element) }
+        if !matchedS { return false }
+        // The S-matching siblings of the element's parent.
+        guard let parent = element.parentElement else { return false }
+        let sSiblings = parent.children.filter { child in
+            selectors.contains { matches($0, child) }
+        }
+        let index: Int
+        switch pseudo.name.lowercased() {
+        case "nth-child":
+            index = sSiblings.firstIndex { $0 === element }.map { $0 + 1 } ?? 0
+        case "nth-last-child":
+            index = sSiblings.firstIndex { $0 === element }
+                .map { sSiblings.count - $0 } ?? 0
+        case "nth-of-type":
+            // Among the S-matching siblings of the same type.
+            guard let typeName = element.typeName else { return false }
+            let sameType = sSiblings.filter {
+                $0.typeName?.lowercased() == typeName.lowercased()
+            }
+            index = sameType.firstIndex { $0 === element }.map { $0 + 1 } ?? 0
+        case "nth-last-of-type":
+            guard let typeName = element.typeName else { return false }
+            let sameType = sSiblings.filter {
+                $0.typeName?.lowercased() == typeName.lowercased()
+            }
+            index = sameType.firstIndex { $0 === element }
+                .map { sameType.count - $0 } ?? 0
+        default:
+            return false
+        }
+        return anbMatches(anb, index)
+    }
     let (index, total): (Int, Int)
     switch pseudo.name.lowercased() {
     case "nth-child":

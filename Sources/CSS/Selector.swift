@@ -69,6 +69,8 @@ public struct PseudoClass: Sendable, Equatable, Hashable {
 public indirect enum SelectorArgument: Sendable, Equatable, Hashable {
     case selectorList([Selector], forgiving: Bool)
     case anPlusB(ANPlusB)
+    /// :nth-child(An+B of S): an An+B and a selector list S.
+    case anPlusBOfS(ANPlusB, [Selector])
     case values([ComponentValue])
 }
 

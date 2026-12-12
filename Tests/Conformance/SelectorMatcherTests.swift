@@ -294,3 +294,56 @@ final class ScalingTests: XCTestCase {
             toFile: path, atomically: true, encoding: .utf8)
     }
 }
+
+// MARK: - :nth-child(An+B of S) (M4)
+
+final class NthOfSTests: XCTestCase {
+    /// Build a tree with .test and .reference children:
+    ///   container
+    ///   ├── .reference
+    ///   ├── .test
+    ///   ├── .reference
+    ///   ├── .test
+    ///   ├── .reference
+    ///   ├── .reference
+    ///   ├── .reference
+    ///   ├── .test
+    ///   └── .reference
+    func makeTree() -> TestElement {
+        let container = TestElement(typeName: "div")
+        for isTest in [false, true, false, true, false, false, false, true, false] {
+            let child = TestElement(typeName: "div",
+                                    classes: [isTest ? "test" : "reference"])
+            container.add(child)
+        }
+        return container
+    }
+
+    func testNthChildOfS() {
+        let container = makeTree()
+        // :nth-child(1 of .test) — the first .test child. The .test children
+        // are at positions 2, 4, 8 (1-based). The 1st of .test is position 2.
+        let selector = parseSelector(":nth-child(1 of .test)")!
+        let matches = querySelectorAll(selector, from: container)
+        XCTAssertEqual(matches.count, 1)
+    }
+
+    func testNthChildOfSNegative() {
+        let container = makeTree()
+        // :nth-child(-n+3 of .test) — the first 3 .test children.
+        let selector = parseSelector(":nth-child(-n+3 of .test)")!
+        let matches = querySelectorAll(selector, from: container)
+        XCTAssertEqual(matches.count, 3)
+    }
+
+    func testSerializationRoundTrip() {
+        for input in [":nth-child(1 of .test)", ":nth-child(-n+3 of .test)",
+                      ":nth-child(2n+1 of div)"] {
+            guard let sel = parseSelector(input) else {
+                XCTFail("could not parse \(input)")
+                continue
+            }
+            XCTAssertEqual(serialize(selector: sel), input)
+        }
+    }
+}
