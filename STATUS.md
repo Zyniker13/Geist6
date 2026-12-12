@@ -2,8 +2,8 @@
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
 - **Current milestone:** M4 (selectors: matching)
-- **Last done:** M4 matching-case extraction (2026-12-12): the extractor emits "matching" fixtures (the static tree + test_selector_all cases) and the harness runs querySelectorAll against the built tree; the :has relative-combinator matcher bugs the WPT exposes are listed as expected failures; check.sh and CI green.
-- **Next step:** M4: fix the matcher's :has relative-combinator bugs (:has(.a .b), :has(> .a), the + and ~ relatives, and the multi-compound relatives) so the extracted matching cases pass.
+- **Last done:** M4 :has relative-combinator matcher fixes (2026-12-12): the child combinator relates to direct children, and a no-leading-combinator selector (:has(.a .b)) matches a descendant of the whole sequence; eight matching cases now pass; check.sh and CI green.
+- **Next step:** M4: the remaining :has + and ~ relatives and the multi-compound +/~ relatives in the matcher.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
