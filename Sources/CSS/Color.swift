@@ -563,10 +563,14 @@ func parseRelativeColorFunction(tokens: [String]) -> CSSColor? {
         index += 1
     }
     guard let spaceName = spaceToken,
-          let space = colorSpaceNamed(spaceName) else { return nil }
+          let space = colorSpaceNamed(spaceName) else {
+        return nil
+    }
     // Parse the source color from sourceTokens.
     let sourceString = sourceTokens.joined(separator: " ")
-    guard let source = parseColor(sourceString) else { return nil }
+    guard let source = parseColor(sourceString) else {
+        return nil
+    }
     // The remaining tokens are the components and alpha.
     var components: [ColorComponent] = []
     var alpha: ColorComponent? = nil
@@ -583,11 +587,15 @@ func parseRelativeColorFunction(tokens: [String]) -> CSSColor? {
             guard components.count < 3,
                   let c = resolveComponent(token, source: source,
                                            space: space, isAlpha: false)
-            else { return nil }
+            else {
+                return nil
+            }
             components.append(c)
         }
     }
-    guard components.count == 3 else { return nil }
+    guard components.count == 3 else {
+        return nil
+    }
     // When the relative color has no explicit alpha, the alpha is the source's
     // alpha (Color 4 §12.2).
     if alpha == nil {
@@ -757,6 +765,20 @@ func componentsIndexForKeyword(_ keyword: String, space: ColorSpace) -> Int {
 /// space (rgb/hwb/lab/lch/oklab/oklch serialize as color(<space>) or their own
 /// form; hsl keeps the HSL form when the components stay in HSL).
 func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
+    // color(from <color> <space> ...) has an explicit target space; route it to
+    // the color() relative parser, which scans for the space name.
+    if funcName == "color" {
+        var spaced = ""
+        for c in args {
+            if c == "/" { spaced += " / " } else { spaced.append(c) }
+        }
+        let tokens = spaced.split(whereSeparator: { $0.isWhitespace })
+            .map(String.init)
+        guard let first = tokens.first, first.lowercased() == "from" else {
+            return nil
+        }
+        return parseRelativeColorFunction(tokens: Array(tokens.dropFirst()))
+    }
     // Strip the leading "from" and split the rest into the source color and the
     // components. The source color is a balanced color() or functional/named
     // color; the components follow.

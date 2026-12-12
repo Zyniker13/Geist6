@@ -36,3 +36,5 @@ Scaling numbers recorded by the M4 scaling test.
 - :nth-child(n) on a chain: n=64 0.0001s; n=128 0.0002s; n=256 0.0003s; n=512 0.0007s; 
 - :has() on a chain: n=64 0.0034s; n=128 0.0184s; n=256 0.1161s; n=512 0.8051s; 
 - :nth-child(n) on a chain: n=64 0.0001s; n=128 0.0002s; n=256 0.0003s; n=512 0.0007s; 
+- :has() on a chain: n=64 0.0032s; n=128 0.0176s; n=256 0.1081s; n=512 0.7536s; 
+- :nth-child(n) on a chain: n=64 0.0001s; n=128 0.0002s; n=256 0.0003s; n=512 0.0007s; 
