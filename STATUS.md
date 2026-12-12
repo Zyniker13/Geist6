@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6 box-position (2026-12-12): evaluateValue resolves a box-position list (left/top 0%, center 50%, right/bottom 100%, percentage from-end); 11 position cases pass (WPT total 7315/10875); check.sh and CI green.
-- **Next step:** M6 (values): the 4-component position pairing, clamp-color/rgb computed evaluation, property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
+- **Last done:** M6 rgb() evaluation (2026-12-12): evaluateValue handles rgb() with clamp/calc components (each a [0,255] channel); 6 clamp-color cases pass (WPT total 7320/10875); check.sh and CI green.
+- **Next step:** M6 (values): the rgb(from ...) relative-color clamp cases, the 4-component position pairing, property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
