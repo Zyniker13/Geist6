@@ -586,31 +586,34 @@ func parsesValue(_ item: WPTCase) -> Bool {
 /// an optional fraction, and an optional "%").
 func isBareNumberOrPercentage(_ s: String) -> Bool {
     let trimmed = s.trimmingCharacters(in: .whitespaces)
-    var digits = ""
     var seenDigit = false
     var seenDot = false
-    for c in trimmed {
-        if c == "+" || c == "-" {
-            if !digits.isEmpty { return false }  // a sign only at the start
-            continue
-        }
+    var index = trimmed.startIndex
+    // An optional leading sign.
+    if index < trimmed.endIndex, trimmed[index] == "+" || trimmed[index] == "-" {
+        index = trimmed.index(after: index)
+    }
+    // The digits and an optional fraction.
+    while index < trimmed.endIndex {
+        let c = trimmed[index]
         if c.isNumber {
             seenDigit = true
-            digits.append(c)
+            index = trimmed.index(after: index)
         } else if c == "." {
             if seenDot { return false }
             seenDot = true
-            digits.append(c)
-        } else if c == "%" {
-            break  // a trailing percentage
+            index = trimmed.index(after: index)
         } else {
-            return false
+            break
         }
     }
     // After the digits, only an optional "%" is allowed.
-    let rest = String(trimmed.dropFirst(digits.count))
-    if !rest.isEmpty && rest != "%" { return false }
-    return seenDigit
+    guard seenDigit else { return false }
+    if index < trimmed.endIndex {
+        guard trimmed[index] == "%" else { return false }
+        index = trimmed.index(after: index)
+    }
+    return index == trimmed.endIndex
 }
 
 /// Evaluate a css-values value_computed case: parse the input with the value parser,

@@ -2936,8 +2936,6 @@
 {"expected": "0", "file": "css/css-color/parsing/opacity-computed.html", "input": "calc(-0.5 - 0.5)", "kind": "value_computed", "property": "opacity"}	no parser implements this yet (M1+)
 {"expected": "0", "file": "css/css-color/parsing/opacity-computed.html", "input": "min(-40%, 50%)", "kind": "value_computed", "property": "opacity"}	no parser implements this yet (M1+)
 {"expected": "0", "file": "css/css-color/parsing/opacity-computed.html", "input": "min(-0.4, 0.5)", "kind": "value_computed", "property": "opacity"}	no parser implements this yet (M1+)
-{"file": "css/css-color/parsing/opacity-valid.html", "input": "-2", "kind": "value_valid", "property": "opacity"}	no parser implements this yet (M1+)
-{"expected": "-1", "file": "css/css-color/parsing/opacity-valid.html", "input": "-100%", "kind": "value_valid", "property": "opacity"}	no parser implements this yet (M1+)
 {"expected": "calc(-100%)", "file": "css/css-color/parsing/opacity-valid.html", "input": "calc(-50% - 50%)", "kind": "value_valid", "property": "opacity"}	no parser implements this yet (M1+)
 {"expected": "calc(50%)", "file": "css/css-color/parsing/opacity-valid.html", "input": "calc(25% * 2)", "kind": "value_valid", "property": "opacity"}	no parser implements this yet (M1+)
 {"expected": "calc(200%)", "file": "css/css-color/parsing/opacity-valid.html", "input": "calc(100% + 100%)", "kind": "value_valid", "property": "opacity"}	no parser implements this yet (M1+)
