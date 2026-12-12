@@ -5,6 +5,34 @@
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
+## The WPT fuzzy comparison and the 0-255 normalization (investigated, not landed)
+
+The WPT's `fuzzy_compare_colors` (css/support/color-testcommon.js) compares the NUMBERS in the two
+serializations (approximately, epsilon 0.01) and the FORMAT (the serialization stripped of digits,
+exactly). This is stricter than the harness's current `srgbChannels` comparison and handles `none`
+components and out-of-gamut values, which `srgbChannels` cannot. Rewriting `fuzzyColorEqual` to the
+WPT's comparison gains ~481 cases (the none/relative-color clusters) but exposes ~73 regressions:
+cases whose serialization has the 0-255 vs [0, 1] ambiguity that the loose comparison masked.
+
+The regressions are a REAL serialization bug, not a comparison artifact. Examples:
+
+- `rgb(from rebeccapurple r 10 20%)` serializes `color(srgb 0.4 10 0.2)` but the WPT expects
+  `color(srgb 0.4 0.0392 0.2)` — a bare number `10` in an rgb component position is 0-255 and must
+  normalize to 10/255 = 0.0392 for the `color(srgb ...)` result.
+- `rgb(from rgb(20%, 40%, 60%, 80%) r 25 b / alpha)` expects `color(srgb 0.2 0.098 0.6 / 0.8)` — here
+  the `r`/`b` keywords resolve to the percentage source's [0, 1] values (0.2, 0.6, no division), but
+  the bare number `25` is 0-255 (25/255 = 0.098).
+
+So the normalization is **bare-number-specific, not uniform**: a bare number in an rgb()/hwb() target
+over a 0-255 OR percentage source divides by 255, but a component KEYWORD (r/g/b) resolves to the
+source's already-[0, 1] value (sourceComponent normalizes a percentage source's components) and must
+NOT be divided again. A uniform "divide every .number by 255" double-normalizes the keyword-resolved
+components (0.2 -> 0.00078). The fix must distinguish a bare-number token (`Double(token) != nil`)
+from a keyword token in `parseRelativeNotation`'s component loop.
+
+This is the correct next step before rewriting `fuzzyColorEqual`: land the bare-number normalization,
+then the WPT comparison, and the none/relative-color clusters should pass together.
+
 ## calc() inside relative-color components (LANDED)
 
 Implemented in commit 606712c. The design that works: `resolveComponent`
