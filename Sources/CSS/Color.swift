@@ -1197,15 +1197,25 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
             }
             guard let c = resolveComponent(token, source: source, space: space,
                                            isAlpha: false) else { return nil }
-            // A calc() component in an r/g/b position of an rgb()/hwb() target
-            // resolves to the source's native 0-255 value (for an rgb()/named
-            // source); the color(srgb ...) result needs [0, 1], so normalize it
-            // by dividing by 255. The h/s/l and alpha positions are not 0-255
-            // and are left alone.
-            if token.lowercased().hasPrefix("calc("),
+            // A bare number in an r/g/b position of an rgb()/rgba() target
+            // is 0-255 (rgb() notation), so the color(srgb ...) result
+            // normalizes it by dividing by 255. A component keyword
+            // (r/g/b) resolves to the source's own value and is not
+            // divided again, and the alpha position is [0, 1] already.
+            if Double(token) != nil,
+               (funcName == "rgb" || funcName == "rgba"),
+               case .number(let v) = c {
+                components.append(.number(v / 255.0))
+            } else if token.lowercased().hasPrefix("calc("),
                case .number(let v) = c,
                (funcName == "rgb" || funcName == "rgba" || funcName == "hwb"),
                source.space == .sRGB, source.isColorFunction == false {
+                // A calc() component in an r/g/b position of an
+                // rgb()/hwb() target resolves to the source's native
+                // 0-255 value (for an rgb()/named source); the
+                // color(srgb ...) result needs [0, 1], so normalize it
+                // by dividing by 255. The h/s/l and alpha positions are
+                // not 0-255 and are left alone.
                 components.append(.number(v / 255.0))
             } else {
                 components.append(c)

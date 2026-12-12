@@ -1,0 +1,65 @@
+// Color parsing and serialization unit tests (M5), named after the
+// behaviors the WPT fixtures exercise.
+//
+// These cover the relative-color component model: how a component after
+// "from <source>" resolves, and the scale each notation writes in. The
+// bare-number scaling cases mirror the WPT's relative-color parsing
+// cases (rgb(from rebeccapurple 25 g b / alpha) and friends).
+
+import XCTest
+@testable import CSS
+
+final class ColorTests: XCTestCase {
+    // A bare number in an r/g/b position of an rgb()/rgba() target is
+    // 0-255 (rgb() notation), so the color(srgb ...) result normalizes
+    // it by dividing by 255: 25 becomes 25/255, 255 becomes 1.
+    func testRelativeColorBareNumberComponentScaling() {
+        let c = parseColor("rgb(from rebeccapurple 25 g b / alpha)")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.components.count, 3)
+        XCTAssertEqual(c?.components[0], .number(25.0 / 255.0))
+
+        let d = parseColor("rgb(from indianred 255 g b)")
+        XCTAssertNotNil(d)
+        XCTAssertEqual(d?.components[0], .number(1))
+    }
+
+    // A component keyword (r/g/b) resolves to the source's own value, so
+    // it is not divided by 255 again; a keyword over an rgb(255, 0, 0)
+    // source serializes as 1, 0, 0.
+    func testRelativeColorKeywordComponentNotRescaled() {
+        XCTAssertEqual(
+            serialize(color: parseColor("rgb(from rgb(255, 0, 0) r g b)")!),
+            "color(srgb 1 0 0)")
+        // The same case the WPT exercises: keywords plus the alpha
+        // keyword over a named source. rebeccapurple carries no alpha,
+        // so the alpha keyword resolves to opaque and the alpha is
+        // dropped; a source with an alpha keeps it.
+        XCTAssertEqual(
+            serialize(color: parseColor("rgb(from rebeccapurple r g b / alpha)")!),
+            "color(srgb 0.4 0.2 0.6)")
+        XCTAssertEqual(
+            serialize(color:
+                parseColor("rgb(from rgb(20%, 40%, 60%, 80%) r g b / alpha)")!),
+            "color(srgb 0.2 0.4 0.6 / 0.8)")
+    }
+
+    // The alpha position is [0, 1] in every notation, so a bare number
+    // there is not scaled.
+    func testRelativeColorAlphaBareNumberNotScaled() {
+        XCTAssertEqual(
+            serialize(color: parseColor("rgb(from red r g b / 0.5)")!),
+            "color(srgb 1 0 0 / 0.5)")
+    }
+
+    // A percentage component in an rgb()/rgba() target is a percentage of
+    // the 0-255 range; a bare number beside it is scaled like the rest.
+    func testRelativeColorPercentageComponent() {
+        let c = parseColor("rgb(from rebeccapurple r 20% 10)")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.components[1], .percentage(20))
+        XCTAssertEqual(c?.components[2], .number(10.0 / 255.0))
+        let s = serialize(color: c!)
+        XCTAssertTrue(s.hasPrefix("color(srgb 0.4 0.2 "), s)
+    }
+}
