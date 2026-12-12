@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6 NaN unit normalization (2026-12-12): a NaN computed value resolves its unit (length/% => px, time keeps, angle => deg) in calc and min/max/clamp; 9 calc-infinity-nan cases pass (WPT total 7345/10875); check.sh and CI green.
-- **Next step:** M6 (values): the rgb(from ...) relative-color clamp cases, nested calc(min(...)) evaluation, property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
+- **Last done:** M6 attr() fallback (2026-12-12): a block's raw text keeps its delimiters; evaluateValue handles attr() with a {fallback}; 4 attr-fallback cases pass (WPT total 7349/10875); check.sh and CI green.
+- **Next step:** M6 (values): the rgb(from ...) relative-color clamp cases, calc(log(0)) math evaluation, property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
