@@ -33,6 +33,9 @@ heuristic; no WPT case covers it yet, so it stays until one does.
 
 ## Log
 
+- 2026-12-12: gated docs/PERF.md recording behind RECORD_PERF; ordinary swift
+  test runs no longer rewrite or dirty the tracked perf file (ScalingTests gate
+  test added).
 - 2026-12-12: native hwb-space color-mix path + hue-weight fix (EF -55, +1
   near-gray regression): WPT total 8568/10875.
 - 2026-12-12: `8512eb5`: hwb() keeps its components when any is none,

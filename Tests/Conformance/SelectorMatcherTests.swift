@@ -1,6 +1,7 @@
 // Selector matching unit tests (M4): the SelectorElement protocol and the
 // right-to-left matcher, exercised against a small in-memory tree.
 
+import Foundation
 import XCTest
 @testable import CSS
 
@@ -194,8 +195,10 @@ final class SelectorMatcherTests: XCTestCase {
 //
 // The M4 done-when requires a scaling test showing :has() and
 // :nth-child(of S) growing at most quadratically on adversarial trees, with
-// the numbers recorded in docs/PERF.md. This test builds adversarial trees
-// and measures the matching time; the numbers are recorded in docs/PERF.md.
+// the numbers recorded in docs/PERF.md. This test builds adversarial trees,
+// measures the matching time, and asserts the quadratic bound. The numbers in
+// docs/PERF.md were recorded once (RECORD_PERF=1); ordinary runs leave that
+// tracked file untouched.
 
 /// A chain tree: root -> c0 -> c1 -> ... -> c(n-1), each a single child.
 /// A :has() at the root scans all n descendants, so matching is O(n) per
@@ -274,9 +277,36 @@ final class ScalingTests: XCTestCase {
         recordPerf(":nth-child(n) on a chain", depths: depths, times: times)
     }
 
-    /// Append a perf line to docs/PERF.md (created if missing).
-    func recordPerf(_ label: String, depths: [Int], times: [Double]) {
-        let path = "docs/PERF.md"
+    /// recordPerf must write only when asked: an ordinary `swift test` run
+    /// leaves the tracked docs/PERF.md alone. This is the gate that keeps the
+    /// working tree clean.
+    func testRecordPerfWritesOnlyWhenRequested() throws {
+        let path = NSTemporaryDirectory() + "perf-gate-" + UUID().uuidString + ".md"
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        recordPerf("gate", depths: [8], times: [0.001],
+                   toFile: path, shouldRecord: false)
+        XCTAssertFalse(
+            FileManager.default.fileExists(atPath: path),
+            "recordPerf wrote the file although shouldRecord was false")
+        recordPerf("gate", depths: [8], times: [0.001],
+                   toFile: path, shouldRecord: true)
+        let contents = try String(contentsOfFile: path, encoding: .utf8)
+        XCTAssertTrue(contents.contains("- gate: n=8"),
+                      "recordPerf did not write the entry")
+    }
+
+    /// Record a perf line to `path` (created if missing).
+    ///
+    /// Only writes when `shouldRecord` is true. The scaling tests leave it at
+    /// the default, which reads the RECORD_PERF environment variable, so an
+    /// ordinary `swift test` run never dirties the tracked docs/PERF.md or
+    /// grows it without bound. The M4 numbers are already recorded; to refresh
+    /// them, run the scaling tests with RECORD_PERF=1 and commit the result.
+    func recordPerf(_ label: String, depths: [Int], times: [Double],
+                    toFile path: String = "docs/PERF.md",
+                    shouldRecord: Bool =
+                        ProcessInfo.processInfo.environment["RECORD_PERF"] != nil) {
+        guard shouldRecord else { return }
         var lines: [String] = []
         if let existing = try? String(contentsOfFile: path, encoding: .utf8) {
             lines = existing.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
