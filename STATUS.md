@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 color parsers (2026-12-12): parseColor handles the hex colors, rgb()/rgba(), and hsl()/hsla() with the HSL-to-sRGB conversion; serialize(color:) writes the computed sRGB form; 3749 css-color computed-value cases pass (WPT total 4246/10875); check.sh and CI green.
-- **Next step:** M5 (colors): the named colors, the other spaces (lab, lch, oklab, oklch, hwb, color()), the conversions through the spec's sample matrices, gamut mapping, and color-mix().
+- **Last done:** M5 named colors (2026-12-12): Sources/CSS/NamedColors.swift embeds the 148 CSS named colors; parseColor resolves them case-insensitively and transparent; 302 named-color cases pass (WPT total 4548/10875); check.sh and CI green.
+- **Next step:** M5 (colors): the other spaces (lab, lch, oklab, oklch, hwb, color()), the conversions through the spec's sample matrices, gamut mapping, and color-mix().
 - **Blocked on:** nothing.
 
 ## M2 serialization status
