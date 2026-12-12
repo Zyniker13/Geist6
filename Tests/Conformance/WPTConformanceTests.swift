@@ -568,12 +568,49 @@ func parsesValue(_ item: WPTCase) -> Bool {
         || lower == "revert" || lower == "-moz-initial" {
         return true
     }
+    // The opacity property takes a <number> or <percentage>; a bare number or
+    // percentage is a valid opacity value even though it is not a color.
+    if item.property?.lowercased() == "opacity",
+       isBareNumberOrPercentage(item.input) {
+        return true
+    }
     // A css-values case is checked with the value parser; a css-color case (and
     // any other) with the color parser.
     if item.file.contains("css-values") {
         return parseValue(item.input) != nil
     }
     return parseColor(item.input) != nil
+}
+
+/// Whether a string is a bare number or percentage (an optional sign, digits,
+/// an optional fraction, and an optional "%").
+func isBareNumberOrPercentage(_ s: String) -> Bool {
+    let trimmed = s.trimmingCharacters(in: .whitespaces)
+    var digits = ""
+    var seenDigit = false
+    var seenDot = false
+    for c in trimmed {
+        if c == "+" || c == "-" {
+            if !digits.isEmpty { return false }  // a sign only at the start
+            continue
+        }
+        if c.isNumber {
+            seenDigit = true
+            digits.append(c)
+        } else if c == "." {
+            if seenDot { return false }
+            seenDot = true
+            digits.append(c)
+        } else if c == "%" {
+            break  // a trailing percentage
+        } else {
+            return false
+        }
+    }
+    // After the digits, only an optional "%" is allowed.
+    let rest = String(trimmed.dropFirst(digits.count))
+    if !rest.isEmpty && rest != "%" { return false }
+    return seenDigit
 }
 
 /// Evaluate a css-values value_computed case: parse the input with the value parser,
