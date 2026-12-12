@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6/M5 non-color computed values (2026-12-12): a css-color value_computed case that is not a color (opacity) routes to the value evaluator; a no-expected value_computed stays an expected failure; 12 opacity cases pass (WPT total 7651/10875); check.sh and CI green.
-- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, opacity clamping, color conversions), and the M8 cascade (the cascade sort, layers, inheritance).
+- **Last done:** M6/M5 opacity clamping (2026-12-12): the opacity property clamps its value to [0, 1] (a percentage resolves before clamping); 17 opacity-computed cases pass (WPT total 7668/10875); check.sh and CI green.
+- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), and the M8 cascade (the cascade sort, layers, inheritance).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
