@@ -671,6 +671,85 @@ func parseRelativeColorFunction(tokens: [String]) -> CSSColor? {
 /// long forms) resolve to the source's sRGB-family components; h/s/l (and hue/
 /// saturation/lightness) to the source's HSL components; and the space's own
 /// component names (l/a/b for lab, l/c/h for lch) to the source's components.
+
+/// The component family of a relative-color function: which component keywords
+/// and numeric types its components accept.
+enum RelativeComponentFamily {
+    case rgb      // r/g/b (red/green/blue) keywords; number/percentage/none
+    case hsl      // h/s/l (hue/saturation/lightness); the hue is an angle/number
+    case lab      // l/a/b; number/percentage/none
+    case lch      // l/c/h; the hue is an angle/number
+    case oklab    // l/a/b; number/percentage/none
+    case oklch    // l/c/h; the hue is an angle/number
+}
+
+/// The component family of a relative-color function name.
+func relativeFamily(_ funcName: String) -> RelativeComponentFamily {
+    switch funcName {
+    case "rgb", "rgba": return .rgb
+    case "hsl", "hsla": return .hsl
+    case "hwb": return .rgb  // hwb's components are hue/wh/bl; treat like rgb
+                              // for keyword validation (the hue is an angle)
+    case "lab": return .lab
+    case "lch": return .lch
+    case "oklab": return .oklab
+    case "oklch": return .oklch
+    default: return .rgb
+    }
+}
+
+/// Whether a relative-color component token is valid for its family at the given
+/// index: the family's component keywords (and their long forms), a number, a
+/// percentage, none, or the alpha keyword — but not another family's keywords or
+/// a wrong-typed number (an angle where a number is required, a percentage where
+/// an angle is required).
+func isRelativeComponentValid(_ token: String,
+                              family: RelativeComponentFamily,
+                              index: Int) -> Bool {
+    let lower = token.lowercased()
+    // none and the alpha keyword are valid everywhere.
+    if lower == "none" || lower == "a" || lower == "alpha" { return true }
+    // A number or percentage.
+    if token.hasSuffix("%") {
+        // A percentage is valid for s/l/a/b/c but NOT for an angle (hue) position.
+        switch family {
+        case .hsl, .lch, .oklch:
+            // The hue (index 0 for hsl, index 2 for lch/oklch) is an angle, not
+            // a percentage.
+            let hueIndex = family == .hsl ? 0 : 2
+            if index == hueIndex { return false }
+            return Double(token.dropLast()) != nil
+        default:
+            return Double(token.dropLast()) != nil
+        }
+    }
+    if Double(token) != nil {
+        return true
+    }
+    // An angle-unit dimension (the hue).
+    if let (_, unit) = splitDimension(token),
+       unit == "deg" || unit == "grad" || unit == "rad" || unit == "turn" {
+        let hueIndex = family == .hsl ? 0 : 2
+        return index == hueIndex
+    }
+    // A component keyword: valid only for its own family. The WPT accepts only
+    // the short forms (r/g/b, h/s/l) in relative colors, not the long forms.
+    let rgbKeywords: Set<String> = ["r", "g", "b"]
+    let hslKeywords: Set<String> = ["h", "s", "l"]
+    let labKeywords: Set<String> = ["l", "a", "b"]
+    let lchKeywords: Set<String> = ["l", "c", "h"]
+    switch family {
+    case .rgb:
+        return rgbKeywords.contains(lower)
+    case .hsl:
+        return hslKeywords.contains(lower)
+    case .lab, .oklab:
+        return labKeywords.contains(lower)
+    case .lch, .oklch:
+        return lchKeywords.contains(lower)
+    }
+}
+
 func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
                       isAlpha: Bool) -> ColorComponent? {
     if token.lowercased() == "none" { return ColorComponent.none }
@@ -911,6 +990,9 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
     var alpha: ColorComponent? = nil
     var seenSlash = false
     let space = spaceForFuncName(funcName)
+    // The component keywords and numeric types valid for this function's family.
+    let family = relativeFamily(funcName)
+    var componentIndex = 0
     for token in tokens {
         if token == "/" { seenSlash = true; continue }
         if seenSlash {
@@ -919,10 +1001,16 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
                                            isAlpha: true) else { return nil }
             alpha = a
         } else {
-            guard components.count < 3,
-                  let c = resolveComponent(token, source: source, space: space,
+            guard components.count < 3 else { return nil }
+            // Validate the component's type for this family before resolving.
+            guard isRelativeComponentValid(token, family: family,
+                                           index: componentIndex) else {
+                return nil
+            }
+            guard let c = resolveComponent(token, source: source, space: space,
                                            isAlpha: false) else { return nil }
             components.append(c)
+            componentIndex += 1
         }
     }
     guard components.count == 3 else { return nil }
