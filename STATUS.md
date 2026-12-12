@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 relative-color component validation (2026-12-12): components validated per family (short-form keywords, number/percentage/none/alpha; no cross-family keywords, no angle-where-number); 27 cases pass (WPT total 7795/10875); check.sh and CI green.
-- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), the remaining invalid_selector clusters (:state, :slotted, :part, class-prefix), and the M8 cascade.
+- **Last done:** M5 color() alpha clamping (2026-12-12): the color() alpha clamps to [0, 1]; 26 cases pass (WPT total 7821/10875); check.sh and CI green.
+- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
 ## M2 serialization status
