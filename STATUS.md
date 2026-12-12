@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6 box-position full (2026-12-12): evaluatePosition handles the logical keywords, 1/2/4-component forms, and calc(100% - length) from-end; bare center/x-start/x-end/y-start/y-end resolve; 16 position cases pass (WPT total 7336/10875); check.sh and CI green.
-- **Next step:** M6 (values): the rgb(from ...) relative-color clamp cases, the calc-infinity-nan unit normalization, property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
+- **Last done:** M6 NaN unit normalization (2026-12-12): a NaN computed value resolves its unit (length/% => px, time keeps, angle => deg) in calc and min/max/clamp; 9 calc-infinity-nan cases pass (WPT total 7345/10875); check.sh and CI green.
+- **Next step:** M6 (values): the rgb(from ...) relative-color clamp cases, nested calc(min(...)) evaluation, property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
