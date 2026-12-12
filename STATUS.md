@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6 strict value parser (2026-12-12): Value.swift validates math/trig arity, unknown units, calc operands, and min/max/clamp expressions; the harness routes css-values value_valid to parseValue; 406 valid cases pass (WPT total 7233/10875); check.sh and CI green.
-- **Next step:** M6 (values): make the strict parser reject every invalid css-values case (route value_invalid to it), then serialize the computed ones; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
+- **Last done:** M6 value lists + none clamp (2026-12-12): parseValue drops whitespace before building a list (position values parse); none is a valid clamp/min/max bound; 37 valid cases pass (WPT total 7270/10875); check.sh and CI green.
+- **Next step:** M6 (values): property-aware validation so value_invalid can route to the strict parser, and serialization of the computed ones; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
