@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M3 :heading() validation (2026-12-12): :heading() takes a comma-separated list of integers; empty/float/An+B/function reject; 17 invalid_selector cases pass (WPT total 7719/10875); check.sh and CI green.
+- **Last done:** M5 system colors (2026-12-12): parseColor accepts the 19 CSS system colors (Color 4 §9), carrying the name and serializing as it; 19 cases pass (WPT total 7739/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), the remaining invalid_selector clusters (:state, :slotted, :part, class-prefix), and the M8 cascade.
 - **Blocked on:** nothing.
 
