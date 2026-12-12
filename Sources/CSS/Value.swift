@@ -384,8 +384,13 @@ func valueTypeCategory(_ group: [ComponentValue]) -> String? {
             if let existing = category, existing != c { return nil }
             category = c
         case .token(.ident(let name)):
-            // "none" is compatible with any category (a clamp bound).
-            if name.lowercased() == "none" { continue }
+            // "none" is compatible with any category (a clamp bound); the special
+            // float keywords NaN and infinity are compatible with any category too.
+            let lower = name.lowercased()
+            if lower == "none" || lower == "nan" || lower == "infinity"
+                || lower == "-infinity" || lower == "+infinity" {
+                continue
+            }
             return nil
         case .function, .block, .token(.delim), .token(.whitespace),
                 .token(.comma), .token(.openParen), .token(.closeParen):
@@ -493,15 +498,19 @@ func validateNumericExpression(_ values: [ComponentValue],
                 .token(.function):
             return true
         case .token(.ident(let name)):
-            if allowNone {
-                return name.lowercased() == "none"
-            }
-            // calc() allows the special float keywords infinity, -infinity,
-            // +infinity, and NaN as operands (Values 4 §10.5, the IEEE special
-            // values).
             let lower = name.lowercased()
-            return lower == "infinity" || lower == "-infinity"
-                || lower == "+infinity" || lower == "nan"
+            // calc() and the math functions allow the special float keywords
+            // infinity, -infinity, +infinity, and NaN as operands (Values 4 §10.5,
+            // the IEEE special values).
+            if lower == "infinity" || lower == "-infinity"
+                || lower == "+infinity" || lower == "nan" {
+                return true
+            }
+            // "none" is an operand only when allowNone (the clamp/min/max bounds).
+            if allowNone {
+                return lower == "none"
+            }
+            return false
         case .block(.paren):
             return true
         case .function(let function):
@@ -701,6 +710,11 @@ func numberText(_ v: Double, sign: Sign?) -> String {
     if let sign {
         prefix = sign == .plus ? "+" : "-"
     }
+    // An infinite or NaN value has no integer form; serialize it as a decimal
+    // (converting it to Int would trap).
+    if v.isInfinite || v.isNaN {
+        return prefix + String(v)
+    }
     if v == v.rounded() {
         return prefix + String(Int(v))
     }
@@ -854,6 +868,19 @@ func evaluateClampMinMax(_ name: String, _ value: CSSValue) -> String? {
             groups[groups.count - 1].append(v)
         }
     }
+    // NaN propagates: if any argument is NaN, the result is NaN, which computes to
+    // 0 with the unit (the WPT: max(15px, NaN * 1px) => 0px).
+    for group in groups {
+        if groupIsNaN(group) {
+            // The unit: the first non-NaN argument's unit, or the NaN argument's.
+            for group in groups {
+                if let n = evaluateConstantNumber(group) {
+                    return "0" + n.1
+                }
+            }
+            return "0px"
+        }
+    }
     // Each argument must evaluate to a constant number (with an optional unit).
     var numbers: [(Double, String)] = []
     for group in groups {
@@ -881,6 +908,48 @@ func evaluateClampMinMax(_ name: String, _ value: CSSValue) -> String? {
         return nil
     }
     return numberText(result.0, sign: nil) + result.1
+}
+
+
+/// Whether a component value group contains a NaN (a NaN ident, or a calc/math
+/// expression that evaluates to NaN). NaN propagates through min()/max()/clamp(): if any
+/// argument is NaN, the result is NaN.
+func groupIsNaN(_ group: [ComponentValue]) -> Bool {
+    for value in group {
+        switch value {
+        case .token(.ident(let name)):
+            if name.lowercased() == "nan" { return true }
+        case .function(let function):
+            // A nested calc()/math function: evaluate it; NaN if it evaluates to a
+            // value the evaluator marks NaN. The evaluator returns "0<unit>" for NaN,
+            // which is indistinguishable from a real 0, so check the source for NaN.
+            if groupContainsNaNIdent(function.value) { return true }
+        default:
+            break
+        }
+    }
+    return false
+}
+
+/// Whether a component value list contains a NaN ident at any depth.
+func groupContainsNaNIdent(_ values: [ComponentValue]) -> Bool {
+    for value in values {
+        switch value {
+        case .token(.ident(let name)):
+            if name.lowercased() == "nan" { return true }
+        case .function(let function):
+            if groupContainsNaNIdent(function.value) { return true }
+        case .block(let block):
+            switch block {
+            case .brace(let contents), .bracket(let contents),
+                    .paren(let contents):
+                if groupContainsNaNIdent(contents) { return true }
+            }
+        default:
+            break
+        }
+    }
+    return false
 }
 
 /// Evaluate a component value group to a constant (number, value) pair: a number or a
