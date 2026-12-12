@@ -2,8 +2,8 @@
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Last done:** M3 :not() pseudo-element rule (2026-12-11): :not(::before) is invalid (Selectors 4); 256 of 313 selector fixtures pass parse plus serialize; check.sh and CI green.
-- **Next step:** M3: the remaining selector-parser edge cases need a known-pseudo-class table (shadow-DOM :has-slotted/:slotted/:part/:state, :heading, unknown pseudo-classes in :not, the class-prefix tentative cases). M3's core (parsing, serialization, specificity) is landed.
+- **Last done:** M3 selector-type unit tests and leading-combinator serialization (2026-12-12): SelectorTypeTests covers every selector type the done-when names; :has(> .b) serializes with its leading combinator; 256 of 313 selector fixtures pass parse plus serialize; check.sh and CI green.
+- **Next step:** M3: the remaining selector-parser edge cases need a known-pseudo-class table (shadow-DOM :has-slotted/:slotted/:part/:state, :heading, unknown pseudo-classes in :not, the class-prefix tentative cases). M3's core (parsing, serialization, specificity, and the per-type tests) is landed.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
