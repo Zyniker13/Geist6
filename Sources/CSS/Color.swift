@@ -1120,12 +1120,10 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
     // color(from <color> <space> ...) has an explicit target space; route it to
     // the color() relative parser, which scans for the space name.
     if funcName == "color" {
-        var spaced = ""
-        for c in args {
-            if c == "/" { spaced += " / " } else { spaced.append(c) }
-        }
-        let tokens = spaced.split(whereSeparator: { $0.isWhitespace })
-            .map(String.init)
+        // splitColorTokens keeps a calc() (and any balanced parentheses) intact,
+        // so a calc component with spaces inside it (calc(r + 0.01)) stays one
+        // token; a "/" is its own token (the alpha separator).
+        let tokens = splitColorTokens(args)
         guard let first = tokens.first, first.lowercased() == "from" else {
             return nil
         }
