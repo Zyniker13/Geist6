@@ -63,6 +63,31 @@ final class ColorTests: XCTestCase {
         XCTAssertTrue(s.hasPrefix("color(srgb 0.4 0.2 "), s)
     }
 
+    // A none hue keeps the hsl() form even when the saturation and lightness
+    // are numeric (Color 4 §13.4): it must not convert to sRGB with hue 0.
+    func testNoneHueKeepsHSLForm() {
+        let c = parseColor("hsl(none 50% 50%)")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .hsl)
+        XCTAssertEqual(c?.components[0], ColorComponent.none)
+        XCTAssertEqual(serialize(color: c!), "hsl(none 50% 50%)")
+        // The hue keyword of a relative color resolves to the none hue.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hsl(from hsl(none 50% 50%) h s l)")!),
+            "hsl(none 50% 50%)")
+    }
+
+    // An all-numeric hsl() still converts to sRGB (the computed value of
+    // hsl() is rgb()); only a none component keeps the hsl() form.
+    func testNumericHSLConvertsToSRGB() {
+        let c = parseColor("hsl(180 50% 50%)")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .sRGB)
+        let s = serialize(color: c!)
+        XCTAssertTrue(s.hasPrefix("rgb("), s)
+    }
+
     // A color() source stores its components in [0, 1] even when they are
     // out of gamut, so the r/g/b keywords resolve to the source's own
     // values: the range detection must not read 1.7 as a 0-255 number.

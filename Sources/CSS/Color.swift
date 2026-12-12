@@ -379,20 +379,13 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
         guard components.count == 2 else { return nil }
     }
     guard let h = hue else { return nil }
-    // A none component keeps the color in the HSL form (it cannot convert to
-    // sRGB); otherwise convert to sRGB.
+    // A none component (hue, saturation, or lightness) keeps the color in the
+    // HSL form: it cannot convert to sRGB (Color 4 §13.4).
     let hueComponent: ColorComponent = hueNone ? .none : .number(h)
-    if case .none = components[0], case .none = components[1] {
-        return CSSColor(space: .hsl, components: [hueComponent, components[0],
-                                                  components[1]],
-                        alpha: alpha, isColorFunction: false)
-    }
-    if case .none = components[0] {
-        return CSSColor(space: .hsl, components: [hueComponent, components[0],
-                                                  components[1]],
-                        alpha: alpha, isColorFunction: false)
-    }
-    if case .none = components[1] {
+    var hasNone = hueNone
+    if case .none = components[0] { hasNone = true }
+    if case .none = components[1] { hasNone = true }
+    if hasNone {
         return CSSColor(space: .hsl, components: [hueComponent, components[0],
                                                   components[1]],
                         alpha: alpha, isColorFunction: false)
