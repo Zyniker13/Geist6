@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 none components (2026-12-12): rgb()/hsl() accept none components; a none hsl component keeps the HSL form; sourceHSL reads hsl-space sources directly; 7 cases pass (WPT total 4898/10875); check.sh and CI green.
-- **Next step:** M5 (colors): color-mix() interpolation, the space-to-space conversions through the spec's sample matrices, gamut mapping to sRGB, exact float serialization for relative-color-none, and the lab/lch/oklab/oklch relative keyword resolution.
+- **Last done:** M5 color-mix() (2026-12-12): parseColor handles color-mix(in <space>, ...) with srgb and hsl interpolation (gray-hue rule, weight normalization); 23 cases pass (WPT total 4921/10875); check.sh and CI green.
+- **Next step:** M5 (colors): the space-to-space conversions through the spec's sample matrices (lab/lch/oklab/oklch/hwb interpolation), gamut mapping to sRGB, exact float serialization, and the lab/lch/oklab/oklch relative keyword resolution.
 - **Blocked on:** nothing.
 
 ## M2 serialization status
