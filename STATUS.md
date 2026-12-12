@@ -2,8 +2,8 @@
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
 - **Current milestone:** M4 (selectors: matching)
-- **Last done:** M4 selector matcher (2026-12-12): Sources/CSS/SelectorMatcher.swift matches a selector against a SelectorElement right to left — type/universal/class/ID/attribute (every operator, i/s flags), the four combinators, the structural pseudo-classes, :not/:is/:where/:matches, and :has with every relative combinator; SelectorMatcherTests exercises it; check.sh and CI green.
-- **Next step:** M4: extract the matching cases from css/selectors into fixtures, add :scope and querySelectorAll-style iteration, case sensitivity per document mode, and the scaling test for :has() and :nth-child(of S) recorded in docs/PERF.md.
+- **Last done:** M4 querySelectorAll iteration and :scope (2026-12-12): querySelectorAll/querySelector walk a tree depth-first and collect matching elements in document order; :scope matches the query root; SelectorMatcherTests covers them; check.sh and CI green.
+- **Next step:** M4: extract the matching cases from css/selectors into fixtures, case sensitivity per document mode, and the scaling test for :has() and :nth-child(of S) recorded in docs/PERF.md.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
