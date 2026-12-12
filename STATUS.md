@@ -2,8 +2,8 @@
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
 - **Current milestone:** M4 (selectors: matching)
-- **Last done:** M4 querySelectorAll iteration and :scope (2026-12-12): querySelectorAll/querySelector walk a tree depth-first and collect matching elements in document order; :scope matches the query root; SelectorMatcherTests covers them; check.sh and CI green.
-- **Next step:** M4: extract the matching cases from css/selectors into fixtures, case sensitivity per document mode, and the scaling test for :has() and :nth-child(of S) recorded in docs/PERF.md.
+- **Last done:** M4 scaling test and docs/PERF.md (2026-12-12): ScalingTests builds adversarial chain trees and shows :has() and :nth-child grow at most quadratically; the numbers are recorded in docs/PERF.md; check.sh and CI green.
+- **Next step:** M4: extract the matching cases from css/selectors into fixtures, case sensitivity per document mode, and :nth-child(of S) with a selector argument (the matcher currently handles the An+B-only nth-* family).
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
