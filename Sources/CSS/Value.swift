@@ -748,6 +748,75 @@ public func serialize(value: CSSValue) -> String {
 }
 
 
+
+/// Evaluate rgb() with constant components: each component is a number, a percentage,
+/// or a clamp()/calc() expression that evaluates to a constant; the result serializes
+/// as rgb(r, g, b) with the channels in [0, 255]. Returns nil when a component does not
+/// evaluate to a constant.
+func evaluateRGB(_ argsText: String) -> String? {
+    let values = parseComponentValueList(argsText)
+    // The components are separated by whitespace or commas; a nested function (clamp,
+    // calc) is one component.
+    var channels: [Double] = []
+    var index = values.startIndex
+    while index < values.endIndex {
+        let value = values[index]
+        switch value {
+        case .token(.whitespace), .token(.comma):
+            index = values.index(after: index)
+        case .function:
+            // A nested function is one component.
+            guard let channel = evaluateChannel(value) else { return nil }
+            channels.append(channel)
+            index = values.index(after: index)
+        case .token:
+            guard let channel = evaluateChannel(value) else { return nil }
+            channels.append(channel)
+            index = values.index(after: index)
+        default:
+            return nil
+        }
+    }
+    guard channels.count == 3 || channels.count == 4 else { return nil }
+    var result = "rgb("
+    for (index, channel) in channels.enumerated() {
+        if index > 0 { result += ", " }
+        result += serializeNumber(channel)
+    }
+    result += ")"
+    return result
+}
+
+/// Evaluate one rgb() channel component to a [0, 255] number: a number, a percentage
+/// (of 255), or a clamp()/calc() expression.
+func evaluateChannel(_ value: ComponentValue) -> Double? {
+    switch value {
+    case .token(.number(_, let v, _, _)):
+        return v
+    case .token(.percentage(_, let v, _, _)):
+        return v / 100.0 * 255
+    case .function(let function):
+        // A clamp()/calc() expression: evaluate it to a constant.
+        guard let evaluated = evaluateFunction(function.name,
+                                              .function(function.name,
+                                                        function.value.map {
+                                                            componentRawText($0)
+                                                        }.joined(separator: " ")))
+        else { return nil }
+        // The evaluated form is a number or dimension; re-parse it.
+        guard let sub = parseComponentValueList(evaluated).first,
+              case .token(let subToken) = sub else { return nil }
+        switch subToken {
+        case .number(_, let v, _, _): return v
+        case .percentage(_, let v, _, _): return v / 100.0 * 255
+        case .dimension(_, let v, _, _, _): return v
+        default: return nil
+        }
+    default:
+        return nil
+    }
+}
+
 /// Evaluate a box-position list to its resolved serialization (CSS Box Alignment /
 /// Position): the keywords left/top resolve to 0%, center to 50%, right/bottom to
 /// 100%, and a length or percentage with left/top stays as-is while with right/bottom
@@ -900,6 +969,9 @@ func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
     case "calc":
         guard case .function("calc", let argsText) = value else { return nil }
         return evaluateCalc(argsText)
+    case "rgb":
+        guard case .function("rgb", let argsText) = value else { return nil }
+        return evaluateRGB(argsText)
     default:
         return nil
     }
