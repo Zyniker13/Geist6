@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6 math expression + type validation (2026-12-12): math functions validate their args as numeric expressions; min/max/clamp args same type category (length+percentage compatible); calc rejects calc-size but keeps the layout functions; infinity/-infinity/NaN are valid calc operands; css-values valid 434/446 (WPT total 7269/10875); check.sh and CI green.
-- **Next step:** M6 (values): property-aware validation so value_invalid can route to the strict parser, and serialization of the computed ones; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
+- **Last done:** M6 computed-value evaluation (2026-12-12): the harness evaluates css-values value_computed via evaluateValue — ident() (concatenate, leading-digit hex escape, calc arg, none for dimension/url), clamp/min/max (constant args, none bounds), calc (+ - * /, NaN/infinity, units); 26 cases pass (WPT total 7295/10875); check.sh and CI green.
+- **Next step:** M6 (values): more computed-value evaluation (url(), attr(), the viewport/clamp-color families), property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
