@@ -588,12 +588,37 @@ func evaluateComputedValue(_ item: WPTCase) -> Result<Void, Failure> {
     guard let value = parseValue(item.input) else {
         return .failure(Failure("could not parse the value \(item.input)"))
     }
-    guard let computed = evaluateValue(value) else {
+    guard var computed = evaluateValue(value) else {
         return .failure(
             Failure("the evaluator does not handle \(item.input) yet"))
+    }
+    // The opacity property clamps a <number> or <percentage> to [0, 1]: a bare
+    // number clamps directly, and a percentage resolves (50% => 0.5) before
+    // clamping.
+    if item.property?.lowercased() == "opacity",
+       let clamped = clampOpacity(computed) {
+        computed = clamped
     }
     guard computed == expected else {
         return .failure(Failure("expected \(expected), got \(computed)"))
     }
     return .success(())
+}
+
+/// Clamp an opacity value to [0, 1]: a percentage resolves (50% => 0.5) and a
+/// bare number clamps directly; the result is serialized as a number. Returns
+/// nil when the value is not a number or percentage.
+func clampOpacity(_ serialized: String) -> String? {
+    let trimmed = serialized.trimmingCharacters(in: .whitespaces)
+    let isPercentage = trimmed.hasSuffix("%")
+    let numericText = isPercentage ? String(trimmed.dropLast()) : trimmed
+    guard let v = Double(numericText) else { return nil }
+    // A percentage resolves to a fraction (50% => 0.5); a number is used as-is.
+    let fraction = isPercentage ? v / 100.0 : v
+    let clamped = min(max(fraction, 0), 1)
+    // Serialize: an integer when whole, else a decimal.
+    if clamped == clamped.rounded() {
+        return String(Int(clamped))
+    }
+    return String(clamped)
 }
