@@ -83,10 +83,17 @@ public func parseColor(_ input: String) -> CSSColor? {
                                      .number(Double(rgb.1)),
                                      .number(Double(rgb.2))])
     }
-    // Functional notations: rgb(), rgba(), hsl(), hsla().
+    // Functional notations: rgb(), rgba(), hsl(), hsla(), hwb(), color(), and
+    // the lab/lch/oklab/oklch family.
     if let funcName = functionName(trimmed),
        let args = functionArgs(trimmed) {
-        switch funcName.lowercased() {
+        let lowerName = funcName.lowercased()
+        // Relative color: <fn>(from <color> ...). The args start with "from".
+        let trimmedArgs = cssTrim(args)
+        if trimmedArgs.lowercased().hasPrefix("from") {
+            return parseRelativeNotation(funcName: lowerName, args: args)
+        }
+        switch lowerName {
         case "rgb", "rgba":
             return parseRGBish(funcName: funcName, args: args)
         case "hsl", "hsla":
@@ -95,6 +102,8 @@ public func parseColor(_ input: String) -> CSSColor? {
             return parseHWB(args: args)
         case "color":
             return parseColorFunction(args: args)
+        case "lab", "lch", "oklab", "oklch":
+            return parseLabLike(funcName: lowerName, args: args)
         default:
             return nil
         }
@@ -448,6 +457,10 @@ func parseColorFunction(args: String) -> CSSColor? {
     let tokens = spaced.split(whereSeparator: { $0.isWhitespace })
         .map(String.init)
     guard !tokens.isEmpty else { return nil }
+    // Relative color: color(from <color> <space> comp1 comp2 comp3 [/ alpha]?).
+    if tokens[0].lowercased() == "from" {
+        return parseRelativeColorFunction(tokens: Array(tokens.dropFirst()))
+    }
     // The first token is the space name.
     guard let space = colorSpaceNamed(tokens[0]) else { return nil }
     var components: [ColorComponent] = []
@@ -471,9 +484,383 @@ func parseColorFunction(args: String) -> CSSColor? {
                     isColorFunction: true)
 }
 
+
+/// Parse a relative color() (Color 4 §12.2): color(from <color> <space>
+/// comp1 comp2 comp3 [/ alpha]?), where each component is a number, a
+/// percentage, none, or a component keyword of the source color.
+func parseRelativeColorFunction(tokens: [String]) -> CSSColor? {
+    guard !tokens.isEmpty else { return nil }
+    // The source color: everything up to the target space name. The source is
+    // a color() or a functional/named color; find where the target space begins
+    // by scanning for a known space name after the source color.
+    // 
+    // The source color may itself be a function with balanced parens, so scan
+    // token by token, tracking paren depth, until a token is a known space name
+    // at depth 0.
+    var sourceTokens: [String] = []
+    var depth = 0
+    var spaceToken: String? = nil
+    var index = 0
+    while index < tokens.count {
+        let token = tokens[index]
+        if depth == 0, spaceToken == nil,
+           colorSpaceNamed(token) != nil, token.lowercased() != "from" {
+            // A known space name at depth 0 is the target space.
+            spaceToken = token
+            index += 1
+            break
+        }
+        sourceTokens.append(token)
+        for c in token {
+            if c == "(" { depth += 1 }
+            if c == ")" { depth -= 1 }
+        }
+        index += 1
+    }
+    guard let spaceName = spaceToken,
+          let space = colorSpaceNamed(spaceName) else { return nil }
+    // Parse the source color from sourceTokens.
+    let sourceString = sourceTokens.joined(separator: " ")
+    guard let source = parseColor(sourceString) else { return nil }
+    // The remaining tokens are the components and alpha.
+    var components: [ColorComponent] = []
+    var alpha: ColorComponent? = nil
+    var seenSlash = false
+    for token in tokens[index...] {
+        if token == "/" { seenSlash = true; continue }
+        if seenSlash {
+            guard alpha == nil,
+                  let a = resolveComponent(token, source: source,
+                                          space: space, isAlpha: true)
+            else { return nil }
+            alpha = a
+        } else {
+            guard components.count < 3,
+                  let c = resolveComponent(token, source: source,
+                                           space: space, isAlpha: false)
+            else { return nil }
+            components.append(c)
+        }
+    }
+    guard components.count == 3 else { return nil }
+    // When the relative color has no explicit alpha, the alpha is the source's
+    // alpha (Color 4 §12.2).
+    if alpha == nil {
+        alpha = source.alpha
+    }
+    return CSSColor(space: space, components: components, alpha: alpha,
+                    isColorFunction: true)
+}
+
+/// Resolve a relative-color component token against the source color: a number,
+/// a percentage, none, or a component keyword. The keywords r/g/b/a (and their
+/// long forms) resolve to the source's sRGB-family components; h/s/l (and hue/
+/// saturation/lightness) to the source's HSL components; and the space's own
+/// component names (l/a/b for lab, l/c/h for lch) to the source's components.
+func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
+                      isAlpha: Bool) -> ColorComponent? {
+    if token.lowercased() == "none" { return ColorComponent.none }
+    if token.hasSuffix("%") {
+        guard let v = Double(token.dropLast()) else { return nil }
+        return .percentage(v)
+    }
+    if let v = Double(token) { return .number(v) }
+    // A component keyword.
+    if isAlpha {
+        switch token.lowercased() {
+        case "a", "alpha":
+            return source.alpha ?? ColorComponent.number(1)
+        default:
+            return nil
+        }
+    }
+    let lower = token.lowercased()
+    // sRGB-family keywords.
+    switch lower {
+    case "r", "red":
+        return sourceComponent(source, index: 0)
+    case "g", "green":
+        return sourceComponent(source, index: 1)
+    case "b", "blue":
+        return sourceComponent(source, index: 2)
+    default:
+        break
+    }
+    // HSL-family keywords.
+    switch lower {
+    case "h", "hue":
+        return sourceHSL(source)[0]
+    case "s", "saturation":
+        return sourceHSL(source)[1]
+    case "l", "lightness":
+        return sourceHSL(source)[2]
+    default:
+        break
+    }
+    // The space's own component keywords (l/a/b for lab, l/c/h for lch, etc.).
+    // For M5, fall back to the source's components by position.
+    return sourceComponent(source, index: componentsIndexForKeyword(lower,
+                                                                    space: space))
+}
+
+/// The source color's component at `index`, as a number normalized to the
+/// space's [0, 1] range for sRGB-family spaces, or the raw component otherwise.
+func sourceComponent(_ source: CSSColor, index: Int) -> ColorComponent {
+    guard index < source.components.count else { return .none }
+    let c = source.components[index]
+    // sRGB-family: normalize percentages and 0-255 numbers to [0, 1].
+    switch source.space {
+    case .sRGB, .displayP3, .a98RGB, .proPhotoRGB, .rec2020:
+        switch c {
+        case .number(let v):
+            // A number in the 0-1 range is used directly; a 0-255 number is
+            // normalized. The source components are stored as parsed (0-255
+            // for rgb()/named, 0-1 for color()). Detect the range.
+            if v > 1 { return .percentage(v / 255.0 * 100.0) }
+            return .number(v)
+        case .percentage(let v):
+            return .number(v / 100.0)
+        case .none:
+            return ColorComponent.none
+        }
+    default:
+        return c
+    }
+}
+
+/// The source color's HSL components (hue, saturation, lightness), as
+/// ColorComponents. For M5, compute from the source's sRGB components.
+func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
+    // Convert the source to sRGB 0-255, then to HSL.
+    guard source.space == .sRGB, source.components.count == 3 else {
+        return [ColorComponent.none, ColorComponent.none, ColorComponent.none]
+    }
+    func channel(_ c: ColorComponent) -> Double? {
+        switch c {
+        case .number(let v): return v > 1 ? v : v * 255
+        case .percentage(let v): return v / 100.0 * 255
+        case .none: return nil
+        }
+    }
+    guard let r = channel(source.components[0]),
+          let g = channel(source.components[1]),
+          let b = channel(source.components[2]) else {
+        return [ColorComponent.none, ColorComponent.none, ColorComponent.none]
+    }
+    let (h, s, l) = rgbToHSL(r: r, g: g, b: b)
+    // Round to 10 decimal places to avoid floating-point artifacts (e.g. a
+    // saturation that should be 50% computing as 49.99999999999999%).
+    func round10(_ v: Double) -> Double { (v * 1e10).rounded() / 1e10 }
+    return [.number(round10(h)), .percentage(round10(s)),
+            .percentage(round10(l))]
+}
+
+/// Convert sRGB 0-255 to HSL (hue in degrees, saturation and lightness in %).
+func rgbToHSL(r: Double, g: Double, b: Double) -> (Double, Double, Double) {
+    let rf = r / 255, gf = g / 255, bf = b / 255
+    let maxV = max(rf, gf, bf)
+    let minV = min(rf, gf, bf)
+    let l = (maxV + minV) / 2
+    if maxV == minV {
+        return (0, 0, l * 100)
+    }
+    let d = maxV - minV
+    let s = l > 0.5 ? d / (2 - maxV - minV) : d / (maxV + minV)
+    let h: Double
+    if maxV == rf {
+        h = ((gf - bf) / d + (gf < bf ? 6 : 0)) * 60
+    } else if maxV == gf {
+        h = ((bf - rf) / d + 2) * 60
+    } else {
+        h = ((rf - gf) / d + 4) * 60
+    }
+    return (h, s * 100, l * 100)
+}
+
+/// The component index for a space's keyword, for the fallback resolution.
+func componentsIndexForKeyword(_ keyword: String, space: ColorSpace) -> Int {
+    // lab/lch/oklab/oklch: l/a/b or l/c/h.
+    switch space {
+    case .lab, .oklab:
+        switch keyword {
+        case "l", "lightness": return 0
+        case "a": return 1
+        case "b": return 2
+        default: return 0
+        }
+    case .lch, .oklch:
+        switch keyword {
+        case "l", "lightness": return 0
+        case "c", "chroma": return 1
+        case "h", "hue": return 2
+        default: return 0
+        }
+    default:
+        return 0
+    }
+}
+
+
+/// Parse a relative color in a functional notation: <fn>(from <color>
+/// comp1 comp2 comp3 [/ alpha]?), where each component is a number, a
+/// percentage, none, or a component keyword. The result is in the function's
+/// space (rgb/hwb/lab/lch/oklab/oklch serialize as color(<space>) or their own
+/// form; hsl keeps the HSL form when the components stay in HSL).
+func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
+    // Strip the leading "from" and split the rest into the source color and the
+    // components. The source color is a balanced color() or functional/named
+    // color; the components follow.
+    var rest = cssTrim(args)
+    guard rest.lowercased().hasPrefix("from") else { return nil }
+    rest = cssTrim(String(rest.dropFirst(4)))
+    // Find the source color: scan for a balanced color expression.
+    var depth = 0
+    var sourceEnd = rest.startIndex
+    var i = rest.startIndex
+    var foundSource = false
+    while i < rest.endIndex {
+        let c = rest[i]
+        if c == "(" { depth += 1 }
+        if c == ")" {
+            depth -= 1
+            if depth == 0 {
+                // A balanced function ended; the source color ends here.
+                sourceEnd = rest.index(after: i)
+                foundSource = true
+                break
+            }
+        }
+        if depth == 0 && (c.isWhitespace) && i > rest.startIndex {
+            // At depth 0 after the source, a whitespace ends the source if the
+            // source was a named color or hex.
+            let prev = rest[rest.index(before: i)]
+            if prev.isLetter || prev.isNumber || prev == "#" {
+                sourceEnd = i
+                foundSource = true
+                break
+            }
+        }
+        i = rest.index(after: i)
+    }
+    guard foundSource else { return nil }
+    let sourceString = String(rest[rest.startIndex..<sourceEnd])
+    guard let source = parseColor(sourceString) else { return nil }
+    // The remaining tokens are the components and alpha.
+    let compString = String(rest[sourceEnd...])
+    var spaced = ""
+    for c in compString {
+        if c == "/" { spaced += " / " } else { spaced.append(c) }
+    }
+    let tokens = spaced.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+    var components: [ColorComponent] = []
+    var alpha: ColorComponent? = nil
+    var seenSlash = false
+    let space = spaceForFuncName(funcName)
+    for token in tokens {
+        if token == "/" { seenSlash = true; continue }
+        if seenSlash {
+            guard alpha == nil,
+                  let a = resolveComponent(token, source: source, space: space,
+                                           isAlpha: true) else { return nil }
+            alpha = a
+        } else {
+            guard components.count < 3,
+                  let c = resolveComponent(token, source: source, space: space,
+                                           isAlpha: false) else { return nil }
+            components.append(c)
+        }
+    }
+    guard components.count == 3 else { return nil }
+    if alpha == nil { alpha = source.alpha }
+    // The result space: rgb/hwb -> sRGB; hsl -> hsl (kept); lab/lch/oklab/oklch
+    // -> their own space.
+    let resultSpace: ColorSpace
+    let isColorFunction: Bool
+    switch funcName {
+    case "rgb", "rgba", "hwb":
+        resultSpace = .sRGB
+        isColorFunction = true  // serializes as color(srgb)
+    case "hsl", "hsla":
+        resultSpace = .hsl
+        isColorFunction = false  // serializes as hsl()
+    case "lab":
+        resultSpace = .lab
+        isColorFunction = true
+    case "lch":
+        resultSpace = .lch
+        isColorFunction = true
+    case "oklab":
+        resultSpace = .oklab
+        isColorFunction = true
+    case "oklch":
+        resultSpace = .oklch
+        isColorFunction = true
+    default:
+        resultSpace = .sRGB
+        isColorFunction = true
+    }
+    // For hsl, the components are hue/saturation/lightness; store them as the
+    // HSL space color. For the others, store in the result space.
+    return CSSColor(space: resultSpace, components: components, alpha: alpha,
+                    isColorFunction: isColorFunction)
+}
+
+/// The color space a functional notation writes in.
+func spaceForFuncName(_ funcName: String) -> ColorSpace {
+    switch funcName {
+    case "rgb", "rgba": return .sRGB
+    case "hsl", "hsla": return .hsl
+    case "hwb": return .hwb
+    case "lab": return .lab
+    case "lch": return .lch
+    case "oklab": return .oklab
+    case "oklch": return .oklch
+    default: return .sRGB
+    }
+}
+
+/// Parse a lab()/lch()/oklab()/oklch() (Color 4 §8.4.10-§8.4.13): the components
+/// are numbers or percentages (lab/oklab: l a b; lch/oklch: l c h), with an
+/// optional slash-separated alpha.
+func parseLabLike(funcName: String, args: String) -> CSSColor? {
+    let space: ColorSpace
+    switch funcName {
+    case "lab": space = .lab
+    case "lch": space = .lch
+    case "oklab": space = .oklab
+    case "oklch": space = .oklch
+    default: return nil
+    }
+    var spaced = ""
+    for c in args {
+        if c == "/" { spaced += " / " } else { spaced.append(c) }
+    }
+    let tokens = spaced.split(whereSeparator: { $0.isWhitespace })
+        .map(String.init)
+    var components: [ColorComponent] = []
+    var alpha: ColorComponent? = nil
+    var seenSlash = false
+    for token in tokens {
+        if token == "/" { seenSlash = true; continue }
+        if seenSlash {
+            guard alpha == nil, let a = parseColorComponent(token) else {
+                return nil
+            }
+            alpha = a
+        } else {
+            guard components.count < 3, let c = parseColorComponent(token)
+            else { return nil }
+            components.append(c)
+        }
+    }
+    guard components.count == 3 else { return nil }
+    return CSSColor(space: space, components: components, alpha: alpha,
+                    isColorFunction: true)
+}
+
 /// Parse a color component: a number, a percentage, or none.
 func parseColorComponent(_ token: String) -> ColorComponent? {
-    if token.lowercased() == "none" { return .none }
+    if token.lowercased() == "none" { return ColorComponent.none }
     if token.hasSuffix("%") {
         guard let v = Double(token.dropLast()) else { return nil }
         return .percentage(v)
@@ -490,6 +877,12 @@ public func serialize(color: CSSColor) -> String {
     // number (a percentage becomes a fraction).
     if color.isColorFunction {
         return serializeColorFunction(color)
+    }
+    // An HSL color serializes as hsl(<hue> <sat> <light> [/ <alpha>]?), where
+    // the hue is a number (degrees), and the saturation and lightness are
+    // percentages.
+    if color.space == .hsl {
+        return serializeHSL(color)
     }
     guard color.space == .sRGB else { return "" }
     func channel(_ c: ColorComponent) -> String {
@@ -543,6 +936,41 @@ func serializeColorFunction(_ color: CSSColor) -> String {
     }
     if let alpha = color.alpha {
         // An alpha of 1 is fully opaque; drop it.
+        let isOpaque: Bool
+        switch alpha {
+        case .number(let v): isOpaque = v == 1
+        case .percentage(let v): isOpaque = v == 100
+        case .none: isOpaque = false
+        }
+        if !isOpaque {
+            result += " / " + component(alpha)
+        }
+    }
+    result += ")"
+    return result
+}
+
+
+/// Serialize an HSL color: hsl(<hue> <sat> <light> [/ <alpha>]?), where the hue
+/// is a number (degrees), and the saturation and lightness are percentages. A
+/// component that is none serializes as none.
+func serializeHSL(_ color: CSSColor) -> String {
+    func component(_ c: ColorComponent) -> String {
+        switch c {
+        case .number(let v):
+            // The hue is a plain number; saturation/lightness are percentages.
+            return serializeNumber(v)
+        case .percentage(let v):
+            return serializeNumber(v) + "%"
+        case .none: return "none"
+        }
+    }
+    var parts: [String] = []
+    for c in color.components {
+        parts.append(component(c))
+    }
+    var result = "hsl(" + parts.joined(separator: " ")
+    if let alpha = color.alpha {
         let isOpaque: Bool
         switch alpha {
         case .number(let v): isOpaque = v == 1
