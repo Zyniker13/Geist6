@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6/M5 opacity bare-number valid (2026-12-12): a bare number/percentage is a valid opacity value (not a color); 7 opacity-valid cases pass (WPT total 7675/10875); check.sh and CI green.
+- **Last done:** M5 lch/oklch hue angle space-specific (2026-12-12): the angle unit is accepted only as the lch/oklch hue; sRGB/lab/oklab reject it; 27 cases pass (WPT total 7702/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), and the M8 cascade (the cascade sort, layers, inheritance).
 - **Blocked on:** nothing.
 
