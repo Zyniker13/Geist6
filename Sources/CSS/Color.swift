@@ -9,11 +9,15 @@
 /// A color space (Color 4 §7 and §8).
 public enum ColorSpace: Sendable, Equatable, Hashable {
     case sRGB
+    case sRGBLinear
     case displayP3
+    case displayP3Linear
     case a98RGB
     case proPhotoRGB
     case rec2020
     case XYZ
+    case XYZD50
+    case XYZD65
     case lab
     case lch
     case oklab
@@ -35,12 +39,18 @@ public struct CSSColor: Sendable, Equatable, Hashable {
     public var space: ColorSpace
     public var components: [ColorComponent]
     public var alpha: ColorComponent?
+    /// Whether the color was written with the color() notation. A color()
+    /// value serializes in the color() form (keeping its space); a color from
+    /// rgb(), a named color, hex, hsl(), or hwb() serializes as rgb()/rgba().
+    public var isColorFunction: Bool
 
     public init(space: ColorSpace, components: [ColorComponent],
-                alpha: ColorComponent? = nil) {
+                alpha: ColorComponent? = nil,
+                isColorFunction: Bool = false) {
         self.space = space
         self.components = components
         self.alpha = alpha
+        self.isColorFunction = isColorFunction
     }
 }
 
@@ -83,6 +93,8 @@ public func parseColor(_ input: String) -> CSSColor? {
             return parseHSLish(funcName: funcName, args: args)
         case "hwb":
             return parseHWB(args: args)
+        case "color":
+            return parseColorFunction(args: args)
         default:
             return nil
         }
@@ -374,9 +386,111 @@ func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent)
     return rgb
 }
 
+
+/// Map a color() space name to a ColorSpace. The predefined spaces (Color 4
+/// §11.2) are matched case-insensitively; an unknown space is nil.
+func colorSpaceNamed(_ name: String) -> ColorSpace? {
+    switch name.lowercased() {
+    case "srgb": return .sRGB
+    case "srgb-linear": return .sRGBLinear
+    case "display-p3": return .displayP3
+    case "display-p3-linear": return .displayP3Linear
+    case "a98-rgb": return .a98RGB
+    case "prophoto-rgb": return .proPhotoRGB
+    case "rec2020": return .rec2020
+    case "xyz": return .XYZ
+    case "xyz-d50": return .XYZD50
+    case "xyz-d65": return .XYZD65
+    case "lab": return .lab
+    case "lch": return .lch
+    case "oklab": return .oklab
+    case "oklch": return .oklch
+    default: return nil
+    }
+}
+
+/// The canonical name of a color space for serialization.
+func colorSpaceName(_ space: ColorSpace) -> String {
+    switch space {
+    case .sRGB: return "srgb"
+    case .sRGBLinear: return "srgb-linear"
+    case .displayP3: return "display-p3"
+    case .displayP3Linear: return "display-p3-linear"
+    case .a98RGB: return "a98-rgb"
+    case .proPhotoRGB: return "prophoto-rgb"
+    case .rec2020: return "rec2020"
+    case .XYZ: return "xyz"
+    case .XYZD50: return "xyz-d50"
+    case .XYZD65: return "xyz-d65"
+    case .lab: return "lab"
+    case .lch: return "lch"
+    case .oklab: return "oklab"
+    case .oklch: return "oklch"
+    case .hsl: return "hsl"
+    case .hwb: return "hwb"
+    }
+}
+
+/// Parse color() (Color 4 §11.2): color(<space> <c1> <c2> <c3> [/ <alpha>]?),
+/// where each component is a number, a percentage, or none.
+func parseColorFunction(args: String) -> CSSColor? {
+    // Insert spaces around "/" so a slash attached to a number ("10/0.5")
+    // splits into its own token (the library is dependency-free, so a manual
+    // replace stands in for Foundation's replacingOccurrences).
+    var spaced = ""
+    for c in args {
+        if c == "/" {
+            spaced += " / "
+        } else {
+            spaced.append(c)
+        }
+    }
+    let tokens = spaced.split(whereSeparator: { $0.isWhitespace })
+        .map(String.init)
+    guard !tokens.isEmpty else { return nil }
+    // The first token is the space name.
+    guard let space = colorSpaceNamed(tokens[0]) else { return nil }
+    var components: [ColorComponent] = []
+    var alpha: ColorComponent? = nil
+    var seenSlash = false
+    for token in tokens.dropFirst() {
+        if token == "/" { seenSlash = true; continue }
+        if seenSlash {
+            guard alpha == nil, let a = parseColorComponent(token) else {
+                return nil
+            }
+            alpha = a
+        } else {
+            guard components.count < 3, let c = parseColorComponent(token)
+            else { return nil }
+            components.append(c)
+        }
+    }
+    guard components.count == 3 else { return nil }
+    return CSSColor(space: space, components: components, alpha: alpha,
+                    isColorFunction: true)
+}
+
+/// Parse a color component: a number, a percentage, or none.
+func parseColorComponent(_ token: String) -> ColorComponent? {
+    if token.lowercased() == "none" { return .none }
+    if token.hasSuffix("%") {
+        guard let v = Double(token.dropLast()) else { return nil }
+        return .percentage(v)
+    }
+    guard let v = Double(token) else { return nil }
+    return .number(v)
+}
+
 /// Serialize a color to its computed sRGB form (Color 4 §8.5). For the M5
 /// spaces (sRGB), the computed value is rgb() or rgba().
 public func serialize(color: CSSColor) -> String {
+    // A color() notation serializes in the color() form, keeping its space:
+    // color(<space> <c1> <c2> <c3> [/ <alpha>]?), with each component as a
+    // number (a percentage becomes a fraction).
+    if color.isColorFunction {
+        return serializeColorFunction(color)
+    }
     guard color.space == .sRGB else { return "" }
     func channel(_ c: ColorComponent) -> String {
         switch c {
@@ -410,6 +524,45 @@ public func serialize(color: CSSColor) -> String {
         }
     }
     return "rgb(\(r), \(g), \(b))"
+}
+
+
+/// Serialize a color() value in its own space (Color 4 §11.2): the space name,
+/// the components as numbers (a percentage becomes a fraction), and the alpha.
+func serializeColorFunction(_ color: CSSColor) -> String {
+    func component(_ c: ColorComponent) -> String {
+        switch c {
+        case .number(let v): return serializeNumber(v)
+        case .percentage(let v): return serializeNumber(v / 100.0)
+        case .none: return "none"
+        }
+    }
+    var result = "color(" + colorSpaceName(color.space)
+    for c in color.components {
+        result += " " + component(c)
+    }
+    if let alpha = color.alpha {
+        // An alpha of 1 is fully opaque; drop it.
+        let isOpaque: Bool
+        switch alpha {
+        case .number(let v): isOpaque = v == 1
+        case .percentage(let v): isOpaque = v == 100
+        case .none: isOpaque = false
+        }
+        if !isOpaque {
+            result += " / " + component(alpha)
+        }
+    }
+    result += ")"
+    return result
+}
+
+/// Serialize a number: an integer when whole, else a decimal.
+func serializeNumber(_ v: Double) -> String {
+    if v == v.rounded() {
+        return String(Int(v))
+    }
+    return String(v)
 }
 
 /// Serialize an alpha value: an integer when whole, else a decimal.
