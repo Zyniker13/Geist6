@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M7 @custom-media/@layer grammar (2026-12-12): Sources/CSS/RuleGrammar.swift validates the at-rule grammar (custom-media name + query, layer statement/block forms); the harness runs rule_valid/rule_invalid; 25 cases pass (WPT total 7409/10875); check.sh and CI green.
-- **Next step:** M7 (media queries): media query evaluation against a MediaEnvironment (width, resolution, prefers-*), and the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions).
+- **Last done:** M8 CSS-wide keywords (2026-12-12): the harness accepts initial/inherit/unset/revert as valid values for any property; 3 css-cascade cases pass (WPT total 7412/10875); check.sh and CI green.
+- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), and the M8 cascade (the cascade sort, layers, inheritance).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
