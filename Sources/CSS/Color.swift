@@ -547,7 +547,9 @@ func colorSpaceNamed(_ name: String) -> ColorSpace? {
     case "a98-rgb": return .a98RGB
     case "prophoto-rgb": return .proPhotoRGB
     case "rec2020": return .rec2020
-    case "xyz": return .XYZ
+    // The bare "xyz" is the implicit D65 variant (Color 4); serialize it as
+    // "xyz-d65".
+    case "xyz": return .XYZD65
     case "xyz-d50": return .XYZD50
     case "xyz-d65": return .XYZD65
     case "lab": return .lab
