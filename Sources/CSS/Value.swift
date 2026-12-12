@@ -1358,102 +1358,250 @@ func evaluateConstantNumber(_ group: [ComponentValue]) -> (Double, String)? {
 /// special values (NaN, infinity) and constant arithmetic; a non-constant operand
 /// returns nil.
 func evaluateCalc(_ inner: String) -> String? {
-    // Re-tokenize the calc contents and evaluate.
+    // Re-tokenize the calc contents and flatten the component values into a token
+    // stream: a .function component value becomes a .function Token ("name(")
+    // followed by its contents' tokens and a .closeParen Token, so the parser can
+    // walk a function's argument expression.
     let values = parseComponentValueList(inner)
-    // Strip whitespace and evaluate the expression.
-    let tokens = values.compactMap { componentValue -> Token? in
-        if case .token(let t) = componentValue { return t }
-        return nil
-    }
+    var tokens: [Token] = []
+    flattenComponentValues(values, into: &tokens)
     return evaluateCalcTokens(tokens)
 }
 
-/// Evaluate a calc() token list to its computed value. Returns nil when the expression
-/// is not constant or uses an unhandled form.
-func evaluateCalcTokens(_ tokens: [Token]) -> String? {
-    // A minimal constant-expression evaluator: numbers and dimensions combined with
-    // + - * /, with the special values NaN and infinity.
-    var stack: [Double] = []
-    var unitStack: [String] = []
-    var i = 0
-    var pendingOp: Character? = nil
-    func pushNumber(_ v: Double, _ unit: String) {
-        stack.append(v)
-        unitStack.append(unit)
+/// Flatten component values into a token stream, expanding a .function component
+/// value into its "name(" token, its contents' tokens, and a closing ")" token.
+func flattenComponentValues(_ values: [ComponentValue], into tokens: inout [Token]) {
+    for value in values {
+        switch value {
+        case .token(let token):
+            tokens.append(token)
+        case .function(let function):
+            tokens.append(.function(function.name))
+            flattenComponentValues(function.value, into: &tokens)
+            tokens.append(.closeParen)
+        case .block(let block):
+            // A paren block groups a subexpression; emit open/close paren tokens
+            // around its contents so the parser groups it correctly.
+            switch block {
+            case .paren(let contents):
+                tokens.append(.openParen)
+                flattenComponentValues(contents, into: &tokens)
+                tokens.append(.closeParen)
+            case .brace, .bracket:
+                return  // an unhandled block
+            }
+        case .error:
+            return
+        }
     }
-    while i < tokens.count {
-        let token = tokens[i]
+}
+
+/// Evaluate a calc() token list to its computed value. Returns nil when the expression
+/// is not constant or uses an unhandled form. This is a recursive-descent parser with
+/// operator precedence (* / bind tighter than + -), paren grouping, the math
+/// functions (sign, abs, sqrt, round, floor, ceil), and em/rem -> px resolution
+/// (1em = 1rem = 16px, the default font size).
+func evaluateCalcTokens(_ tokens: [Token]) -> String? {
+    var parser = CalcParser(tokens: tokens)
+    guard let (value, unit) = parser.parseExpression(), parser.isAtEnd else {
+        return nil
+    }
+    if value.isNaN {
+        // NaN computes to 0. A length (including a percentage) resolves to px in the
+        // computed value; a time keeps its unit; an angle keeps deg.
+        return "0" + normalizeNaNUnit(unit)
+    }
+    return numberText(value, sign: nil) + unit
+}
+
+/// A recursive-descent parser for a calc() expression over a flattened token
+/// stream. Each parse method returns the (value, unit) of its subexpression, or
+/// nil when the subexpression is not a constant expression it can evaluate.
+struct CalcParser {
+    let tokens: [Token]
+    var index = 0
+
+    init(tokens: [Token]) {
+        self.tokens = tokens
+    }
+
+    var isAtEnd: Bool {
+        // True when only whitespace remains.
+        var i = index
+        while i < tokens.count {
+            if case .whitespace = tokens[i] { i += 1; continue }
+            return false
+        }
+        return true
+    }
+
+    private func peek() -> Token? {
+        var i = index
+        while i < tokens.count {
+            if case .whitespace = tokens[i] { i += 1; continue }
+            return tokens[i]
+        }
+        return nil
+    }
+
+    private mutating func advance() {
+        index += 1
+    }
+
+    private mutating func skipWhitespace() {
+        while index < tokens.count, case .whitespace = tokens[index] {
+            index += 1
+        }
+    }
+
+    /// expression := term (("+" | "-") term)*
+    mutating func parseExpression() -> (Double, String)? {
+        guard var (value, unit) = parseTerm() else { return nil }
+        skipWhitespace()
+        while let token = peek(), case .delim(let c) = token, c == "+" || c == "-" {
+            advance()
+            skipWhitespace()
+            guard let (rhs, rhsUnit) = parseTerm() else { return nil }
+            // + and - require compatible units (both unitless, or the same unit).
+            if unit != rhsUnit { return nil }
+            value = c == "+" ? value + rhs : value - rhs
+            skipWhitespace()
+        }
+        return (value, unit)
+    }
+
+    /// term := unary (("*" | "/") unary)*
+    mutating func parseTerm() -> (Double, String)? {
+        guard var (value, unit) = parseUnary() else { return nil }
+        skipWhitespace()
+        while let token = peek(), case .delim(let c) = token, c == "*" || c == "/" {
+            advance()
+            skipWhitespace()
+            guard let (rhs, rhsUnit) = parseUnary() else { return nil }
+            if c == "*" {
+                value *= rhs
+                unit = unit.isEmpty ? rhsUnit : unit
+            } else {
+                // Division by zero: 0/0 is NaN, x/0 is +/-infinity (CSS Values 4
+                // §10.4), not an error.
+                if rhs == 0 {
+                    value = value == 0 ? Double.nan
+                        : (value > 0 ? Double.infinity : -Double.infinity)
+                } else {
+                    value /= rhs
+                }
+                unit = unit.isEmpty ? rhsUnit : unit
+            }
+            skipWhitespace()
+        }
+        return (value, unit)
+    }
+
+    /// unary := ["+" | "-"] primary
+    mutating func parseUnary() -> (Double, String)? {
+        skipWhitespace()
+        if let token = peek(), case .delim(let c) = token, c == "+" || c == "-" {
+            advance()
+            skipWhitespace()
+            guard let (value, unit) = parsePrimary() else { return nil }
+            return (c == "-" ? -value : value, unit)
+        }
+        return parsePrimary()
+    }
+
+    /// primary := number | dimension | percentage | "(" expression ")" | mathFunction | ident
+    mutating func parsePrimary() -> (Double, String)? {
+        skipWhitespace()
+        guard let token = peek() else { return nil }
         switch token {
-        case .whitespace:
-            break
         case .number(_, let v, _, _):
-            if let op = pendingOp {
-                applyBinary(&stack, &unitStack, op, v, "")
-            } else {
-                pushNumber(v, "")
-            }
-            pendingOp = nil
+            advance()
+            return (v, "")
         case .dimension(_, let v, _, _, let unit):
-            if let op = pendingOp {
-                applyBinary(&stack, &unitStack, op, v, unit)
-            } else {
-                pushNumber(v, unit)
-            }
-            pendingOp = nil
+            advance()
+            return (resolveUnit(v, unit), resolvedUnitName(unit))
         case .percentage(_, let v, _, _):
-            if let op = pendingOp {
-                applyBinary(&stack, &unitStack, op, v, "%")
-            } else {
-                pushNumber(v, "%")
-            }
-            pendingOp = nil
+            advance()
+            return (v, "%")
+        case .openParen:
+            advance()
+            guard let (value, unit) = parseExpression() else { return nil }
+            skipWhitespace()
+            guard case .closeParen? = peek() else { return nil }
+            advance()
+            return (value, unit)
+        case .function(let name):
+            advance()
+            return parseMathFunction(name)
         case .ident(let name):
             let lower = name.lowercased()
-            if lower == "nan" {
-                if let op = pendingOp {
-                    applyBinary(&stack, &unitStack, op, Double.nan, "")
-                } else {
-                    pushNumber(Double.nan, "")
-                }
-                pendingOp = nil
-            } else if lower == "infinity" || lower == "+infinity" {
-                if let op = pendingOp {
-                    applyBinary(&stack, &unitStack, op, Double.infinity, "")
-                } else {
-                    pushNumber(Double.infinity, "")
-                }
-                pendingOp = nil
-            } else if lower == "-infinity" {
-                if let op = pendingOp {
-                    applyBinary(&stack, &unitStack, op, -Double.infinity, "")
-                } else {
-                    pushNumber(-Double.infinity, "")
-                }
-                pendingOp = nil
-            } else {
-                return nil
-            }
-        case .delim(let c):
-            if c == "+" || c == "-" || c == "*" || c == "/" {
-                pendingOp = c
-            } else {
-                return nil
-            }
+            advance()
+            if lower == "nan" { return (Double.nan, "") }
+            if lower == "infinity" || lower == "+infinity" { return (Double.infinity, "") }
+            if lower == "-infinity" { return (-Double.infinity, "") }
+            return nil
         default:
             return nil
         }
-        i += 1
     }
-    guard stack.count == 1, unitStack.count == 1 else { return nil }
-    let v = stack[0]
-    let unit = unitStack[0]
-    if v.isNaN {
-        // NaN computes to 0. A length (including a percentage) resolves to px in the
-        // computed value (the WPT: calc(NaN * 1%) and calc(NaN * 1rem) => 0px); a
-        // time keeps its unit (calc(NaN * 1s) => 0s); an angle keeps deg.
-        return "0" + normalizeNaNUnit(unit)
+
+    /// A math function: the function token consumed its "(", so parse the argument
+    /// expression until the matching ")".
+    mutating func parseMathFunction(_ name: String) -> (Double, String)? {
+        skipWhitespace()
+        guard let (value, unit) = parseExpression() else { return nil }
+        skipWhitespace()
+        guard case .closeParen? = peek() else { return nil }
+        advance()
+        let lower = name.lowercased()
+        let result: Double
+        switch lower {
+        case "sign":
+            result = value > 0 ? 1 : (value < 0 ? -1 : 0)
+        case "abs":
+            result = abs(value)
+        case "sqrt":
+            result = value < 0 ? Double.nan : value.squareRoot()
+        case "round":
+            result = value.rounded()
+        case "floor":
+            result = value.rounded(.down)
+        case "ceil":
+            result = value.rounded(.up)
+        default:
+            return nil
+        }
+        // sign() and sqrt() return a unitless number; abs(), round(), floor(), and
+        // ceil() keep their argument's unit (CSS Values 4 §10.5).
+        let resultUnit: String
+        if lower == "sign" || lower == "sqrt" {
+            resultUnit = ""
+        } else {
+            resultUnit = unit
+        }
+        return (result, resultUnit)
     }
-    return numberText(v, sign: nil) + unit
+
+    /// Resolve a dimension's value to its base unit. em and rem resolve to px
+    /// (1em = 1rem = 16px, the default font size). Other units pass through.
+    private func resolveUnit(_ value: Double, _ unit: String) -> Double {
+        switch unit.lowercased() {
+        case "em", "rem":
+            return value * 16
+        default:
+            return value
+        }
+    }
+
+    /// The unit name after resolution: em/rem become px.
+    private func resolvedUnitName(_ unit: String) -> String {
+        switch unit.lowercased() {
+        case "em", "rem":
+            return "px"
+        default:
+            return unit
+        }
+    }
 }
 
 /// Apply a binary operator to the top of the stack and a new operand.
