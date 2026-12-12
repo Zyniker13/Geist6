@@ -5,6 +5,37 @@
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
+## calc() inside relative-color components (design note)
+
+115 of the 873 `color-computed-relative-color` failures use `calc()` around
+component keywords (`calc(r)`, `calc(g * 2)`, `calc((r / 255) * 100%)`,
+`calc(alpha + 0.01)`). Three attempts landed and were reverted; the blocker
+is that a calc result's numeric range depends on **which component keyword**
+it came from, and `resolveCalcComponent` sees only one number:
+
+- An `rgb()`/named source stores 0-255 components, a `color()` source stores
+  [0, 1]. `calc(r)` on `rgb(from rebeccapurple ...)` must yield 102 (native)
+  for the arithmetic, then normalize to 0.4 for the `color(srgb ...)` result.
+- But `calc(h)`/`calc(s)`/`calc(l)` on the same source are a hue (degrees) and
+  0-100 percentages, which must NOT be divided by 255.
+- A blanket "source is sRGB and not isColorFunction → divide by 255" fix makes
+  the `rgb(from ...)` cases pass but breaks `hsl(from rebeccapurple calc(h)
+  calc(s) calc(l))` (→ `color(srgb 0 0 0)`).
+
+The working design (not yet implemented): keep the calc arithmetic in the
+source's native units, but normalize the **result** per component role in
+`parseRelativeNotation`, which knows the component index and the target
+function — mirroring what the non-calc path already does via `resolveComponent`
+→ `sourceComponent`. Also fixed along the way (both still needed): the
+relative-color component split must use `splitColorTokens` (whitespace
+splitting breaks `calc(g * 2)`), and `componentsIndexForKeyword` returns 0 for
+every sRGB keyword, so `r`/`g`/`b` need explicit index handling.
+
+The `color(from color(srgb ...) srgb calc(r) calc(g) calc(b))` family (42
+cases) and the `hsl(from ...)` family (19) work once the index bug is fixed;
+only the `rgb(from <0-255 source> ...)` family (11) needs the role-dependent
+normalization.
+
 ## M2 serialization status
 
 `Sources/CSS/Serializer.swift` serializes the tree back to CSS: rules,
