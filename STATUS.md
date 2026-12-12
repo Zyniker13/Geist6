@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6 math-arg evaluation (2026-12-12): clamp/min/max evaluate nested calc and bare special-value (NaN/infinity) arguments; 26 css-values computed cases pass (WPT total 7295/10875); check.sh and CI green.
-- **Next step:** M6 (values): NaN propagation through min/max, the clamp-color/position computed families, property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
+- **Last done:** M6 NaN propagation (2026-12-12): NaN propagates through min/max/clamp (result 0 with the unit); numberText guards infinite/NaN; 9 css-values computed cases pass (WPT total 7304/10875); check.sh and CI green.
+- **Next step:** M6 (values): the clamp-color/position computed families, property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
