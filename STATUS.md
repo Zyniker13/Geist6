@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 lch/oklch hue + unitless calc (2026-12-12): parseColorComponent accepts an angle-unit dimension as the lch/oklch hue and strips the calc length unit for a color component; 41 cases pass (WPT total 7608/10875); check.sh and CI green.
+- **Last done:** M5 ASCII-only named colors (2026-12-12): the named-color lookup uses ASCII-only lowercase, so a Unicode case-foldable (Kelvin sign, long s) never matches; 31 cases pass (WPT total 7639/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), and the M8 cascade (the cascade sort, layers, inheritance).
 - **Blocked on:** nothing.
 
