@@ -322,6 +322,7 @@ func parseRGBish(funcName: String, args: String) -> CSSColor? {
 /// or a keyword; the saturations and lightness are percentages.
 func parseHSLish(funcName: String, args: String) -> CSSColor? {
     var hue: Double? = nil
+    var hueNone = false
     var components: [ColorComponent] = []
     var alpha: ColorComponent? = nil
     // Legacy comma syntax.
@@ -353,9 +354,10 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
                 alpha = a
             } else if hue == nil {
                 if token.lowercased() == "none" {
-                    // A none hue is 0 for conversion purposes, but the color
-                    // stays in the HSL form when any component is none.
+                    // A none hue stays none (the color stays in the HSL form);
+                    // hueNone records it so the hue component is none, not 0.
                     hue = 0
+                    hueNone = true
                 } else {
                     guard let h = parseHue(token) else { return nil }
                     hue = h
@@ -372,18 +374,19 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
     guard let h = hue else { return nil }
     // A none component keeps the color in the HSL form (it cannot convert to
     // sRGB); otherwise convert to sRGB.
+    let hueComponent: ColorComponent = hueNone ? .none : .number(h)
     if case .none = components[0], case .none = components[1] {
-        return CSSColor(space: .hsl, components: [.number(h), components[0],
+        return CSSColor(space: .hsl, components: [hueComponent, components[0],
                                                   components[1]],
                         alpha: alpha, isColorFunction: false)
     }
     if case .none = components[0] {
-        return CSSColor(space: .hsl, components: [.number(h), components[0],
+        return CSSColor(space: .hsl, components: [hueComponent, components[0],
                                                   components[1]],
                         alpha: alpha, isColorFunction: false)
     }
     if case .none = components[1] {
-        return CSSColor(space: .hsl, components: [.number(h), components[0],
+        return CSSColor(space: .hsl, components: [hueComponent, components[0],
                                                   components[1]],
                         alpha: alpha, isColorFunction: false)
     }
