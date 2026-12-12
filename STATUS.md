@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 system colors (2026-12-12): parseColor accepts the 19 CSS system colors (Color 4 §9), carrying the name and serializing as it; 19 cases pass (WPT total 7739/10875); check.sh and CI green.
+- **Last done:** M6/M5 isBareNumberOrPercentage sign fix (2026-12-12): the opacity bare-number check walks the sign/digits/% by index ("-100%" misaligned before); 2 cases pass (WPT total 7741/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), the remaining invalid_selector clusters (:state, :slotted, :part, class-prefix), and the M8 cascade.
 - **Blocked on:** nothing.
 
