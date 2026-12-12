@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 alpha() (2026-12-12): parseColor handles alpha(from <color> / <alpha>), normalizing an rgb-source's 0-255 components to [0,1] for the color() result; 37 cases pass (WPT total 7567/10875); check.sh and CI green.
+- **Last done:** M5 lch/oklch hue + unitless calc (2026-12-12): parseColorComponent accepts an angle-unit dimension as the lch/oklch hue and strips the calc length unit for a color component; 41 cases pass (WPT total 7608/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), and the M8 cascade (the cascade sort, layers, inheritance).
 - **Blocked on:** nothing.
 
