@@ -98,6 +98,13 @@ public func parseColor(_ input: String) -> CSSColor? {
                                                    .number(0)],
                         systemColorName: systemName)
     }
+    // currentcolor (Color 4 §9): resolves to the element's color property, so
+    // it parses to a color that carries the name and serializes as the name.
+    if lower == "currentcolor" {
+        return CSSColor(space: .sRGB, components: [.number(0), .number(0),
+                                                   .number(0)],
+                        systemColorName: "currentcolor")
+    }
     // Functional notations: rgb(), rgba(), hsl(), hsla(), hwb(), color(), and
     // the lab/lch/oklab/oklch family.
     if let funcName = functionName(trimmed),
@@ -1079,8 +1086,18 @@ func parseAlphaFunction(args: String) -> CSSColor? {
     guard sourceText.lowercased().hasPrefix("from") else { return nil }
     let colorText = cssTrim(String(sourceText.dropFirst(4)))
     guard let source = parseColor(colorText) else { return nil }
-    // The alpha: a number or percentage.
-    guard let alpha = parseAlpha(alphaText) else { return nil }
+    // The alpha: a number, percentage, "none", or the "alpha" keyword (the
+    // source's alpha).
+    let alphaLower = alphaText.lowercased()
+    let alpha: ColorComponent?
+    if alphaLower == "none" {
+        alpha = .none
+    } else if alphaLower == "alpha" {
+        alpha = source.alpha ?? .number(1)
+    } else {
+        guard let a = parseAlpha(alphaText) else { return nil }
+        alpha = a
+    }
     // The result is the source color with the new alpha, in the color() form.
     // An rgb()/named/hex/hsl/hwb source has 0-255 components; the color() form
     // uses the [0, 1] range, so normalize a component above 1 by dividing by
