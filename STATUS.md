@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 none alpha preserved (2026-12-12): clampAlpha's .none case returned Optional.none (nil), dropping a none alpha; it returns ColorComponent.none explicitly; 32 cases pass (WPT total 7853/10875); check.sh and CI green.
+- **Last done:** M5 rgb() channel clamping (2026-12-12): the rgb()/rgba() channels clamp to [0, 255] (a percentage to [0, 100]) and the alpha to [0, 1], in both syntaxes; 17 cases pass (WPT total 7870/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
