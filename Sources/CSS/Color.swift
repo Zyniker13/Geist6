@@ -817,7 +817,9 @@ func clampAlpha(_ alpha: ColorComponent?) -> ColorComponent? {
     case .percentage(let v):
         return .percentage(min(max(v, 0), 100))
     case .none:
-        return nil
+        // none is a valid alpha (it means "no alpha"); preserve it. Return it
+        // explicitly so Swift does not read `.none` as Optional.none (nil).
+        return ColorComponent.none
     }
 }
 
