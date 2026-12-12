@@ -346,6 +346,20 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         guard let expected = item.expected else {
             return .failure(Failure("no expected value"))
         }
+        if item.fuzzy {
+            // A fuzzy case: the expected value is the author's rounded
+            // serialization. Compare the parsed colors component-wise within a
+            // tolerance instead of comparing strings.
+            guard let expectedColor = parseColor(expected) else {
+                return .failure(
+                    Failure("could not parse the expected color \(expected)"))
+            }
+            guard fuzzyColorEqual(color, expectedColor) else {
+                return .failure(
+                    Failure("expected \(expected), got \(serialized)"))
+            }
+            return .success(())
+        }
         guard serialized == expected else {
             return .failure(Failure("expected \(expected), got \(serialized)"))
         }
@@ -476,4 +490,21 @@ final class WPTConformanceTests: XCTestCase {
         print("WPT total: \(passed)/\(total) cases passed across "
               + "\(fixtures.count) files")
     }
+}
+
+/// Compare two colors within the WPT's rounding tolerance: the sRGB channels
+/// (in [0, 255]) and the alpha (in [0, 1]) each within 1.5 (the WPT rounds the
+/// 0-1 components to as few as 2 decimal places, a 0.005 error, which is 1.275
+/// in [0, 255]).
+func fuzzyColorEqual(_ a: CSSColor, _ b: CSSColor) -> Bool {
+    guard let ca = srgbChannels(a), let cb = srgbChannels(b) else {
+        return false
+    }
+    guard ca.count == 3, cb.count == 3 else { return false }
+    for i in 0..<3 {
+        if abs(ca[i] - cb[i]) > 1.5 { return false }
+    }
+    let aa = srgbAlpha(a) ?? 1
+    let ab = srgbAlpha(b) ?? 1
+    return abs(aa - ab) <= 0.006
 }

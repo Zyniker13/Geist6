@@ -945,9 +945,27 @@ func parseColorMix(args: String) -> CSSColor? {
         w1 = 0.5
         w2 = 0.5
     }
+    // The resulting alpha uses the RAW percentages, not the normalized weights:
+    // alpha = p1*a1 + p2*a2 (so "red 50%, blue 40%" has alpha 0.9).
+    let p1: Double
+    let p2: Double
+    if let a = weight1, let b = weight2 {
+        p1 = a / 100.0
+        p2 = b / 100.0
+    } else if let a = weight1 {
+        p1 = a / 100.0
+        p2 = 1 - p1
+    } else if let b = weight2 {
+        p2 = b / 100.0
+        p1 = 1 - p2
+    } else {
+        p1 = 0.5
+        p2 = 0.5
+    }
     // Interpolate in the space and convert to sRGB.
     guard let mixed = mixColors(color1, color2, space: space,
-                                w1: w1, w2: w2) else {
+                                w1: w1, w2: w2,
+                                alphaP1: p1, alphaP2: p2) else {
         return nil
     }
     return mixed
@@ -996,11 +1014,14 @@ func parseColorMixColor(_ s: String) -> (CSSColor, Double?)? {
 /// the other spaces fall back to sRGB interpolation until the conversion
 /// matrices land.
 func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
-               w1: Double, w2: Double) -> CSSColor? {
-    // Alpha: interpolate linearly.
+               w1: Double, w2: Double,
+               alphaP1: Double? = nil, alphaP2: Double? = nil) -> CSSColor? {
+    // Alpha (Color 4 §13.2): alpha = p1*a1 + p2*a2 with the raw percentages;
+    // when the percentages are not given separately, fall back to the component
+    // weights.
     let a1 = alphaValue(c1.alpha)
     let a2 = alphaValue(c2.alpha)
-    let alpha = a1 * w1 + a2 * w2
+    let alpha = a1 * (alphaP1 ?? w1) + a2 * (alphaP2 ?? w2)
     switch space {
     case .sRGB:
         guard let rgb1 = srgbComponents(c1), let rgb2 = srgbComponents(c2)
@@ -1246,6 +1267,61 @@ func serializeHSL(_ color: CSSColor) -> String {
     }
     result += ")"
     return result
+}
+
+
+/// The sRGB channels of a color in the [0, 255] range, or nil when the color
+/// cannot be expressed in sRGB (a none component or a space without a conversion
+/// to sRGB). Callers use this to compare computed colors with a tolerance.
+public func srgbChannels(_ color: CSSColor) -> [Double]? {
+    // A color in the HSL space with all-numeric components: convert.
+    if color.space == .hsl, color.components.count == 3 {
+        var h: Double? = nil
+        var s: Double? = nil
+        var l: Double? = nil
+        for (i, c) in color.components.enumerated() {
+            switch c {
+            case .number(let v):
+                if i == 0 { h = v } else if i == 1 { s = v } else { l = v }
+            case .percentage(let v):
+                if i == 1 { s = v } else if i == 2 { l = v }
+            case .none:
+                return nil
+            }
+        }
+        guard let hh = h, let ss = s, let ll = l,
+              let rgb = hslToSRGB(hue: hh, s: .percentage(ss),
+                                  l: .percentage(ll)) else { return nil }
+        var result: [Double] = []
+        for c in rgb {
+            switch c {
+            case .number(let v): result.append(v)
+            case .percentage(let v): result.append(v / 100.0 * 255)
+            case .none: return nil
+            }
+        }
+        return result
+    }
+    guard color.space == .sRGB, color.components.count == 3 else { return nil }
+    var result: [Double] = []
+    for c in color.components {
+        switch c {
+        case .number(let v): result.append(v > 1 ? v : v * 255)
+        case .percentage(let v): result.append(v / 100.0 * 255)
+        case .none: return nil
+        }
+    }
+    return result
+}
+
+/// The alpha of a color in [0, 1], or nil when it cannot be determined.
+public func srgbAlpha(_ color: CSSColor) -> Double? {
+    guard let alpha = color.alpha else { return 1 }
+    switch alpha {
+    case .number(let v): return v
+    case .percentage(let v): return v / 100.0
+    case .none: return nil
+    }
 }
 
 /// Serialize a number: an integer when whole, else a decimal.
