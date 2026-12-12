@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6 value skeleton (2026-12-12): Sources/CSS/Value.swift adds the CSSValue model, parseValue, and serialize(value:); the harness still checks css-values with parseColor until the value parser is strict enough (WPT total 6827/10875); check.sh and CI green.
-- **Next step:** M6 (values): the strict calc()/math-function value parser that rejects the invalid css-values cases and serializes the computed ones; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
+- **Last done:** M6 strict value parser (2026-12-12): Value.swift validates math/trig arity, unknown units, calc operands, and min/max/clamp expressions; the harness routes css-values value_valid to parseValue; 406 valid cases pass (WPT total 7233/10875); check.sh and CI green.
+- **Next step:** M6 (values): make the strict parser reject every invalid css-values case (route value_invalid to it), then serialize the computed ones; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
