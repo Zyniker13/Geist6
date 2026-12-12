@@ -205,8 +205,9 @@ func parseRGBish(funcName: String, args: String) -> CSSColor? {
         }
         return CSSColor(space: .sRGB, components: [r, g, b], alpha: alpha)
     }
-    // Modern: split on whitespace and an optional "/".
-    let tokens = args.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+    // Modern: split into top-level tokens (calc() blocks stay intact) and an
+    // optional "/".
+    let tokens = splitColorTokens(args)
     var components: [ColorComponent] = []
     var alpha: ColorComponent? = nil
     var seenSlash = false
@@ -494,19 +495,9 @@ func colorSpaceName(_ space: ColorSpace) -> String {
 /// Parse color() (Color 4 §11.2): color(<space> <c1> <c2> <c3> [/ <alpha>]?),
 /// where each component is a number, a percentage, or none.
 func parseColorFunction(args: String) -> CSSColor? {
-    // Insert spaces around "/" so a slash attached to a number ("10/0.5")
-    // splits into its own token (the library is dependency-free, so a manual
-    // replace stands in for Foundation's replacingOccurrences).
-    var spaced = ""
-    for c in args {
-        if c == "/" {
-            spaced += " / "
-        } else {
-            spaced.append(c)
-        }
-    }
-    let tokens = spaced.split(whereSeparator: { $0.isWhitespace })
-        .map(String.init)
+    // Split into top-level tokens (calc() blocks stay intact) with "/" as its
+    // own token.
+    let tokens = splitColorTokens(args)
     guard !tokens.isEmpty else { return nil }
     // Relative color: color(from <color> <space> comp1 comp2 comp3 [/ alpha]?).
     if tokens[0].lowercased() == "from" {
@@ -967,12 +958,7 @@ func parseLabLike(funcName: String, args: String) -> CSSColor? {
     case "oklch": space = .oklch
     default: return nil
     }
-    var spaced = ""
-    for c in args {
-        if c == "/" { spaced += " / " } else { spaced.append(c) }
-    }
-    let tokens = spaced.split(whereSeparator: { $0.isWhitespace })
-        .map(String.init)
+    let tokens = splitColorTokens(args)
     var components: [ColorComponent] = []
     var alpha: ColorComponent? = nil
     var seenSlash = false
@@ -1242,8 +1228,52 @@ func parseHSLComponent(_ token: String) -> ColorComponent? {
 }
 
 /// Parse a color component: a number, a percentage, or none.
+
+/// Split a color's argument string into top-level tokens, keeping balanced
+/// parentheses (a calc() or nested function) intact. Whitespace and top-level
+/// commas separate the tokens.
+func splitColorTokens(_ args: String) -> [String] {
+    var tokens: [String] = []
+    var current = ""
+    var depth = 0
+    for c in args {
+        if c == "(" { depth += 1; current.append(c); continue }
+        if c == ")" { depth -= 1; current.append(c); continue }
+        if (c.isWhitespace || c == "," || c == "/") && depth == 0 {
+            if !current.isEmpty {
+                tokens.append(current)
+                current = ""
+            }
+            // A "/" is itself a token (the alpha separator).
+            if c == "/" {
+                tokens.append("/")
+            }
+            continue
+        }
+        current.append(c)
+    }
+    if !current.isEmpty { tokens.append(current) }
+    return tokens
+}
+
+/// Evaluate a calc() color component to a ColorComponent. The token is a
+/// calc(...) function; evaluate its contents and parse the result as a number
+/// or percentage. Returns nil when the calc does not evaluate to a constant.
+func evaluateCalcComponent(_ token: String) -> ColorComponent? {
+    // The token is "calc(...)". Extract the inner expression.
+    guard token.hasPrefix("calc("), token.hasSuffix(")") else { return nil }
+    let inner = String(token.dropFirst(5).dropLast())
+    guard let result = evaluateCalc(inner) else { return nil }
+    // The result is a number or percentage (e.g. "1.5" or "50%").
+    return parseColorComponent(result)
+}
+
 func parseColorComponent(_ token: String) -> ColorComponent? {
     if token.lowercased() == "none" { return ColorComponent.none }
+    // A calc() component evaluates to a number or percentage.
+    if token.lowercased().hasPrefix("calc(") {
+        return evaluateCalcComponent(token)
+    }
     if token.hasSuffix("%") {
         guard let v = Double(token.dropLast()) else { return nil }
         return .percentage(v)
@@ -1270,9 +1300,12 @@ public func serialize(color: CSSColor) -> String {
     guard color.space == .sRGB else { return "" }
     func channel(_ c: ColorComponent) -> String {
         switch c {
-        case .number(let v): return String(Int(v.rounded()))
+        case .number(let v):
+            return v.isInfinite || v.isNaN ? String(v) : String(Int(v.rounded()))
         case .percentage(let v):
-            return String(Int((v / 100.0 * 255).rounded()))
+            let scaled = v / 100.0 * 255
+            return scaled.isInfinite || scaled.isNaN
+                ? String(scaled) : String(Int(scaled.rounded()))
         case .none: return "none"
         }
     }
@@ -1425,6 +1458,11 @@ public func srgbAlpha(_ color: CSSColor) -> Double? {
 
 /// Serialize a number: an integer when whole, else a decimal.
 func serializeNumber(_ v: Double) -> String {
+    // An infinite or NaN value has no integer form; serialize it as a decimal
+    // (converting it to Int would trap).
+    if v.isInfinite || v.isNaN {
+        return String(v)
+    }
     if v == v.rounded() {
         return String(Int(v))
     }
@@ -1433,6 +1471,9 @@ func serializeNumber(_ v: Double) -> String {
 
 /// Serialize an alpha value: an integer when whole, else a decimal.
 func serializeAlpha(_ v: Double) -> String {
+    if v.isInfinite || v.isNaN {
+        return String(v)
+    }
     if v == v.rounded() {
         return String(Int(v))
     }
