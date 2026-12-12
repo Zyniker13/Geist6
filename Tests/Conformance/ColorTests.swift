@@ -88,6 +88,25 @@ final class ColorTests: XCTestCase {
         XCTAssertTrue(s.hasPrefix("rgb("), s)
     }
 
+    // An hwb() with a none component keeps the hwb() form (Color 4 §13.4):
+    // it cannot convert to sRGB. A bare number for whiteness or blackness
+    // is a percentage; an all-numeric hwb() still converts to sRGB.
+    func testHWBComponents() {
+        let c = parseColor("hwb(180 99.999% none)")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .hwb)
+        XCTAssertEqual(serialize(color: c!), "hwb(180 99.999% none)")
+        let d = parseColor("hwb(none none 99.999%)")
+        XCTAssertNotNil(d)
+        XCTAssertEqual(serialize(color: d!), "hwb(none none 99.999%)")
+        let e = parseColor("hwb(180 100% 25%)")
+        XCTAssertNotNil(e)
+        XCTAssertEqual(e?.space, .sRGB)
+        let f = parseColor("hwb(11 33 44)")
+        XCTAssertNotNil(f)
+        XCTAssertEqual(f?.space, .sRGB)
+    }
+
     // A color() source stores its components in [0, 1] even when they are
     // out of gamut, so the r/g/b keywords resolve to the source's own
     // values: the range detection must not read 1.7 as a 0-255 number.

@@ -475,9 +475,10 @@ func hslToSRGB(hue: Double, s: ColorComponent, l: ColorComponent)
 
 
 /// Parse hwb() (Color 4 §8.4.9): hwb(<hue> <wh> <bl> [/ <alpha>]?), where
-/// wh and bl are percentages.
+/// the hue is a number (degrees) or none, and wh and bl are a percentage, a
+/// bare number (a percentage), or none.
 func parseHWB(args: String) -> CSSColor? {
-    var hue: Double? = nil
+    var hue: ColorComponent? = nil
     var wh: ColorComponent? = nil
     var bl: ColorComponent? = nil
     var alpha: ColorComponent? = nil
@@ -490,21 +491,49 @@ func parseHWB(args: String) -> CSSColor? {
             guard alpha == nil, let a = parseAlpha(token) else { return nil }
             alpha = a
         } else if hue == nil {
-            guard let h = parseHue(token) else { return nil }
+            guard let h = parseHWBComponent(token, isHue: true) else { return nil }
             hue = h
         } else if wh == nil {
-            guard let w = parsePercentage(token) else { return nil }
+            guard let w = parseHWBComponent(token, isHue: false) else { return nil }
             wh = w
         } else if bl == nil {
-            guard let b = parsePercentage(token) else { return nil }
+            guard let b = parseHWBComponent(token, isHue: false) else { return nil }
             bl = b
         } else {
             return nil
         }
     }
     guard let h = hue, let w = wh, let b = bl else { return nil }
-    guard let rgb = hwbToSRGB(hue: h, wh: w, bl: b) else { return nil }
+    // A none component keeps the color in the hwb() form: it cannot convert
+    // to sRGB (Color 4 §13.4).
+    var hasNone = false
+    for c in [h, w, b] {
+        if case .none = c { hasNone = true }
+    }
+    if hasNone {
+        return CSSColor(space: .hwb, components: [h, w, b], alpha: alpha,
+                        isColorFunction: false)
+    }
+    guard case .number(let hDeg) = h,
+          let rgb = hwbToSRGB(hue: hDeg, wh: w, bl: b) else { return nil }
     return CSSColor(space: .sRGB, components: rgb, alpha: alpha)
+}
+
+/// Parse an hwb() component: the hue is a number (degrees) or none; the
+/// whiteness and blackness are a percentage, a bare number (a percentage), or
+/// none.
+func parseHWBComponent(_ token: String, isHue: Bool) -> ColorComponent? {
+    if token.lowercased() == "none" { return ColorComponent.none }
+    if isHue {
+        guard let h = parseHue(token) else { return nil }
+        return .number(h)
+    }
+    if token.hasSuffix("%") {
+        guard let v = Double(token.dropLast()) else { return nil }
+        return .percentage(v)
+    }
+    if let v = Double(token) { return .percentage(v) }
+    return nil
 }
 
 /// Convert HWB to sRGB components in [0, 255] (Color 4 §8.4.9).
@@ -2047,11 +2076,14 @@ public func serialize(color: CSSColor) -> String {
     if color.isColorFunction {
         return serializeColorFunction(color)
     }
-    // An HSL color serializes as hsl(<hue> <sat> <light> [/ <alpha>]?), where
-    // the hue is a number (degrees), and the saturation and lightness are
-    // percentages.
+    // An HSL or HWB color serializes in its polar form: <fn>(<hue> <c2> <c3>
+    // [/ <alpha>]?), where the hue is a number (degrees), and the other
+    // components are percentages.
     if color.space == .hsl {
-        return serializeHSL(color)
+        return serializePolar(fnName: "hsl", color)
+    }
+    if color.space == .hwb {
+        return serializePolar(fnName: "hwb", color)
     }
     guard color.space == .sRGB else { return "" }
     func channel(_ c: ColorComponent) -> String {
@@ -2123,14 +2155,14 @@ func serializeColorFunction(_ color: CSSColor) -> String {
 }
 
 
-/// Serialize an HSL color: hsl(<hue> <sat> <light> [/ <alpha>]?), where the hue
-/// is a number (degrees), and the saturation and lightness are percentages. A
+/// Serialize an HSL or HWB color: <fn>(<hue> <c2> <c3> [/ <alpha>]?), where
+/// the hue is a number (degrees), and the other components are percentages. A
 /// component that is none serializes as none.
-func serializeHSL(_ color: CSSColor) -> String {
+func serializePolar(fnName: String, _ color: CSSColor) -> String {
     func component(_ c: ColorComponent) -> String {
         switch c {
         case .number(let v):
-            // The hue is a plain number; saturation/lightness are percentages.
+            // The hue is a plain number; the other components are percentages.
             return serializeNumber(v)
         case .percentage(let v):
             return serializeNumber(v) + "%"
@@ -2141,7 +2173,7 @@ func serializeHSL(_ color: CSSColor) -> String {
     for c in color.components {
         parts.append(component(c))
     }
-    var result = "hsl(" + parts.joined(separator: " ")
+    var result = fnName + "(" + parts.joined(separator: " ")
     if let alpha = color.alpha {
         let isOpaque: Bool
         switch alpha {
