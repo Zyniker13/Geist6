@@ -586,8 +586,9 @@ func parseColorFunction(args: String) -> CSSColor? {
         }
     }
     guard components.count == 3 else { return nil }
-    return CSSColor(space: space, components: components, alpha: alpha,
-                    isColorFunction: true)
+    // The color() alpha clamps to [0, 1] (a percentage to [0, 100]).
+    return CSSColor(space: space, components: components,
+                    alpha: clampAlpha(alpha), isColorFunction: true)
 }
 
 
