@@ -47,9 +47,320 @@ public struct CSSColor: Sendable, Equatable, Hashable {
 /// Parse a color from a string (Color 4 §8.3 and §9). Returns nil when the
 /// input is not a valid color.
 ///
-/// M5 starts with the hex and named colors and the rgb()/hsl() families;
-/// the other spaces, the conversions, gamut mapping, and color-mix() land
-/// with the milestone's steps.
+/// M5 implements the hex colors, the rgb()/rgba() and hsl()/hsla() families,
+/// and the sRGB serialization of the computed value. The named colors, the
+/// other spaces (lab, lch, oklab, oklch, hwb, color()), the conversions,
+/// gamut mapping, and color-mix() land with the milestone's steps.
 public func parseColor(_ input: String) -> CSSColor? {
+    let trimmed = cssTrim(input)
+    if trimmed.isEmpty { return nil }
+    // Hex color.
+    if trimmed.hasPrefix("#") {
+        return parseHexColor(trimmed)
+    }
+    // Functional notations: rgb(), rgba(), hsl(), hsla().
+    if let funcName = functionName(trimmed),
+       let args = functionArgs(trimmed) {
+        switch funcName.lowercased() {
+        case "rgb", "rgba":
+            return parseRGBish(funcName: funcName, args: args)
+        case "hsl", "hsla":
+            return parseHSLish(funcName: funcName, args: args)
+        default:
+            return nil
+        }
+    }
     return nil
+}
+
+/// The function name of a functional notation ("rgb(...)" -> "rgb"), or nil.
+func functionName(_ input: String) -> String? {
+    guard let open = input.firstIndex(of: "(") else { return nil }
+    let name = input[input.startIndex..<open]
+    guard !name.isEmpty else { return nil }
+    return String(name)
+}
+
+/// The argument string of a functional notation ("rgb(1, 2, 3)" -> "1, 2, 3"),
+/// or nil when the parentheses are unbalanced.
+func functionArgs(_ input: String) -> String? {
+    guard let open = input.firstIndex(of: "("),
+          let close = input.lastIndex(of: ")"), close > open else {
+        return nil
+    }
+    let inner = input[input.index(after: open)..<close]
+    return String(inner)
+}
+
+/// Split a functional argument list on top-level commas.
+func splitArgs(_ args: String) -> [String] {
+    var parts: [String] = []
+    var current = ""
+    var depth = 0
+    for c in args {
+        if c == "(" { depth += 1 }
+        if c == ")" { depth -= 1 }
+        if c == "," && depth == 0 {
+            parts.append(cssTrim(current))
+            current = ""
+            continue
+        }
+        current.append(c)
+    }
+    let last = cssTrim(current)
+    if !last.isEmpty || !parts.isEmpty {
+        parts.append(last)
+    }
+    return parts
+}
+
+/// Parse a hex color (Color 4 §8.4.3): #rgb, #rgba, #rrggbb, #rrggbbaa.
+func parseHexColor(_ input: String) -> CSSColor? {
+    var digits = Array(input.dropFirst())  // drop the #
+    guard !digits.isEmpty else { return nil }
+    // Expand 3/4-digit hex to 6/8-digit.
+    if digits.count == 3 || digits.count == 4 {
+        var expanded = ""
+        for d in digits {
+            expanded.append(d)
+            expanded.append(d)
+        }
+        digits = Array(expanded)
+    }
+    guard digits.count == 6 || digits.count == 8 else { return nil }
+    guard digits.allSatisfy({ $0.isHexDigit }) else { return nil }
+    func byte(_ range: Range<Int>) -> UInt8? {
+        let s = String(digits[range])
+        return UInt8(s, radix: 16)
+    }
+    guard let r = byte(0..<2), let g = byte(2..<4), let b = byte(4..<6) else {
+        return nil
+    }
+    var alpha: ColorComponent? = nil
+    if digits.count == 8 {
+        guard let a = byte(6..<8) else { return nil }
+        alpha = .percentage(Double(a) / 255.0 * 100.0)
+    }
+    return CSSColor(space: .sRGB,
+                    components: [.number(Double(r)), .number(Double(g)),
+                                 .number(Double(b))],
+                    alpha: alpha)
+}
+
+/// Parse rgb()/rgba() (Color 4 §8.4.1, §8.4.2). Accepts the legacy comma
+/// syntax and the modern space syntax with a slash-separated alpha.
+func parseRGBish(funcName: String, args: String) -> CSSColor? {
+    // Modern syntax: "r g b / a" or "r g b" with space separation.
+    // Legacy syntax: "r, g, b" or "r, g, b, a".
+    if args.contains(",") {
+        let parts = splitArgs(args)
+        guard parts.count == 3 || parts.count == 4 else { return nil }
+        guard let r = parseComponent(parts[0]),
+              let g = parseComponent(parts[1]),
+              let b = parseComponent(parts[2]) else { return nil }
+        var alpha: ColorComponent? = nil
+        if parts.count == 4 {
+            guard let a = parseAlpha(parts[3]) else { return nil }
+            alpha = a
+        }
+        return CSSColor(space: .sRGB, components: [r, g, b], alpha: alpha)
+    }
+    // Modern: split on whitespace and an optional "/".
+    let tokens = args.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+    var components: [ColorComponent] = []
+    var alpha: ColorComponent? = nil
+    var seenSlash = false
+    for token in tokens {
+        if token == "/" {
+            seenSlash = true
+            continue
+        }
+        if seenSlash {
+            guard alpha == nil, let a = parseAlpha(token) else { return nil }
+            alpha = a
+        } else {
+            guard components.count < 3, let c = parseComponent(token) else {
+                return nil
+            }
+            components.append(c)
+        }
+    }
+    guard components.count == 3 else { return nil }
+    return CSSColor(space: .sRGB, components: components, alpha: alpha)
+}
+
+/// Parse hsl()/hsla() (Color 4 §8.4.5, §8.4.6). The hue is a number (degrees)
+/// or a keyword; the saturations and lightness are percentages.
+func parseHSLish(funcName: String, args: String) -> CSSColor? {
+    var hue: Double? = nil
+    var components: [ColorComponent] = []
+    var alpha: ColorComponent? = nil
+    // Legacy comma syntax.
+    if args.contains(",") {
+        let parts = splitArgs(args)
+        guard parts.count == 3 || parts.count == 4 else { return nil }
+        guard let h = parseHue(parts[0]) else { return nil }
+        hue = h
+        guard let s = parsePercentage(parts[1]),
+              let l = parsePercentage(parts[2]) else { return nil }
+        components = [s, l]
+        if parts.count == 4 {
+            guard let a = parseAlpha(parts[3]) else { return nil }
+            alpha = a
+        }
+    } else {
+        let tokens = args.split(whereSeparator: { $0.isWhitespace })
+            .map(String.init)
+        var seenSlash = false
+        for token in tokens {
+            if token == "/" { seenSlash = true; continue }
+            if seenSlash {
+                guard alpha == nil, let a = parseAlpha(token) else {
+                    return nil
+                }
+                alpha = a
+            } else if hue == nil {
+                guard let h = parseHue(token) else { return nil }
+                hue = h
+            } else if components.count < 2 {
+                guard let c = parsePercentage(token) else { return nil }
+                components.append(c)
+            } else {
+                return nil
+            }
+        }
+        guard components.count == 2 else { return nil }
+    }
+    guard let h = hue else { return nil }
+    // Store as sRGB after conversion; the computed value is sRGB.
+    guard let rgb = hslToSRGB(hue: h, s: components[0], l: components[1])
+    else { return nil }
+    return CSSColor(space: .sRGB, components: rgb, alpha: alpha)
+}
+
+/// Parse a color component: a number or a percentage.
+func parseComponent(_ token: String) -> ColorComponent? {
+    if token.hasSuffix("%") {
+        guard let v = Double(token.dropLast()) else { return nil }
+        return .percentage(v)
+    }
+    guard let v = Double(token) else { return nil }
+    return .number(v)
+}
+
+/// Parse an alpha: a number in [0, 1] or a percentage.
+func parseAlpha(_ token: String) -> ColorComponent? {
+    if token.hasSuffix("%") {
+        guard let v = Double(token.dropLast()) else { return nil }
+        return .percentage(v)
+    }
+    guard let v = Double(token) else { return nil }
+    return .number(v)
+}
+
+/// Parse a hue: a number (degrees) or a keyword (none for M5).
+func parseHue(_ token: String) -> Double? {
+    if token.lowercased() == "none" { return nil }
+    return Double(token)
+}
+
+/// Parse a percentage component.
+func parsePercentage(_ token: String) -> ColorComponent? {
+    guard token.hasSuffix("%") else { return nil }
+    guard let v = Double(token.dropLast()) else { return nil }
+    return .percentage(v)
+}
+
+/// Convert HSL to sRGB components in [0, 255] (Color 4 §8.4.5). Returns nil
+/// when the saturation or lightness is not a percentage.
+func hslToSRGB(hue: Double, s: ColorComponent, l: ColorComponent)
+    -> [ColorComponent]? {
+    guard case .percentage(let satP) = s,
+          case .percentage(let litP) = l else { return nil }
+    let h = ((hue.truncatingRemainder(dividingBy: 360)) + 360)
+        .truncatingRemainder(dividingBy: 360)
+    let sat = satP / 100.0
+    let lit = litP / 100.0
+    let c = (1 - abs(2 * lit - 1)) * sat
+    let x = c * (1 - abs((h / 60).truncatingRemainder(dividingBy: 2) - 1))
+    let m = lit - c / 2
+    var r1: Double, g1: Double, b1: Double
+    switch h {
+    case 0..<60: (r1, g1, b1) = (c, x, 0)
+    case 60..<120: (r1, g1, b1) = (x, c, 0)
+    case 120..<180: (r1, g1, b1) = (0, c, x)
+    case 180..<240: (r1, g1, b1) = (0, x, c)
+    case 240..<300: (r1, g1, b1) = (x, 0, c)
+    default: (r1, g1, b1) = (c, 0, x)
+    }
+    func to255(_ v: Double) -> Double {
+        ((v + m) * 255).rounded()
+    }
+    return [.number(to255(r1)), .number(to255(g1)), .number(to255(b1))]
+}
+
+/// Serialize a color to its computed sRGB form (Color 4 §8.5). For the M5
+/// spaces (sRGB), the computed value is rgb() or rgba().
+public func serialize(color: CSSColor) -> String {
+    guard color.space == .sRGB else { return "" }
+    func channel(_ c: ColorComponent) -> String {
+        switch c {
+        case .number(let v): return String(Int(v.rounded()))
+        case .percentage(let v):
+            return String(Int((v / 100.0 * 255).rounded()))
+        case .none: return "none"
+        }
+    }
+    guard color.components.count == 3 else { return "" }
+    let r = channel(color.components[0])
+    let g = channel(color.components[1])
+    let b = channel(color.components[2])
+    if let alpha = color.alpha {
+        // An alpha of 1 is fully opaque; the computed serialization drops
+        // it (rgb(), not rgba()).
+        let isOpaque: Bool
+        switch alpha {
+        case .number(let v): isOpaque = v == 1
+        case .percentage(let v): isOpaque = v == 100
+        case .none: isOpaque = false
+        }
+        if !isOpaque {
+            let a: String
+            switch alpha {
+            case .number(let v): a = serializeAlpha(v)
+            case .percentage(let v): a = serializeAlpha(v / 100.0)
+            case .none: a = "none"
+            }
+            return "rgba(\(r), \(g), \(b), \(a))"
+        }
+    }
+    return "rgb(\(r), \(g), \(b))"
+}
+
+/// Serialize an alpha value: an integer when whole, else a decimal.
+func serializeAlpha(_ v: Double) -> String {
+    if v == v.rounded() {
+        return String(Int(v))
+    }
+    return String(v)
+}
+
+/// Trim ASCII whitespace from both ends of a string (the library is
+/// dependency-free, so Foundation's trimmingCharacters is unavailable).
+func cssTrim(_ s: String) -> String {
+    var start = s.startIndex
+    var end = s.endIndex
+    while start < end, s[start].isASCIIWhitespace { start = s.index(after: start) }
+    while end > start, s[s.index(before: end)].isASCIIWhitespace {
+        end = s.index(before: end)
+    }
+    return String(s[start..<end])
+}
+
+extension Character {
+    /// Whether the character is ASCII whitespace (Space, Tab, LF, CR, FF).
+    var isASCIIWhitespace: Bool {
+        self == " " || self == "\t" || self == "\n" || self == "\r"
+            || self == "\u{000C}"
+    }
 }

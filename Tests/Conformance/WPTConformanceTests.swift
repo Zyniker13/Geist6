@@ -334,6 +334,22 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             return .failure(Failure("expected \(item.expected ?? "nil"), got \(serialized)"))
         }
         return .success(())
+    case "value_computed":
+        // A computed color value: parse the input as a color, serialize the
+        // computed sRGB form, and compare to the expected. The M5 parser
+        // handles hex, rgb()/rgba(), and hsl()/hsla(); the other spaces are
+        // expected failures until their parsers land.
+        guard let color = parseColor(item.input) else {
+            return .failure(Failure("could not parse the color \(item.input)"))
+        }
+        let serialized = serialize(color: color)
+        guard let expected = item.expected else {
+            return .failure(Failure("no expected value"))
+        }
+        guard serialized == expected else {
+            return .failure(Failure("expected \(expected), got \(serialized)"))
+        }
+        return .success(())
     case "matching":
         // A matching case: build the static tree, run querySelectorAll, and
         // compare the matching element ids to the expected list.
