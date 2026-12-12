@@ -736,6 +736,9 @@ func isRelativeComponentValid(_ token: String,
                               family: RelativeComponentFamily,
                               index: Int) -> Bool {
     let lower = token.lowercased()
+    // A calc() is valid for any position; its component keywords are resolved and
+    // its unit compatibility checked when it is evaluated.
+    if lower.hasPrefix("calc("), token.hasSuffix(")") { return true }
     // none and the alpha keyword are valid everywhere.
     if lower == "none" || lower == "a" || lower == "alpha" { return true }
     // A number or percentage.
@@ -782,6 +785,12 @@ func isRelativeComponentValid(_ token: String,
 func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
                       isAlpha: Bool) -> ColorComponent? {
     if token.lowercased() == "none" { return ColorComponent.none }
+    // A calc() component: substitute the component keywords with the source's
+    // native values, evaluate the calc, and convert the result to the component.
+    if token.lowercased().hasPrefix("calc("), token.hasSuffix(")") {
+        return resolveCalcComponent(token, source: source, space: space,
+                                    isAlpha: isAlpha)
+    }
     if token.hasSuffix("%") {
         guard let v = Double(token.dropLast()) else { return nil }
         return .percentage(v)
@@ -834,6 +843,151 @@ func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
 
 /// The source color's component at `index`, as a number normalized to the
 /// space's [0, 1] range for sRGB-family spaces, or the raw component otherwise.
+
+/// Resolve a calc() relative-color component: substitute the component keywords
+/// with the source's native values, evaluate the calc, and convert the result to
+/// a ColorComponent. The native value is the component as the source stores it
+/// (0-255 for rgb()/named, [0,1] for color(), degrees/percent for hsl/hwb, the
+/// space's own units for lab/lch/oklab/oklch), so the calc arithmetic works in
+/// the source's native units.
+func resolveCalcComponent(_ token: String, source: CSSColor, space: ColorSpace,
+                          isAlpha: Bool) -> ColorComponent? {
+    guard token.lowercased().hasPrefix("calc("), token.hasSuffix(")") else {
+        return nil
+    }
+    var inner = String(token.dropFirst(5).dropLast())
+    // Substitute the component keywords (whole words) with their native values.
+    let keywords = ["alpha", "a", "red", "green", "blue", "hue", "saturation",
+                    "lightness", "r", "g", "b", "h", "s", "l", "c"]
+    let sorted = keywords.sorted { $0.count > $1.count }
+    for keyword in sorted {
+        var result = ""
+        var i = inner.startIndex
+        while i < inner.endIndex {
+            let end = inner.index(i, offsetBy: keyword.count,
+                                  limitedBy: inner.endIndex)
+            if let end = end, inner[i..<end].lowercased() == keyword {
+                let beforeOk = i == inner.startIndex ||
+                    !(inner[inner.index(before: i)].isLetter ||
+                      inner[inner.index(before: i)].isNumber)
+                let afterOk = end == inner.endIndex ||
+                    !(inner[end].isLetter || inner[end].isNumber)
+                if beforeOk && afterOk,
+                   let value = resolveKeywordNative(keyword, source: source,
+                                                    space: space) {
+                    result += value
+                    i = end
+                    continue
+                }
+            }
+            result.append(inner[i])
+            i = inner.index(after: i)
+        }
+        inner = result
+    }
+    guard let evaluated = evaluateCalc(inner) else { return nil }
+    // The evaluated result is a number or percentage; convert it to a component.
+    if evaluated.hasSuffix("%") {
+        guard let v = Double(evaluated.dropLast()) else { return nil }
+        return .percentage(v)
+    }
+    guard let v = Double(evaluated) else { return nil }
+    return .number(v)
+}
+
+/// The source's native value for a component keyword, as a string for calc
+/// substitution. The value is the component as the source stores it, so the calc
+/// arithmetic works in the source's native units.
+func resolveKeywordNative(_ keyword: String, source: CSSColor,
+                          space: ColorSpace) -> String? {
+    let lower = keyword.lowercased()
+    // The alpha keyword resolves to the source's alpha (a [0,1] number).
+    if lower == "a" || lower == "alpha" {
+        if let alpha = source.alpha {
+            switch alpha {
+            case .number(let v): return serializeNumber(v)
+            case .percentage(let v): return serializeNumber(v / 100.0)
+            case .none: return nil
+            }
+        }
+        return "1"
+    }
+    // The space-specific keywords (lab/lch/oklab/oklch: l/a/b or l/c/h) resolve
+    // to the source's own components by index. These take priority over the HSL
+    // keywords because, e.g., "l" is the lightness of an lch source, not the HSL
+    // lightness. The source's space decides, not the target's.
+    let sourceIndex = componentsIndexForKeyword(lower, space: source.space)
+    let isSpaceKeyword: Bool
+    switch source.space {
+    case .lab, .oklab:
+        isSpaceKeyword = lower == "l" || lower == "lightness" || lower == "a"
+            || lower == "b"
+    case .lch, .oklch:
+        isSpaceKeyword = lower == "l" || lower == "lightness" || lower == "c"
+            || lower == "h" || lower == "hue" || lower == "chroma"
+    default:
+        isSpaceKeyword = false
+    }
+    if isSpaceKeyword, sourceIndex >= 0,
+       sourceIndex < source.components.count {
+        return nativeComponentString(source.components[sourceIndex])
+    }
+    // The HSL keywords resolve through the source's HSL components (hue in
+    // degrees, saturation and lightness as 0-100 percentages).
+    let hsl = sourceHSL(source)
+    if lower == "h" || lower == "hue" {
+        if case .number(let v) = hsl[0] { return serializeNumber(v) }
+        return nil
+    }
+    if lower == "s" || lower == "saturation" {
+        return hslComponentPercent(hsl[1])
+    }
+    if lower == "l" || lower == "lightness" {
+        return hslComponentPercent(hsl[2])
+    }
+    // The sRGB-family keywords resolve to the source's stored component at their
+    // index (r/g/b -> 0/1/2), as a native number.
+    let rgbIndex: Int?
+    switch lower {
+    case "r", "red": rgbIndex = 0
+    case "g", "green": rgbIndex = 1
+    case "b", "blue": rgbIndex = 2
+    default: rgbIndex = nil
+    }
+    if let index = rgbIndex {
+        guard index < source.components.count else { return nil }
+        return nativeComponentString(source.components[index])
+    }
+    // A remaining space-specific keyword resolves by the source's index.
+    let index = componentsIndexForKeyword(lower, space: source.space)
+    guard index >= 0, index < source.components.count else { return nil }
+    return nativeComponentString(source.components[index])
+}
+
+/// A source component as a native string for calc substitution: a number stays a
+/// number, a percentage keeps its "%".
+func nativeComponentString(_ component: ColorComponent) -> String? {
+    switch component {
+    case .number(let v):
+        return serializeNumber(v)
+    case .percentage(let v):
+        return serializeNumber(v) + "%"
+    case .none:
+        return nil
+    }
+}
+
+/// An HSL component (saturation or lightness) as a 0-100 percentage string.
+func hslComponentPercent(_ component: ColorComponent) -> String? {
+    switch component {
+    case .number(let v):
+        return serializeNumber(v * 100.0)
+    case .percentage(let v):
+        return serializeNumber(v)
+    case .none:
+        return nil
+    }
+}
 
 /// Clamp a color's alpha to the [0, 1] range (a percentage to [0, 100]), per
 /// Color 4: an alpha outside the range clamps to the nearest bound.
@@ -1010,13 +1164,11 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
     guard foundSource else { return nil }
     let sourceString = String(rest[rest.startIndex..<sourceEnd])
     guard let source = parseColor(sourceString) else { return nil }
-    // The remaining tokens are the components and alpha.
+    // The remaining tokens are the components and alpha. splitColorTokens keeps
+    // a calc() (and any balanced parentheses) intact, so a calc component with
+    // spaces inside it (calc(g * 2)) stays one token.
     let compString = String(rest[sourceEnd...])
-    var spaced = ""
-    for c in compString {
-        if c == "/" { spaced += " / " } else { spaced.append(c) }
-    }
-    let tokens = spaced.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+    let tokens = splitColorTokens(compString)
     var components: [ColorComponent] = []
     var alpha: ColorComponent? = nil
     var seenSlash = false
@@ -1040,7 +1192,19 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
             }
             guard let c = resolveComponent(token, source: source, space: space,
                                            isAlpha: false) else { return nil }
-            components.append(c)
+            // A calc() component in an r/g/b position of an rgb()/hwb() target
+            // resolves to the source's native 0-255 value (for an rgb()/named
+            // source); the color(srgb ...) result needs [0, 1], so normalize it
+            // by dividing by 255. The h/s/l and alpha positions are not 0-255
+            // and are left alone.
+            if token.lowercased().hasPrefix("calc("),
+               case .number(let v) = c,
+               (funcName == "rgb" || funcName == "rgba" || funcName == "hwb"),
+               source.space == .sRGB, source.isColorFunction == false {
+                components.append(.number(v / 255.0))
+            } else {
+                components.append(c)
+            }
             componentIndex += 1
         }
     }
