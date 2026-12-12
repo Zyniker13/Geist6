@@ -71,7 +71,9 @@ public func parseColor(_ input: String) -> CSSColor? {
     // Named colors (Color 4 §8.2), case-insensitive. transparent is
     // rgba(0, 0, 0, 0); currentcolor is not a parseable color (it depends on
     // the element), so it is not handled here.
-    let lower = trimmed.lowercased()
+    // CSS color names are matched case-insensitively with ASCII letters only;
+    // a Unicode case-foldable (the Kelvin sign, the long s) must not match.
+    let lower = asciiLowercased(trimmed)
     if lower == "transparent" {
         return CSSColor(space: .sRGB,
                         components: [.number(0), .number(0), .number(0)],
@@ -161,6 +163,22 @@ func splitArgs(_ args: String) -> [String] {
 }
 
 /// Parse a hex color (Color 4 §8.4.3): #rgb, #rgba, #rrggbb, #rrggbbaa.
+
+/// Lowercase a string using only the ASCII case mapping (A-Z -> a-z). Unicode
+/// case-foldable characters (the Kelvin sign U+212A, the long s) keep their
+/// original form, so they never match a CSS color name.
+func asciiLowercased(_ s: String) -> String {
+    var result = ""
+    for c in s {
+        if let ascii = c.asciiValue, ascii >= 65 && ascii <= 90 {
+            result.append(Character(UnicodeScalar(ascii + 32)))
+        } else {
+            result.append(c)
+        }
+    }
+    return result
+}
+
 func parseHexColor(_ input: String) -> CSSColor? {
     var digits = Array(input.dropFirst())  // drop the #
     guard !digits.isEmpty else { return nil }
