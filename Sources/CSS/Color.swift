@@ -601,8 +601,8 @@ func parseRelativeColorFunction(tokens: [String]) -> CSSColor? {
     if alpha == nil {
         alpha = source.alpha
     }
-    return CSSColor(space: space, components: components, alpha: alpha,
-                    isColorFunction: true)
+    return CSSColor(space: space, components: components,
+                    alpha: clampAlpha(alpha), isColorFunction: true)
 }
 
 /// Resolve a relative-color component token against the source color: a number,
@@ -618,16 +618,23 @@ func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
         return .percentage(v)
     }
     if let v = Double(token) { return .number(v) }
-    // A component keyword.
+    // A component keyword. The alpha keyword resolves to the alpha; a component
+    // keyword (r/g/b, h/s/l, or the space's own) is also valid as the alpha and
+    // resolves to that component's value.
     if isAlpha {
         switch token.lowercased() {
         case "a", "alpha":
             return source.alpha ?? ColorComponent.number(1)
         default:
-            return nil
+            break
         }
     }
     let lower = token.lowercased()
+    // The alpha keyword is valid as a component too: it resolves to the source's
+    // alpha (1 when the source has none).
+    if lower == "a" || lower == "alpha" {
+        return source.alpha ?? ColorComponent.number(1)
+    }
     // sRGB-family keywords.
     switch lower {
     case "r", "red":
@@ -658,6 +665,21 @@ func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
 
 /// The source color's component at `index`, as a number normalized to the
 /// space's [0, 1] range for sRGB-family spaces, or the raw component otherwise.
+
+/// Clamp a color's alpha to the [0, 1] range (a percentage to [0, 100]), per
+/// Color 4: an alpha outside the range clamps to the nearest bound.
+func clampAlpha(_ alpha: ColorComponent?) -> ColorComponent? {
+    guard let alpha else { return nil }
+    switch alpha {
+    case .number(let v):
+        return .number(min(max(v, 0), 1))
+    case .percentage(let v):
+        return .percentage(min(max(v, 0), 100))
+    case .none:
+        return nil
+    }
+}
+
 func sourceComponent(_ source: CSSColor, index: Int) -> ColorComponent {
     guard index < source.components.count else { return .none }
     let c = source.components[index]
@@ -844,6 +866,7 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
     }
     guard components.count == 3 else { return nil }
     if alpha == nil { alpha = source.alpha }
+    alpha = clampAlpha(alpha)
     // The result space: rgb/hwb -> sRGB; hsl -> hsl (kept); lab/lch/oklab/oklch
     // -> their own space.
     let resultSpace: ColorSpace
