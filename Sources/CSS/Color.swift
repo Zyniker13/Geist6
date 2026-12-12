@@ -1429,16 +1429,36 @@ func parseColorMix(args: String) -> CSSColor? {
     // "<color> [<weight>]". CSS Color 5 supports 1 or more colors.
     let parts = splitTopLevelCommas(args)
     guard parts.count >= 2 else { return nil }
-    // The first part is "in <space>".
+    // The first part is "in <space>" with an optional hue-interpolation method.
     let spaceTokens = parts[0].split(whereSeparator: { $0.isWhitespace })
         .map(String.init)
     guard spaceTokens.count >= 2, spaceTokens[0].lowercased() == "in",
           let space = colorSpaceNamed(spaceTokens[1]) else { return nil }
+    // The tokens after the space name: either none, or "hue", or a method
+    // (shorter/longer/increasing/decreasing) followed by "hue". Any other
+    // trailing token (a bare method without "hue", an unknown ident, or a color
+    // where the comma should be) is invalid.
+    let modifiers = Array(spaceTokens.dropFirst(2)).map { $0.lowercased() }
+    if !modifiers.isEmpty {
+        let methods: Set<String> = ["shorter", "longer", "increasing",
+                                    "decreasing"]
+        if modifiers == ["hue"] {
+            // A bare "hue" keyword without a method is invalid.
+            return nil
+        } else if modifiers.count == 2, methods.contains(modifiers[0]),
+                  modifiers[1] == "hue" {
+            // A valid "<method> hue".
+        } else {
+            return nil
+        }
+    }
     // Parse each color, possibly with a trailing percentage weight.
     var colors: [CSSColor] = []
     var weights: [Double?] = []
     for part in parts.dropFirst() {
         guard let (color, weight) = parseColorMixColor(part) else { return nil }
+        // A weight is a percentage in [0, 100]; outside that range it is invalid.
+        if let w = weight, w < 0 || w > 100 { return nil }
         colors.append(color)
         weights.append(weight)
     }
