@@ -88,6 +88,10 @@ public func parseColor(_ input: String) -> CSSColor? {
     if let funcName = functionName(trimmed),
        let args = functionArgs(trimmed) {
         let lowerName = funcName.lowercased()
+        // alpha(from <color> / <alpha>) has its own parser.
+        if lowerName == "alpha" {
+            return parseAlphaFunction(args: args)
+        }
         // Relative color: <fn>(from <color> ...). The args start with "from".
         let trimmedArgs = cssTrim(args)
         if trimmedArgs.lowercased().hasPrefix("from") {
@@ -106,6 +110,8 @@ public func parseColor(_ input: String) -> CSSColor? {
             return parseLabLike(funcName: lowerName, args: args)
         case "color-mix":
             return parseColorMix(args: args)
+        case "alpha":
+            return parseAlphaFunction(args: args)
         default:
             return nil
         }
@@ -980,6 +986,51 @@ func parseLabLike(funcName: String, args: String) -> CSSColor? {
                     isColorFunction: true)
 }
 
+
+
+/// Parse alpha() (Color 4 §12.4): alpha(from <color> / <alpha>), which returns
+/// the source color with the given alpha. The result serializes in the color()
+/// form (color(srgb ...) for an sRGB source).
+func parseAlphaFunction(args: String) -> CSSColor? {
+    // The args are "from <color> / <alpha>". Find the top-level "/" separator.
+    var depth = 0
+    var slashIndex: String.Index? = nil
+    for (index, c) in args.enumerated() {
+        if c == "(" { depth += 1 }
+        if c == ")" { if depth > 0 { depth -= 1 } }
+        if c == "/" && depth == 0 {
+            slashIndex = args.index(args.startIndex, offsetBy: index)
+            break
+        }
+    }
+    guard let slash = slashIndex else { return nil }
+    let sourceText = cssTrim(String(args[args.startIndex..<slash]))
+    let alphaText = cssTrim(String(args[args.index(after: slash)...]))
+    // The source must start with "from".
+    guard sourceText.lowercased().hasPrefix("from") else { return nil }
+    let colorText = cssTrim(String(sourceText.dropFirst(4)))
+    guard let source = parseColor(colorText) else { return nil }
+    // The alpha: a number or percentage.
+    guard let alpha = parseAlpha(alphaText) else { return nil }
+    // The result is the source color with the new alpha, in the color() form.
+    // An rgb()/named/hex/hsl/hwb source has 0-255 components; the color() form
+    // uses the [0, 1] range, so normalize a component above 1 by dividing by
+    // 255. A color()-form source is already in [0, 1].
+    let components: [ColorComponent]
+    if source.isColorFunction {
+        components = source.components
+    } else {
+        components = source.components.map { component -> ColorComponent in
+            switch component {
+            case .number(let v): return .number(v > 1 ? v / 255.0 : v)
+            case .percentage(let v): return .percentage(v)
+            case .none: return .none
+            }
+        }
+    }
+    return CSSColor(space: source.space, components: components,
+                    alpha: clampAlpha(alpha), isColorFunction: true)
+}
 
 /// Parse color-mix() (Color 4 §13): color-mix(in <space>, <c1> [<p1>],
 /// <c2> [<p2>]), where the result interpolates the two colors in the given
