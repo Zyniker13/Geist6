@@ -167,24 +167,49 @@ func validateFunction(_ function: Function) -> Bool {
         } else {
             guard groups.count >= 1, noEmptyGroups() else { return false }
         }
+        // All arguments must resolve to the same type category (a length mixed
+        // with a number or a time is invalid); "none" is compatible with any.
+        var category: String? = nil
         for group in groups {
-            guard validateNumericExpression(group) else { return false }
+            guard validateNumericExpression(group, allowNone: true)
+            else { return false }
             for value in group {
                 if case .function(let nested) = value {
                     let nestedName = nested.name.lowercased()
                     if nonMathFunctions.contains(nestedName) { return false }
                 }
             }
+            let groupCategory = valueTypeCategory(group)
+            if let g = groupCategory {
+                if let existing = category, existing != g { return false }
+                category = g
+            }
         }
         return true
     case "round", "mod", "rem":
         // round takes one or two arguments (strategy, value); mod/rem take two.
         if name == "round" {
-            return groups.count >= 1 && groups.count <= 2 && noEmptyGroups()
+            guard groups.count >= 1, groups.count <= 2, noEmptyGroups() else {
+                return false
+            }
+            // The first argument may be a rounding-strategy ident (nearest, up,
+            // down, or a half-variant); the last argument is the numeric value.
+            for (index, group) in groups.enumerated() {
+                if index == 0, groups.count == 2,
+                   isRoundingStrategy(group) {
+                    continue
+                }
+                guard validateNumericExpression(group) else { return false }
+            }
+            return true
         }
-        return groups.count == 2 && noEmptyGroups()
+        guard groups.count == 2, noEmptyGroups() else { return false }
+        guard validateNumericExpression(groups[0]),
+              validateNumericExpression(groups[1]) else { return false }
+        return true
     case "abs", "sign":
-        return groups.count == 1 && noEmptyGroups()
+        guard groups.count == 1, noEmptyGroups() else { return false }
+        return validateNumericExpression(groups[0])
     case "sin", "cos", "tan", "asin", "acos", "atan":
         // A trig function takes one <angle> or <number> argument (not a length or
         // percentage), possibly a calc expression. The non-math functions are not
@@ -205,10 +230,20 @@ func validateFunction(_ function: Function) -> Bool {
         return k1 == k2
     case "pow", "hypot":
         // pow takes two; hypot takes one or more.
-        if name == "pow" { return groups.count == 2 && noEmptyGroups() }
-        return groups.count >= 1 && noEmptyGroups()
+        if name == "pow" {
+            guard groups.count == 2, noEmptyGroups() else { return false }
+            guard validateNumericExpression(groups[0]),
+                  validateNumericExpression(groups[1]) else { return false }
+            return true
+        }
+        guard groups.count >= 1, noEmptyGroups() else { return false }
+        for group in groups {
+            guard validateNumericExpression(group) else { return false }
+        }
+        return true
     case "sqrt", "exp", "log":
-        return groups.count == 1 && noEmptyGroups()
+        guard groups.count == 1, noEmptyGroups() else { return false }
+        return validateNumericExpression(groups[0])
     case "calc":
         // calc takes one expression (no top-level commas), and its operands are
         // numeric: a bare ident (not a function, not an operator) or a bracket
@@ -227,6 +262,9 @@ func validateFunction(_ function: Function) -> Bool {
 /// dimension, an operator (+ - * / delim), a function, or whitespace. A bare ident
 /// or a bracket block is invalid (calc operands are numeric).
 func validateCalcContents(_ values: [ComponentValue]) -> Bool {
+    // calc-size is not valid inside calc(); the layout functions (sibling-count,
+    // sibling-index, progress, calc-mix) are.
+    guard !containsFunctionNamed(values, "calc-size") else { return false }
     for value in values {
         switch value {
         case .token(let token):
@@ -238,6 +276,12 @@ func validateCalcContents(_ values: [ComponentValue]) -> Bool {
                 return false
             case .openParen, .closeParen, .comma:
                 return false
+            case .ident(let name):
+                // calc() allows the special float keywords infinity, -infinity,
+                // +infinity, and NaN as operands.
+                let lower = name.lowercased()
+                return lower == "infinity" || lower == "-infinity"
+                    || lower == "+infinity" || lower == "nan"
             default:
                 return false
             }
@@ -261,6 +305,27 @@ func validateCalcContents(_ values: [ComponentValue]) -> Bool {
 
 
 
+
+/// Whether a component value list contains a function with the given name at any depth.
+func containsFunctionNamed(_ values: [ComponentValue], _ name: String) -> Bool {
+    for value in values {
+        switch value {
+        case .function(let function):
+            if function.name.lowercased() == name { return true }
+            if containsFunctionNamed(function.value, name) { return true }
+        case .block(let block):
+            switch block {
+            case .brace(let contents), .bracket(let contents),
+                    .paren(let contents):
+                if containsFunctionNamed(contents, name) { return true }
+            }
+        default:
+            break
+        }
+    }
+    return false
+}
+
 /// Whether a component value list contains a non-math function (calc-size, calc-mix,
 /// random, progress, and the layout family) at any depth.
 func containsNonMathFunction(_ values: [ComponentValue]) -> Bool {
@@ -282,6 +347,80 @@ func containsNonMathFunction(_ values: [ComponentValue]) -> Bool {
         }
     }
     return false
+}
+
+
+
+/// Whether a component value list is a rounding-strategy ident (nearest, up, down,
+/// or a half-variant such as round-half-up).
+func isRoundingStrategy(_ group: [ComponentValue]) -> Bool {
+    guard group.count == 1, case .token(.ident(let name)) = group[0] else {
+        return false
+    }
+    let lower = name.lowercased()
+    return lower == "nearest" || lower == "up" || lower == "down"
+        || lower.hasPrefix("round-half")
+}
+
+/// The type category of a min/max/clamp argument: "length-percentage" (a length or
+/// a percentage — <length-percentage> accepts both), "number", "time", "angle",
+/// "frequency", "resolution", "flex", or nil for a mix or none. A bare number is
+/// "number"; a dimension is its unit's category; a percentage is "length-percentage".
+func valueTypeCategory(_ group: [ComponentValue]) -> String? {
+    var category: String? = nil
+    for value in group {
+        switch value {
+        case .token(.number):
+            let c = "number"
+            if let existing = category, existing != c { return nil }
+            category = c
+        case .token(.percentage):
+            // A percentage is compatible with a length (<length-percentage>).
+            let c = "length-percentage"
+            if let existing = category, existing != c { return nil }
+            category = c
+        case .token(.dimension(_, _, _, _, let unit)):
+            let c = dimensionCategory(unit)
+            if let existing = category, existing != c { return nil }
+            category = c
+        case .token(.ident(let name)):
+            // "none" is compatible with any category (a clamp bound).
+            if name.lowercased() == "none" { continue }
+            return nil
+        case .function, .block, .token(.delim), .token(.whitespace),
+                .token(.comma), .token(.openParen), .token(.closeParen):
+            // A nested function or operator: assume compatible (the nested validation
+            // ran); it does not change the category.
+            continue
+        default:
+            return nil
+        }
+    }
+    return category
+}
+
+/// The type category of a dimension unit.
+func dimensionCategory(_ unit: String) -> String {
+    switch unit {
+    case "px", "em", "rem", "ex", "ch", "ic", "lh", "rlh", "cap", "cm", "mm",
+            "Q", "pt", "pc", "in", "vb", "vi", "svh", "svb", "svmin", "svmax",
+            "lvh", "lvw", "lvmin", "lvmax", "dvh", "dvw", "dmin", "dmax",
+            "vmin", "vmax", "vh", "vw", "cqw", "cqh", "cqi", "cqb", "cmin",
+            "cmax":
+        return "length-percentage"
+    case "deg", "grad", "rad", "turn":
+        return "angle"
+    case "s", "ms":
+        return "time"
+    case "Hz", "kHz":
+        return "frequency"
+    case "dpi", "dpcm", "dppx", "x":
+        return "resolution"
+    case "fr":
+        return "flex"
+    default:
+        return "unknown"
+    }
 }
 
 /// The type category of a trig argument: "angle" (deg/grad/rad/turn), "number" (no
@@ -344,16 +483,25 @@ let nonMathFunctions: Set<String> = [
 /// component values must form a well-formed expression — an operand, then any
 /// number of (operator, operand) pairs. A dangling operator, a juxtaposed operand,
 /// or a non-numeric operand rejects it.
-func validateNumericExpression(_ values: [ComponentValue]) -> Bool {
+func validateNumericExpression(_ values: [ComponentValue],
+                               allowNone: Bool = false) -> Bool {
     // An operand is a number, percentage, dimension, or a function/calc block.
+    // "none" is an operand only when allowNone (the clamp/min/max bounds).
     func isOperand(_ value: ComponentValue) -> Bool {
         switch value {
         case .token(.number), .token(.percentage), .token(.dimension),
                 .token(.function):
             return true
         case .token(.ident(let name)):
-            // "none" is a valid clamp/min/max bound (it means "use the default").
-            return name.lowercased() == "none"
+            if allowNone {
+                return name.lowercased() == "none"
+            }
+            // calc() allows the special float keywords infinity, -infinity,
+            // +infinity, and NaN as operands (Values 4 §10.5, the IEEE special
+            // values).
+            let lower = name.lowercased()
+            return lower == "infinity" || lower == "-infinity"
+                || lower == "+infinity" || lower == "nan"
         case .block(.paren):
             return true
         case .function(let function):
@@ -368,9 +516,30 @@ func validateNumericExpression(_ values: [ComponentValue]) -> Bool {
         }
         return false
     }
+    // Merge a leading sign (+/-) with a following infinity/NaN ident into a single
+    // signed-special operand, so "-infinity" is one operand, not an operator plus one.
+    var merged: [ComponentValue] = []
+    var index = values.startIndex
+    while index < values.endIndex {
+        let value = values[index]
+        if case .token(.delim(let c)) = value, c == "+" || c == "-" {
+            let next = values.index(after: index)
+            if next < values.endIndex,
+               case .token(.ident(let name)) = values[next] {
+                let lower = name.lowercased()
+                if lower == "infinity" || lower == "nan" {
+                    merged.append(.token(.ident(name)))
+                    index = values.index(after: next)
+                    continue
+                }
+            }
+        }
+        merged.append(value)
+        index = values.index(after: index)
+    }
     var expectingOperand = true
     var sawOperand = false
-    for value in values {
+    for value in merged {
         if case .token(.whitespace) = value { continue }
         if isOperand(value) {
             if !expectingOperand { return false }  // juxtaposed operand

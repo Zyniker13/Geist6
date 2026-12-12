@@ -3412,6 +3412,7 @@
 {"expected": "0px", "file": "css/css-values/calc-infinity-nan-computed.html", "input": "calc(infinity * 1px - max(infinity * 1%, 0%))", "kind": "value_computed", "property": "width"}	no parser implements this yet (M1+)
 {"expected": "0s", "file": "css/css-values/calc-infinity-nan-computed.html", "input": "calc(NaN * 1s)", "kind": "value_computed", "property": "animation-duration"}	no parser implements this yet (M1+)
 {"expected": "calc(2)", "file": "css/css-values/calc-mix-serialize.tentative.html", "input": "calc(max(calc-mix(1 50%, 3 50%), 1))", "kind": "value_valid", "property": "scale"}	no parser implements this yet (M1+)
+{"file": "css/css-values/calc-size/calc-size-parsing.html", "input": "calc-size(10px, sign(size) * size)", "kind": "value_valid", "property": "width"}	no parser implements this yet (M1+)
 {"file": "css/css-values/calc-size/interpolate-size-computed.html", "input": "numeric-only", "kind": "value_computed", "property": "interpolate-size"}	no parser implements this yet (M1+)
 {"file": "css/css-values/calc-size/interpolate-size-computed.html", "input": "allow-keywords", "kind": "value_computed", "property": "interpolate-size"}	no parser implements this yet (M1+)
 {"expected": "rgb(20, 0, 0)", "file": "css/css-values/clamp-color-computed.html", "input": "rgb(clamp(10, 20, 30) 0 0)", "kind": "value_computed", "property": "color"}	no parser implements this yet (M1+)
