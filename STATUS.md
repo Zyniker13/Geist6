@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 color(from ...) calc (2026-12-12): the color(from <color> <space> ...) path uses splitColorTokens so a calc() component with spaces inside it (calc(r + 0.01)) stays one token; 5 cases pass (WPT total 8034/10875); check.sh and CI green.
+- **Last done:** M5 light-dark() (2026-12-12): light-dark(<light>, <dark>) parses and validates both arguments; the resolution depends on the color scheme (runtime), so the parsed value is the light color; 2 cases pass (WPT total 8036/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
