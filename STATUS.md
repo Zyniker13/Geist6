@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 light-dark() (2026-12-12): light-dark(<light>, <dark>) parses and validates both arguments; the resolution depends on the color scheme (runtime), so the parsed value is the light color; 2 cases pass (WPT total 8036/10875); check.sh and CI green.
+- **Last done:** M5 color-mix calc weight (2026-12-12): parseColorMixColor uses splitColorTokens so a calc() weight with spaces inside it (calc(50% + (sign(100em - 1px) * 10%))) stays one token; 1 case pass (WPT total 8037/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
