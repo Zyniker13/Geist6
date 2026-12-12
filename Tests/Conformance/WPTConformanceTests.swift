@@ -342,6 +342,11 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         if item.file.contains("css-values") {
             return evaluateComputedValue(item)
         }
+        // A css-color computed value that is not a color (an opacity number,
+        // for example) is evaluated with the value evaluator.
+        if parseColor(item.input) == nil {
+            return evaluateComputedValue(item)
+        }
         guard let color = parseColor(item.input) else {
             return .failure(Failure("could not parse the color \(item.input)"))
         }
