@@ -114,10 +114,28 @@ func matchesSequence(_ compounds: [CompoundSelector],
             combinatorIndex -= 1
             continue
         }
+        if combinator == .descendant {
+            // The descendant combinator matches any ancestor; walk up until
+            // one matches the compound.
+            var ancestorCandidate = candidate.parentElement
+            var matched = false
+            while let a = ancestorCandidate {
+                if matchesCompound(compounds[compoundIndex], a, mode: mode) {
+                    candidate = a
+                    matched = true
+                    break
+                }
+                ancestorCandidate = a.parentElement
+            }
+            guard matched else { return false }
+            compoundIndex -= 1
+            combinatorIndex -= 1
+            continue
+        }
         let next: SelectorElement?
         switch combinator {
         case .descendant:
-            next = ancestor(of: candidate)
+            next = nil  // handled above
         case .child:
             next = candidate.parentElement
         case .nextSibling:
