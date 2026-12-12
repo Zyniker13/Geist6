@@ -1242,19 +1242,84 @@ func parseAlphaFunction(args: String) -> CSSColor? {
 /// space. The weights p1 and p2 are percentages; when only one is given the
 /// other is 100% minus it, and when neither is given both are 50%.
 func parseColorMix(args: String) -> CSSColor? {
-    // Split on the top-level commas: "in <space>", "<c1> [<p1>]", "<c2> [<p2>]".
+    // Split on the top-level commas: "in <space>", then one or more
+    // "<color> [<weight>]". CSS Color 5 supports 1 or more colors.
     let parts = splitTopLevelCommas(args)
-    guard parts.count == 3 else { return nil }
+    guard parts.count >= 2 else { return nil }
     // The first part is "in <space>".
     let spaceTokens = parts[0].split(whereSeparator: { $0.isWhitespace })
         .map(String.init)
     guard spaceTokens.count >= 2, spaceTokens[0].lowercased() == "in",
           let space = colorSpaceNamed(spaceTokens[1]) else { return nil }
-    // Parse the two colors, each possibly with a trailing percentage weight.
-    guard let (color1, weight1) = parseColorMixColor(parts[1]),
-          let (color2, weight2) = parseColorMixColor(parts[2]) else {
+    // Parse each color, possibly with a trailing percentage weight.
+    var colors: [CSSColor] = []
+    var weights: [Double?] = []
+    for part in parts.dropFirst() {
+        guard let (color, weight) = parseColorMixColor(part) else { return nil }
+        colors.append(color)
+        weights.append(weight)
+    }
+    // A single color: the color itself, with its alpha replaced by the weight
+    // when a weight is given (color-mix(in srgb, red 50%) => red with alpha 0.5).
+    if colors.count == 1 {
+        var color = colors[0]
+        if let w = weights[0] {
+            color.alpha = .number(min(max(w / 100.0, 0), 1))
+        }
+        return color
+    }
+    // Two or more colors: the weighted average. Normalize the weights (Color 5
+    // §color-mix): when every color has a weight they are normalized to sum to 1;
+    // when none do they are equal; when some do, the unweighted colors get the
+    // remainder (100% minus the sum of the weighted ones), floored at 0.
+    let specified = weights.compactMap { $0 }
+    var normalized: [Double]
+    if specified.count == weights.count {
+        // All weights given.
+        let total = specified.reduce(0, +)
+        if total > 0 {
+            normalized = specified.map { $0 / total }
+        } else {
+            // All zero: an even split.
+            normalized = weights.map { _ in 1.0 / Double(weights.count) }
+        }
+    } else if specified.isEmpty {
+        // No weights: an even split.
+        normalized = weights.map { _ in 1.0 / Double(weights.count) }
+    } else {
+        // Some weights given: the unweighted colors share the remainder, floored
+        // at 0; if the remainder is negative the unweighted colors get 0.
+        let weightedTotal = specified.reduce(0, +)
+        let remainder = max(100 - weightedTotal, 0)
+        let unweightedCount = weights.count - specified.count
+        let perUnweighted = unweightedCount > 0 ? remainder / Double(unweightedCount) : 0
+        normalized = weights.map { $0 ?? perUnweighted }
+        let total = normalized.reduce(0, +)
+        if total > 0 {
+            for i in normalized.indices { normalized[i] /= total }
+        }
+    }
+    // Two colors: keep the dedicated 2-color path, which handles the hsl
+    // gray-hue rule and the hue-direction modifiers (shorter/longer/increasing/
+    // decreasing hue).
+    if colors.count == 2 {
+        return mixTwoColors(colors[0], weights[0], colors[1], weights[1],
+                            space: space)
+    }
+    // Three or more colors: interpolate all at once.
+    guard let mixed = mixManyColors(colors, normalized, space: space,
+                                    alphaWeights: weights) else {
         return nil
     }
+    return mixed
+}
+
+/// Mix two colors with the dedicated 2-color path: normalize the weights and
+/// interpolate through mixColors (which handles the hsl gray-hue rule and the
+/// hue-direction modifiers).
+func mixTwoColors(_ color1: CSSColor, _ weight1: Double?,
+                  _ color2: CSSColor, _ weight2: Double?,
+                  space: ColorSpace) -> CSSColor? {
     // Normalize the weights (Color 4 §13.2). When both percentages are given
     // and sum to zero, the mix falls back to an even 50/50 split.
     let w1: Double
@@ -1305,6 +1370,59 @@ func parseColorMix(args: String) -> CSSColor? {
     return mixed
 }
 
+/// Interpolate n colors with their normalized weights in the given space and
+/// convert to sRGB. The alpha uses the raw percentages (the weight of each
+/// color over 100) when given, else the normalized weight.
+func mixManyColors(_ colors: [CSSColor], _ weights: [Double],
+                   space: ColorSpace, alphaWeights: [Double?]) -> CSSColor? {
+    // The alpha: the sum of (raw percentage / 100) * alpha for each color, where
+    // the raw percentage is the color's weight when given, else the normalized
+    // weight * 100. Clamped to [0, 1].
+    var alpha = 0.0
+    for (i, color) in colors.enumerated() {
+        let a = alphaValue(color.alpha)
+        let p: Double
+        if let w = alphaWeights[i] {
+            p = w / 100.0
+        } else {
+            p = weights[i]
+        }
+        alpha += a * p
+    }
+    alpha = min(max(alpha, 0), 1)
+    // Interpolate each component as the weighted sum in the space's components.
+    // For the srgb space, interpolate the sRGB channels directly.
+    switch space {
+    case .sRGB:
+        var result: [ColorComponent] = [.number(0), .number(0), .number(0)]
+        for i in 0..<3 {
+            var sum = 0.0
+            for (j, color) in colors.enumerated() {
+                guard let rgb = srgbComponents(color) else { return nil }
+                sum += rgb[i] * weights[j]
+            }
+            result[i] = .number(sum)
+        }
+        return CSSColor(space: .sRGB, components: result,
+                        alpha: alpha == 1 ? nil : .number(alpha),
+                        isColorFunction: true)
+    default:
+        // For the non-srgb spaces, fall back to interpolating in sRGB until the
+        // conversion matrices land.
+        var result: [ColorComponent] = [.number(0), .number(0), .number(0)]
+        for i in 0..<3 {
+            var sum = 0.0
+            for (j, color) in colors.enumerated() {
+                guard let rgb = srgbComponents(color) else { return nil }
+                sum += rgb[i] * weights[j]
+            }
+            result[i] = .number(sum)
+        }
+        return CSSColor(space: .sRGB, components: result,
+                        alpha: alpha == 1 ? nil : .number(alpha),
+                        isColorFunction: true)
+    }
+}
 
 /// Evaluate a calc() token to a percentage value (the weight of a color-mix
 /// argument). Returns nil when the calc does not evaluate to a percentage.
