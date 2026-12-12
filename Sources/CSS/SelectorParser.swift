@@ -666,13 +666,32 @@ public func serialize(selector: Selector) -> String {
         return selectors.map { serialize(selector: $0) }.joined(separator: ", ")
     case .sequence(let compounds, let combinators):
         var result = ""
+        // A relative selector has one more combinator than compounds: a
+        // leading combinator precedes the first compound.
+        let hasLeading = combinators.count == compounds.count
+            && !compounds.isEmpty
+        if hasLeading {
+            switch combinators[0] {
+            case .descendant: result += " "
+            case .child: result += "> "
+            case .nextSibling: result += "+ "
+            case .subsequentSibling: result += "~ "
+            }
+        }
         for (index, compound) in compounds.enumerated() {
-            if index > 0 {
-                switch combinators[index - 1] {
-                case .descendant: result += " "
-                case .child: result += " > "
-                case .nextSibling: result += " + "
-                case .subsequentSibling: result += " ~ "
+            if index > 0 || hasLeading {
+                let cIndex = hasLeading ? index : index - 1
+                if cIndex >= 0 && cIndex < combinators.count {
+                    switch combinators[cIndex] {
+                    case .descendant:
+                        if !(index == 0 && hasLeading) { result += " " }
+                    case .child:
+                        if !(index == 0 && hasLeading) { result += " > " }
+                    case .nextSibling:
+                        if !(index == 0 && hasLeading) { result += " + " }
+                    case .subsequentSibling:
+                        if !(index == 0 && hasLeading) { result += " ~ " }
+                    }
                 }
             }
             result += serialize(compound: compound)
