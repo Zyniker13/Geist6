@@ -1125,13 +1125,13 @@ func evaluateClampMinMax(_ name: String, _ value: CSSValue) -> String? {
         }
     }
     // NaN propagates: if any argument is NaN, the result is NaN, which computes to
-    // 0 with the unit (the WPT: max(15px, NaN * 1px) => 0px).
+    // 0. A length (including a percentage) resolves to px; a time keeps its unit.
     for group in groups {
         if groupIsNaN(group) {
-            // The unit: the first non-NaN argument's unit, or the NaN argument's.
+            // The unit: the first non-NaN argument's unit, normalized.
             for group in groups {
                 if let n = evaluateConstantNumber(group) {
-                    return "0" + n.1
+                    return "0" + normalizeNaNUnit(n.1)
                 }
             }
             return "0px"
@@ -1166,6 +1166,20 @@ func evaluateClampMinMax(_ name: String, _ value: CSSValue) -> String? {
     return numberText(result.0, sign: nil) + result.1
 }
 
+
+
+/// Normalize the unit of a NaN computed value: a length (including a percentage)
+/// resolves to px; a time keeps its unit; an angle keeps deg; unitless resolves to px.
+func normalizeNaNUnit(_ unit: String) -> String {
+    switch unit {
+    case "s", "ms":
+        return unit
+    case "deg", "grad", "rad", "turn":
+        return "deg"
+    default:
+        return "px"
+    }
+}
 
 /// Whether a component value group contains a NaN (a NaN ident, or a calc/math
 /// expression that evaluates to NaN). NaN propagates through min()/max()/clamp(): if any
@@ -1383,8 +1397,10 @@ func evaluateCalcTokens(_ tokens: [Token]) -> String? {
     let v = stack[0]
     let unit = unitStack[0]
     if v.isNaN {
-        // NaN computes to 0 with the operand's unit (the WPT: calc(NaN * 1px) => 0px).
-        return "0" + unit
+        // NaN computes to 0. A length (including a percentage) resolves to px in the
+        // computed value (the WPT: calc(NaN * 1%) and calc(NaN * 1rem) => 0px); a
+        // time keeps its unit (calc(NaN * 1s) => 0s); an angle keeps deg.
+        return "0" + normalizeNaNUnit(unit)
     }
     return numberText(v, sign: nil) + unit
 }
