@@ -3,7 +3,7 @@
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
 - **Current milestone:** M4 complete; beginning M5 (colors)
 - **Last done:** M4 complete (2026-12-12): the descendant combinator walks all ancestors, fixing the last four trailing-combinator relatives. Every matching case extracted from css/selectors passes (expected-failures.txt has no matching cases left); the M4 done-when is met. check.sh and CI green.
-- **Next step:** M5 (colors): CSSColor and CSSValue parse, compute, and serialize, held to the css-color and css-values WPT cases and the css-parsing-tests color oracles.
+- **Next step:** M5 (colors): the color parsers (hex, named, rgb()/hsl()/hwb()/lab()/lch()/oklab()/oklch()/color()), the conversions through the spec's sample matrices, gamut mapping, color-mix(), and serialization.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
