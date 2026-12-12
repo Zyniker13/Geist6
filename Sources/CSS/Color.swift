@@ -58,6 +58,21 @@ public func parseColor(_ input: String) -> CSSColor? {
     if trimmed.hasPrefix("#") {
         return parseHexColor(trimmed)
     }
+    // Named colors (Color 4 §8.2), case-insensitive. transparent is
+    // rgba(0, 0, 0, 0); currentcolor is not a parseable color (it depends on
+    // the element), so it is not handled here.
+    let lower = trimmed.lowercased()
+    if lower == "transparent" {
+        return CSSColor(space: .sRGB,
+                        components: [.number(0), .number(0), .number(0)],
+                        alpha: .number(0))
+    }
+    if let rgb = namedColors[lower] {
+        return CSSColor(space: .sRGB,
+                        components: [.number(Double(rgb.0)),
+                                     .number(Double(rgb.1)),
+                                     .number(Double(rgb.2))])
+    }
     // Functional notations: rgb(), rgba(), hsl(), hsla().
     if let funcName = functionName(trimmed),
        let args = functionArgs(trimmed) {
