@@ -1789,7 +1789,6 @@ css/selectors/forgiving-selector-list-comma-in-block.html	file	asserts through c
 css/selectors/has-argument-with-explicit-scope.html	compare_selector_all	dynamic arguments
 css/selectors/has-argument-with-explicit-scope.html	file	no statically extractable assertion calls
 css/selectors/has-argument-with-explicit-scope.html	test_selector_all	dynamic arguments
-css/selectors/has-basic.html	file	no statically extractable assertion calls
 css/selectors/has-basic.html	test_closest	dynamic arguments
 css/selectors/has-basic.html	test_matches	dynamic arguments
 css/selectors/has-basic.html	test_selector	dynamic arguments
@@ -1800,7 +1799,6 @@ css/selectors/has-focus-display-change.html	file	asserts through computed style 
 css/selectors/has-matches-to-uninserted-elements.html	file	no statically extractable assertion calls
 css/selectors/has-matches-to-uninserted-elements.html	test_matches	dynamic arguments
 css/selectors/has-nth-of-crash.html	file	contains no test() calls
-css/selectors/has-relative-argument.html	file	no statically extractable assertion calls
 css/selectors/has-relative-argument.html	test_selector_all	dynamic arguments
 css/selectors/has-sibling-chrome-crash.html	file	no inline script, not a test
 css/selectors/has-specificity.html	file	asserts through computed style or layout

@@ -570,7 +570,10 @@ public func querySelectorAll(_ selector: Selector,
             walk(child)
         }
     }
-    walk(root)
+    // parent.querySelectorAll excludes parent: walk the root's children.
+    for child in root.children {
+        walk(child)
+    }
     return result
 }
 

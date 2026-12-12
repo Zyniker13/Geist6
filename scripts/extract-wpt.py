@@ -1055,6 +1055,151 @@ def expand_replace_sync(js, col):
 # Per-file extraction
 # --------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------
+# Matching cases: test_selector_all(selector, [ids]) against a static tree
+# --------------------------------------------------------------------------
+
+def parse_html_tree(html):
+    """Parse a static HTML fragment into a tree of nodes. Each node is
+    {id, tag, classes, children}. Only elements with an id are kept as
+    matchable leaves; structural elements (div, main, span, etc.) are kept
+    for the hierarchy. Returns the root node or None."""
+    from html.parser import HTMLParser
+
+    class TreeBuilder(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.root = {"id": None, "tag": "#root", "classes": [],
+                         "children": []}
+            self.stack = [self.root]
+            self.void = {"area", "base", "br", "col", "embed", "hr", "img",
+                         "input", "link", "meta", "source", "track", "wbr"}
+
+        def handle_starttag(self, tag, attrs):
+            attrd = {}
+            for k, v in attrs:
+                attrd[k.lower()] = v if v is not None else ""
+            node = {
+                "id": attrd.get("id"),
+                "tag": tag.lower(),
+                "classes": (attrd.get("class") or "").split(),
+                "children": [],
+            }
+            self.stack[-1]["children"].append(node)
+            if tag.lower() not in self.void:
+                self.stack.append(node)
+
+        def handle_endtag(self, tag):
+            # Pop back to the matching open tag.
+            if tag.lower() in self.void:
+                return
+            for i in range(len(self.stack) - 1, 0, -1):
+                if self.stack[i]["tag"] == tag.lower():
+                    del self.stack[i:]
+                    break
+
+    builder = TreeBuilder()
+    try:
+        builder.feed(html)
+    except Exception:
+        return None
+    return builder.root
+
+
+def collect_ids(node, out):
+    """Collect the id of every node with an id, in document order."""
+    if node.get("id"):
+        out.append(node["id"])
+    for child in node.get("children", []):
+        collect_ids(child, out)
+
+
+def encode_node(node):
+    """Encode a node for the fixture: {id, tag, classes, children}."""
+    return {
+        "id": node.get("id"),
+        "tag": node.get("tag"),
+        "classes": node.get("classes", []),
+        "children": [encode_node(c) for c in node.get("children", [])],
+    }
+
+
+def find_root(node, id_):
+    """Find the node with the given id, or None."""
+    if node.get("id") == id_:
+        return node
+    for child in node.get("children", []):
+        found = find_root(child, id_)
+        if found is not None:
+            return found
+    return None
+
+
+def expand_matching(js, html, col):
+    """Extract test_selector_all(selector, [ids]) cases against the static
+    tree. The bare identifiers in the expected list (d02, d09) are the id
+    attributes (browsers expose id as a global), so each maps to its id
+    string. Emits one "matching" case per call, carrying the tree once."""
+    if "test_selector_all" not in js:
+        return
+    # Find the test_selector_all calls.
+    calls = []
+    for args, _, _ in find_call(js, "test_selector_all"):
+        parts = split_top(args)
+        if len(parts) < 2:
+            continue
+        sel = parts[0]
+        try:
+            sel_val = eval_expr(sel, {})
+        except Dynamic:
+            continue
+        if not isinstance(sel_val, str):
+            continue
+        # The expected list: [d02, d06, ...] — bare identifiers that are ids.
+        expected_src = parts[1].strip()
+        if not (expected_src.startswith("[") and expected_src.endswith("]")):
+            continue
+        inner = expected_src[1:-1].strip()
+        ids = []
+        if inner:
+            for item in split_top(inner):
+                item = item.strip()
+                # A bare identifier is an id; a quoted string is literal.
+                if item.startswith(("'", '"')):
+                    try:
+                        ids.append(eval_expr(item, {}))
+                    except Dynamic:
+                        pass
+                elif re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", item):
+                    ids.append(item)
+        calls.append((sel_val, ids))
+    if not calls:
+        return
+    # Parse the static tree.
+    tree = parse_html_tree(html)
+    if tree is None:
+        col.skip("matching", "could not parse the static tree")
+        return
+    # The query root: the WPT calls main.querySelectorAll, so root at the
+    # element with id="main" when present (the root itself is not matched,
+    # matching querySelectorAll's behavior of not returning the root).
+    root = find_root(tree, "main") or tree
+    # Encode the tree once.
+    encoded = encode_node(root)
+    tree_json = json.dumps(encoded, ensure_ascii=False)
+    for sel, ids in calls:
+        key = ("matching", sel, tree_json)
+        if key in col.seen:
+            continue
+        col.seen.add(key)
+        col.cases.append({
+            "kind": "matching",
+            "input": sel,
+            "expected": json.dumps(ids, ensure_ascii=False),
+            "tree": tree_json,
+        })
+
+
 def extract_file(path, relpath):
     col = Collector(relpath)
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -1071,6 +1216,7 @@ def extract_file(path, relpath):
     interp.run()
     expand_match_media(js, col)
     expand_replace_sync(js, col)
+    expand_matching(js, html, col)
     return col
 
 

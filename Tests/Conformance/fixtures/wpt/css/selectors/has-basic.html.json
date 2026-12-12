@@ -1,0 +1,95 @@
+{
+ "file": "css/selectors/has-basic.html",
+ "cases": [
+  {
+   "kind": "matching",
+   "input": ":has(#a)",
+   "expected": "[]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ":has(.ancestor)",
+   "expected": "[\"a\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ":has(.target)",
+   "expected": "[\"a\", \"b\", \"f\", \"h\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ":has(.descendant)",
+   "expected": "[\"a\", \"b\", \"c\", \"f\", \"h\", \"j\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ".parent:has(.target)",
+   "expected": "[\"b\", \"f\", \"h\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ":has(.sibling ~ .target)",
+   "expected": "[\"a\", \"b\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ".parent:has(.sibling ~ .target)",
+   "expected": "[\"b\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ":has(:is(.target ~ .sibling .descendant))",
+   "expected": "[\"a\", \"h\", \"j\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ".parent:has(:is(.target ~ .sibling .descendant))",
+   "expected": "[\"h\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ".sibling:has(.descendant) ~ .target",
+   "expected": "[\"e\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ":has(> .parent)",
+   "expected": "[\"a\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ":has(> .target)",
+   "expected": "[\"b\", \"f\", \"h\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ":has(> .parent, > .target)",
+   "expected": "[\"a\", \"b\", \"f\", \"h\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ":has(+ #h)",
+   "expected": "[\"f\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  },
+  {
+   "kind": "matching",
+   "input": ".parent:has(~ #h)",
+   "expected": "[\"b\", \"f\"]",
+   "tree": "{\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"a\", \"tag\": \"div\", \"classes\": [\"ancestor\"], \"children\": [{\"id\": \"b\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"c\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"d\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}, {\"id\": \"e\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"f\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"g\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}]}, {\"id\": \"h\", \"tag\": \"div\", \"classes\": [\"parent\", \"ancestor\"], \"children\": [{\"id\": \"i\", \"tag\": \"div\", \"classes\": [\"target\", \"descendant\"], \"children\": []}, {\"id\": \"j\", \"tag\": \"div\", \"classes\": [\"sibling\", \"descendant\"], \"children\": [{\"id\": \"k\", \"tag\": \"div\", \"classes\": [\"descendant\"], \"children\": []}]}]}]}]}"
+  }
+ ]
+}

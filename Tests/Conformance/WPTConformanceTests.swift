@@ -10,12 +10,14 @@ struct WPTCase: Hashable {
     let expected: String?
     let property: String?
     let fuzzy: Bool
+    /// The encoded static tree for a "matching" case (JSON text), or nil.
+    let tree: String?
 
     /// The identity used by expected-failures.txt: file, kind, and every
     /// field, so a case that starts passing can be found and removed.
     var key: String {
         "\(file)\u{0}\(kind)\u{0}\(input)\u{0}\(property ?? "")\u{0}"
-            + "\(expected ?? "")\u{0}\(fuzzy)"
+            + "\(expected ?? "")\u{0}\(fuzzy)\u{0}\(tree ?? "")"
     }
 
     /// Set when the fixture is loaded, so the key can name the file.
@@ -92,7 +94,8 @@ enum WPT {
                 input: input,
                 expected: raw["expected"] as? String,
                 property: raw["property"] as? String,
-                fuzzy: raw["fuzzy"] as? Bool ?? false)
+                fuzzy: raw["fuzzy"] as? Bool ?? false,
+                tree: raw["tree"] as? String)
             item.file = file
             cases.append(item)
         }
@@ -143,7 +146,8 @@ enum WPT {
                 input: input,
                 expected: dict["expected"] as? String,
                 property: dict["property"] as? String,
-                fuzzy: dict["fuzzy"] as? Bool ?? false)
+                fuzzy: dict["fuzzy"] as? Bool ?? false,
+                tree: dict["tree"] as? String)
             item.file = file
             out.append((item.key, reason))
         }
@@ -161,6 +165,63 @@ struct Failure: Error, CustomStringConvertible {
 /// with them. Every case is an expected failure until then, and the
 /// harness fails when a listed case starts passing, so the list only
 /// ever shrinks.
+/// A DOM-like element built from the encoded matching fixture tree, for the
+/// "matching" conformance cases.
+final class MatchingTree: SelectorElement {
+    var typeName: String?
+    var classNames: [String]
+    var identifier: String?
+    var attributes: [String: String]
+    weak var parent: MatchingTree?
+    var childElements: [MatchingTree] = []
+
+    var id: String? { identifier }
+
+    init(typeName: String? = nil, classes: [String] = [],
+         identifier: String? = nil) {
+        self.typeName = typeName
+        self.classNames = classes
+        self.identifier = identifier
+        self.attributes = [:]
+    }
+
+    /// Build a MatchingTree from the encoded fixture node.
+    static func build(from node: [String: Any]) -> MatchingTree {
+        let tag = node["tag"] as? String
+        let id = node["id"] as? String
+        let classes = (node["classes"] as? [String]) ?? []
+        let element = MatchingTree(typeName: tag, classes: classes,
+                                   identifier: id)
+        if let children = node["children"] as? [[String: Any]] {
+            for childDict in children {
+                let child = build(from: childDict)
+                child.parent = element
+                element.childElements.append(child)
+            }
+        }
+        return element
+    }
+
+    var children: [SelectorElement] { childElements }
+    var parentElement: SelectorElement? { parent }
+
+    var previousElementSibling: SelectorElement? {
+        guard let parent,
+              let index = parent.childElements.firstIndex(where: { $0 === self }),
+              index > 0 else { return nil }
+        return parent.childElements[index - 1]
+    }
+
+    var nextElementSibling: SelectorElement? {
+        guard let parent,
+              let index = parent.childElements.firstIndex(where: { $0 === self }),
+              index + 1 < parent.childElements.count else { return nil }
+        return parent.childElements[index + 1]
+    }
+
+    func matchesPseudoClass(_ name: String) -> Bool { false }
+}
+
 func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
     switch item.kind {
     case "urange", "urange_invalid":
@@ -271,6 +332,35 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         let serialized = anb.serialized
         guard serialized == item.expected else {
             return .failure(Failure("expected \(item.expected ?? "nil"), got \(serialized)"))
+        }
+        return .success(())
+    case "matching":
+        // A matching case: build the static tree, run querySelectorAll, and
+        // compare the matching element ids to the expected list.
+        guard let treeJSON = item.tree,
+              let treeData = treeJSON.data(using: .utf8),
+              let treeObj = try? JSONSerialization.jsonObject(with: treeData),
+              let root = treeObj as? [String: Any] else {
+            return .failure(Failure("could not decode the matching tree"))
+        }
+        let element = MatchingTree.build(from: root)
+        guard let selector = parseSelector(item.input) else {
+            return .failure(Failure("could not parse the selector \(item.input)"))
+        }
+        let matches = querySelectorAll(selector, from: element)
+        let gotIDs = matches.compactMap { $0.identifier }
+        // The expected is a JSON array of id strings.
+        var expectedIDs: [String] = []
+        if let exp = item.expected,
+           let expData = exp.data(using: .utf8),
+           let expObj = try? JSONSerialization.jsonObject(with: expData),
+           let arr = expObj as? [String] {
+            expectedIDs = arr
+        }
+        let gotSorted = gotIDs.sorted()
+        let expSorted = expectedIDs.sorted()
+        guard gotSorted == expSorted else {
+            return .failure(Failure("expected \(expSorted), got \(gotSorted)"))
         }
         return .success(())
     default:
