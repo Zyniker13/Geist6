@@ -2188,9 +2188,21 @@ public func srgbChannels(_ color: CSSColor) -> [Double]? {
     var result: [Double] = []
     for c in color.components {
         switch c {
-        case .number(let v): result.append(v > 1 ? v : v * 255)
-        case .percentage(let v): result.append(v / 100.0 * 255)
-        case .none: return nil
+        case .number(let v):
+            result.append(v > 1 ? v : v * 255)
+        case .percentage(let v):
+            // A color()-form percentage is a [0, 1] fraction (200% = 2.0), so
+            // convert it to a number and apply the same range heuristic as a
+            // number component. An rgb()/named percentage is a 0-255 fraction
+            // (200% = 510 in the [0, 255] range).
+            if color.isColorFunction {
+                let n = v / 100.0
+                result.append(n > 1 ? n : n * 255)
+            } else {
+                result.append(v / 100.0 * 255)
+            }
+        case .none:
+            return nil
         }
     }
     return result
