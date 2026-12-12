@@ -412,6 +412,17 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             return .failure(Failure("expected a parse, got a parse error"))
         }
         return .success(())
+    case "media_query_serialization":
+        // A media query serialization case: parse the input as a media query
+        // list, serialize it, and compare to the expected (Media Queries 4 §4).
+        let serialized = parseAndSerializeMediaQuery(item.input)
+        guard let expected = item.expected else {
+            return .failure(Failure("no expected value"))
+        }
+        guard serialized == expected else {
+            return .failure(Failure("expected \(expected), got \(serialized)"))
+        }
+        return .success(())
     default:
         return .failure(Failure("no parser implements \(item.kind) yet (M1+)"))
     }
