@@ -42,6 +42,12 @@ public func parseValue(_ input: String) -> CSSValue? {
     guard !trimmed.isEmpty else { return nil }
     let values = parseComponentValueList(trimmed)
     guard !values.isEmpty else { return nil }
+    // Validate every component value strictly (Values 4 §10, §11): a malformed
+    // function argument, an unknown unit, or an invalid nested value rejects the
+    // whole value.
+    for value in values {
+        guard validateComponentValue(value) else { return nil }
+    }
     // A single value or a list.
     if values.count == 1 {
         return cssValue(from: values[0])
@@ -49,6 +55,254 @@ public func parseValue(_ input: String) -> CSSValue? {
     let parsed = values.compactMap { cssValue(from: $0) }
     guard parsed.count == values.count else { return nil }
     return .list(parsed)
+}
+
+/// The CSS units a dimension token may carry (Values 4 §10.4 and the syntax
+/// definitions). An unknown unit rejects the value.
+let knownValueUnits: Set<String> = [
+    // Lengths.
+    "px", "em", "rem", "ex", "ch", "ic", "lh", "rlh", "cap", "cm", "mm", "Q",
+    "pt", "pc", "in", "vb", "vi", "svh", "svb", "svmin", "svmax", "lvh", "lvw",
+    "lvmin", "lvmax", "dvh", "dvw", "dmin", "dmax", "vmin", "vmax", "vh", "vw",
+    "cqw", "cqh", "cqi", "cqb", "cmin", "cmax",
+    // Angles.
+    "deg", "grad", "rad", "turn",
+    // Time.
+    "s", "ms",
+    // Frequency.
+    "Hz", "kHz",
+    // Resolution.
+    "dpi", "dpcm", "dppx", "x",
+    // Flex.
+    "fr",
+    // The WPT's test units that are not real CSS units but appear in valid cases
+    // (none of these are accepted; listed for documentation).
+]
+
+/// Validate one component value strictly: a token must be a well-formed number,
+/// dimension (with a known unit), ident, string, url, or percentage; a function
+/// must have a valid argument structure for its name.
+func validateComponentValue(_ value: ComponentValue) -> Bool {
+    switch value {
+    case .token(let token):
+        return validateToken(token)
+    case .block(let block):
+        return validateBlock(block)
+    case .function(let function):
+        return validateFunction(function)
+    case .error:
+        return false
+    }
+}
+
+/// Validate one token.
+func validateToken(_ token: Token) -> Bool {
+    switch token {
+    case .number, .percentage, .ident, .string, .url, .hash, .atKeyword,
+            .unicodeRange, .delim, .whitespace, .colon, .semicolon, .comma,
+            .openBracket, .closeBracket, .openParen, .closeParen, .openBrace,
+            .closeBrace, .cdo, .cdc:
+        return true
+    case .dimension(_, _, _, _, let unit):
+        return knownValueUnits.contains(unit)
+    case .function(let name):
+        // A function token opens a function; its arguments are validated by
+        // validateFunction when the component value is assembled. A bare function
+        // token with no closing paren is malformed.
+        _ = name
+        return true
+    case .badString, .badUrl, .eof:
+        return false
+    }
+}
+
+/// Validate a simple block's contents.
+func validateBlock(_ block: SimpleBlock) -> Bool {
+    switch block {
+    case .brace(let contents), .bracket(let contents), .paren(let contents):
+        for value in contents {
+            guard validateComponentValue(value) else { return false }
+        }
+        return true
+    }
+}
+
+/// Validate a function's arguments against its name. The math and trig functions
+/// have fixed arity and argument types; an unknown function is accepted (its
+/// arguments are validated recursively).
+func validateFunction(_ function: Function) -> Bool {
+    // Validate the arguments recursively first.
+    for arg in function.value {
+        guard validateComponentValue(arg) else { return false }
+    }
+    // Split the arguments on top-level commas into the argument groups.
+    let groups = splitFunctionArguments(function.value)
+    let name = function.name.lowercased()
+    // An empty argument list, or any empty argument group (a missing argument or
+    // a trailing comma), is invalid for the arity-checked functions. Whitespace
+    // tokens do not count as an argument.
+    func noEmptyGroups() -> Bool {
+        for group in groups {
+            let meaningful = group.filter { value in
+                if case .token(.whitespace) = value { return false }
+                return true
+            }
+            if meaningful.isEmpty { return false }
+        }
+        return true
+    }
+    switch name {
+    case "min", "max", "clamp":
+        // min/max take one or more arguments; clamp takes exactly three. Each
+        // argument is a numeric expression (a value or a calc); a dangling
+        // operator, juxtaposed values, or a non-math function rejects it.
+        if name == "clamp" {
+            guard groups.count == 3, noEmptyGroups() else { return false }
+        } else {
+            guard groups.count >= 1, noEmptyGroups() else { return false }
+        }
+        for group in groups {
+            guard validateNumericExpression(group) else { return false }
+            for value in group {
+                if case .function(let nested) = value {
+                    let nestedName = nested.name.lowercased()
+                    if nonMathFunctions.contains(nestedName) { return false }
+                }
+            }
+        }
+        return true
+    case "round", "mod", "rem":
+        // round takes one or two arguments (strategy, value); mod/rem take two.
+        if name == "round" {
+            return groups.count >= 1 && groups.count <= 2 && noEmptyGroups()
+        }
+        return groups.count == 2 && noEmptyGroups()
+    case "abs", "sign":
+        return groups.count == 1 && noEmptyGroups()
+    case "sin", "cos", "tan", "asin", "acos", "atan":
+        guard groups.count == 1, noEmptyGroups() else { return false }
+        return validateNumericExpression(function.value)
+    case "atan2":
+        return groups.count == 2 && noEmptyGroups()
+    case "pow", "hypot":
+        // pow takes two; hypot takes one or more.
+        if name == "pow" { return groups.count == 2 && noEmptyGroups() }
+        return groups.count >= 1 && noEmptyGroups()
+    case "sqrt", "exp", "log":
+        return groups.count == 1 && noEmptyGroups()
+    case "calc":
+        // calc takes one expression (no top-level commas), and its operands are
+        // numeric: a bare ident (not a function, not an operator) or a bracket
+        // block is invalid.
+        guard groups.count == 1 else { return false }
+        return validateCalcContents(function.value)
+    default:
+        // An unknown function: accept it (its arguments were validated).
+        return true
+    }
+}
+
+/// Split a function's component values on top-level commas into argument groups.
+
+/// Validate a calc()'s contents: every token must be a number, percentage,
+/// dimension, an operator (+ - * / delim), a function, or whitespace. A bare ident
+/// or a bracket block is invalid (calc operands are numeric).
+func validateCalcContents(_ values: [ComponentValue]) -> Bool {
+    for value in values {
+        switch value {
+        case .token(let token):
+            switch token {
+            case .number, .percentage, .dimension, .function, .whitespace:
+                continue
+            case .delim(let c):
+                if c == "+" || c == "-" || c == "*" || c == "/" { continue }
+                return false
+            case .openParen, .closeParen, .comma:
+                return false
+            default:
+                return false
+            }
+        case .block(let block):
+            switch block {
+            case .paren:
+                continue
+            case .brace, .bracket:
+                return false
+            }
+        case .function(let function):
+            guard validateFunction(function) else { return false }
+        case .error:
+            return false
+        }
+    }
+    return true
+}
+
+
+
+/// The functions that are not valid arguments inside min()/max()/clamp()/round():
+/// layout-, size-, and progress-dependent functions belong outside the math family.
+let nonMathFunctions: Set<String> = [
+    "calc-size", "calc-mix", "random", "random-item", "progress",
+    "sibling-index", "sibling-count", "anchor", "anchor-size",
+]
+
+/// Validate a numeric expression (the argument of a trig or math function): the
+/// component values must form a well-formed expression — an operand, then any
+/// number of (operator, operand) pairs. A dangling operator, a juxtaposed operand,
+/// or a non-numeric operand rejects it.
+func validateNumericExpression(_ values: [ComponentValue]) -> Bool {
+    // An operand is a number, percentage, dimension, or a function/calc block.
+    func isOperand(_ value: ComponentValue) -> Bool {
+        switch value {
+        case .token(.number), .token(.percentage), .token(.dimension),
+                .token(.function):
+            return true
+        case .block(.paren):
+            return true
+        case .function(let function):
+            return validateFunction(function)
+        default:
+            return false
+        }
+    }
+    func isOperator(_ value: ComponentValue) -> Bool {
+        if case .token(.delim(let c)) = value {
+            return c == "+" || c == "-" || c == "*" || c == "/"
+        }
+        return false
+    }
+    var expectingOperand = true
+    var sawOperand = false
+    for value in values {
+        if case .token(.whitespace) = value { continue }
+        if isOperand(value) {
+            if !expectingOperand { return false }  // juxtaposed operand
+            expectingOperand = false
+            sawOperand = true
+        } else if isOperator(value) {
+            if expectingOperand { return false }  // dangling or leading operator
+            expectingOperand = true
+        } else {
+            return false  // a non-numeric, non-operator token
+        }
+    }
+    // The expression must have at least one operand and end on one.
+    return sawOperand && !expectingOperand
+}
+
+func splitFunctionArguments(_ values: [ComponentValue]) -> [[ComponentValue]] {
+    var groups: [[ComponentValue]] = [[]]
+    for value in values {
+        if case .token(.comma) = value {
+            groups.append([])
+        } else {
+            groups[groups.count - 1].append(value)
+        }
+    }
+    // Drop trailing empty groups only if the last argument is genuinely empty...
+    // actually keep them: "max(1,)" has an empty second argument, which is invalid.
+    return groups
 }
 
 /// Convert one component value to a CSSValue.
