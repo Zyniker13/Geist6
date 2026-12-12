@@ -451,25 +451,43 @@ func matchesRelative(_ selector: Selector, _ element: SelectorElement) -> Bool {
     guard case .sequence(let compounds, let combinators) = selector else {
         return matches(selector, element)
     }
-    // A relative selector starts with a combinator. A bare selector with no
-    // leading combinator (:has(span)) is treated as starting with a
-    // descendant combinator (the implicit case).
+    // A relative selector with a leading combinator has one more combinator
+    // than the gap between its compounds: compounds.count == combinators.count.
+    // A selector without a leading combinator (.a .b) has
+    // compounds.count == combinators.count + 1. A bare selector (:has(span))
+    // has no combinators and is treated as starting with a descendant
+    // combinator (the implicit case).
     let hadLeading = !combinators.isEmpty
+        && compounds.count == combinators.count
     let firstCombinator: Combinator = combinators.first ?? .descendant
     // The candidate the combinator relates to: a descendant, child, or
     // sibling of the element.
     let candidates: [SelectorElement]
     switch firstCombinator {
-    case .descendant, .child:
+    case .descendant:
         candidates = descendants(of: element)
+    case .child:
+        // The child combinator relates to the element's direct children.
+        candidates = element.children
     case .nextSibling, .subsequentSibling:
         candidates = siblings(of: element)
     }
-    // When the selector had a leading combinator, the first compound is
-    // compounds[0] and the rest is compounds[1...]. When it had none (a bare
-    // :has(span)), the whole sequence is the first compound with no rest.
-    let restCompounds = hadLeading ? Array(compounds.dropFirst()) : []
-    let restCombinators = hadLeading ? Array(combinators.dropFirst()) : []
+    // A selector with no leading combinator (:has(.a .b), :has(span)) means
+    // "the element has a descendant matching the selector". Match the whole
+    // sequence against each descendant.
+    if !hadLeading {
+        for descendant in descendants(of: element) {
+            if matchesSequence(compounds, combinators, descendant) {
+                return true
+            }
+        }
+        return false
+    }
+    // A relative selector with a leading combinator: the first compound is
+    // compounds[0] matched against a candidate, and the rest is matched
+    // against the element via matchesSequenceFrom.
+    let restCompounds = Array(compounds.dropFirst())
+    let restCombinators = Array(combinators.dropFirst())
     for candidate in candidates {
         guard matchesCompound(compounds[0], candidate) else { continue }
         if restCompounds.isEmpty {
