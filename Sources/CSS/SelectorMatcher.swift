@@ -233,6 +233,10 @@ func matchesPseudoClass(_ pseudo: PseudoClass,
         return firstOfType(element) === element && lastOfType(element) === element
     case "root":
         return element.parentElement == nil
+    case "scope":
+        // :scope matches the root of the query. Matched directly (without a
+        // query root), it matches an element with no parent.
+        return element.parentElement == nil
     case "empty":
         return element.children.isEmpty
     case "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type":
@@ -456,4 +460,39 @@ func siblings(of element: SelectorElement) -> [SelectorElement] {
         next = n.nextElementSibling
     }
     return result
+}
+// MARK: - querySelectorAll-style iteration (M4)
+
+/// Iterate the elements of a tree that match a selector, in document order
+/// (querySelectorAll style). The tree is walked depth-first from `root`;
+/// `root` itself is included when it matches.
+///
+/// The iteration is bounded by the tree size: each element is visited once,
+/// so the work is linear in the number of elements for a selector without
+/// :has(), and quadratic at worst for :has() (each :has() scans its
+/// descendants).
+public func querySelectorAll(_ selector: Selector,
+                             from root: SelectorElement) -> [SelectorElement] {
+    var result: [SelectorElement] = []
+    var visited = Set<ObjectIdentifier>()
+    func walk(_ element: SelectorElement) {
+        let id = ObjectIdentifier(element)
+        guard !visited.contains(id) else { return }
+        visited.insert(id)
+        if matches(selector, element) {
+            result.append(element)
+        }
+        for child in element.children {
+            walk(child)
+        }
+    }
+    walk(root)
+    return result
+}
+
+/// The first element of a tree that matches a selector (querySelector
+/// style), or nil.
+public func querySelector(_ selector: Selector,
+                          from root: SelectorElement) -> SelectorElement? {
+    return querySelectorAll(selector, from: root).first
 }

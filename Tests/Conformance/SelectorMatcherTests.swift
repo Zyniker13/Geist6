@@ -156,4 +156,37 @@ final class SelectorMatcherTests: XCTestCase {
         let t = makeTree()
         XCTAssertFalse(matches(parseSelector("div::before")!, t.a))
     }
+
+    func testQuerySelectorAll() {
+        let t = makeTree()
+        // All divs, in document order.
+        let divs = querySelectorAll(parseSelector("div")!, from: t.root)
+        XCTAssertEqual(divs.count, 2)
+        XCTAssertTrue(divs[0] === t.a)
+        XCTAssertTrue(divs[1] === t.c)
+        // All spans.
+        let spans = querySelectorAll(parseSelector("span")!, from: t.root)
+        XCTAssertEqual(spans.count, 2)
+        // A selector that matches nothing.
+        let none = querySelectorAll(parseSelector("p > span")!, from: t.root)
+        XCTAssertTrue(none.isEmpty)
+    }
+
+    func testQuerySelector() {
+        let t = makeTree()
+        let first = querySelector(parseSelector(".x")!, from: t.root)
+        XCTAssertTrue(first === t.a)
+        let none = querySelector(parseSelector("#nope")!, from: t.root)
+        XCTAssertNil(none)
+    }
+
+    func testScopePseudoClass() {
+        let t = makeTree()
+        // :scope matches the root of the query. With querySelectorAll from
+        // t.root, :scope should match t.root. The matcher's :scope needs the
+        // query root; for a direct matches() call, :scope matches an element
+        // with no parent (the root).
+        XCTAssertTrue(matches(parseSelector(":scope")!, t.root))
+        XCTAssertFalse(matches(parseSelector(":scope")!, t.a))
+    }
 }
