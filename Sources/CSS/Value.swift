@@ -48,12 +48,18 @@ public func parseValue(_ input: String) -> CSSValue? {
     for value in values {
         guard validateComponentValue(value) else { return nil }
     }
-    // A single value or a list.
-    if values.count == 1 {
-        return cssValue(from: values[0])
+    // A single value or a list. Whitespace tokens separate the values and are
+    // not themselves values, so they are dropped before conversion.
+    let meaningful = values.filter { value in
+        if case .token(.whitespace) = value { return false }
+        return true
     }
-    let parsed = values.compactMap { cssValue(from: $0) }
-    guard parsed.count == values.count else { return nil }
+    guard !meaningful.isEmpty else { return nil }
+    if meaningful.count == 1 {
+        return cssValue(from: meaningful[0])
+    }
+    let parsed = meaningful.compactMap { cssValue(from: $0) }
+    guard parsed.count == meaningful.count else { return nil }
     return .list(parsed)
 }
 
@@ -258,6 +264,9 @@ func validateNumericExpression(_ values: [ComponentValue]) -> Bool {
         case .token(.number), .token(.percentage), .token(.dimension),
                 .token(.function):
             return true
+        case .token(.ident(let name)):
+            // "none" is a valid clamp/min/max bound (it means "use the default").
+            return name.lowercased() == "none"
         case .block(.paren):
             return true
         case .function(let function):
