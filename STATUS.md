@@ -2,8 +2,8 @@
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
 - **Current milestone:** M4 (selectors: matching)
-- **Last done:** M4 case sensitivity per document mode (2026-12-12): the matcher takes a DocumentMode (html/xml) controlling attribute case sensitivity, with the i/s flags overriding; CaseSensitivityTests covers it; check.sh and CI green.
-- **Next step:** M4: extract the matching cases from css/selectors into fixtures. M4's other items (right-to-left matching, structural pseudo-classes incl. of S, :has with every relative combinator, :scope, querySelectorAll, case sensitivity, and the scaling test) are landed.
+- **Last done:** M4 matching-case extraction (2026-12-12): the extractor emits "matching" fixtures (the static tree + test_selector_all cases) and the harness runs querySelectorAll against the built tree; the :has relative-combinator matcher bugs the WPT exposes are listed as expected failures; check.sh and CI green.
+- **Next step:** M4: fix the matcher's :has relative-combinator bugs (:has(.a .b), :has(> .a), the + and ~ relatives, and the multi-compound relatives) so the extracted matching cases pass.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
