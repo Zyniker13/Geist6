@@ -443,6 +443,55 @@ struct SelectorParser {
         }
     }
 
+
+    /// The Selectors 4 pseudo-classes that :not() may contain (no layout
+    /// or user state beyond what the parser models). An unknown pseudo-
+    /// class in :not() makes the whole :not() invalid.
+    static let knownPseudoClasses: Set<String> = [
+        // Structural.
+        "first-child", "last-child", "only-child",
+        "first-of-type", "last-of-type", "only-of-type",
+        "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type",
+        "empty", "root", "scope",
+        // Logical and link.
+        "any-link", "link", "visited", "target",
+        // User action and dynamic.
+        "hover", "active", "focus", "focus-visible", "focus-within",
+        // Form.
+        "checked", "disabled", "enabled", "indeterminate",
+        "invalid", "optional", "required", "read-only", "read-write",
+        "placeholder-shown", "default", "valid",
+        // Functional and language.
+        "not", "is", "where", "has", "matches", "matches-selector",
+        "dir", "lang", "host", "host-context", "has-slotted",
+    ]
+
+    /// Whether a selector contains a pseudo-class that is not in
+    /// knownPseudoClasses (used to reject :not(:unknownpseudo)).
+    func containsUnknownPseudoClass(_ selector: Selector) -> Bool {
+        switch selector {
+        case .list(let selectors):
+            return selectors.contains { containsUnknownPseudoClass($0) }
+        case .sequence(let compounds, _):
+            for compound in compounds {
+                for simple in compound.simples {
+                    for pc in simple.pseudoClasses {
+                        if !SelectorParser.knownPseudoClasses.contains(
+                            pc.name.lowercased()) {
+                            return true
+                        }
+                        if let argument = pc.argument,
+                           case .selectorList(let list, _) = argument,
+                           containsUnknownPseudoClass(.list(list)) {
+                            return true
+                        }
+                    }
+                }
+            }
+            return false
+        }
+    }
+
     mutating func parsePseudoArgument(name: String) -> SelectorArgument? {
         // Collect the argument tokens until the matching close paren. A
         // .function token counts as an open paren (it represents "name(").
@@ -496,6 +545,12 @@ struct SelectorParser {
             if let list, subParser.atEOF {
                 // :not() cannot contain a pseudo-element (Selectors 4).
                 if lower == "not", containsPseudoElement(list) {
+                    return nil
+                }
+                // :not() cannot contain an unknown pseudo-class (the
+                // argument must be a known Selectors 4 pseudo-class or a
+                // compound/attribute/type selector).
+                if lower == "not", containsUnknownPseudoClass(list) {
                     return nil
                 }
                 let forgiving = lower == "has" || lower == "not"
