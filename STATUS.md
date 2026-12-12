@@ -1,40 +1,30 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 color-mix multi-color (2026-12-12): parseColorMix handles 1 or more colors (CSS Color 5 §color-mix); a single color is the color itself (alpha = the weight when given), 3+ colors interpolate as a weighted average, 2 colors keep the dedicated path; 15 cases pass (WPT total 7953/10875); check.sh and CI green.
+- **Last done:** M5 calc() in relative colors (2026-12-12): a relative-color component may be a calc() around component keywords (calc(r), calc(g * 2), calc((r / 255) * 100%)); resolveComponent substitutes the keywords with the source's native values, evaluates the calc, and converts the result; 18 cases pass (WPT total 7971/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
-## calc() inside relative-color components (design note)
+## calc() inside relative-color components (LANDED)
 
-115 of the 873 `color-computed-relative-color` failures use `calc()` around
-component keywords (`calc(r)`, `calc(g * 2)`, `calc((r / 255) * 100%)`,
-`calc(alpha + 0.01)`). Three attempts landed and were reverted; the blocker
-is that a calc result's numeric range depends on **which component keyword**
-it came from, and `resolveCalcComponent` sees only one number:
+Implemented in commit 606712c. The design that works: `resolveComponent`
+detects a `calc()` token and routes it to `resolveCalcComponent`, which
+substitutes the component keywords with the source's **native** values
+(`resolveKeywordNative`), evaluates the calc with the M6 `CalcParser`, and
+converts the result. The component split uses `splitColorTokens` so a calc with
+spaces inside it stays one token. Two subtleties that took three reverted
+attempts to find:
 
-- An `rgb()`/named source stores 0-255 components, a `color()` source stores
-  [0, 1]. `calc(r)` on `rgb(from rebeccapurple ...)` must yield 102 (native)
-  for the arithmetic, then normalize to 0.4 for the `color(srgb ...)` result.
-- But `calc(h)`/`calc(s)`/`calc(l)` on the same source are a hue (degrees) and
-  0-100 percentages, which must NOT be divided by 255.
-- A blanket "source is sRGB and not isColorFunction → divide by 255" fix makes
-  the `rgb(from ...)` cases pass but breaks `hsl(from rebeccapurple calc(h)
-  calc(s) calc(l))` (→ `color(srgb 0 0 0)`).
-
-The working design (not yet implemented): keep the calc arithmetic in the
-source's native units, but normalize the **result** per component role in
-`parseRelativeNotation`, which knows the component index and the target
-function — mirroring what the non-calc path already does via `resolveComponent`
-→ `sourceComponent`. Also fixed along the way (both still needed): the
-relative-color component split must use `splitColorTokens` (whitespace
-splitting breaks `calc(g * 2)`), and `componentsIndexForKeyword` returns 0 for
-every sRGB keyword, so `r`/`g`/`b` need explicit index handling.
-
-The `color(from color(srgb ...) srgb calc(r) calc(g) calc(b))` family (42
-cases) and the `hsl(from ...)` family (19) work once the index bug is fixed;
-only the `rgb(from <0-255 source> ...)` family (11) needs the role-dependent
-normalization.
+- The **space-specific keywords** (l/a/b/c/h for lab/lch/oklab/oklch) must
+  resolve to the source's own components **before** the HSL keywords, decided
+  by the *source's* space — so `l` is an lch source's lightness, not the HSL
+  lightness. (`componentsIndexForKeyword` returns 0 for every sRGB keyword, so
+  r/g/b need explicit index handling.)
+- The **result normalization is role-dependent**: an r/g/b calc() component of
+  an rgb()/hwb() target over a 0-255 (non-`isColorFunction`) source is divided
+  by 255 for the `color(srgb ...)` result, but the h/s/l and alpha positions
+  are left alone. A blanket "source is sRGB → divide by 255" breaks
+  `hsl(from rebeccapurple calc(h) calc(s) calc(l))`.
 
 ## M2 serialization status
 
