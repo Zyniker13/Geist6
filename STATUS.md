@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 color-mix alpha + fuzzy comparison (2026-12-12): color-mix's alpha uses the raw percentages (§13.2); the harness honors the fuzzy flag with a component-wise tolerance; 59 cases pass (WPT total 4980/10875); check.sh and CI green.
+- **Last done:** M5 color(from ...) (2026-12-12): the relative-color dispatch routes color(from <color> <space> ...) to the color() relative parser; 43 cases pass (WPT total 5023/10875); check.sh and CI green.
 - **Next step:** M5 (colors): the space-to-space conversions through the spec's sample matrices (lab/lch/oklab/oklch/hwb interpolation), gamut mapping to sRGB, and the lab/lch/oklab/oklch relative keyword resolution.
 - **Blocked on:** nothing.
 
