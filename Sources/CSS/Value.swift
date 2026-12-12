@@ -902,11 +902,59 @@ func evaluateConstantNumber(_ group: [ComponentValue]) -> (Double, String)? {
         case .token(.ident(let name)):
             if name.lowercased() == "none" {
                 sawNone = true
+            } else if name.lowercased() == "nan"
+                || name.lowercased() == "infinity"
+                || name.lowercased() == "-infinity"
+                || name.lowercased() == "+infinity" {
+                // A bare special value: evaluate the whole group as an expression.
+                let groupTokens = group.compactMap { value -> Token? in
+                    if case .token(let t) = value { return t }
+                    return nil
+                }
+                guard let evaluated = evaluateCalcTokens(groupTokens)
+                else { return nil }
+                guard let sub = parseComponentValueList(evaluated).first,
+                      case .token(let subToken) = sub else { return nil }
+                switch subToken {
+                case .number(_, let v, _, _):
+                    numbers.append(v)
+                case .dimension(_, let v, _, _, let u):
+                    numbers.append(v)
+                    unit = u
+                case .percentage(_, let v, _, _):
+                    numbers.append(v)
+                    unit = "%"
+                default:
+                    return nil
+                }
             } else {
                 return nil
             }
         case .token(.whitespace):
             continue
+        case .function(let function):
+            // A nested calc() or math function: evaluate it to a constant.
+            guard let evaluated = evaluateFunction(function.name,
+                                                  .function(function.name,
+                                                            function.value.map {
+                                                                componentRawText($0)
+                                                            }.joined(separator: " ")))
+            else { return nil }
+            // The evaluated form is a number or dimension; re-parse it.
+            guard let sub = parseComponentValueList(evaluated).first,
+                  case .token(let subToken) = sub else { return nil }
+            switch subToken {
+            case .number(_, let v, _, _):
+                numbers.append(v)
+            case .dimension(_, let v, _, _, let u):
+                numbers.append(v)
+                unit = u
+            case .percentage(_, let v, _, _):
+                numbers.append(v)
+                unit = "%"
+            default:
+                return nil
+            }
         default:
             return nil
         }
