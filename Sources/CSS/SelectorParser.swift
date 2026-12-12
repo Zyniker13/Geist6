@@ -385,9 +385,14 @@ struct SelectorParser {
                                         "has-slotted"]
         var argument: SelectorArgument? = nil
         var forgiving = false
+        // :heading() and :state() validate their argument strictly: an invalid
+        // argument invalidates the whole pseudo-class.
+        let strictArgument = name.lowercased() == "heading"
         if isFunction {
             if let arg = parsePseudoArgument(name: name) {
                 argument = arg
+            } else if strictArgument {
+                return nil
             }
             guard isToken(.closeParen) else { return nil }
             _ = consume()
@@ -395,6 +400,8 @@ struct SelectorParser {
             _ = consume()
             if let arg = parsePseudoArgument(name: name) {
                 argument = arg
+            } else if strictArgument {
+                return nil
             }
             guard isToken(.closeParen) else { return nil }
             _ = consume()
@@ -578,7 +585,40 @@ struct SelectorParser {
             // list that parses to nothing is invalid).
             return nil
         }
+        // :heading() takes a single integer heading level (1-6); :state()
+        // takes a single custom-state name (an ident). Any other argument
+        // is invalid.
+        if lower == "heading" {
+            return validateHeadingArgument(argumentTokens)
+        }
         return .values(argumentTokens.map { .token($0) })
+    }
+
+    /// Validate a :heading() argument: a non-empty, comma-separated list of
+    /// integer tokens (any integers). An empty argument, a float, an An+B, or
+    /// a function is invalid.
+    func validateHeadingArgument(_ tokens: [Token]) -> SelectorArgument? {
+        // Strip whitespace.
+        let meaningful = tokens.filter {
+            if case .whitespace = $0 { return false }
+            return true
+        }
+        guard !meaningful.isEmpty else { return nil }
+        // Split on commas; each part must be a single integer token.
+        var parts: [[Token]] = [[]]
+        for token in meaningful {
+            if case .comma = token {
+                parts.append([])
+            } else {
+                parts[parts.count - 1].append(token)
+            }
+        }
+        for part in parts {
+            guard part.count == 1, case .number(_, _, .integer, _) = part[0] else {
+                return nil
+            }
+        }
+        return .values(meaningful.map { .token($0) })
     }
 
     /// Parse a relative selector list: a list of selectors that may start
