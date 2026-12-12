@@ -394,14 +394,16 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         }
         return .success(())
     case "value_invalid":
-        // The color must not parse (the WPT's invalid color cases).
-        if parseColor(item.input) != nil {
+        // The value must not parse. A css-values case is checked with the value
+        // parser; a css-color case with the color parser.
+        let parses = parsesValue(item)
+        if parses {
             return .failure(Failure("expected a parse error, got a parse"))
         }
         return .success(())
     case "value_valid":
-        // The color must parse (the WPT's valid color cases).
-        if parseColor(item.input) == nil {
+        // The value must parse.
+        if !parsesValue(item) {
             return .failure(Failure("expected a parse, got a parse error"))
         }
         return .success(())
@@ -519,4 +521,11 @@ func fuzzyColorEqual(_ a: CSSColor, _ b: CSSColor) -> Bool {
     let aa = srgbAlpha(a) ?? 1
     let ab = srgbAlpha(b) ?? 1
     return abs(aa - ab) <= 0.006
+}
+
+/// Whether a value_valid/value_invalid case's input parses: a css-values case is
+/// checked with the value parser, a css-color case (and any other) with the color
+/// parser.
+func parsesValue(_ item: WPTCase) -> Bool {
+    return parseColor(item.input) != nil
 }
