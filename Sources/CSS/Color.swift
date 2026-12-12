@@ -193,9 +193,9 @@ func parseRGBish(funcName: String, args: String) -> CSSColor? {
     if args.contains(",") {
         let parts = splitArgs(args)
         guard parts.count == 3 || parts.count == 4 else { return nil }
-        guard let r = parseComponent(parts[0]),
-              let g = parseComponent(parts[1]),
-              let b = parseComponent(parts[2]) else { return nil }
+        guard let r = parseColorComponent(parts[0]),
+              let g = parseColorComponent(parts[1]),
+              let b = parseColorComponent(parts[2]) else { return nil }
         var alpha: ColorComponent? = nil
         if parts.count == 4 {
             guard let a = parseAlpha(parts[3]) else { return nil }
@@ -217,13 +217,14 @@ func parseRGBish(funcName: String, args: String) -> CSSColor? {
             guard alpha == nil, let a = parseAlpha(token) else { return nil }
             alpha = a
         } else {
-            guard components.count < 3, let c = parseComponent(token) else {
-                return nil
-            }
+            guard components.count < 3, let c = parseColorComponent(token)
+            else { return nil }
             components.append(c)
         }
     }
     guard components.count == 3 else { return nil }
+    // A none component keeps the color unresolvable; store it with the none
+    // component (it serializes as none in the sRGB form).
     return CSSColor(space: .sRGB, components: components, alpha: alpha)
 }
 
@@ -239,8 +240,9 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
         guard parts.count == 3 || parts.count == 4 else { return nil }
         guard let h = parseHue(parts[0]) else { return nil }
         hue = h
-        guard let s = parsePercentage(parts[1]),
-              let l = parsePercentage(parts[2]) else { return nil }
+        // A none component is stored as ColorComponent.none.
+        guard let s = parseColorComponent(parts[1]),
+              let l = parseColorComponent(parts[2]) else { return nil }
         components = [s, l]
         if parts.count == 4 {
             guard let a = parseAlpha(parts[3]) else { return nil }
@@ -258,10 +260,16 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
                 }
                 alpha = a
             } else if hue == nil {
-                guard let h = parseHue(token) else { return nil }
-                hue = h
+                if token.lowercased() == "none" {
+                    // A none hue is 0 for conversion purposes, but the color
+                    // stays in the HSL form when any component is none.
+                    hue = 0
+                } else {
+                    guard let h = parseHue(token) else { return nil }
+                    hue = h
+                }
             } else if components.count < 2 {
-                guard let c = parsePercentage(token) else { return nil }
+                guard let c = parseColorComponent(token) else { return nil }
                 components.append(c)
             } else {
                 return nil
@@ -270,7 +278,23 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
         guard components.count == 2 else { return nil }
     }
     guard let h = hue else { return nil }
-    // Store as sRGB after conversion; the computed value is sRGB.
+    // A none component keeps the color in the HSL form (it cannot convert to
+    // sRGB); otherwise convert to sRGB.
+    if case .none = components[0], case .none = components[1] {
+        return CSSColor(space: .hsl, components: [.number(h), components[0],
+                                                  components[1]],
+                        alpha: alpha, isColorFunction: false)
+    }
+    if case .none = components[0] {
+        return CSSColor(space: .hsl, components: [.number(h), components[0],
+                                                  components[1]],
+                        alpha: alpha, isColorFunction: false)
+    }
+    if case .none = components[1] {
+        return CSSColor(space: .hsl, components: [.number(h), components[0],
+                                                  components[1]],
+                        alpha: alpha, isColorFunction: false)
+    }
     guard let rgb = hslToSRGB(hue: h, s: components[0], l: components[1])
     else { return nil }
     return CSSColor(space: .sRGB, components: rgb, alpha: alpha)
@@ -631,6 +655,11 @@ func sourceComponent(_ source: CSSColor, index: Int) -> ColorComponent {
 /// The source color's HSL components (hue, saturation, lightness), as
 /// ColorComponents. For M5, compute from the source's sRGB components.
 func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
+    // A source already in the HSL space: read its components directly (hue,
+    // saturation, lightness).
+    if source.space == .hsl, source.components.count == 3 {
+        return source.components
+    }
     // Convert the source to sRGB 0-255, then to HSL.
     guard source.space == .sRGB, source.components.count == 3 else {
         return [ColorComponent.none, ColorComponent.none, ColorComponent.none]
