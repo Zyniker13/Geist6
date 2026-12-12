@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 value_invalid/value_valid (2026-12-12): the harness runs the WPT's invalid/valid color cases (parseColor nil / parses); expected-failures regenerated for the three color kinds; 1753 cases pass (WPT total 6827/10875); check.sh and CI green.
-- **Next step:** M5 (colors): the space-to-space conversions through the spec's sample matrices (lab/lch/oklab/oklch interpolation), gamut mapping to sRGB, and the lab/lch/oklab/oklch relative keyword resolution.
+- **Last done:** M6 value skeleton (2026-12-12): Sources/CSS/Value.swift adds the CSSValue model, parseValue, and serialize(value:); the harness still checks css-values with parseColor until the value parser is strict enough (WPT total 6827/10875); check.sh and CI green.
+- **Next step:** M6 (values): the strict calc()/math-function value parser that rejects the invalid css-values cases and serializes the computed ones; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
