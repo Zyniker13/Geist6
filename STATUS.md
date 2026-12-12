@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 contrast-color() (2026-12-12): contrast-color(<color>) parses and validates its argument; the contrast algorithm is undefined so the WPT accepts black or white and this returns black; the harness and probe handle a list-expected (JSON array of acceptable serializations); 31 cases pass (WPT total 8002/10875); check.sh and CI green.
+- **Last done:** M5 color-mix() validity (2026-12-12): parseColorMix rejects a weight outside [0, 100], a hue modifier that is not exactly "hue" or "<method> hue", and a color where the comma after the interpolation method should be; 17 cases pass (WPT total 8019/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
