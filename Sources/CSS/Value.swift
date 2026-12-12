@@ -643,9 +643,12 @@ func componentRawText(_ value: ComponentValue) -> String {
 /// The raw text of one token.
 func tokenRawText(_ token: Token) -> String {
     switch token {
-    case .ident(let v), .string(let v), .url(let v), .hash(let v, _),
-            .atKeyword(let v):
+    case .ident(let v), .url(let v), .hash(let v, _), .atKeyword(let v):
         return v
+    case .string(let v):
+        // A string keeps its quotes so re-parsing the raw text preserves it as a
+        // string, not an ident.
+        return "\"" + v + "\""
     case .function(let v):
         return v + "("
     case .number(_, let v, _, let sign):
@@ -728,4 +731,316 @@ public func serialize(value: CSSValue) -> String {
     case .list(let items):
         return items.map { serialize(value: $0) }.joined(separator: " ")
     }
+}
+
+/// Evaluate a parsed value to its computed serialization (Values 4 §10, §11). The M6
+/// evaluator handles ident() (concatenating its string/ident/number arguments), clamp()
+/// and min()/max() with constant numeric arguments, and calc() with constant operands;
+/// anything else returns nil (the case stays an expected failure until the evaluator
+/// grows).
+public func evaluateValue(_ value: CSSValue) -> String? {
+    switch value {
+    case .ident(let name):
+        return name
+    case .string(let s):
+        return s
+    case .number(let text, _, _):
+        return text
+    case .dimension(let v, let unit):
+        return numberText(v, sign: nil) + unit
+    case .color(let color):
+        return serialize(color: color)
+    case .url(let u):
+        return "url(" + u + ")"
+    case .mathFunction(let name, _):
+        return evaluateMathFunction(name, value)
+    case .function(let name, _):
+        return evaluateFunction(name, value)
+    case .list(let items):
+        // A list evaluates to its items' serializations joined by spaces, when every
+        // item evaluates.
+        var parts: [String] = []
+        for item in items {
+            guard let s = evaluateValue(item) else { return nil }
+            parts.append(s)
+        }
+        return parts.joined(separator: " ")
+    case .calc(let inner):
+        return evaluateCalc(inner)
+    }
+}
+
+/// Evaluate ident() (css-ident-4): concatenate the string and ident arguments and the
+/// digits of any number argument; when an argument is anything else (a dimension, a
+/// function, an empty string), the result is "none".
+func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
+    switch name.lowercased() {
+    case "ident":
+        return evaluateIdent(value)
+    case "clamp", "min", "max":
+        return evaluateClampMinMax(name.lowercased(), value)
+    case "calc":
+        guard case .function("calc", let argsText) = value else { return nil }
+        return evaluateCalc(argsText)
+    default:
+        return nil
+    }
+}
+
+/// Evaluate ident(): the concatenation of its arguments.
+func evaluateIdent(_ value: CSSValue) -> String? {
+    guard case .function("ident", let argsText) = value else { return nil }
+    // Re-parse the arguments to inspect their types.
+    let values = parseComponentValueList(argsText)
+    var result = ""
+    var firstArgumentIsNumber = false
+    var argumentIndex = 0
+    for value in values {
+        switch value {
+        case .token(.whitespace):
+            continue
+        case .token(.ident(let name)):
+            result += name
+        case .token(.string(let s)):
+            if s.isEmpty { return "none" }
+            result += s
+        case .token(.number(_, let v, _, _)):
+            if argumentIndex == 0 {
+                firstArgumentIsNumber = true
+            }
+            result += numberText(v, sign: nil)
+        case .token(.delim("-")):
+            // A leading "-" or "--" (a custom-property prefix) concatenates as "-".
+            result += "-"
+        case .function(let function):
+            // A function argument: evaluate it (calc(1 + 2) => 3); a function that
+            // does not evaluate to a number makes the result none.
+            guard let evaluated = evaluateFunction(function.name,
+                                                  .function(function.name,
+                                                            function.value.map {
+                                                                componentRawText($0)
+                                                            }.joined(separator: " ")))
+            else { return "none" }
+            result += evaluated
+        default:
+            // A dimension, url, or any other type makes the result none.
+            return "none"
+        }
+        argumentIndex += 1
+    }
+    // A leading number argument must be escaped so the result is a valid ident (an
+    // ident cannot start with a digit): the digit becomes "\<codepoint> ".
+    if firstArgumentIsNumber, let first = result.first, first.isNumber {
+        // The digit is escaped as its hexadecimal codepoint followed by a space
+        // (CSS identifiers escape a leading digit as \<hex> ).
+        let codepoint = first.unicodeScalars.first!.value
+        result = "\\" + String(codepoint, radix: 16) + " " + result.dropFirst()
+    }
+    return result
+}
+
+/// Evaluate clamp(min, val, max), min(...), and max(...) with constant numeric arguments.
+func evaluateClampMinMax(_ name: String, _ value: CSSValue) -> String? {
+    guard case .function(name, let argsText) = value else { return nil }
+    let values = parseComponentValueList(argsText)
+    // Split on commas.
+    var groups: [[ComponentValue]] = [[]]
+    for v in values {
+        if case .token(.comma) = v {
+            groups.append([])
+        } else if case .token(.whitespace) = v {
+            continue
+        } else {
+            groups[groups.count - 1].append(v)
+        }
+    }
+    // Each argument must evaluate to a constant number (with an optional unit).
+    var numbers: [(Double, String)] = []
+    for group in groups {
+        guard let n = evaluateConstantNumber(group) else { return nil }
+        numbers.append(n)
+    }
+    guard !numbers.isEmpty else { return nil }
+    let result: (Double, String)
+    switch name {
+    case "min":
+        result = numbers.min { $0.0 < $1.0 }!
+    case "max":
+        result = numbers.max { $0.0 < $1.0 }!
+    case "clamp":
+        guard numbers.count == 3 else { return nil }
+        let (lo, val, hi) = (numbers[0], numbers[1], numbers[2])
+        // none bounds: clamp(none, val, hi) -> val clamped to hi; clamp(lo, val, none)
+        // -> val clamped to lo. A missing bound is +/- infinity.
+        let lower = lo.1 == "none" ? -Double.infinity : lo.0
+        let upper = hi.1 == "none" ? Double.infinity : hi.0
+        let clamped = min(max(val.0, lower), upper)
+        // The unit follows the value argument.
+        result = (clamped, val.1)
+    default:
+        return nil
+    }
+    return numberText(result.0, sign: nil) + result.1
+}
+
+/// Evaluate a component value group to a constant (number, value) pair: a number or a
+/// dimension. "none" evaluates to (0, "none"). Returns nil for anything else.
+func evaluateConstantNumber(_ group: [ComponentValue]) -> (Double, String)? {
+    var numbers: [Double] = []
+    var unit = ""
+    var sawNone = false
+    for value in group {
+        switch value {
+        case .token(.number(_, let v, _, _)):
+            numbers.append(v)
+        case .token(.dimension(_, let v, _, _, let u)):
+            numbers.append(v)
+            unit = u
+        case .token(.percentage(_, let v, _, _)):
+            numbers.append(v)
+            unit = "%"
+        case .token(.ident(let name)):
+            if name.lowercased() == "none" {
+                sawNone = true
+            } else {
+                return nil
+            }
+        case .token(.whitespace):
+            continue
+        default:
+            return nil
+        }
+    }
+    if sawNone { return (0, "none") }
+    guard numbers.count == 1 else { return nil }
+    return (numbers[0], unit)
+}
+
+/// Evaluate a calc() expression with constant operands. The M6 evaluator handles the
+/// special values (NaN, infinity) and constant arithmetic; a non-constant operand
+/// returns nil.
+func evaluateCalc(_ inner: String) -> String? {
+    // Re-tokenize the calc contents and evaluate.
+    let values = parseComponentValueList(inner)
+    // Strip whitespace and evaluate the expression.
+    let tokens = values.compactMap { componentValue -> Token? in
+        if case .token(let t) = componentValue { return t }
+        return nil
+    }
+    return evaluateCalcTokens(tokens)
+}
+
+/// Evaluate a calc() token list to its computed value. Returns nil when the expression
+/// is not constant or uses an unhandled form.
+func evaluateCalcTokens(_ tokens: [Token]) -> String? {
+    // A minimal constant-expression evaluator: numbers and dimensions combined with
+    // + - * /, with the special values NaN and infinity.
+    var stack: [Double] = []
+    var unitStack: [String] = []
+    var i = 0
+    var pendingOp: Character? = nil
+    func pushNumber(_ v: Double, _ unit: String) {
+        stack.append(v)
+        unitStack.append(unit)
+    }
+    while i < tokens.count {
+        let token = tokens[i]
+        switch token {
+        case .whitespace:
+            break
+        case .number(_, let v, _, _):
+            if let op = pendingOp {
+                applyBinary(&stack, &unitStack, op, v, "")
+            } else {
+                pushNumber(v, "")
+            }
+            pendingOp = nil
+        case .dimension(_, let v, _, _, let unit):
+            if let op = pendingOp {
+                applyBinary(&stack, &unitStack, op, v, unit)
+            } else {
+                pushNumber(v, unit)
+            }
+            pendingOp = nil
+        case .percentage(_, let v, _, _):
+            if let op = pendingOp {
+                applyBinary(&stack, &unitStack, op, v, "%")
+            } else {
+                pushNumber(v, "%")
+            }
+            pendingOp = nil
+        case .ident(let name):
+            let lower = name.lowercased()
+            if lower == "nan" {
+                if let op = pendingOp {
+                    applyBinary(&stack, &unitStack, op, Double.nan, "")
+                } else {
+                    pushNumber(Double.nan, "")
+                }
+                pendingOp = nil
+            } else if lower == "infinity" || lower == "+infinity" {
+                if let op = pendingOp {
+                    applyBinary(&stack, &unitStack, op, Double.infinity, "")
+                } else {
+                    pushNumber(Double.infinity, "")
+                }
+                pendingOp = nil
+            } else if lower == "-infinity" {
+                if let op = pendingOp {
+                    applyBinary(&stack, &unitStack, op, -Double.infinity, "")
+                } else {
+                    pushNumber(-Double.infinity, "")
+                }
+                pendingOp = nil
+            } else {
+                return nil
+            }
+        case .delim(let c):
+            if c == "+" || c == "-" || c == "*" || c == "/" {
+                pendingOp = c
+            } else {
+                return nil
+            }
+        default:
+            return nil
+        }
+        i += 1
+    }
+    guard stack.count == 1, unitStack.count == 1 else { return nil }
+    let v = stack[0]
+    let unit = unitStack[0]
+    if v.isNaN {
+        // NaN computes to 0 with the operand's unit (the WPT: calc(NaN * 1px) => 0px).
+        return "0" + unit
+    }
+    return numberText(v, sign: nil) + unit
+}
+
+/// Apply a binary operator to the top of the stack and a new operand.
+func applyBinary(_ stack: inout [Double], _ unitStack: inout [String],
+                 _ op: Character, _ rhs: Double, _ rhsUnit: String) {
+    guard let lhs = stack.popLast() else { return }
+    let lhsUnit = unitStack.popLast() ?? ""
+    let result: Double
+    switch op {
+    case "+": result = lhs + rhs
+    case "-": result = lhs - rhs
+    case "*": result = lhs * rhs
+    case "/": result = rhs == 0 ? (lhs == 0 ? Double.nan :
+        (lhs > 0 ? Double.infinity : -Double.infinity)) : lhs / rhs
+    default: result = lhs
+    }
+    stack.append(result)
+    // The unit: for + and -, the first operand's unit wins when they differ; for *
+    // and /, the units combine (simplified: keep the lhs unit).
+    unitStack.append(lhsUnit.isEmpty ? rhsUnit : lhsUnit)
+}
+
+/// Evaluate a math function (min, max, round, mod, rem, abs, sign, sqrt, exp, log,
+/// sin, cos, tan, and the family) with constant arguments.
+func evaluateMathFunction(_ name: String, _ value: CSSValue) -> String? {
+    // The math functions are stored as .mathFunction in the model, but the parser
+    // stores them as .function; this path handles the .function form via
+    // evaluateFunction. Return nil here (unreachable in practice).
+    return nil
 }

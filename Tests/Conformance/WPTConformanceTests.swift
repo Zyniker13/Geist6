@@ -335,10 +335,13 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         }
         return .success(())
     case "value_computed":
-        // A computed color value: parse the input as a color, serialize the
-        // computed sRGB form, and compare to the expected. The M5 parser
-        // handles hex, rgb()/rgba(), and hsl()/hsla(); the other spaces are
-        // expected failures until their parsers land.
+        // A css-values computed value: parse with the value parser, evaluate to
+        // its computed serialization, and compare to the expected. A css-color
+        // computed value: parse the input as a color, serialize the computed sRGB
+        // form, and compare to the expected.
+        if item.file.contains("css-values") {
+            return evaluateComputedValue(item)
+        }
         guard let color = parseColor(item.input) else {
             return .failure(Failure("could not parse the color \(item.input)"))
         }
@@ -535,4 +538,26 @@ func parsesValue(_ item: WPTCase) -> Bool {
         return parseValue(item.input) != nil
     }
     return parseColor(item.input) != nil
+}
+
+/// Evaluate a css-values value_computed case: parse the input with the value parser,
+/// evaluate it to its computed serialization (ident(), clamp(), and the calc forms
+/// the M6 evaluator handles), and compare to the expected. Returns a failure when the
+/// input does not parse, the evaluator does not handle it, or the serialization does
+/// not match.
+func evaluateComputedValue(_ item: WPTCase) -> Result<Void, Failure> {
+    guard let expected = item.expected else {
+        return .failure(Failure("no expected value"))
+    }
+    guard let value = parseValue(item.input) else {
+        return .failure(Failure("could not parse the value \(item.input)"))
+    }
+    guard let computed = evaluateValue(value) else {
+        return .failure(
+            Failure("the evaluator does not handle \(item.input) yet"))
+    }
+    guard computed == expected else {
+        return .failure(Failure("expected \(expected), got \(computed)"))
+    }
+    return .success(())
 }
