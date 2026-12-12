@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6 computed-value evaluation (2026-12-12): the harness evaluates css-values value_computed via evaluateValue — ident() (concatenate, leading-digit hex escape, calc arg, none for dimension/url), clamp/min/max (constant args, none bounds), calc (+ - * /, NaN/infinity, units); 26 cases pass (WPT total 7295/10875); check.sh and CI green.
-- **Next step:** M6 (values): more computed-value evaluation (url(), attr(), the viewport/clamp-color families), property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
+- **Last done:** M6 math-arg evaluation (2026-12-12): clamp/min/max evaluate nested calc and bare special-value (NaN/infinity) arguments; 26 css-values computed cases pass (WPT total 7295/10875); check.sh and CI green.
+- **Next step:** M6 (values): NaN propagation through min/max, the clamp-color/position computed families, property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
