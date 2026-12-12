@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6 attr() fallback (2026-12-12): a block's raw text keeps its delimiters; evaluateValue handles attr() with a {fallback}; 4 attr-fallback cases pass (WPT total 7349/10875); check.sh and CI green.
-- **Next step:** M6 (values): the rgb(from ...) relative-color clamp cases, calc(log(0)) math evaluation, property-aware validation so value_invalid can route to the strict parser; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
+- **Last done:** M7 media query serialization (2026-12-12): Sources/CSS/MediaQuery.swift parses and serializes a media query list (comma-join, not-all recovery, unclosed-feature close, resolution x->dppx in calc); 27/35 media_query_serialization cases pass (WPT total 7376/10875); check.sh and CI green.
+- **Next step:** M7 (media queries): calc() evaluation inside the resolution feature (calc(1x + 2x) => calc(3dppx)), the @custom-media/@layer rule grammar (rule_valid/rule_invalid), and the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions).
 - **Blocked on:** nothing.
 
 ## M2 serialization status
