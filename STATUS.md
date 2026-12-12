@@ -2,8 +2,8 @@
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
 - **Current milestone:** M4 (selectors: matching)
-- **Last done:** M4 :has relative-combinator matcher fixes (2026-12-12): the child combinator relates to direct children, and a no-leading-combinator selector (:has(.a .b)) matches a descendant of the whole sequence; eight matching cases now pass; check.sh and CI green.
-- **Next step:** M4: the remaining :has + and ~ relatives and the multi-compound +/~ relatives in the matcher.
+- **Last done:** M4 :has +/~ relatives and nested list (2026-12-12): the + combinator relates to the next sibling only, ~ to subsequent siblings only, and a nested relative list (:has(> .parent, > .target)) is flattened; three more matching cases pass; check.sh and CI green.
+- **Next step:** M4: the remaining 25 matching cases — the multi-compound :has relatives (:has(.d .e), :has(> .d), :has(+ .d ~ .e)) and the trailing-combinator relatives (:has(.d .e) .f). These need careful debugging of matchesRelative/matchesSequenceFrom for the multi-compound relative case.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
