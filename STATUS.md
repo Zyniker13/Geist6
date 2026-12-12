@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M6 trig type checking (2026-12-12): trig args must be <angle>/<number> (not length/percentage), atan2 args same category, non-math functions rejected inside trig; tightens the strict parser ahead of property-aware value_invalid routing (WPT total 7270/10875); check.sh and CI green.
+- **Last done:** M6 math expression + type validation (2026-12-12): math functions validate their args as numeric expressions; min/max/clamp args same type category (length+percentage compatible); calc rejects calc-size but keeps the layout functions; infinity/-infinity/NaN are valid calc operands; css-values valid 434/446 (WPT total 7269/10875); check.sh and CI green.
 - **Next step:** M6 (values): property-aware validation so value_invalid can route to the strict parser, and serialization of the computed ones; then the M5 color conversions (lab/lch/oklab/oklch matrices, gamut mapping).
 - **Blocked on:** nothing.
 
