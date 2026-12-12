@@ -104,6 +104,8 @@ public func parseColor(_ input: String) -> CSSColor? {
             return parseColorFunction(args: args)
         case "lab", "lch", "oklab", "oklch":
             return parseLabLike(funcName: lowerName, args: args)
+        case "color-mix":
+            return parseColorMix(args: args)
         default:
             return nil
         }
@@ -322,7 +324,24 @@ func parseAlpha(_ token: String) -> ColorComponent? {
 
 /// Parse a hue: a number (degrees) or a keyword (none for M5).
 func parseHue(_ token: String) -> Double? {
-    if token.lowercased() == "none" { return nil }
+    let lower = token.lowercased()
+    if lower == "none" { return nil }
+    // Angle units (Color 4 §8.4.5): deg, grad, rad, turn. Normalize to degrees.
+    if lower.hasSuffix("deg") {
+        return Double(token.dropLast(3))
+    }
+    if lower.hasSuffix("grad") {
+        guard let v = Double(token.dropLast(4)) else { return nil }
+        return v * 0.9  // 1 grad = 0.9 degrees
+    }
+    if lower.hasSuffix("rad") {
+        guard let v = Double(token.dropLast(3)) else { return nil }
+        return v * 180.0 / Double.pi
+    }
+    if lower.hasSuffix("turn") {
+        guard let v = Double(token.dropLast(4)) else { return nil }
+        return v * 360
+    }
     return Double(token)
 }
 
@@ -438,6 +457,8 @@ func colorSpaceNamed(_ name: String) -> ColorSpace? {
     case "lch": return .lch
     case "oklab": return .oklab
     case "oklch": return .oklch
+    case "hsl": return .hsl
+    case "hwb": return .hwb
     default: return nil
     }
 }
@@ -885,6 +906,219 @@ func parseLabLike(funcName: String, args: String) -> CSSColor? {
     guard components.count == 3 else { return nil }
     return CSSColor(space: space, components: components, alpha: alpha,
                     isColorFunction: true)
+}
+
+
+/// Parse color-mix() (Color 4 §13): color-mix(in <space>, <c1> [<p1>],
+/// <c2> [<p2>]), where the result interpolates the two colors in the given
+/// space. The weights p1 and p2 are percentages; when only one is given the
+/// other is 100% minus it, and when neither is given both are 50%.
+func parseColorMix(args: String) -> CSSColor? {
+    // Split on the top-level commas: "in <space>", "<c1> [<p1>]", "<c2> [<p2>]".
+    let parts = splitTopLevelCommas(args)
+    guard parts.count == 3 else { return nil }
+    // The first part is "in <space>".
+    let spaceTokens = parts[0].split(whereSeparator: { $0.isWhitespace })
+        .map(String.init)
+    guard spaceTokens.count >= 2, spaceTokens[0].lowercased() == "in",
+          let space = colorSpaceNamed(spaceTokens[1]) else { return nil }
+    // Parse the two colors, each possibly with a trailing percentage weight.
+    guard let (color1, weight1) = parseColorMixColor(parts[1]),
+          let (color2, weight2) = parseColorMixColor(parts[2]) else {
+        return nil
+    }
+    // Normalize the weights.
+    let w1: Double
+    let w2: Double
+    if let a = weight1, let b = weight2 {
+        let total = a + b
+        guard total > 0 else { return nil }
+        w1 = a / total
+        w2 = b / total
+    } else if let a = weight1 {
+        w1 = a / 100.0
+        w2 = 1 - w1
+    } else if let b = weight2 {
+        w2 = b / 100.0
+        w1 = 1 - w2
+    } else {
+        w1 = 0.5
+        w2 = 0.5
+    }
+    // Interpolate in the space and convert to sRGB.
+    guard let mixed = mixColors(color1, color2, space: space,
+                                w1: w1, w2: w2) else {
+        return nil
+    }
+    return mixed
+}
+
+/// Split a string on top-level commas (not inside parentheses).
+func splitTopLevelCommas(_ s: String) -> [String] {
+    var parts: [String] = []
+    var current = ""
+    var depth = 0
+    for c in s {
+        if c == "(" { depth += 1 }
+        if c == ")" { depth -= 1 }
+        if c == "," && depth == 0 {
+            parts.append(current)
+            current = ""
+        } else {
+            current.append(c)
+        }
+    }
+    parts.append(current)
+    return parts.map { cssTrim($0) }
+}
+
+/// Parse one color-mix argument: a color optionally followed by a percentage
+/// weight. Returns the color and the weight (nil when no percentage is given).
+func parseColorMixColor(_ s: String) -> (CSSColor, Double?)? {
+    let tokens = s.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+    guard !tokens.isEmpty else { return nil }
+    // A trailing percentage is the weight.
+    var weight: Double? = nil
+    var colorTokens = tokens
+    if let last = tokens.last, last.hasSuffix("%") {
+        if let v = Double(last.dropLast()) {
+            weight = v
+            colorTokens = Array(tokens.dropLast())
+        }
+    }
+    let colorString = colorTokens.joined(separator: " ")
+    guard let color = parseColor(colorString) else { return nil }
+    return (color, weight)
+}
+
+/// Interpolate two colors in the given space and convert to sRGB. For M5, the
+/// srgb and hsl spaces interpolate linearly (hsl through the HSL components);
+/// the other spaces fall back to sRGB interpolation until the conversion
+/// matrices land.
+func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
+               w1: Double, w2: Double) -> CSSColor? {
+    // Alpha: interpolate linearly.
+    let a1 = alphaValue(c1.alpha)
+    let a2 = alphaValue(c2.alpha)
+    let alpha = a1 * w1 + a2 * w2
+    switch space {
+    case .sRGB:
+        guard let rgb1 = srgbComponents(c1), let rgb2 = srgbComponents(c2)
+        else { return nil }
+        var result: [ColorComponent] = []
+        for i in 0..<3 {
+            let v = rgb1[i] * w1 + rgb2[i] * w2
+            result.append(.number(v))
+        }
+        return CSSColor(space: .sRGB, components: result,
+                        alpha: alpha == 1 ? nil : .number(alpha),
+                        isColorFunction: true)
+    case .hsl:
+        guard let hsl1 = hslComponents(c1), let hsl2 = hslComponents(c2)
+        else { return nil }
+        // Interpolate the hue, and s and l linearly. When a color is gray
+        // (saturation 0), it has no hue, so the hue is taken from the other
+        // color (Color 4 §13.2).
+        let gray1 = hsl1[1] == 0
+        let gray2 = hsl2[1] == 0
+        let h: Double
+        if gray1 && gray2 {
+            h = hsl1[0]
+        } else if gray1 {
+            h = hsl2[0]
+        } else if gray2 {
+            h = hsl1[0]
+        } else {
+            h = interpolateHue(hsl1[0], hsl2[0], t: w1 / (w1 + w2))
+        }
+        let s = hsl1[1] * w1 + hsl2[1] * w2
+        let l = hsl1[2] * w1 + hsl2[2] * w2
+        guard let rgb = hslToSRGB(hue: h, s: .percentage(s),
+                                  l: .percentage(l)) else {
+            return nil
+        }
+        // hslToSRGB returns 0-255; a color() value's sRGB components are in
+        // the [0, 1] range, so normalize.
+        let normalized = rgb.map { component -> ColorComponent in
+            switch component {
+            case .number(let v): return .number(v / 255.0)
+            default: return component
+            }
+        }
+        return CSSColor(space: .sRGB, components: normalized,
+                        alpha: alpha == 1 ? nil : .number(alpha),
+                        isColorFunction: true)
+    default:
+        // Fall back to sRGB interpolation until the conversion matrices land.
+        guard let rgb1 = srgbComponents(c1), let rgb2 = srgbComponents(c2)
+        else { return nil }
+        var result: [ColorComponent] = []
+        for i in 0..<3 {
+            let v = rgb1[i] * w1 + rgb2[i] * w2
+            result.append(.number(v))
+        }
+        return CSSColor(space: .sRGB, components: result,
+                        alpha: alpha == 1 ? nil : .number(alpha),
+                        isColorFunction: true)
+    }
+}
+
+/// The alpha of a color as a [0, 1] number (1 when absent).
+func alphaValue(_ alpha: ColorComponent?) -> Double {
+    guard let alpha else { return 1 }
+    switch alpha {
+    case .number(let v): return v
+    case .percentage(let v): return v / 100.0
+    case .none: return 1
+    }
+}
+
+/// The sRGB components of a color as [0, 1] numbers, or nil when it cannot
+/// convert (a none component or a non-sRGB source without a conversion).
+func srgbComponents(_ color: CSSColor) -> [Double]? {
+    guard color.space == .sRGB, color.components.count == 3 else { return nil }
+    var result: [Double] = []
+    for c in color.components {
+        switch c {
+        case .number(let v):
+            result.append(v > 1 ? v / 255.0 : v)
+        case .percentage(let v):
+            result.append(v / 100.0)
+        case .none:
+            return nil
+        }
+    }
+    return result
+}
+
+/// The HSL components (hue degrees, saturation %, lightness %) of a color, or
+/// nil when it cannot convert.
+func hslComponents(_ color: CSSColor) -> [Double]? {
+    if color.space == .hsl, color.components.count == 3 {
+        var result: [Double] = []
+        for c in color.components {
+            switch c {
+            case .number(let v): result.append(v)
+            case .percentage(let v): result.append(v)
+            case .none: return nil
+            }
+        }
+        return result
+    }
+    guard let rgb = srgbComponents(color) else { return nil }
+    let (h, s, l) = rgbToHSL(r: rgb[0] * 255, g: rgb[1] * 255, b: rgb[2] * 255)
+    return [h, s, l]
+}
+
+/// Interpolate a hue along the shortest path.
+func interpolateHue(_ h1: Double, _ h2: Double, t: Double) -> Double {
+    var diff = h2 - h1
+    if diff > 180 { diff -= 360 }
+    if diff < -180 { diff += 360 }
+    var h = h1 + diff * t
+    if h < 0 { h += 360 }
+    if h >= 360 { h -= 360 }
+    return h
 }
 
 /// Parse a color component: a number, a percentage, or none.
