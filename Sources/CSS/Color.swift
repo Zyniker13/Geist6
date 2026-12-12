@@ -267,7 +267,19 @@ func parseRGBish(funcName: String, args: String) -> CSSColor? {
             guard let a = parseAlpha(parts[3]) else { return nil }
             alpha = a
         }
-        return CSSColor(space: .sRGB, components: [r, g, b], alpha: alpha)
+        // The rgb() channels clamp to [0, 255] and the alpha to [0, 1].
+        let clamped = [r, g, b].map { component -> ColorComponent in
+            switch component {
+            case .number(let v):
+                return .number(min(max(v, 0), 255))
+            case .percentage(let v):
+                return .percentage(min(max(v, 0), 100))
+            case .none:
+                return .none
+            }
+        }
+        return CSSColor(space: .sRGB, components: clamped,
+                        alpha: clampAlpha(alpha))
     }
     // Modern: split into top-level tokens (calc() blocks stay intact) and an
     // optional "/".
@@ -291,8 +303,19 @@ func parseRGBish(funcName: String, args: String) -> CSSColor? {
     }
     guard components.count == 3 else { return nil }
     // A none component keeps the color unresolvable; store it with the none
-    // component (it serializes as none in the sRGB form).
-    return CSSColor(space: .sRGB, components: components, alpha: alpha)
+    // component (it serializes as none in the sRGB form). The rgb() channels
+    // clamp to [0, 255] (a percentage to [0, 100] before resolving).
+    let clamped = components.map { component -> ColorComponent in
+        switch component {
+        case .number(let v):
+            return .number(min(max(v, 0), 255))
+        case .percentage(let v):
+            return .percentage(min(max(v, 0), 100))
+        case .none:
+            return .none
+        }
+    }
+    return CSSColor(space: .sRGB, components: clamped, alpha: clampAlpha(alpha))
 }
 
 /// Parse hsl()/hsla() (Color 4 §8.4.5, §8.4.6). The hue is a number (degrees)
