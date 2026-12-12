@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 hwb() (2026-12-12): parseColor handles hwb(<hue> <wh> <bl> [/ <alpha>]?), converting through HSL to sRGB; 23 hwb cases pass (WPT total 4571/10875); check.sh and CI green.
-- **Next step:** M5 (colors): lab(), lch(), oklab(), oklch(), and color() with the conversions through the spec's sample matrices, gamut mapping, and color-mix().
+- **Last done:** M5 color() (2026-12-12): parseColor handles color(<space> ...) for the predefined spaces, serializing in the color() form (keeping the space); 177 color() cases pass (WPT total 4748/10875); check.sh and CI green.
+- **Next step:** M5 (colors): the conversions between spaces through the spec's sample matrices, gamut mapping to sRGB, color-mix(), and the lab()/lch()/oklab()/oklch() computed-value conversions.
 - **Blocked on:** nothing.
 
 ## M2 serialization status
