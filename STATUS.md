@@ -1,9 +1,9 @@
 # Status
 
 - **Current milestone:** M3 (selectors: parsing, serialization, and specificity)
-- **Current milestone:** M4 (selectors: matching)
-- **Last done:** M4 :has multi-compound and trailing-combinator relatives (2026-12-12): the :has relative matching now forward-walks from the candidate, fixing the multi-compound relatives (:has(.d .e), :has(> .d), :has(+ .d ~ .e)) and most trailing-combinator relatives; 21 more matching cases pass; only 4 trailing-combinator relatives remain; check.sh and CI green.
-- **Next step:** M4: the last 4 matching cases — the trailing-combinator relatives that chain a :has with a following compound (:has(.d .e) .f, :has(> .d) .f, :has(.g .h) .i, :has(> .g .h) .i).
+- **Current milestone:** M4 complete; beginning M5 (colors)
+- **Last done:** M4 complete (2026-12-12): the descendant combinator walks all ancestors, fixing the last four trailing-combinator relatives. Every matching case extracted from css/selectors passes (expected-failures.txt has no matching cases left); the M4 done-when is met. check.sh and CI green.
+- **Next step:** M5 (colors): CSSColor and CSSValue parse, compute, and serialize, held to the css-color and css-values WPT cases and the css-parsing-tests color oracles.
 - **Blocked on:** nothing.
 - **Blocked on:** nothing.
 
