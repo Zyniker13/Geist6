@@ -81,6 +81,8 @@ public func parseColor(_ input: String) -> CSSColor? {
             return parseRGBish(funcName: funcName, args: args)
         case "hsl", "hsla":
             return parseHSLish(funcName: funcName, args: args)
+        case "hwb":
+            return parseHWB(args: args)
         default:
             return nil
         }
@@ -312,6 +314,64 @@ func hslToSRGB(hue: Double, s: ColorComponent, l: ColorComponent)
         ((v + m) * 255).rounded()
     }
     return [.number(to255(r1)), .number(to255(g1)), .number(to255(b1))]
+}
+
+
+/// Parse hwb() (Color 4 §8.4.9): hwb(<hue> <wh> <bl> [/ <alpha>]?), where
+/// wh and bl are percentages.
+func parseHWB(args: String) -> CSSColor? {
+    var hue: Double? = nil
+    var wh: ColorComponent? = nil
+    var bl: ColorComponent? = nil
+    var alpha: ColorComponent? = nil
+    let tokens = args.split(whereSeparator: { $0.isWhitespace })
+        .map(String.init)
+    var seenSlash = false
+    for token in tokens {
+        if token == "/" { seenSlash = true; continue }
+        if seenSlash {
+            guard alpha == nil, let a = parseAlpha(token) else { return nil }
+            alpha = a
+        } else if hue == nil {
+            guard let h = parseHue(token) else { return nil }
+            hue = h
+        } else if wh == nil {
+            guard let w = parsePercentage(token) else { return nil }
+            wh = w
+        } else if bl == nil {
+            guard let b = parsePercentage(token) else { return nil }
+            bl = b
+        } else {
+            return nil
+        }
+    }
+    guard let h = hue, let w = wh, let b = bl else { return nil }
+    guard let rgb = hwbToSRGB(hue: h, wh: w, bl: b) else { return nil }
+    return CSSColor(space: .sRGB, components: rgb, alpha: alpha)
+}
+
+/// Convert HWB to sRGB components in [0, 255] (Color 4 §8.4.9).
+func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent)
+    -> [ColorComponent]? {
+    guard case .percentage(let whP) = wh,
+          case .percentage(let blP) = bl else { return nil }
+    let h = ((hue.truncatingRemainder(dividingBy: 360)) + 360)
+        .truncatingRemainder(dividingBy: 360)
+    let w = whP / 100.0
+    let b = blP / 100.0
+    if w + b >= 1 {
+        // The whole gamut is wh + bl; the result is gray.
+        let gray = (w / (w + b)) * 255
+        return [.number(gray.rounded()), .number(gray.rounded()),
+                .number(gray.rounded())]
+    }
+    // Convert HWB to HSL first, then to sRGB.
+    let l = (b + (1 - b - w) / 2) * 100
+    let s = l == 0 || l == 100 ? 0 : ((1 - b - w) /
+        min(l, 100 - l)) * 100
+    guard let rgb = hslToSRGB(hue: h, s: .percentage(s),
+                              l: .percentage(l)) else { return nil }
+    return rgb
 }
 
 /// Serialize a color to its computed sRGB form (Color 4 §8.5). For the M5
