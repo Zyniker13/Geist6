@@ -438,8 +438,19 @@ func matchesHas(_ pseudo: PseudoClass, _ element: SelectorElement) -> Bool {
     guard case .selectorList(let list, _)? = pseudo.argument else {
         return false
     }
+    // The argument may be a nested list (the comma-separated relative
+    // selectors arrive as a .list inside the outer selectorList). Flatten
+    // and match each relative selector.
     for selector in list {
-        if matchesRelative(selector, element) { return true }
+        let selectors: [Selector]
+        if case .list(let inner) = selector {
+            selectors = inner
+        } else {
+            selectors = [selector]
+        }
+        for s in selectors {
+            if matchesRelative(s, element) { return true }
+        }
     }
     return false
 }
@@ -469,8 +480,13 @@ func matchesRelative(_ selector: Selector, _ element: SelectorElement) -> Bool {
     case .child:
         // The child combinator relates to the element's direct children.
         candidates = element.children
-    case .nextSibling, .subsequentSibling:
-        candidates = siblings(of: element)
+    case .nextSibling:
+        // The next-sibling combinator (+) relates to the next sibling only.
+        candidates = element.nextElementSibling.map { [$0] } ?? []
+    case .subsequentSibling:
+        // The subsequent-sibling combinator (~) relates to all subsequent
+        // siblings, not previous ones.
+        candidates = subsequentSiblings(of: element)
     }
     // A selector with no leading combinator (:has(.a .b), :has(span)) means
     // "the element has a descendant matching the selector". Match the whole
@@ -556,6 +572,18 @@ func siblings(of element: SelectorElement) -> [SelectorElement] {
         result.append(p)
         prev = p.previousElementSibling
     }
+    var next = element.nextElementSibling
+    while let n = next {
+        result.append(n)
+        next = n.nextElementSibling
+    }
+    return result
+}
+
+/// The element's subsequent siblings (after it), in document order. The ~
+/// combinator relates to these, not to previous siblings.
+func subsequentSiblings(of element: SelectorElement) -> [SelectorElement] {
+    var result: [SelectorElement] = []
     var next = element.nextElementSibling
     while let n = next {
         result.append(n)
