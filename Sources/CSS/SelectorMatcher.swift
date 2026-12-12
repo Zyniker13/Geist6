@@ -488,20 +488,29 @@ func matchesRelative(_ selector: Selector, _ element: SelectorElement) -> Bool {
         // siblings, not previous ones.
         candidates = subsequentSiblings(of: element)
     }
-    // A selector with no leading combinator (:has(.a .b), :has(span)) means
-    // "the element has a descendant matching the selector". Match the whole
-    // sequence against each descendant.
+    // A selector with no leading combinator (:has(.a .b), :has(span)) has an
+    // implicit descendant leading combinator: the anchor has a descendant
+    // matching compounds[0], and the rest of the sequence is matched forward
+    // from that descendant. combinators[0] is the combinator BETWEEN
+    // compounds[0] and compounds[1] (there is no leading combinator in the
+    // list), so the rest uses combinators[0...].
     if !hadLeading {
+        let restCompounds = Array(compounds.dropFirst())
         for descendant in descendants(of: element) {
-            if matchesSequence(compounds, combinators, descendant) {
+            guard matchesCompound(compounds[0], descendant) else { continue }
+            if restCompounds.isEmpty {
+                return true
+            }
+            if matchesSequenceForward(restCompounds, combinators,
+                                      from: descendant) {
                 return true
             }
         }
         return false
     }
-    // A relative selector with a leading combinator: the first compound is
-    // compounds[0] matched against a candidate, and the rest is matched
-    // against the element via matchesSequenceFrom.
+    // A relative selector with a leading combinator: combinators[0] is the
+    // leading combinator (used to find the candidates), and the rest of the
+    // sequence uses combinators[1...].
     let restCompounds = Array(compounds.dropFirst())
     let restCombinators = Array(combinators.dropFirst())
     for candidate in candidates {
@@ -509,12 +518,68 @@ func matchesRelative(_ selector: Selector, _ element: SelectorElement) -> Bool {
         if restCompounds.isEmpty {
             return true
         }
-        if matchesSequenceFrom(restCompounds, restCombinators, element,
-                               startingAt: candidate) {
+        if matchesSequenceForward(restCompounds, restCombinators,
+                                  from: candidate) {
             return true
         }
     }
     return false
+}
+
+/// Match a compound sequence forward from a starting element. The caller has
+/// already matched the compound BEFORE this sequence against `start`;
+/// combinators[i] relates that previous compound to compounds[i]. So
+/// combinators[0] finds a candidate of `start` (per its combinator) matching
+/// compounds[0], combinators[1] finds a candidate of that matching
+/// compounds[1], and so on.
+func matchesSequenceForward(_ compounds: [CompoundSelector],
+                            _ combinators: [Combinator],
+                            from start: SelectorElement) -> Bool {
+    guard compounds.count == combinators.count else { return false }
+    var current: SelectorElement = start
+    for i in 0..<combinators.count {
+        let combinator = combinators[i]
+        let compound = compounds[i]
+        switch combinator {
+        case .descendant:
+            guard let found = firstDescendantMatching(compound, current)
+            else { return false }
+            current = found
+        case .child:
+            guard let child = current.children.first(where: {
+                matchesCompound(compound, $0)
+            }) else { return false }
+            current = child
+        case .nextSibling:
+            guard let sib = current.nextElementSibling,
+                  matchesCompound(compound, sib) else { return false }
+            current = sib
+        case .subsequentSibling:
+            guard let sib = subsequentSiblings(of: current).first(where: {
+                matchesCompound(compound, $0)
+            }) else { return false }
+            current = sib
+        }
+    }
+    return true
+}
+
+/// Whether `element` has a descendant matching `compound`.
+func hasDescendantMatching(_ compound: CompoundSelector,
+                           _ element: SelectorElement) -> Bool {
+    return firstDescendantMatching(compound, element) != nil
+}
+
+/// The first descendant of `element` matching `compound`, or nil.
+func firstDescendantMatching(_ compound: CompoundSelector,
+                             _ element: SelectorElement) -> SelectorElement? {
+    for child in element.children {
+        if matchesCompound(compound, child) { return child }
+        if let found = firstDescendantMatching(compound, child) {
+            return found
+        }
+    }
+    return nil
 }
 
 /// Match a compound sequence against an element, starting from a candidate
