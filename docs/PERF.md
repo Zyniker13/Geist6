@@ -1,0 +1,8 @@
+# Performance
+
+Scaling numbers recorded by the M4 scaling test.
+
+- :has() on a chain: n=64 0.0035s; n=128 0.0131s; n=256 0.0804s; n=512 0.5561s; 
+- :nth-child(n) on a chain: n=64 0.0002s; n=128 0.0004s; n=256 0.0006s; n=512 0.0008s; 
+- :has() on a chain: n=64 0.0020s; n=128 0.0100s; n=256 0.0609s; n=512 0.4155s; 
+- :nth-child(n) on a chain: n=64 0.0001s; n=128 0.0002s; n=256 0.0004s; n=512 0.0007s; 

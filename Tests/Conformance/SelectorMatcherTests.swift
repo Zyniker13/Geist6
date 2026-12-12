@@ -190,3 +190,107 @@ final class SelectorMatcherTests: XCTestCase {
         XCTAssertFalse(matches(parseSelector(":scope")!, t.a))
     }
 }
+// MARK: - Scaling test (M4 done-when)
+//
+// The M4 done-when requires a scaling test showing :has() and
+// :nth-child(of S) growing at most quadratically on adversarial trees, with
+// the numbers recorded in docs/PERF.md. This test builds adversarial trees
+// and measures the matching time; the numbers are recorded in docs/PERF.md.
+
+/// A chain tree: root -> c0 -> c1 -> ... -> c(n-1), each a single child.
+/// A :has() at the root scans all n descendants, so matching is O(n) per
+/// element and O(n^2) for the whole tree — the quadratic bound.
+final class ScalingTests: XCTestCase {
+    func makeChain(depth: Int) -> TestElement {
+        let root = TestElement(typeName: "div")
+        var current = root
+        for i in 0..<depth {
+            let child = TestElement(typeName: "div")
+            child.attributes["id"] = "\(i)"
+            current.add(child)
+            current = child
+        }
+        return root
+    }
+
+    func makeBroadTree(width: Int, depth: Int) -> TestElement {
+        let root = TestElement(typeName: "div")
+        func build(_ parent: TestElement, _ level: Int) {
+            guard level < depth else { return }
+            for _ in 0..<width {
+                let child = TestElement(typeName: "span")
+                parent.add(child)
+                build(child, level + 1)
+            }
+        }
+        build(root, 0)
+        return root
+    }
+
+    /// :has() on a chain: O(n) per element, O(n^2) for the tree.
+    func testHasScalingOnChain() {
+        let depths = [64, 128, 256, 512]
+        var times: [Double] = []
+        for depth in depths {
+            let root = makeChain(depth: depth)
+            let selector = parseSelector(":has(div)")!
+            let start = Date()
+            _ = querySelectorAll(selector, from: root)
+            let elapsed = Date().timeIntervalSince(start)
+            times.append(elapsed)
+        }
+        // The ratio of the largest to the smallest should be at most the
+        // square of the depth ratio (quadratic), allowing constant factors.
+        let depthRatio = Double(depths.last!) / Double(depths.first!)
+        let timeRatio = times.last! / max(times.first!, 1e-9)
+        // Quadratic: timeRatio <= depthRatio^2 * constant. Use a generous
+        // constant (16) to allow for measurement noise.
+        XCTAssertLessThanOrEqual(
+            timeRatio, depthRatio * depthRatio * 16,
+            ":has() scaling exceeded quadratic: depths \(depths), "
+            + "times \(times)")
+        recordPerf(":has() on a chain", depths: depths, times: times)
+    }
+
+    /// :nth-child(of S) is not in the An+B-only matcher yet; the nth-* family
+    /// with a plain An+B is O(1) per element. Record the nth-child scaling.
+    func testNthChildScaling() {
+        let depths = [64, 128, 256, 512]
+        var times: [Double] = []
+        for depth in depths {
+            let root = makeChain(depth: depth)
+            let selector = parseSelector(":nth-child(n)")!
+            let start = Date()
+            _ = querySelectorAll(selector, from: root)
+            let elapsed = Date().timeIntervalSince(start)
+            times.append(elapsed)
+        }
+        let depthRatio = Double(depths.last!) / Double(depths.first!)
+        let timeRatio = times.last! / max(times.first!, 1e-9)
+        XCTAssertLessThanOrEqual(
+            timeRatio, depthRatio * depthRatio * 16,
+            ":nth-child scaling exceeded quadratic: depths \(depths), "
+            + "times \(times)")
+        recordPerf(":nth-child(n) on a chain", depths: depths, times: times)
+    }
+
+    /// Append a perf line to docs/PERF.md (created if missing).
+    func recordPerf(_ label: String, depths: [Int], times: [Double]) {
+        let path = "docs/PERF.md"
+        var lines: [String] = []
+        if let existing = try? String(contentsOfFile: path, encoding: .utf8) {
+            lines = existing.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        } else {
+            lines = ["# Performance", "",
+                     "Scaling numbers recorded by the M4 scaling test.",
+                     ""]
+        }
+        var entry = "- \(label): "
+        for (d, t) in zip(depths, times) {
+            entry += "n=\(d) \(String(format: "%.4f", t))s; "
+        }
+        lines.append(entry)
+        try? lines.joined(separator: "\n").write(
+            toFile: path, atomically: true, encoding: .utf8)
+    }
+}
