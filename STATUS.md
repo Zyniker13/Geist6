@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 color(xyz) serialization (2026-12-12): the bare "xyz" space is the implicit D65 variant, so `color(xyz 1 0.5 0.2)` serializes as `color(xyz-d65 1 0.5 0.2)`; 16 cases pass (WPT total 7886/10875); check.sh and CI green.
+- **Last done:** M6 calc() math functions (2026-12-12): replaced the stack-based calc evaluator with a recursive-descent parser (CalcParser) handling operator precedence, paren grouping, sign/abs/sqrt/round/floor/ceil, em/rem → px resolution, and division by zero; 14 cases pass (WPT total 7898/10875); check.sh and CI green.
 - **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, the space-to-space conversion matrices for the out-of-gamut/none/powerless/color-mix clusters), the remaining invalid_selector clusters, and the M8 cascade.
 - **Blocked on:** nothing.
 
