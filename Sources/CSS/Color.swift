@@ -1255,14 +1255,19 @@ func parseColorMix(args: String) -> CSSColor? {
           let (color2, weight2) = parseColorMixColor(parts[2]) else {
         return nil
     }
-    // Normalize the weights.
+    // Normalize the weights (Color 4 §13.2). When both percentages are given
+    // and sum to zero, the mix falls back to an even 50/50 split.
     let w1: Double
     let w2: Double
     if let a = weight1, let b = weight2 {
         let total = a + b
-        guard total > 0 else { return nil }
-        w1 = a / total
-        w2 = b / total
+        if total > 0 {
+            w1 = a / total
+            w2 = b / total
+        } else {
+            w1 = 0.5
+            w2 = 0.5
+        }
     } else if let a = weight1 {
         w1 = a / 100.0
         w2 = 1 - w1
@@ -1274,7 +1279,8 @@ func parseColorMix(args: String) -> CSSColor? {
         w2 = 0.5
     }
     // The resulting alpha uses the RAW percentages, not the normalized weights:
-    // alpha = p1*a1 + p2*a2 (so "red 50%, blue 40%" has alpha 0.9).
+    // alpha = p1*a1 + p2*a2 (so "red 50%, blue 40%" has alpha 0.9), clamped to
+    // [0, 1].
     let p1: Double
     let p2: Double
     if let a = weight1, let b = weight2 {
@@ -1297,6 +1303,26 @@ func parseColorMix(args: String) -> CSSColor? {
         return nil
     }
     return mixed
+}
+
+
+/// Evaluate a calc() token to a percentage value (the weight of a color-mix
+/// argument). Returns nil when the calc does not evaluate to a percentage.
+func evaluateCalcPercentage(_ token: String) -> Double? {
+    guard token.lowercased().hasPrefix("calc("), token.hasSuffix(")") else {
+        return nil
+    }
+    let inner = String(token.dropFirst(5).dropLast())
+    guard let result = evaluateCalc(inner) else { return nil }
+    // The result is a percentage (e.g. "10%") or a number.
+    if result.hasSuffix("%") {
+        return Double(result.dropLast())
+    }
+    // A bare number is a fraction (e.g. 0.1 => 10%).
+    if let v = Double(result) {
+        return v * 100
+    }
+    return nil
 }
 
 /// Split a string on top-level commas (not inside parentheses).
@@ -1323,14 +1349,20 @@ func splitTopLevelCommas(_ s: String) -> [String] {
 func parseColorMixColor(_ s: String) -> (CSSColor, Double?)? {
     let tokens = s.split(whereSeparator: { $0.isWhitespace }).map(String.init)
     guard !tokens.isEmpty else { return nil }
-    // A trailing percentage is the weight.
+    // A trailing percentage is the weight; a trailing calc() that evaluates to a
+    // percentage is also a weight.
     var weight: Double? = nil
     var colorTokens = tokens
-    if let last = tokens.last, last.hasSuffix("%") {
+    if let last = tokens.last, last.hasSuffix("%"), last.count > 1 {
         if let v = Double(last.dropLast()) {
             weight = v
             colorTokens = Array(tokens.dropLast())
         }
+    } else if let last = tokens.last, last.lowercased().hasPrefix("calc("),
+              last.hasSuffix(")"),
+              let v = evaluateCalcPercentage(last) {
+        weight = v
+        colorTokens = Array(tokens.dropLast())
     }
     let colorString = colorTokens.joined(separator: " ")
     guard let color = parseColor(colorString) else { return nil }
@@ -1349,7 +1381,7 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
     // weights.
     let a1 = alphaValue(c1.alpha)
     let a2 = alphaValue(c2.alpha)
-    let alpha = a1 * (alphaP1 ?? w1) + a2 * (alphaP2 ?? w2)
+    let alpha = min(max(a1 * (alphaP1 ?? w1) + a2 * (alphaP2 ?? w2), 0), 1)
     switch space {
     case .sRGB:
         guard let rgb1 = srgbComponents(c1), let rgb2 = srgbComponents(c2)
