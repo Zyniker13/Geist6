@@ -1020,9 +1020,12 @@ func sourceComponent(_ source: CSSColor, index: Int) -> ColorComponent {
     case .sRGB, .displayP3, .a98RGB, .proPhotoRGB, .rec2020:
         switch c {
         case .number(let v):
-            // A number in the 0-1 range is used directly; a 0-255 number is
-            // normalized. The source components are stored as parsed (0-255
-            // for rgb()/named, 0-1 for color()). Detect the range.
+            // A color() source and a color-mix result store their components
+            // in [0, 1], even out of gamut; an rgb()/named source stores
+            // 0-255. Detect the range by the source's notation, not by the
+            // value: an out-of-gamut color() component like 1.7 is a [0, 1]
+            // number, not a 0-255 one.
+            if source.isColorFunction { return .number(v) }
             if v > 1 { return .percentage(v / 255.0 * 100.0) }
             return .number(v)
         case .percentage(let v):

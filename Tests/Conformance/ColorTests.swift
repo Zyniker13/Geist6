@@ -62,4 +62,18 @@ final class ColorTests: XCTestCase {
         let s = serialize(color: c!)
         XCTAssertTrue(s.hasPrefix("color(srgb 0.4 0.2 "), s)
     }
+
+    // A color() source stores its components in [0, 1] even when they are
+    // out of gamut, so the r/g/b keywords resolve to the source's own
+    // values: the range detection must not read 1.7 as a 0-255 number.
+    func testRelativeColorKeywordOutOfGamutColorSource() {
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "color(from color(srgb 1.7 1.5 1.3) srgb r g b)")!),
+            "color(srgb 1.7 1.5 1.3)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "color(from color(a98-rgb 1.7 1.5 1.3) a98-rgb r g b)")!),
+            "color(a98-rgb 1.7 1.5 1.3)")
+    }
 }
