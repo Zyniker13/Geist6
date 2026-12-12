@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** M5 lch/oklch hue angle space-specific (2026-12-12): the angle unit is accepted only as the lch/oklch hue; sRGB/lab/oklab reject it; 27 cases pass (WPT total 7702/10875); check.sh and CI green.
-- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), and the M8 cascade (the cascade sort, layers, inheritance).
+- **Last done:** M3 :heading() validation (2026-12-12): :heading() takes a comma-separated list of integers; empty/float/An+B/function reject; 17 invalid_selector cases pass (WPT total 7719/10875); check.sh and CI green.
+- **Next step:** the M6/M5 remainders (relative-color fuzzy comparison, property-aware validation, color conversions), the remaining invalid_selector clusters (:state, :slotted, :part, class-prefix), and the M8 cascade.
 - **Blocked on:** nothing.
 
 ## M2 serialization status
