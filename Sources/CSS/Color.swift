@@ -986,6 +986,10 @@ func parseLabLike(funcName: String, args: String) -> CSSColor? {
     var components: [ColorComponent] = []
     var alpha: ColorComponent? = nil
     var seenSlash = false
+    // The lch/oklch hue (the third component) is an angle; the other components
+    // are a number or percentage.
+    let hueIsAngle = (space == .lch || space == .oklch)
+    var componentIndex = 0
     for token in tokens {
         if token == "/" { seenSlash = true; continue }
         if seenSlash {
@@ -994,9 +998,23 @@ func parseLabLike(funcName: String, args: String) -> CSSColor? {
             }
             alpha = a
         } else {
-            guard components.count < 3, let c = parseColorComponent(token)
-            else { return nil }
+            guard components.count < 3 else { return nil }
+            let c: ColorComponent
+            if hueIsAngle && componentIndex == 2 {
+                if let (v, unit) = splitDimension(token),
+                   unit == "deg" || unit == "grad" || unit == "rad"
+                   || unit == "turn" {
+                    c = .number(angleToDegrees(v, unit))
+                } else {
+                    guard let pc = parseColorComponent(token) else { return nil }
+                    c = pc
+                }
+            } else {
+                guard let pc = parseColorComponent(token) else { return nil }
+                c = pc
+            }
             components.append(c)
+            componentIndex += 1
         }
     }
     guard components.count == 3 else { return nil }
@@ -1369,12 +1387,6 @@ func parseColorComponent(_ token: String) -> ColorComponent? {
     if token.hasSuffix("%") {
         guard let v = Double(token.dropLast()) else { return nil }
         return .percentage(v)
-    }
-    // A dimension with an angle unit (the lch/oklch hue): the hue is the angle in
-    // degrees.
-    if let (v, unit) = splitDimension(token),
-       unit == "deg" || unit == "grad" || unit == "rad" || unit == "turn" {
-        return .number(angleToDegrees(v, unit))
     }
     guard let v = Double(token) else { return nil }
     return .number(v)
