@@ -1533,6 +1533,15 @@ func parseLightDark(args: String) -> CSSColor? {
     return light
 }
 
+/// The hue-interpolation method for color-mix in a polar space (Color 4
+/// §13.2): which way around the hue circle the interpolation travels.
+enum HueInterpolationMethod {
+    case shorter
+    case longer
+    case increasing
+    case decreasing
+}
+
 /// Parse color-mix() (Color 4 §13): color-mix(in <space>, <c1> [<p1>],
 /// <c2> [<p2>]), where the result interpolates the two colors in the given
 /// space. The weights p1 and p2 are percentages; when only one is given the
@@ -1552,6 +1561,8 @@ func parseColorMix(args: String) -> CSSColor? {
     // trailing token (a bare method without "hue", an unknown ident, or a color
     // where the comma should be) is invalid.
     let modifiers = Array(spaceTokens.dropFirst(2)).map { $0.lowercased() }
+    // The hue-interpolation method (Color 4 §13.2); the default is shorter.
+    var hueMethod: HueInterpolationMethod = .shorter
     if !modifiers.isEmpty {
         let methods: Set<String> = ["shorter", "longer", "increasing",
                                     "decreasing"]
@@ -1561,6 +1572,12 @@ func parseColorMix(args: String) -> CSSColor? {
         } else if modifiers.count == 2, methods.contains(modifiers[0]),
                   modifiers[1] == "hue" {
             // A valid "<method> hue".
+            switch modifiers[0] {
+            case "shorter": hueMethod = .shorter
+            case "longer": hueMethod = .longer
+            case "increasing": hueMethod = .increasing
+            default: hueMethod = .decreasing
+            }
         } else {
             return nil
         }
@@ -1620,7 +1637,7 @@ func parseColorMix(args: String) -> CSSColor? {
     // decreasing hue).
     if colors.count == 2 {
         return mixTwoColors(colors[0], weights[0], colors[1], weights[1],
-                            space: space)
+                            space: space, hueMethod: hueMethod)
     }
     // Three or more colors: interpolate all at once.
     guard let mixed = mixManyColors(colors, normalized, space: space,
@@ -1635,7 +1652,8 @@ func parseColorMix(args: String) -> CSSColor? {
 /// hue-direction modifiers).
 func mixTwoColors(_ color1: CSSColor, _ weight1: Double?,
                   _ color2: CSSColor, _ weight2: Double?,
-                  space: ColorSpace) -> CSSColor? {
+                  space: ColorSpace,
+                  hueMethod: HueInterpolationMethod = .shorter) -> CSSColor? {
     // Normalize the weights (Color 4 §13.2). When both percentages are given
     // and sum to zero, the mix falls back to an even 50/50 split.
     let w1: Double
@@ -1680,7 +1698,8 @@ func mixTwoColors(_ color1: CSSColor, _ weight1: Double?,
     // Interpolate in the space and convert to sRGB.
     guard let mixed = mixColors(color1, color2, space: space,
                                 w1: w1, w2: w2,
-                                alphaP1: p1, alphaP2: p2) else {
+                                alphaP1: p1, alphaP2: p2,
+                                hueMethod: hueMethod) else {
         return nil
     }
     return mixed
@@ -1812,7 +1831,8 @@ func parseColorMixColor(_ s: String) -> (CSSColor, Double?)? {
 /// matrices land.
 func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
                w1: Double, w2: Double,
-               alphaP1: Double? = nil, alphaP2: Double? = nil) -> CSSColor? {
+               alphaP1: Double? = nil, alphaP2: Double? = nil,
+               hueMethod: HueInterpolationMethod = .shorter) -> CSSColor? {
     // Alpha (Color 4 §13.2): alpha = p1*a1 + p2*a2 with the raw percentages;
     // when the percentages are not given separately, fall back to the component
     // weights.
@@ -1847,7 +1867,8 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         } else if gray2 {
             h = hsl1[0]
         } else {
-            h = interpolateHue(hsl1[0], hsl2[0], t: w1 / (w1 + w2))
+            h = interpolateHue(hsl1[0], hsl2[0], t: w2 / (w1 + w2),
+                               method: hueMethod)
         }
         let s = hsl1[1] * w1 + hsl2[1] * w2
         let l = hsl1[2] * w1 + hsl2[2] * w2
@@ -1857,6 +1878,40 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         }
         // hslToSRGB returns 0-255; a color() value's sRGB components are in
         // the [0, 1] range, so normalize.
+        let normalized = rgb.map { component -> ColorComponent in
+            switch component {
+            case .number(let v): return .number(v / 255.0)
+            default: return component
+            }
+        }
+        return CSSColor(space: .sRGB, components: normalized,
+                        alpha: alpha == 1 ? nil : .number(alpha),
+                        isColorFunction: true)
+    case .hwb:
+        guard let hwb1 = hwbComponents(c1), let hwb2 = hwbComponents(c2)
+        else { return nil }
+        // hwb1/hwb2 are [hue (degrees), whiteness (fraction), blackness
+        // (fraction)]. Interpolate the hue (with the method and the gray-hue
+        // rule) and whiteness/blackness linearly (Color 4 §13.2).
+        let gray1 = hwb1[1] + hwb1[2] >= 1 - 1e-6
+        let gray2 = hwb2[1] + hwb2[2] >= 1 - 1e-6
+        let h: Double
+        if gray1 && gray2 {
+            h = hwb1[0]
+        } else if gray1 {
+            h = hwb2[0]
+        } else if gray2 {
+            h = hwb1[0]
+        } else {
+            h = interpolateHue(hwb1[0], hwb2[0], t: w2 / (w1 + w2),
+                               method: hueMethod)
+        }
+        let w = hwb1[1] * w1 + hwb2[1] * w2
+        let b = hwb1[2] * w1 + hwb2[2] * w2
+        guard let rgb = hwbToSRGB(hue: h, wh: .percentage(w * 100),
+                                  bl: .percentage(b * 100)) else {
+            return nil
+        }
         let normalized = rgb.map { component -> ColorComponent in
             switch component {
             case .number(let v): return .number(v / 255.0)
@@ -1928,11 +1983,58 @@ func hslComponents(_ color: CSSColor) -> [Double]? {
     return [h, s, l]
 }
 
-/// Interpolate a hue along the shortest path.
-func interpolateHue(_ h1: Double, _ h2: Double, t: Double) -> Double {
+/// The HWB components (hue degrees, whiteness fraction, blackness fraction) of
+/// a color, or nil when it cannot convert. A color in the hwb space reads its
+/// components directly; any other color converts through sRGB.
+func hwbComponents(_ color: CSSColor) -> [Double]? {
+    if color.space == .hwb, color.components.count == 3 {
+        guard case .number(let h) = color.components[0] else { return nil }
+        func fraction(_ c: ColorComponent) -> Double? {
+            switch c {
+            case .percentage(let v): return v / 100.0
+            case .number(let v): return v
+            case .none: return nil
+            }
+        }
+        guard let w = fraction(color.components[1]),
+              let b = fraction(color.components[2]) else { return nil }
+        return [h, w, b]
+    }
+    guard let rgb = srgbComponents(color) else { return nil }
+    let (h, w, b) = srgbToHWB(r: rgb[0], g: rgb[1], b: rgb[2])
+    return [h, w, b]
+}
+
+/// The HWB components of an sRGB color with channels in [0, 1]: whiteness is
+/// the smallest channel, blackness is 1 minus the largest, and the hue is the
+/// sRGB hue (Color 4 §8.4.9).
+func srgbToHWB(r: Double, g: Double, b: Double) -> (Double, Double, Double) {
+    let maxChannel = max(r, max(g, b))
+    let minChannel = min(r, min(g, b))
+    let (h, _, _) = rgbToHSL(r: r * 255, g: g * 255, b: b * 255)
+    return (h, minChannel, 1 - maxChannel)
+}
+
+/// Interpolate a hue from h1 toward h2 by the fraction t, following the given
+/// hue-interpolation method (Color 4 §13.2). The result is in [0, 360).
+func interpolateHue(_ h1: Double, _ h2: Double, t: Double,
+                    method: HueInterpolationMethod = .shorter) -> Double {
     var diff = h2 - h1
-    if diff > 180 { diff -= 360 }
-    if diff < -180 { diff += 360 }
+    switch method {
+    case .shorter:
+        if diff > 180 { diff -= 360 }
+        if diff < -180 { diff += 360 }
+    case .longer:
+        if diff > 0 {
+            if diff < 180 { diff -= 360 }
+        } else if diff > -180 {
+            diff += 360
+        }
+    case .increasing:
+        if diff < 0 { diff += 360 }
+    case .decreasing:
+        if diff > 0 { diff -= 360 }
+    }
     var h = h1 + diff * t
     if h < 0 { h += 360 }
     if h >= 360 { h -= 360 }
