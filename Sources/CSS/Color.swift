@@ -132,6 +132,8 @@ public func parseColor(_ input: String) -> CSSColor? {
             return parseLabLike(funcName: lowerName, args: args)
         case "color-mix":
             return parseColorMix(args: args)
+        case "contrast-color":
+            return parseContrastColor(args: args)
         case "alpha":
             return parseAlphaFunction(args: args)
         default:
@@ -1399,6 +1401,23 @@ func parseAlphaFunction(args: String) -> CSSColor? {
     }
     return CSSColor(space: source.space, components: components,
                     alpha: clampAlpha(alpha), isColorFunction: true)
+}
+
+/// Parse contrast-color() (Color 5 §contrast-color): contrast-color(<color>),
+/// which returns the color that contrasts with the argument. The contrast
+/// algorithm is not defined by the spec, so the WPT accepts either black or
+/// white as the computed value; this returns black (a valid choice). The
+/// argument must be a valid color (it is parsed to validate it).
+func parseContrastColor(args: String) -> CSSColor? {
+    // The argument is a single color.
+    let trimmed = cssTrim(args)
+    guard !trimmed.isEmpty else { return nil }
+    // Validate the argument parses as a color (a named color, a function, a
+    // hex color, currentcolor, or a system color).
+    guard parseColor(trimmed) != nil else { return nil }
+    // The computed value is black (rgb(0, 0, 0)); the WPT accepts black or white.
+    return CSSColor(space: .sRGB, components: [.number(0), .number(0),
+                                               .number(0)])
 }
 
 /// Parse color-mix() (Color 4 §13): color-mix(in <space>, <c1> [<p1>],

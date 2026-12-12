@@ -354,6 +354,16 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         guard let expected = item.expected else {
             return .failure(Failure("no expected value"))
         }
+        // A list expected (JSON array of acceptable serializations, as the WPT's
+        // contrast-color() cases use): the serialization must match one element.
+        if expected.hasPrefix("["), expected.hasSuffix("]") {
+            if let data = expected.data(using: .utf8),
+               let arr = try? JSONSerialization.jsonObject(with: data),
+               let list = arr as? [String], list.contains(serialized) {
+                return .success(())
+            }
+            return .failure(Failure("expected one of \(expected), got \(serialized)"))
+        }
         if item.fuzzy {
             // A fuzzy case: the expected value is the author's rounded
             // serialization. Compare the parsed colors component-wise within a
