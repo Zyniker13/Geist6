@@ -1,28 +1,21 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** `7f88820` (2026-12-13): fix color-mix alpha calculation to divide by max(sum of raw weights, 1) per Color 5 spec. WPT 9083 → 9085/10875 (+2). EF 1792 → 1790 lines.
-- **Next step:** address remaining css-color failures (~1607 total: ~742 color-mix + ~865 others including relative color syntax, alpha() function, and none-component handling in hsl/hwb paths). Then tackle M6-M10.
+- **Last done:** `eb66b79` (2026-12-13): color-mix substitutes a `none` component from the other color when both colors share a space, so the srgb/hsl/hwb paths interpolate resolved components. WPT 9085 → 9098/10875 (+13). EF 1790 → 1777 lines.
+- **Next step:** address remaining css-color failures (~1594: relative color syntax via the `sourceHSL` non-sRGB bug, cross-space color-mix with `none`, and the `alpha()` function). Then tackle M6-M10.
 - **Blocked on:** nothing.
 
-## Remaining color-mix failures (in expected-failures.txt with exact reasons)
+## Remaining css-color failures (EF now 1777 lines)
 
-- The two-color `in hwb` cluster is fixed by the native hwb mixing path.
-- **Near-gray edge case (1 case):** `color-mix(in hwb, hsl(180 0.001% 50%),
-  hwb(11 33 44))`. The browser treats the near-gray endpoint as gray and
-  takes the other hue, but separates `0.001%` from its `0.0011%`, `49.998%`,
-  and `49.999%` siblings only via full-precision saturation. Our sRGB
-  components are rounded to 8 bits, so all four are identical here; fixing
-  it needs a full-precision path. Left as a known failure.
-- The `in lch`/`in oklch`/`in lab`/`in oklab` clusters and the no-space
-  (default oklab) cases are the next step's target: ColorConvert.swift has
-  the matrices, but `mixColors()` does not use them yet (it falls back to sRGB
-  and rejects no-space input), so they remain expected failures. `6984b2d`
-  changed their `got` to function form but did not fix them — they need the
-  conversion wiring.
-
-Note for later: `sourceHSL`'s channel helper carries a `v > 1` range
-heuristic; no WPT case covers it yet, so it stays until one does.
+- Same-space two-color color-mix with `none` components (srgb, hsl, hwb, lab
+  family) is fixed: the `none` component is substituted from the other color
+  before interpolating, and a component both leave `none` stays `none`.
+- Cross-space color-mix with `none` (e.g. `color(display-p3 ...)` against an
+  sRGB endpoint) still fails; the substitution only applies within one space.
+- Relative color syntax: `sourceHSL()` returns `[.none, .none, .none]` for
+  non-sRGB sources, so `hsl(from <p3/lab/...> ...)` computes wrong (~175 cases
+  in color-computed-none.html, plus the relative-color/powerless files).
+- The `alpha()` function and one near-gray hwb hue edge case remain.
 
 ## Needs the Maintainer
 
@@ -30,6 +23,7 @@ heuristic; no WPT case covers it yet, so it stays until one does.
 
 ## Log
 
+- 2026-12-13: `eb66b79`: color-mix substitutes a `none` component from the other color within a shared space (ColorMix.swift `cmSubstituteNoneComponents`, wired into `mixColors`). WPT 9085 → 9098/10875 (+13). EF 1790 → 1777 lines.
 - 2026-12-13: `0fd8385`: premultiplied-alpha interpolation for hsl/hwb color-mix. WPT 9050 → 9080/10875 (+30). EF 1825 → 1795 lines.
 - 2026-12-13: `e50b9ea`: lab-family color-mix with premultiplied-alpha interpolation (ColorMix.swift, Color.swift changes, EF regen). WPT 8657 → 9050/10875 (+393). CI green.
 - 2026-12-12: `6984b2d`: lab()/lch()/oklab()/oklch() serialize in function form (isColorNotation flag + serializeLabLike), +3 unit tests; WPT 8568 -> 8657/10875 (+89). check.sh green.
