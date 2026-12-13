@@ -1898,7 +1898,14 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         a1 = alphaValue(c1.alpha)
         a2 = alphaValue(c2.alpha)
     }
-    let alpha = min(max(a1 * (alphaP1 ?? w1) + a2 * (alphaP2 ?? w2), 0), 1)
+    // Alpha (Color 5 §color-mix): the weighted average of the alphas using the
+    // raw weights, with the denominator floored at 1 so that weights summing to
+    // less than 1 do not push the alpha above the weights.
+    let rawP1 = alphaP1 ?? w1
+    let rawP2 = alphaP2 ?? w2
+    let sumRaw = rawP1 + rawP2
+    let alphaSer = (a1 * rawP1 + a2 * rawP2) / max(sumRaw, 1.0)
+    let alpha = min(max(alphaSer, 0), 1)
     let resultAlpha: ColorComponent? = bothAlphaNone ? ColorComponent.none
                                                      : (alpha == 1 ? nil : .number(alpha))
     switch space {
