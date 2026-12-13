@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** `e50b9ea` (2026-12-13): lab-family color-mix with premultiplied-alpha interpolation. New `ColorMix.swift` (279 lines) implements the full §19 model: premultiplied components (`p_i = nw_i * a_i * C_i`), gray-hue substitution (C < 1e-4), `none` handling, cartesian vs polar dispatch, and hue interpolation. `Color.swift` makes `in <space>` optional (defaults `.oklab`), routes lab-family spaces, and adds leading-weight parsing. WPT 8657 → 9050/10875 (+393). EF 2218 → 1825 lines. CI green.
-- **Next step:** fix the 31 new precision failures (e.g., gray hue `3.5e-14` instead of `none`, component rounding in hsl/hwb mixes), then tackle the M6/M5 remainders.
+- **Last done:** `0fd8385` (2026-12-13): premultiplied-alpha interpolation for hsl/hwb color-mix. The hsl and hwb paths in `mixColors` now use the same premultiplied model as the lab-family path (normalize weights, premultiply by effective alphas, unpremultiply). WPT 9050 → 9080/10875 (+30). EF 1825 → 1795 lines.
+- **Next step:** continue with the remaining color-mix failures (777 entries), then tackle the M6/M5 remainders.
 - **Blocked on:** nothing.
 
 ## Remaining color-mix failures (in expected-failures.txt with exact reasons)
@@ -30,6 +30,7 @@ heuristic; no WPT case covers it yet, so it stays until one does.
 
 ## Log
 
+- 2026-12-13: `0fd8385`: premultiplied-alpha interpolation for hsl/hwb color-mix. WPT 9050 → 9080/10875 (+30). EF 1825 → 1795 lines.
 - 2026-12-13: `e50b9ea`: lab-family color-mix with premultiplied-alpha interpolation (ColorMix.swift, Color.swift changes, EF regen). WPT 8657 → 9050/10875 (+393). CI green.
 - 2026-12-12: `6984b2d`: lab()/lch()/oklab()/oklch() serialize in function form (isColorNotation flag + serializeLabLike), +3 unit tests; WPT 8568 -> 8657/10875 (+89). check.sh green.
 - 2026-12-12: CSS Color 4 conversion layer ColorConvert.swift (§19 matrices) + 11 unit tests; not wired into mixColors() yet, so WPT unchanged at 8568/10875.
