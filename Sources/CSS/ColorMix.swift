@@ -1,0 +1,280 @@
+// color-mix() in the lab-family spaces (lab, lch, oklab, oklch).
+//
+// CSS Color 5 §color-mix interpolates these spaces in a premultiplied-alpha
+// model that the sRGB/hsl path in Color.swift's mixColors does not implement:
+// every color is expressed in the mix space, `none` components are substituted
+// from the other color, the components are premultiplied by the normalized
+// weights and the alpha, averaged, and the result is built in the mix space's
+// own function form. The web-platform-tests pin the model down exactly,
+// including the gray-hue rule and the result-alpha formula. parseColorMix
+// routes lab-family mixes here.
+
+/// Chroma below this is gray, so a color has no hue to interpolate (Color 5).
+let cmGrayChromaEpsilon = 1e-4
+
+/// Whether `space` is one of the four lab-family spaces that color-mix
+/// interpolates through the ColorConvert matrices.
+func cmIsLabFamily(_ space: ColorSpace) -> Bool {
+    space == .lab || space == .lch || space == .oklab || space == .oklch
+}
+
+/// A color's three components as plain numbers (percentages resolved against
+/// the space's range, a polar hue percentage against 360), or nil when a
+/// component is `none` or the color does not have three components.
+func cmNumericTriple(_ color: CSSColor) -> [Double]? {
+    guard color.components.count == 3 else { return nil }
+    let polar = color.space == .lch || color.space == .oklch
+    let rangeMax = (color.space == .lab || color.space == .lch) ? 100.0 : 1.0
+    var out: [Double] = []
+    for (i, component) in color.components.enumerated() {
+        switch component {
+        case .number(let v):
+            out.append(v)
+        case .percentage(let v):
+            if polar && i == 2 {
+                out.append(v / 100.0 * 360.0)
+            } else {
+                out.append(v / 100.0 * rangeMax)
+            }
+        case .none:
+            return nil
+        }
+    }
+    return out
+}
+
+/// Any color as gamma-encoded sRGB channels in [0, 1], or nil when it cannot be
+/// expressed that way. Named colors and hex parse to sRGB, so the sRGB case
+/// covers them; the lab-family cases convert through ColorConvert.
+func cmToSRGB(_ color: CSSColor) -> [Double]? {
+    switch color.space {
+    case .sRGB:
+        return srgbComponents(color)
+    case .lab:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccLabToSrgb(c)
+    case .lch:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccLabToSrgb(ccLchToLab(c))
+    case .oklab:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccOklabToSrgb(c)
+    case .oklch:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccOklabToSrgb(ccOklchToOklab(c))
+    default:
+        return nil
+    }
+}
+
+/// A color's components expressed in the mix space `space`, converting through
+/// sRGB when the color is not already in `space`. `native` is true when the
+/// color was already in `space`: a native color keeps its authored components
+/// (so a `none` is meaningful and a numeric hue is an explicit hue), while a
+/// converted color has all-numeric components and its hue is derived (so a
+/// near-zero chroma means it has no hue).
+func cmComponentsInSpace(_ color: CSSColor, _ space: ColorSpace)
+        -> (components: [ColorComponent], native: Bool)? {
+    if color.space == space, color.components.count == 3 {
+        return (color.components, true)
+    }
+    guard let srgb = cmToSRGB(color) else { return nil }
+    switch space {
+    case .lab:
+        return (ccSrgbToLab(srgb).map { ColorComponent.number($0) }, false)
+    case .oklab:
+        return (ccSrgbToOklab(srgb).map { ColorComponent.number($0) }, false)
+    case .lch:
+        return (ccLabToLch(ccSrgbToLab(srgb)).map { ColorComponent.number($0) },
+                false)
+    case .oklch:
+        return (ccOklabToOklch(ccSrgbToOklab(srgb))
+            .map { ColorComponent.number($0) }, false)
+    default:
+        return nil
+    }
+}
+
+/// Resolve one component to a number, or nil when it is `none`. A percentage
+/// resolves against the space's range (360 for a polar hue).
+func cmResolve(_ component: ColorComponent, space: ColorSpace, index: Int)
+        -> Double? {
+    switch component {
+    case .number(let v):
+        return v
+    case .percentage(let v):
+        let polar = space == .lch || space == .oklch
+        if polar && index == 2 {
+            return v / 100.0 * 360.0
+        }
+        let rangeMax = (space == .lab || space == .lch) ? 100.0 : 1.0
+        return v / 100.0 * rangeMax
+    case .none:
+        return nil
+    }
+}
+
+/// Whether a color-mix alpha component is the `none` keyword.
+func cmIsNoneAlpha(_ alpha: ColorComponent?) -> Bool {
+    if case .some(.none) = alpha { return true }
+    return false
+}
+
+/// Whether a component is the `none` keyword.
+func cmIsNoneComponent(_ component: ColorComponent) -> Bool {
+    if case .none = component { return true }
+    return false
+}
+
+/// Mix two colors in a lab-family space using the premultiplied-alpha model
+/// (Color 5 §color-mix). Returns nil when a color cannot be expressed in
+/// `space`.
+func mixLabFamily(_ color1: CSSColor, _ weight1: Double?,
+                  _ color2: CSSColor, _ weight2: Double?,
+                  space: ColorSpace,
+                  hueMethod: HueInterpolationMethod) -> CSSColor? {
+    guard cmIsLabFamily(space) else { return nil }
+    guard let c1 = cmComponentsInSpace(color1, space),
+          let c2 = cmComponentsInSpace(color2, space) else { return nil }
+
+    // Raw weight fractions (un-normalized): a weight is a percentage, so
+    // rawP = pct / 100. When one weight is given the other shares the remainder;
+    // when none is given the split is even.
+    let rawP1: Double
+    let rawP2: Double
+    if let w1 = weight1, let w2 = weight2 {
+        rawP1 = w1 / 100.0
+        rawP2 = w2 / 100.0
+    } else if let w1 = weight1 {
+        rawP1 = w1 / 100.0
+        rawP2 = max(1.0 - rawP1, 0.0)
+    } else if let w2 = weight2 {
+        rawP2 = w2 / 100.0
+        rawP1 = max(1.0 - rawP2, 0.0)
+    } else {
+        rawP1 = 0.5
+        rawP2 = 0.5
+    }
+    let sumRaw = rawP1 + rawP2
+    // Normalized weights (the components interpolate with these).
+    let nw1: Double
+    let nw2: Double
+    if sumRaw > 0 {
+        nw1 = rawP1 / sumRaw
+        nw2 = rawP2 / sumRaw
+    } else {
+        nw1 = 0.5
+        nw2 = 0.5
+    }
+
+    // Alpha: a `none` alpha is substituted from the other color; when both are
+    // `none` the result alpha is `none` but the components premultiply as if
+    // both were opaque.
+    let a1None = cmIsNoneAlpha(color1.alpha)
+    let a2None = cmIsNoneAlpha(color2.alpha)
+    let a1Val = alphaValue(color1.alpha)
+    let a2Val = alphaValue(color2.alpha)
+    let bothAlphaNone = a1None && a2None
+    let effA1: Double
+    let effA2: Double
+    if bothAlphaNone {
+        effA1 = 1.0
+        effA2 = 1.0
+    } else if a1None {
+        effA1 = a2Val
+        effA2 = a2Val
+    } else if a2None {
+        effA1 = a1Val
+        effA2 = a1Val
+    } else {
+        effA1 = a1Val
+        effA2 = a2Val
+    }
+
+    // The result alpha (Color 5 §color-mix): the weighted average of the alphas
+    // using the raw weights, with the denominator floored at 1 so that weights
+    // summing to less than 1 do not push the alpha above the weights.
+    let alphaSer = min(max((rawP1 * effA1 + rawP2 * effA2) / max(sumRaw, 1.0),
+                           0.0), 1.0)
+    let resultAlpha: ColorComponent? = bothAlphaNone ? ColorComponent.none
+                                                     : .number(alphaSer)
+
+    let polar = space == .lch || space == .oklch
+    let premultDenom = nw1 * effA1 + nw2 * effA2
+
+    // Interpolate one component: substitute a `none` from the other color, then
+    // premultiply by the normalized weight and the alpha, average, and
+    // unpremultiply. When the total premultiplied alpha is zero (both colors
+    // fully transparent) fall back to the unpremultiplied weighted average.
+    func interpolateComponent(_ v1: Double?, _ v2: Double?) -> ColorComponent {
+        var e1: Double?
+        var e2: Double?
+        if let v1 = v1, let v2 = v2 {
+            e1 = v1
+            e2 = v2
+        } else if let v2 = v2 {
+            e1 = v2
+            e2 = v2
+        } else if let v1 = v1 {
+            e1 = v1
+            e2 = v1
+        }
+        guard let e1 = e1, let e2 = e2 else { return .none }
+        if premultDenom != 0 {
+            let p1 = nw1 * effA1 * e1
+            let p2 = nw2 * effA2 * e2
+            return .number((p1 + p2) / premultDenom)
+        }
+        return .number(nw1 * e1 + nw2 * e2)
+    }
+
+    var resultComponents: [ColorComponent] = []
+    // L and the second component (chroma, or a/b in a cartesian space).
+    for i in 0..<2 {
+        resultComponents.append(interpolateComponent(
+            cmResolve(c1.components[i], space: space, index: i),
+            cmResolve(c2.components[i], space: space, index: i)))
+    }
+
+    if polar {
+        // The hue. A color converted from another space has a derived hue that
+        // is `none` when its chroma is gray; a native color's hue is `none` only
+        // when it was written as `none`. A `none` hue is substituted from the
+        // other color; the hue is never premultiplied (Color 5).
+        let chroma1 = cmResolve(c1.components[1], space: space, index: 1) ?? 0
+        let chroma2 = cmResolve(c2.components[1], space: space, index: 1) ?? 0
+        let hue1None = c1.native
+            ? cmIsNoneComponent(c1.components[2])
+            : chroma1 < cmGrayChromaEpsilon
+        let hue2None = c2.native
+            ? cmIsNoneComponent(c2.components[2])
+            : chroma2 < cmGrayChromaEpsilon
+        var h1: Double?
+        var h2: Double?
+        if hue1None && !hue2None {
+            h1 = cmResolve(c2.components[2], space: space, index: 2)
+            h2 = h1
+        } else if hue2None && !hue1None {
+            h2 = cmResolve(c1.components[2], space: space, index: 2)
+            h1 = h2
+        } else if !hue1None && !hue2None {
+            h1 = cmResolve(c1.components[2], space: space, index: 2)
+            h2 = cmResolve(c2.components[2], space: space, index: 2)
+        }
+        if let h1 = h1, let h2 = h2 {
+            let t = (nw1 + nw2) != 0 ? nw2 / (nw1 + nw2) : 0.5
+            resultComponents.append(
+                .number(interpolateHue(h1, h2, t: t, method: hueMethod)))
+        } else {
+            resultComponents.append(.none)
+        }
+    } else {
+        // The cartesian b component.
+        resultComponents.append(interpolateComponent(
+            cmResolve(c1.components[2], space: space, index: 2),
+            cmResolve(c2.components[2], space: space, index: 2)))
+    }
+
+    return CSSColor(space: space, components: resultComponents,
+                    alpha: resultAlpha)
+}

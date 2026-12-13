@@ -1561,41 +1561,53 @@ func parseColorMix(args: String) -> CSSColor? {
     // "<color> [<weight>]". CSS Color 5 supports 1 or more colors.
     let parts = splitTopLevelCommas(args)
     guard parts.count >= 2 else { return nil }
-    // The first part is "in <space>" with an optional hue-interpolation method.
     let spaceTokens = parts[0].split(whereSeparator: { $0.isWhitespace })
         .map(String.init)
-    guard spaceTokens.count >= 2, spaceTokens[0].lowercased() == "in",
-          let space = colorSpaceNamed(spaceTokens[1]) else { return nil }
-    // The tokens after the space name: either none, or "hue", or a method
-    // (shorter/longer/increasing/decreasing) followed by "hue". Any other
-    // trailing token (a bare method without "hue", an unknown ident, or a color
-    // where the comma should be) is invalid.
-    let modifiers = Array(spaceTokens.dropFirst(2)).map { $0.lowercased() }
+    var space: ColorSpace
+    var colorParts: [String]
     // The hue-interpolation method (Color 4 §13.2); the default is shorter.
     var hueMethod: HueInterpolationMethod = .shorter
-    if !modifiers.isEmpty {
-        let methods: Set<String> = ["shorter", "longer", "increasing",
-                                    "decreasing"]
-        if modifiers == ["hue"] {
-            // A bare "hue" keyword without a method is invalid.
-            return nil
-        } else if modifiers.count == 2, methods.contains(modifiers[0]),
-                  modifiers[1] == "hue" {
-            // A valid "<method> hue".
-            switch modifiers[0] {
-            case "shorter": hueMethod = .shorter
-            case "longer": hueMethod = .longer
-            case "increasing": hueMethod = .increasing
-            default: hueMethod = .decreasing
+    if spaceTokens.first?.lowercased() == "in" {
+        // Space syntax: "in <space>" with an optional hue-interpolation method,
+        // then one or more "<color> [<weight>]".
+        guard spaceTokens.count >= 2,
+              let namedSpace = colorSpaceNamed(spaceTokens[1]) else { return nil }
+        space = namedSpace
+        // The tokens after the space name: either none, or "hue", or a method
+        // (shorter/longer/increasing/decreasing) followed by "hue". Any other
+        // trailing token (a bare method without "hue", an unknown ident, or a
+        // color where the comma should be) is invalid.
+        let modifiers = Array(spaceTokens.dropFirst(2)).map { $0.lowercased() }
+        if !modifiers.isEmpty {
+            let methods: Set<String> = ["shorter", "longer", "increasing",
+                                        "decreasing"]
+            if modifiers == ["hue"] {
+                // A bare "hue" keyword without a method is invalid.
+                return nil
+            } else if modifiers.count == 2, methods.contains(modifiers[0]),
+                      modifiers[1] == "hue" {
+                // A valid "<method> hue".
+                switch modifiers[0] {
+                case "shorter": hueMethod = .shorter
+                case "longer": hueMethod = .longer
+                case "increasing": hueMethod = .increasing
+                default: hueMethod = .decreasing
+                }
+            } else {
+                return nil
             }
-        } else {
-            return nil
         }
+        colorParts = Array(parts.dropFirst())
+    } else {
+        // No-space syntax (Color 5): every part is a "<color> [<weight>]" and
+        // the interpolation space defaults to oklab.
+        space = .oklab
+        colorParts = parts
     }
-    // Parse each color, possibly with a trailing percentage weight.
+    // Parse each color, possibly with a leading or trailing percentage weight.
     var colors: [CSSColor] = []
     var weights: [Double?] = []
-    for part in parts.dropFirst() {
+    for part in colorParts {
         guard let (color, weight) = parseColorMixColor(part) else { return nil }
         // A weight is a percentage in [0, 100]; outside that range it is invalid.
         if let w = weight, w < 0 || w > 100 { return nil }
@@ -1641,6 +1653,13 @@ func parseColorMix(args: String) -> CSSColor? {
         if total > 0 {
             for i in normalized.indices { normalized[i] /= total }
         }
+    }
+    // Two colors mixed in a lab-family space (lab, lch, oklab, oklch): use the
+    // premultiplied-alpha interpolation model (Color 5 §color-mix), which the
+    // sRGB/hsl path below does not implement.
+    if colors.count == 2, cmIsLabFamily(space) {
+        return mixLabFamily(colors[0], weights[0], colors[1], weights[1],
+                            space: space, hueMethod: hueMethod)
     }
     // Two colors: keep the dedicated 2-color path, which handles the hsl
     // gray-hue rule and the hue-direction modifiers (shorter/longer/increasing/
@@ -1815,20 +1834,35 @@ func parseColorMixColor(_ s: String) -> (CSSColor, Double?)? {
     // one token.
     let tokens = splitColorTokens(s)
     guard !tokens.isEmpty else { return nil }
-    // A trailing percentage is the weight; a trailing calc() that evaluates to a
-    // percentage is also a weight.
     var weight: Double? = nil
     var colorTokens = tokens
-    if let last = tokens.last, last.hasSuffix("%"), last.count > 1 {
-        if let v = Double(last.dropLast()) {
+    // A leading percentage is the weight ("25% oklab(...)"); a leading calc()
+    // that evaluates to a percentage is also a weight.
+    if let first = tokens.first, first.hasSuffix("%"), first.count > 1 {
+        if let v = Double(first.dropLast()) {
             weight = v
-            colorTokens = Array(tokens.dropLast())
+            colorTokens = Array(tokens.dropFirst())
         }
-    } else if let last = tokens.last, last.lowercased().hasPrefix("calc("),
-              last.hasSuffix(")"),
-              let v = evaluateCalcPercentage(last) {
+    } else if let first = tokens.first, first.lowercased().hasPrefix("calc("),
+              first.hasSuffix(")"),
+              let v = evaluateCalcPercentage(first) {
         weight = v
-        colorTokens = Array(tokens.dropLast())
+        colorTokens = Array(tokens.dropFirst())
+    }
+    // A trailing percentage is the weight ("oklab(...) 25%"); a trailing calc()
+    // that evaluates to a percentage is also a weight.
+    if weight == nil {
+        if let last = colorTokens.last, last.hasSuffix("%"), last.count > 1 {
+            if let v = Double(last.dropLast()) {
+                weight = v
+                colorTokens = Array(colorTokens.dropLast())
+            }
+        } else if let last = colorTokens.last,
+                  last.lowercased().hasPrefix("calc("), last.hasSuffix(")"),
+                  let v = evaluateCalcPercentage(last) {
+            weight = v
+            colorTokens = Array(colorTokens.dropLast())
+        }
     }
     let colorString = colorTokens.joined(separator: " ")
     guard let color = parseColor(colorString) else { return nil }
