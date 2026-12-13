@@ -1,15 +1,17 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** native hwb-space color-mix path (2026-12-12): `color-mix(in
-  hwb, ...)` now interpolates hue (gray-hue rule plus the four hue methods)
-  and whiteness/blackness in hwb space instead of falling back to sRGB, and
-  the hue weight is fixed (`t = w2/(w1+w2)`). EF regenerated: 2307. WPT total
-  8568/10875 (+55; one near-gray edge case regressed, see below).
-- **Next step:** the `in lch`/`in oklch`/`in lab` color-mix clusters (need
-  the conversion matrices, parked with row sums ≠ 1), the near-gray hwb edge
-  case (needs full-precision sRGB), then the M6/M5 remainders (space-to-space
-  matrices, property-aware validation) and the M8 cascade.
+- **Last done:** CSS Color 4 conversion layer `Sources/CSS/ColorConvert.swift`
+  (2026-12-12): sRGB↔linear↔XYZ D65↔Bradford D50↔lab↔lch and ↔oklab↔oklch,
+  transcribed from the spec §19 reference and validated against it and the WPT
+  fixtures (white→oklab/lab exact; blue→lab and the no-space
+  `color-mix(white, blue)`=oklab(0.726 -0.016 -0.156) match). 11 unit tests
+  (ColorConvertTests). Not wired into `mixColors()` yet, so behavior is
+  unchanged: check.sh green, 68 XCTest, WPT 8568/10875.
+- **Next step:** wire ColorConvert into `mixColors()` for same-space
+  `in lab`/`lch`/`oklab`/`oklch` interpolation, the no-space→oklab default, and
+  `none`-component substitution; add lab/oklab/lch/oklch serializers; then
+  regenerate EF. Then the near-gray hwb edge case and the M6/M5 remainders.
 - **Blocked on:** nothing.
 
 ## Remaining color-mix failures (in expected-failures.txt with exact reasons)
@@ -21,8 +23,10 @@
   and `49.999%` siblings only via full-precision saturation. Our sRGB
   components are rounded to 8 bits, so all four are identical here; fixing
   it needs a full-precision path. Left as a known failure.
-- The `in lch`/`in oklch`/`in lab` clusters still return nil (no conversion
-  matrices yet).
+- The `in lch`/`in oklch`/`in lab`/`in oklab` clusters and the no-space
+  (default oklab) cases are the next step's target: ColorConvert.swift now has
+  the matrices, but `mixColors()` does not use them yet (it falls back to sRGB
+  and rejects no-space input), so they remain expected failures.
 
 Note for later: `sourceHSL`'s channel helper carries a `v > 1` range
 heuristic; no WPT case covers it yet, so it stays until one does.
@@ -33,6 +37,10 @@ heuristic; no WPT case covers it yet, so it stays until one does.
 
 ## Log
 
+- 2026-12-12: CSS Color 4 conversion layer ColorConvert.swift (sRGB, XYZ,
+  lab, lch, oklab, and oklch per the §19 reference, validated against the
+  fixtures) plus 11 unit tests; not wired into mixColors() yet, so WPT is
+  unchanged at 8568/10875. check.sh green.
 - 2026-12-12: gated docs/PERF.md recording behind RECORD_PERF; ordinary swift
   test runs no longer rewrite or dirty the tracked perf file (ScalingTests gate
   test added).
@@ -49,11 +57,3 @@ heuristic; no WPT case covers it yet, so it stays until one does.
   (ColorTests.swift, EF -23): WPT total 8470/10875.
 - 2026-12-12: WPT fuzzy comparison rewrite (WPTFuzzyCompare.swift), EF dump
   feature, EF regenerated: WPT total 8447/10875. History in docs/LOG.md.
-- 2026-12-11: repository set up with README, AGENTS, ROADMAP, and STATUS.
-- 2026-12-11: M0: package CSS, vendored tests (wpt@1fdcb979,
-  css-parsing-tests@203ce36b, licenses confirmed), scripts/extract-wpt.py
-  (167 fixtures, 10637 cases, 2677 out-of-scope entries), harness with
-  expected-failures.txt, check.sh, CI on ubuntu+macOS. check.sh green.
-- 2026-12-11: M1: tokenizer (every Syntax §4 algorithm), component-value
-  layer, oracle and per-algorithm tests, split-anywhere invariant.
-  check.sh green.

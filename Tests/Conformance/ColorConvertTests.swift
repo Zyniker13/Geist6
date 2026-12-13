@@ -1,0 +1,147 @@
+// Unit tests for the CSS Color 4 conversion layer (ColorConvert.swift).
+//
+// The anchors are the WPT fixtures and the spec's own worked examples: the
+// no-space color-mix defaults to oklab, and `color-mix(white, blue)` is
+// expected to be oklab(0.726 -0.016 -0.156), which is exactly white and blue
+// converted to oklab and averaged. The Lab values match the spec's statement
+// that sRGB blue is lab(29.567% 68.298 -112.0294).
+
+import XCTest
+@testable import CSS
+
+final class ColorConvertTests: XCTestCase {
+
+    // MARK: - Round trips
+
+    func testSrgbOklabRoundTrip() {
+        let colors: [[Double]] = [
+            [1, 1, 1], [0, 0, 0], [1, 0, 0], [0, 0, 1],
+            [0.5, 0.5, 0.5], [0.2, 0.4, 0.6], [0.9, 0.1, 0.3],
+        ]
+        for c in colors {
+            let back = ccOklabToSrgb(ccSrgbToOklab(c))
+            for i in 0..<3 {
+                XCTAssertEqual(back[i], c[i], accuracy: 1e-9,
+                    "oklab round trip failed for \(c)")
+            }
+        }
+    }
+
+    func testSrgbLabRoundTrip() {
+        let colors: [[Double]] = [
+            [1, 1, 1], [0, 0, 0], [1, 0, 0], [0, 0, 1],
+            [0.5, 0.5, 0.5], [0.2, 0.4, 0.6],
+        ]
+        for c in colors {
+            let back = ccLabToSrgb(ccSrgbToLab(c))
+            for i in 0..<3 {
+                XCTAssertEqual(back[i], c[i], accuracy: 1e-9,
+                    "lab round trip failed for \(c)")
+            }
+        }
+    }
+
+    func testExtendedSrgbNegativeRoundTrip() {
+        // Extended sRGB allows negatives; the transfer functions reflect them.
+        let c = [-0.2, 0.5, 1.3]
+        let lin = c.map(ccLinearizeSrgb)
+        let back = lin.map(ccEncodeSrgb)
+        for i in 0..<3 {
+            XCTAssertEqual(back[i], c[i], accuracy: 1e-9)
+        }
+        // A negative linearizes to a negative, not a clamp to zero.
+        XCTAssertLessThan(ccLinearizeSrgb(-0.5), 0)
+    }
+
+    // MARK: - Known values
+
+    func testWhiteIsOklabOneZeroZero() {
+        let ok = ccSrgbToOklab([1, 1, 1])
+        XCTAssertEqual(ok[0], 1.0, accuracy: 1e-9)
+        XCTAssertEqual(ok[1], 0.0, accuracy: 1e-9)
+        XCTAssertEqual(ok[2], 0.0, accuracy: 1e-9)
+    }
+
+    func testWhiteIsLabHundredZeroZero() {
+        let lab = ccSrgbToLab([1, 1, 1])
+        XCTAssertEqual(lab[0], 100.0, accuracy: 1e-9)
+        // a and b are ~0 but not exactly: the spec's Bradford matrix is a
+        // finite-precision approximation, so D65 white does not land exactly
+        // on the D50 white point. The spec's own reference has the same ~1e-6
+        // residual, so assert neutrality rather than exact zero.
+        XCTAssertEqual(lab[1], 0.0, accuracy: 1e-3)
+        XCTAssertEqual(lab[2], 0.0, accuracy: 1e-3)
+    }
+
+    // The spec's prose says sRGB blue is lab(29.567% 68.298 -112.0294), but
+    // that value is illustrative. The spec's executable reference (which this
+    // code transcribes) and the WPT fixtures both give a ≈ 68.28-68.29; the
+    // fixture `color-mix(in lab, white, blue)` = lab(64.78 34.14 -56.01)
+    // implies blue a ≈ 68.28. 0.02 covers the whole spread.
+    func testBlueIsKnownLab() {
+        let lab = ccSrgbToLab([0, 0, 1])
+        XCTAssertEqual(lab[0], 29.57, accuracy: 0.02)
+        XCTAssertEqual(lab[1], 68.29, accuracy: 0.02)
+        XCTAssertEqual(lab[2], -112.03, accuracy: 0.02)
+    }
+
+    func testWhiteIsXyzD65() {
+        // The D65 white point in XYZ is (0.9505, 1, 1.089).
+        let xyz = ccSrgbToXyzD65([1, 1, 1])
+        XCTAssertEqual(xyz[0], 0.9505, accuracy: 0.001)
+        XCTAssertEqual(xyz[1], 1.0, accuracy: 0.001)
+        XCTAssertEqual(xyz[2], 1.089, accuracy: 0.001)
+    }
+
+    // MARK: - Fixture ground truth
+
+    // color-mix(white, blue) has no space, so it defaults to oklab; the WPT
+    // expects oklab(0.726 -0.016 -0.156). Converting white and blue to oklab
+    // and averaging must land there (the fixture compares within 0.01).
+    func testFixtureMixWhiteBlueIsOklab() {
+        let white = ccSrgbToOklab([1, 1, 1])
+        let blue = ccSrgbToOklab([0, 0, 1])
+        let mix = (0..<3).map { (white[$0] + blue[$0]) / 2 }
+        XCTAssertEqual(mix[0], 0.726, accuracy: 0.01)
+        XCTAssertEqual(mix[1], -0.016, accuracy: 0.01)
+        XCTAssertEqual(mix[2], -0.156, accuracy: 0.01)
+    }
+
+    // MARK: - Polar forms
+
+    func testLabLchRoundTrip() {
+        let labs: [[Double]] = [
+            [50, 40, 50], [50, -30, 20], [80, 0, 0], [20, 10, -60],
+        ]
+        for lab in labs {
+            let lch = ccLabToLch(lab)
+            let back = ccLchToLab(lch)
+            for i in 0..<3 {
+                XCTAssertEqual(back[i], lab[i], accuracy: 1e-9)
+            }
+        }
+    }
+
+    func testLabLchHueAngles() {
+        // +a is hue 0, +b is hue 90, -a is 180, -b is 270.
+        XCTAssertEqual(ccLabToLch([50, 50, 0])[2], 0, accuracy: 1e-9)
+        XCTAssertEqual(ccLabToLch([50, 0, 50])[2], 90, accuracy: 1e-9)
+        XCTAssertEqual(ccLabToLch([50, -50, 0])[2], 180, accuracy: 1e-9)
+        XCTAssertEqual(ccLabToLch([50, 0, -50])[2], 270, accuracy: 1e-9)
+        // Chroma is the distance from the a/b axis.
+        XCTAssertEqual(ccLabToLch([50, 30, 40])[1], 50, accuracy: 1e-9)
+    }
+
+    func testOklabOklchRoundTrip() {
+        let oklabs: [[Double]] = [
+            [0.5, 0.1, 0.1], [0.7, -0.05, 0.12], [0.3, 0, 0], [0.9, 0.08, -0.1],
+        ]
+        for ok in oklabs {
+            let lch = ccOklabToOklch(ok)
+            let back = ccOklchToOklab(lch)
+            for i in 0..<3 {
+                XCTAssertEqual(back[i], ok[i], accuracy: 1e-9)
+            }
+        }
+    }
+}

@@ -161,6 +161,8 @@ the declaration_list / blocks_contents / stylesheet oracle files.
 
 ## Starting pass counts (M0)
 
+- Vendored sources: web-platform-tests @ `1fdcb979`, css-parsing-tests @
+  `203ce36b`, licenses confirmed and vendored with the fixtures.
 - Fixtures: 167 WPT fixture files, 10637 cases (7663 value_computed,
   1513 value_invalid, 1088 value_valid, 222 valid_selector, 84
   invalid_selector, 35 media_query_serialization, 14 rule_valid, 11

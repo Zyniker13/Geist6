@@ -1,0 +1,237 @@
+//
+//  ColorConvert.swift
+//  CSS Color 4 — the color-space conversion layer.
+//
+//  color-mix() and the relative-color syntax interpolate a color's components
+//  inside one color space, so a color written in one space has to be expressed
+//  in another before the components can be averaged and written back. This file
+//  is that translation: pure math between the spaces, with no parsing or
+//  serialization.
+//
+//  Every matrix and transfer function is the CSS Color 4 §19 reference
+//  implementation. The conversions were checked against the WPT fixtures: for
+//  example `color-mix(white, blue)` defaults to oklab, and converting white and
+//  blue to oklab and averaging gives oklab(0.726 -0.016 -0.156), which is what
+//  the fixture expects.
+//
+//  Component ranges (the native range of each space):
+//    sRGB   gamma-encoded channels, [0, 1] (extended sRGB may exceed)
+//    lab    L in [0, 100], a and b in roughly [-125, 125]
+//    lch    L in [0, 100], C >= 0, hue in degrees [0, 360)
+//    oklab  L in [0, 1], a and b in roughly [-0.4, 0.4]
+//    oklch  L in [0, 1], C >= 0, hue in degrees [0, 360)
+//    xyz    CIE XYZ, D65-adapted (xyz-d65) or D50-adapted (xyz-d50)
+//
+
+import Foundation
+
+// MARK: - Small helpers
+
+/// A signed cube root. `pow(x, 1/3)` returns NaN for a negative x, and the LMS
+/// cone responses can be negative for out-of-gamut colors, so the OKLab path
+/// needs a cube root that keeps the sign.
+func ccCbrt(_ x: Double) -> Double {
+    x >= 0 ? pow(x, 1.0 / 3.0) : -pow(-x, 1.0 / 3.0)
+}
+
+/// Multiply a 3x3 row-major matrix by a 3-component vector.
+func ccMultiply(_ m: [[Double]], _ v: [Double]) -> [Double] {
+    (0..<3).map { i in m[i][0] * v[0] + m[i][1] * v[1] + m[i][2] * v[2] }
+}
+
+// MARK: - sRGB transfer functions (extended sRGB, Color 4 §11.1)
+
+/// The sRGB transfer function, gamma-encoded to linear-light. Extended sRGB
+/// allows values below 0 and above 1, so negatives are reflected rather than
+/// clamped.
+func ccLinearizeSrgb(_ c: Double) -> Double {
+    let sign: Double = c < 0 ? -1 : 1
+    let a = abs(c)
+    if a <= 0.04045 {
+        return c / 12.92
+    }
+    return sign * pow((a + 0.055) / 1.055, 2.4)
+}
+
+/// The inverse sRGB transfer, linear-light to gamma-encoded.
+func ccEncodeSrgb(_ c: Double) -> Double {
+    let sign: Double = c < 0 ? -1 : 1
+    let a = abs(c)
+    if a > 0.0031308 {
+        return sign * (1.055 * pow(a, 1.0 / 2.4) - 0.055)
+    }
+    return 12.92 * c
+}
+
+// MARK: - Matrices (CSS Color 4 §19)
+//
+// The sRGB <-> XYZ pair is written as the spec's exact rationals; the rest are
+// the spec's decimal constants. All are D65 unless the name says otherwise.
+
+/// linear sRGB -> XYZ (D65).
+private let ccLinSrgbToXyzD65: [[Double]] = [
+    [506752 / 1228815, 87881 / 245763, 12673 / 70218],
+    [87098 / 409605, 175762 / 245763, 12673 / 175545],
+    [7918 / 409605, 87881 / 737289, 1001167 / 1053270],
+]
+
+/// XYZ (D65) -> linear sRGB.
+private let ccXyzD65ToLinSrgb: [[Double]] = [
+    [12831 / 3959, -329 / 214, -1974 / 3959],
+    [-851781 / 878810, 1648619 / 878810, 36519 / 878810],
+    [705 / 12673, -2585 / 12673, 705 / 667],
+]
+
+/// Bradford chromatic adaptation, D65 -> D50.
+private let ccD65ToD50: [[Double]] = [
+    [1.0479297925449969, 0.022946870601609652, -0.05019226628920524],
+    [0.02962780877005599, 0.9904344267538799, -0.017073799063418826],
+    [-0.009243040646204504, 0.015055191490298152, 0.7518742814281371],
+]
+
+/// Bradford chromatic adaptation, D50 -> D65.
+private let ccD50ToD65: [[Double]] = [
+    [0.955473421488075, -0.02309845494876471, 0.06325924320057072],
+    [-0.0283697093338637, 1.0099953980813041, 0.021041441191917323],
+    [0.012314014864481998, -0.020507649298898964, 1.330365926242124],
+]
+
+/// XYZ (D65) -> LMS cone responses.
+private let ccXyzToLms: [[Double]] = [
+    [0.8190224379967030, 0.3619062600528904, -0.1288737815209879],
+    [0.0329836539323885, 0.9292868615863434, 0.0361446663506424],
+    [0.0481771893596242, 0.2642395317527308, 0.6335478284694309],
+]
+
+/// LMS -> XYZ (D65), the inverse of ccXyzToLms.
+private let ccLmsToXyz: [[Double]] = [
+    [1.2268798758459243, -0.5578149944602171, 0.2813910456659647],
+    [-0.0405757452148008, 1.1122868032803170, -0.0717110580655164],
+    [-0.0763729366746601, -0.4214933324022432, 1.5869240198367816],
+]
+
+/// Cube-rooted LMS -> OKLab.
+private let ccLmsToOklab: [[Double]] = [
+    [0.2104542683093140, 0.7936177747023054, -0.0040720430116193],
+    [1.9779985324311684, -2.4285922420485799, 0.4505937096174110],
+    [0.0259040424655478, 0.7827717124575296, -0.8086757549230774],
+]
+
+/// OKLab -> cube-rooted LMS.
+private let ccOklabToLms: [[Double]] = [
+    [1.0, 0.3963377773761749, 0.2158037573099136],
+    [1.0, -0.1055613458156586, -0.0638541728258133],
+    [1.0, -0.0894841775298119, -1.2914855480194092],
+]
+
+/// The D50 white point as XYZ (Y = 1), used to scale Lab's intermediate values.
+private let ccD50Xyz: [Double] = [0.9642957, 1.0, 0.8251046]
+
+// MARK: - sRGB <-> OKLab (Color 4 §2.4, via LMS)
+
+/// Gamma-encoded sRGB channels in [0, 1] to OKLab.
+func ccSrgbToOklab(_ rgb: [Double]) -> [Double] {
+    let lin = rgb.map(ccLinearizeSrgb)
+    let xyz = ccMultiply(ccLinSrgbToXyzD65, lin)
+    let lms = ccMultiply(ccXyzToLms, xyz)
+    return ccMultiply(ccLmsToOklab, lms.map(ccCbrt))
+}
+
+/// OKLab to gamma-encoded sRGB channels. Out-of-gamut results are extended
+/// sRGB (they may fall outside [0, 1]); clamping is the caller's decision.
+func ccOklabToSrgb(_ oklab: [Double]) -> [Double] {
+    let lms = ccMultiply(ccOklabToLms, oklab)
+    let xyz = ccMultiply(ccLmsToXyz, lms.map { $0 * $0 * $0 })
+    return ccMultiply(ccXyzD65ToLinSrgb, xyz).map(ccEncodeSrgb)
+}
+
+// MARK: - sRGB <-> Lab (Color 4 §2.3, via D50-adapted XYZ)
+
+/// Gamma-encoded sRGB channels in [0, 1] to CIE Lab (L in [0, 100]). The path
+/// is sRGB -> XYZ (D65) -> Bradford -> XYZ (D50) -> Lab.
+func ccSrgbToLab(_ rgb: [Double]) -> [Double] {
+    let lin = rgb.map(ccLinearizeSrgb)
+    let xyzD65 = ccMultiply(ccLinSrgbToXyzD65, lin)
+    let xyzD50 = ccMultiply(ccD65ToD50, xyzD65)
+    return ccXyzToLab(xyzD50)
+}
+
+/// CIE Lab (L in [0, 100]) to gamma-encoded sRGB channels.
+func ccLabToSrgb(_ lab: [Double]) -> [Double] {
+    let xyzD50 = ccLabToXyz(lab)
+    let xyzD65 = ccMultiply(ccD50ToD65, xyzD50)
+    return ccMultiply(ccXyzD65ToLinSrgb, xyzD65).map(ccEncodeSrgb)
+}
+
+// MARK: - XYZ (D50) <-> Lab
+
+private let ccLabEpsilon: Double = 216.0 / 24389.0
+private let ccLabKappa: Double = 24389.0 / 27.0
+
+/// D50-adapted XYZ to Lab. The input is already divided by the D50 white point.
+private func ccXyzToLab(_ xyz: [Double]) -> [Double] {
+    let scaled = (0..<3).map { xyz[$0] / ccD50Xyz[$0] }
+    func f(_ v: Double) -> Double {
+        v > ccLabEpsilon ? ccCbrt(v) : (ccLabKappa * v + 16) / 116
+    }
+    let fx = scaled.map(f)
+    return [116 * fx[1] - 16, 500 * (fx[0] - fx[1]), 200 * (fx[1] - fx[2])]
+}
+
+/// Lab to D50-adapted XYZ (scaled by the D50 white point, matching ccXyzToLab).
+private func ccLabToXyz(_ lab: [Double]) -> [Double] {
+    let fy = (lab[0] + 16) / 116
+    let fx = lab[1] / 500 + fy
+    let fz = fy - lab[2] / 200
+    let fx3 = fx * fx * fx
+    let fz3 = fz * fz * fz
+    let xyz = [
+        fx3 > ccLabEpsilon ? fx3 : (116 * fx - 16) / ccLabKappa,
+        lab[0] > ccLabKappa * ccLabEpsilon ? pow(fy, 3) : lab[0] / ccLabKappa,
+        fz3 > ccLabEpsilon ? fz3 : (116 * fz - 16) / ccLabKappa,
+    ]
+    return (0..<3).map { xyz[$0] * ccD50Xyz[$0] }
+}
+
+// MARK: - XYZ (D65) accessors (for the xyz and xyz-d65 spaces)
+
+/// Gamma-encoded sRGB channels in [0, 1] to XYZ (D65).
+func ccSrgbToXyzD65(_ rgb: [Double]) -> [Double] {
+    ccMultiply(ccLinSrgbToXyzD65, rgb.map(ccLinearizeSrgb))
+}
+
+/// XYZ (D65) to gamma-encoded sRGB channels.
+func ccXyzD65ToSrgb(_ xyz: [Double]) -> [Double] {
+    ccMultiply(ccXyzD65ToLinSrgb, xyz).map(ccEncodeSrgb)
+}
+
+// MARK: - Polar forms (Lab <-> Lch, OKLab <-> OKLch)
+
+/// Lab (L in [0, 100]) to Lch (L in [0, 100], C >= 0, hue in degrees). A color
+/// with no chroma gets hue 0; the gray-hue rule is the caller's decision.
+func ccLabToLch(_ lab: [Double]) -> [Double] {
+    let c = sqrt(lab[1] * lab[1] + lab[2] * lab[2])
+    var h = atan2(lab[2], lab[1]) * 180 / .pi
+    if h < 0 { h += 360 }
+    return [lab[0], c, h]
+}
+
+/// Lch to Lab.
+func ccLchToLab(_ lch: [Double]) -> [Double] {
+    let rad = lch[2] * .pi / 180
+    return [lch[0], lch[1] * cos(rad), lch[1] * sin(rad)]
+}
+
+/// OKLab (L in [0, 1]) to OKLch (L in [0, 1], C >= 0, hue in degrees).
+func ccOklabToOklch(_ oklab: [Double]) -> [Double] {
+    let c = sqrt(oklab[1] * oklab[1] + oklab[2] * oklab[2])
+    var h = atan2(oklab[2], oklab[1]) * 180 / .pi
+    if h < 0 { h += 360 }
+    return [oklab[0], c, h]
+}
+
+/// OKLch to OKLab.
+func ccOklchToOklab(_ oklch: [Double]) -> [Double] {
+    let rad = oklch[2] * .pi / 180
+    return [oklch[0], oklch[1] * cos(rad), oklch[1] * sin(rad)]
+}
