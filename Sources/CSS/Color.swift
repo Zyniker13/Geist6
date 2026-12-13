@@ -401,6 +401,16 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
     }
     guard let rgb = hslToSRGB(hue: h, s: components[0], l: components[1])
     else { return nil }
+    // An achromatic hsl() — zero saturation, or lightness 0% or 100% — collapses
+    // to gray in sRGB, and rgbToHSL reports hue 0 for every gray, so the
+    // original hue would be lost. Keep such colors in the HSL form so that
+    // color-mix() and relative colors interpolate the hue they were given
+    // (Color 4 §12.5). They still serialize as rgb()/rgba().
+    if isGrayRGB(rgb) {
+        return CSSColor(space: .hsl,
+                        components: [.number(h), components[0], components[1]],
+                        alpha: alpha, isColorFunction: false)
+    }
     return CSSColor(space: .sRGB, components: rgb, alpha: alpha)
 }
 
@@ -480,6 +490,44 @@ func hslToSRGB(hue: Double, s: ColorComponent, l: ColorComponent)
         ((v + m) * 255).rounded()
     }
     return [.number(to255(r1)), .number(to255(g1)), .number(to255(b1))]
+}
+
+/// True when three sRGB components in [0, 255] are all equal — a gray, which
+/// carries no hue information (rgbToHSL reports hue 0 for every gray).
+func isGrayRGB(_ rgb: [ColorComponent]) -> Bool {
+    guard rgb.count == 3 else { return false }
+    var first: Double? = nil
+    for c in rgb {
+        guard case .number(let v) = c else { return false }
+        if let f = first {
+            if v != f { return false }
+        } else {
+            first = v
+        }
+    }
+    return true
+}
+
+/// True when any component is the `none` keyword.
+func hasNoneComponent(_ components: [ColorComponent]) -> Bool {
+    components.contains { component in
+        if case .none = component { return true }
+        return false
+    }
+}
+
+/// Converts a plain hsl() color — all-numeric components, not a color() or
+/// relative-color result — to its sRGB equivalent, for rgb()/rgba()
+/// serialization (Color 4 §8.4.5). Returns nil when the color is not a plain
+/// hsl() (it has a `none` component, is a color() result, or is malformed).
+func plainHSLToSRGBColor(_ color: CSSColor) -> CSSColor? {
+    guard !color.isColorFunction else { return nil }
+    guard color.components.count == 3 else { return nil }
+    guard !hasNoneComponent(color.components) else { return nil }
+    guard case .number(let hue) = color.components[0] else { return nil }
+    guard let rgb = hslToSRGB(hue: hue, s: color.components[1],
+                              l: color.components[2]) else { return nil }
+    return CSSColor(space: .sRGB, components: rgb, alpha: color.alpha)
 }
 
 
@@ -994,6 +1042,13 @@ func resolveKeywordNative(_ keyword: String, source: CSSColor,
     default: rgbIndex = nil
     }
     if let index = rgbIndex {
+        // An HSL-form source stores its raw [hue, saturation, lightness]
+        // components, so the r/g/b keywords must read its sRGB channels
+        // instead — the same channels an sRGB source exposes directly.
+        if source.space == .hsl {
+            guard let srgb = srgbComponents(source), index < srgb.count else { return nil }
+            return serializeNumber(srgb[index])
+        }
         guard index < source.components.count else { return nil }
         return nativeComponentString(source.components[index])
     }
@@ -1065,6 +1120,14 @@ func sourceComponent(_ source: CSSColor, index: Int) -> ColorComponent {
         case .none:
             return ColorComponent.none
         }
+    case .hsl:
+        // An HSL-form source stores its raw [hue, saturation, lightness]
+        // components, so the r/g/b keywords read its sRGB channels instead:
+        // convert through sRGB and normalize to [0, 1].
+        guard let srgb = srgbComponents(source), index < srgb.count else {
+            return .none
+        }
+        return .number(srgb[index])
     default:
         return c
     }
@@ -1942,21 +2005,23 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         let effA2 = a2
         let premultDenom = nw1 * effA1 + nw2 * effA2
 
-        // Interpolate the hue, and s and l with premultiplied alpha. When a
-        // color is gray (saturation 0), it has no hue, so the hue is taken from
-        // the other color (Color 4 §13.2).
-        let gray1 = hsl1[1] == 0
-        let gray2 = hsl2[1] == 0
+        // Interpolate the hue, and s and l with premultiplied alpha. A color
+        // that is achromatic and has no hue of its own — an sRGB gray (white,
+        // transparent, a named gray), or an hwb color washed out to gray —
+        // borrows the other color's hue in color-mix() (Color 4 §13.2). An
+        // hsl() color, by contrast, carries the hue it was given even at zero
+        // saturation, so it always interpolates its own hue (Color 4 §12.5).
+        let hueless1 = hsl1[1] == 0 && c1.space != .hsl
+        let hueless2 = hsl2[1] == 0 && c2.space != .hsl
         let h: Double
-        if gray1 && gray2 {
+        if hueless1 && hueless2 {
             h = hsl1[0]
-        } else if gray1 {
+        } else if hueless1 {
             h = hsl2[0]
-        } else if gray2 {
+        } else if hueless2 {
             h = hsl1[0]
         } else {
-            h = interpolateHue(hsl1[0], hsl2[0], t: nw2,
-                               method: hueMethod)
+            h = interpolateHue(hsl1[0], hsl2[0], t: nw2, method: hueMethod)
         }
 
         // Premultiplied interpolation for s and l.
@@ -2069,6 +2134,13 @@ func alphaValue(_ alpha: ColorComponent?) -> Double {
 /// The sRGB components of a color as [0, 1] numbers, or nil when it cannot
 /// convert (a none component or a non-sRGB source without a conversion).
 func srgbComponents(_ color: CSSColor) -> [Double]? {
+    // A color in the HSL space: convert to sRGB first. An achromatic hsl() is
+    // stored in the HSL form to preserve its hue, so it converts here too.
+    // srgbChannels does the conversion and returns 0-255; normalize to [0, 1].
+    if color.space == .hsl {
+        guard let rgb8 = srgbChannels(color) else { return nil }
+        return rgb8.map { $0 / 255.0 }
+    }
     guard color.space == .sRGB, color.components.count == 3 else { return nil }
     var result: [Double] = []
     for c in color.components {
@@ -2315,6 +2387,13 @@ public func serialize(color: CSSColor) -> String {
     // [/ <alpha>]?), where the hue is a number (degrees), and the other
     // components are percentages.
     if color.space == .hsl {
+        // A plain hsl() — all-numeric components, not a color() or relative-color
+        // result — computes to its sRGB equivalent and serializes as rgb()/rgba()
+        // (Color 4 §8.4.5). Only an hsl() with a `none` component keeps the hsl()
+        // function form.
+        if let srgb = plainHSLToSRGBColor(color) {
+            return serialize(color: srgb)
+        }
         return serializePolar(fnName: "hsl", color)
     }
     if color.space == .hwb {

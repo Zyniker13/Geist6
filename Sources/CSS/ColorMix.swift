@@ -48,7 +48,9 @@ func cmNumericTriple(_ color: CSSColor) -> [Double]? {
 /// covers them; the lab-family cases convert through ColorConvert.
 func cmToSRGB(_ color: CSSColor) -> [Double]? {
     switch color.space {
-    case .sRGB:
+    case .sRGB, .hsl:
+        // srgbComponents converts an HSL-form color too (an achromatic hsl() is
+        // stored in HSL form to preserve its hue), giving gamma-encoded sRGB.
         return srgbComponents(color)
     case .lab:
         guard let c = cmNumericTriple(color) else { return nil }
