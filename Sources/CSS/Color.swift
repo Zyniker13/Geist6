@@ -1898,9 +1898,23 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
     case .hsl:
         guard let hsl1 = hslComponents(c1), let hsl2 = hslComponents(c2)
         else { return nil }
-        // Interpolate the hue, and s and l linearly. When a color is gray
-        // (saturation 0), it has no hue, so the hue is taken from the other
-        // color (Color 4 §13.2).
+        // Premultiplied-alpha interpolation (Color 5 §color-mix): the components
+        // are premultiplied by the normalized weights and the effective alphas,
+        // averaged, and unpremultiplied.
+        let sumW = w1 + w2
+        guard sumW > 0 else {
+            return CSSColor(space: .hsl, components: hsl1.map { .number($0) },
+                            alpha: c1.alpha)
+        }
+        let nw1 = w1 / sumW
+        let nw2 = w2 / sumW
+        let effA1 = a1
+        let effA2 = a2
+        let premultDenom = nw1 * effA1 + nw2 * effA2
+
+        // Interpolate the hue, and s and l with premultiplied alpha. When a
+        // color is gray (saturation 0), it has no hue, so the hue is taken from
+        // the other color (Color 4 §13.2).
         let gray1 = hsl1[1] == 0
         let gray2 = hsl2[1] == 0
         let h: Double
@@ -1911,11 +1925,20 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         } else if gray2 {
             h = hsl1[0]
         } else {
-            h = interpolateHue(hsl1[0], hsl2[0], t: w2 / (w1 + w2),
+            h = interpolateHue(hsl1[0], hsl2[0], t: nw2,
                                method: hueMethod)
         }
-        let s = hsl1[1] * w1 + hsl2[1] * w2
-        let l = hsl1[2] * w1 + hsl2[2] * w2
+
+        // Premultiplied interpolation for s and l.
+        let s: Double
+        let l: Double
+        if premultDenom != 0 {
+            s = (nw1 * effA1 * hsl1[1] + nw2 * effA2 * hsl2[1]) / premultDenom
+            l = (nw1 * effA1 * hsl1[2] + nw2 * effA2 * hsl2[2]) / premultDenom
+        } else {
+            s = nw1 * hsl1[1] + nw2 * hsl2[1]
+            l = nw1 * hsl1[2] + nw2 * hsl2[2]
+        }
         guard let rgb = hslToSRGB(hue: h, s: .percentage(s),
                                   l: .percentage(l)) else {
             return nil
@@ -1934,9 +1957,23 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
     case .hwb:
         guard let hwb1 = hwbComponents(c1), let hwb2 = hwbComponents(c2)
         else { return nil }
+        // Premultiplied-alpha interpolation (Color 5 §color-mix): the components
+        // are premultiplied by the normalized weights and the effective alphas,
+        // averaged, and unpremultiplied.
+        let sumW = w1 + w2
+        guard sumW > 0 else {
+            return CSSColor(space: .hwb, components: hwb1.map { .number($0) },
+                            alpha: c1.alpha)
+        }
+        let nw1 = w1 / sumW
+        let nw2 = w2 / sumW
+        let effA1 = a1
+        let effA2 = a2
+        let premultDenom = nw1 * effA1 + nw2 * effA2
+
         // hwb1/hwb2 are [hue (degrees), whiteness (fraction), blackness
         // (fraction)]. Interpolate the hue (with the method and the gray-hue
-        // rule) and whiteness/blackness linearly (Color 4 §13.2).
+        // rule) and whiteness/blackness with premultiplied alpha (Color 4 §13.2).
         let gray1 = hwb1[1] + hwb1[2] >= 1 - 1e-6
         let gray2 = hwb2[1] + hwb2[2] >= 1 - 1e-6
         let h: Double
@@ -1947,11 +1984,20 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         } else if gray2 {
             h = hwb1[0]
         } else {
-            h = interpolateHue(hwb1[0], hwb2[0], t: w2 / (w1 + w2),
+            h = interpolateHue(hwb1[0], hwb2[0], t: nw2,
                                method: hueMethod)
         }
-        let w = hwb1[1] * w1 + hwb2[1] * w2
-        let b = hwb1[2] * w1 + hwb2[2] * w2
+
+        // Premultiplied interpolation for whiteness and blackness.
+        let w: Double
+        let b: Double
+        if premultDenom != 0 {
+            w = (nw1 * effA1 * hwb1[1] + nw2 * effA2 * hwb2[1]) / premultDenom
+            b = (nw1 * effA1 * hwb1[2] + nw2 * effA2 * hwb2[2]) / premultDenom
+        } else {
+            w = nw1 * hwb1[1] + nw2 * hwb2[1]
+            b = nw1 * hwb1[2] + nw2 * hwb2[2]
+        }
         guard let rgb = hwbToSRGB(hue: h, wh: .percentage(w * 100),
                                   bl: .percentage(b * 100)) else {
             return nil
