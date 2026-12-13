@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** `0fd8385` (2026-12-13): premultiplied-alpha interpolation for hsl/hwb color-mix. The hsl and hwb paths in `mixColors` now use the same premultiplied model as the lab-family path. WPT 9050 → 9080/10875 (+30). EF 1825 → 1795 lines.
-- **Next step:** address remaining css-color failures (1612 total: 747 color-mix + 865 others including relative color syntax, alpha() function, and none-component handling). Then tackle M6-M10.
+- **Last done:** `4f70913` (2026-12-13): fix none alpha handling in mixColors. When a color has `none` alpha in a color-mix, substitute from the other color instead of treating it as opaque. WPT 9080 → 9083/10875 (+3). EF 1795 → 1792 lines.
+- **Next step:** address remaining css-color failures (1609 total: ~744 color-mix + ~865 others including relative color syntax, alpha() function, and none-component handling in hsl/hwb paths). Then tackle M6-M10.
 - **Blocked on:** nothing.
 
 ## Remaining color-mix failures (in expected-failures.txt with exact reasons)
