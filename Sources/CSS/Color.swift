@@ -793,6 +793,7 @@ func parseRelativeColorFunction(tokens: [String]) -> CSSColor? {
 enum RelativeComponentFamily {
     case rgb      // r/g/b (red/green/blue) keywords; number/percentage/none
     case hsl      // h/s/l (hue/saturation/lightness); the hue is an angle/number
+    case hwb      // h/w/b (hue/whiteness/blackness); the hue is an angle/number
     case lab      // l/a/b; number/percentage/none
     case lch      // l/c/h; the hue is an angle/number
     case oklab    // l/a/b; number/percentage/none
@@ -804,8 +805,7 @@ func relativeFamily(_ funcName: String) -> RelativeComponentFamily {
     switch funcName {
     case "rgb", "rgba": return .rgb
     case "hsl", "hsla": return .hsl
-    case "hwb": return .rgb  // hwb's components are hue/wh/bl; treat like rgb
-                              // for keyword validation (the hue is an angle)
+    case "hwb": return .hwb
     case "lab": return .lab
     case "lch": return .lch
     case "oklab": return .oklab
@@ -830,12 +830,12 @@ func isRelativeComponentValid(_ token: String,
     if lower == "none" || lower == "a" || lower == "alpha" { return true }
     // A number or percentage.
     if token.hasSuffix("%") {
-        // A percentage is valid for s/l/a/b/c but NOT for an angle (hue) position.
+        // A percentage is valid for s/l/w/b/a/b/c but NOT for an angle (hue) position.
         switch family {
-        case .hsl, .lch, .oklch:
-            // The hue (index 0 for hsl, index 2 for lch/oklch) is an angle, not
-            // a percentage.
-            let hueIndex = family == .hsl ? 0 : 2
+        case .hsl, .hwb, .lch, .oklch:
+            // The hue (index 0 for hsl/hwb, index 2 for lch/oklch) is an angle,
+            // not a percentage.
+            let hueIndex = (family == .hsl || family == .hwb) ? 0 : 2
             if index == hueIndex { return false }
             return Double(token.dropLast()) != nil
         default:
@@ -848,13 +848,15 @@ func isRelativeComponentValid(_ token: String,
     // An angle-unit dimension (the hue).
     if let (_, unit) = splitDimension(token),
        unit == "deg" || unit == "grad" || unit == "rad" || unit == "turn" {
-        let hueIndex = family == .hsl ? 0 : 2
+        let hueIndex = (family == .hsl || family == .hwb) ? 0 : 2
         return index == hueIndex
     }
     // A component keyword: valid only for its own family. The WPT accepts only
-    // the short forms (r/g/b, h/s/l) in relative colors, not the long forms.
+    // the short forms (r/g/b, h/s/l, h/w/b) in relative colors, not the long
+    // forms.
     let rgbKeywords: Set<String> = ["r", "g", "b"]
     let hslKeywords: Set<String> = ["h", "s", "l"]
+    let hwbKeywords: Set<String> = ["h", "w", "b"]
     let labKeywords: Set<String> = ["l", "a", "b"]
     let lchKeywords: Set<String> = ["l", "c", "h"]
     switch family {
@@ -862,6 +864,8 @@ func isRelativeComponentValid(_ token: String,
         return rgbKeywords.contains(lower)
     case .hsl:
         return hslKeywords.contains(lower)
+    case .hwb:
+        return hwbKeywords.contains(lower)
     case .lab, .oklab:
         return labKeywords.contains(lower)
     case .lch, .oklch:
@@ -895,10 +899,55 @@ func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
         }
     }
     let lower = token.lowercased()
-    // The alpha keyword is valid as a component too: it resolves to the source's
-    // alpha (1 when the source has none).
-    if lower == "a" || lower == "alpha" {
+    // "alpha" is always the alpha keyword.
+    if lower == "alpha" {
         return source.alpha ?? ColorComponent.number(1)
+    }
+    // Lab-family targets: the component keywords are those of the TARGET
+    // space (Color 5 §relative-color), resolved in that space. A same-space
+    // source passes its component through (preserving none and units); a
+    // different-space source converts via sRGB. The old code resolved h/s/l
+    // through sourceHSL and "a" through alpha, which was wrong for every
+    // lab-family target (e.g. lab(from lab(none 10 10) l a b) lost the "a").
+    switch space {
+    case .lab, .oklab:
+        // l / a / b. Here "a" is the a component, not alpha.
+        switch lower {
+        case "l", "lightness": return rcSpaceComponent(source, space, 0)
+        case "a": return rcSpaceComponent(source, space, 1)
+        case "b": return rcSpaceComponent(source, space, 2)
+        default: break
+        }
+    case .lch, .oklch:
+        // l / c / h.
+        switch lower {
+        case "l", "lightness": return rcSpaceComponent(source, space, 0)
+        case "c", "chroma": return rcSpaceComponent(source, space, 1)
+        case "h", "hue": return rcSpaceComponent(source, space, 2)
+        default: break
+        }
+    case .hwb:
+        // h / w / b. Here "b" is blackness, not blue, so this case must come
+        // before the r/g/b switch below.
+        switch lower {
+        case "h", "hue": return rcHue(source)
+        case "w", "whiteness": return rcHWB(source, 1)
+        case "b", "blackness": return rcHWB(source, 2)
+        default: break
+        }
+    default: break
+    }
+    // "a" is the alpha keyword for every other target space.
+    if lower == "a" {
+        return source.alpha ?? ColorComponent.number(1)
+    }
+    // An angle-unit dimension (a hue): convert to degrees (Color 4 §3.7).
+    if let (v, unit) = splitDimension(token) {
+        switch unit {
+        case "deg", "grad", "rad", "turn":
+            return .number(angleToDegrees(v, unit))
+        default: break
+        }
     }
     // sRGB-family keywords.
     switch lower {
@@ -926,6 +975,57 @@ func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
     // For M5, fall back to the source's components by position.
     return sourceComponent(source, index: componentsIndexForKeyword(lower,
                                                                     space: space))
+}
+
+/// Resolve one component of a lab-family target (Color 5 §relative-color). A
+/// same-space source passes its component through (preserving none and units);
+/// a different-space source converts into the target space via sRGB. A
+/// cross-space conversion of a source with any `none` component yields `none`:
+/// a missing component cannot be converted, and the whole result is missing
+/// (the tests pin this down — even a present hue becomes none when l or c is
+/// none, e.g. lch(from oklch(none none 180) l c h) is lch(none none none)).
+func rcSpaceComponent(_ source: CSSColor, _ space: ColorSpace,
+                      _ index: Int) -> ColorComponent? {
+    if source.space != space,
+       source.components.contains(where: {
+           if case .none = $0 { return true }
+           return false
+       }) {
+        // ColorComponent.none, NOT a bare `.none`: this function returns an
+        // optional ColorComponent, so `.none` would resolve to Optional.none
+        // (nil) and fail the whole parse instead of yielding the none component.
+        return ColorComponent.none
+    }
+    guard let (components, _) = cmComponentsInSpace(source, space),
+          index < components.count else { return nil }
+    return components[index]
+}
+
+/// The hue of `source` for an hwb target (Color 4 §hwb): the source's hue in
+/// degrees, or `none` when the source is achromatic (no hue) or has no
+/// resolvable components. An hsl/hwb source keeps its own stored hue.
+func rcHue(_ source: CSSColor) -> ColorComponent? {
+    if source.space == .hsl || source.space == .hwb,
+       source.components.count == 3 {
+        return source.components[0]
+    }
+    guard let rgb = cmToSRGB(source) else { return ColorComponent.none }
+    let (h, s, _) = rgbToHSL(r: rgb[0] * 255, g: rgb[1] * 255, b: rgb[2] * 255)
+    if s == 0 { return ColorComponent.none }
+    return .number((h * 1e10).rounded() / 1e10)
+}
+
+/// Whiteness (index 1) or blackness (index 2) of `source` for an hwb target,
+/// as a percentage. An hwb source reads its own component; any other source
+/// converts to sRGB and computes HWB (Color 4 §8.4.9).
+func rcHWB(_ source: CSSColor, _ index: Int) -> ColorComponent? {
+    if source.space == .hwb, source.components.count == 3 {
+        return source.components[index]
+    }
+    guard let rgb = cmToSRGB(source) else { return ColorComponent.none }
+    let (_, w, b) = srgbToHWB(r: rgb[0], g: rgb[1], b: rgb[2])
+    let v = index == 1 ? w : b
+    return .percentage((v * 100 * 1e10).rounded() / 1e10)
 }
 
 /// The source color's component at `index`, as a number normalized to the
@@ -1306,14 +1406,13 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
                 components.append(.number(v / 255.0))
             } else if token.lowercased().hasPrefix("calc("),
                case .number(let v) = c,
-               (funcName == "rgb" || funcName == "rgba" || funcName == "hwb"),
+               (funcName == "rgb" || funcName == "rgba"),
                source.space == .sRGB, source.isColorFunction == false {
-                // A calc() component in an r/g/b position of an
-                // rgb()/hwb() target resolves to the source's native
-                // 0-255 value (for an rgb()/named source); the
-                // color(srgb ...) result needs [0, 1], so normalize it
-                // by dividing by 255. The h/s/l and alpha positions are
-                // not 0-255 and are left alone.
+                // A calc() component in an r/g/b position of an rgb() target
+                // resolves to the source's native 0-255 value (for an
+                // rgb()/named source); the color(srgb ...) result needs [0, 1],
+                // so normalize it by dividing by 255. The h/s/l and alpha
+                // positions are not 0-255 and are left alone.
                 components.append(.number(v / 255.0))
             } else {
                 components.append(c)
@@ -1329,7 +1428,7 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
     let resultSpace: ColorSpace
     let isColorFunction: Bool
     switch funcName {
-    case "rgb", "rgba", "hwb":
+    case "rgb", "rgba":
         resultSpace = .sRGB
         isColorFunction = true  // serializes as color(srgb)
     case "hsl", "hsla":
@@ -1343,6 +1442,20 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
             isColorFunction = true
         } else {
             resultSpace = .hsl
+            isColorFunction = false
+        }
+    case "hwb":
+        // An hwb(from ...) with all-numeric components converts to sRGB and
+        // serializes as color(srgb); a none component keeps the hwb() form
+        // (Color 4 §13.4).
+        if components.allSatisfy({
+            if case .none = $0 { return false }
+            return true
+        }) {
+            resultSpace = .sRGB
+            isColorFunction = true
+        } else {
+            resultSpace = .hwb
             isColorFunction = false
         }
     case "lab":
@@ -1388,8 +1501,44 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
                             isColorFunction: true)
         }
     }
+    // For hwb with all-numeric components, convert the hue/whiteness/blackness
+    // to sRGB (Color 4 §8.4.9). Bare-number w/b are percentages, as in hwb().
+    if resultSpace == .sRGB, funcName == "hwb" {
+        var h: Double = 0
+        var w: ColorComponent = .percentage(0)
+        var b: ColorComponent = .percentage(0)
+        for (i, c) in components.enumerated() {
+            if i == 0 {
+                if case .number(let v) = c { h = v }
+            } else if i == 1 {
+                w = hwbPercentComponent(c)
+            } else {
+                b = hwbPercentComponent(c)
+            }
+        }
+        if let rgb = hwbToSRGB(hue: h, wh: w, bl: b) {
+            let normalized = rgb.map { component -> ColorComponent in
+                switch component {
+                case .number(let v): return .number(v / 255.0)
+                default: return component
+                }
+            }
+            return CSSColor(space: .sRGB, components: normalized, alpha: alpha,
+                            isColorFunction: true)
+        }
+    }
     return CSSColor(space: resultSpace, components: components, alpha: alpha,
                     isColorFunction: isColorFunction)
+}
+
+/// An hwb() whiteness/blackness component as a percentage: a bare number is
+/// already a percentage (Color 4 §8.4.9), matching parseHWBComponent.
+func hwbPercentComponent(_ c: ColorComponent) -> ColorComponent {
+    switch c {
+    case .percentage(let v): return .percentage(v)
+    case .number(let v): return .percentage(v)
+    case .none: return .percentage(0)
+    }
 }
 
 /// The color space a functional notation writes in.
