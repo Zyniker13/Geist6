@@ -144,4 +144,66 @@ final class ColorConvertTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - display-p3 and xyz-d50 (fixture ground truth)
+    //
+    // The anchors are the WPT color-computed-none fixtures, which pin the
+    // display-p3 -> sRGB and xyz-d50 -> sRGB conversions. A `none` source
+    // channel is substituted as 0 for the numeric conversion, so these check
+    // the non-none output channels of cases whose source has a none.
+
+    func testP3SrgbRoundTrip() {
+        let srgbs: [[Double]] = [
+            [1, 1, 1], [0, 0, 0], [1, 0, 0], [0, 0, 1],
+            [0.5, 0.5, 0.5], [0.2, 0.4, 0.6],
+        ]
+        for c in srgbs {
+            let back = ccP3ToSrgb(ccSrgbToP3(c))
+            for i in 0..<3 {
+                XCTAssertEqual(back[i], c[i], accuracy: 1e-9,
+                    "display-p3 round trip failed for \(c)")
+            }
+        }
+    }
+
+    // color(display-p3 none 0.5 1) computes to color(srgb none 0.50960895
+    // 1.03498498). The red channel is none (substituted 0 for the conversion);
+    // the fixture's red output is none, so green and blue are checked.
+    func testP3ToSrgbFixtureValues() {
+        let srgb = ccP3ToSrgb([0, 0.5, 1])
+        XCTAssertEqual(srgb[1], 0.50960895, accuracy: 1e-7)
+        XCTAssertEqual(srgb[2], 1.03498498, accuracy: 1e-7)
+    }
+
+    func testXyzD50SrgbRoundTrip() {
+        let srgbs: [[Double]] = [
+            [1, 1, 1], [0, 0, 0], [1, 0, 0], [0, 0, 1],
+            [0.5, 0.5, 0.5], [0.2, 0.4, 0.6],
+        ]
+        for c in srgbs {
+            let back = ccXyzD50ToSrgb(ccSrgbToXyzD50(c))
+            for i in 0..<3 {
+                XCTAssertEqual(back[i], c[i], accuracy: 1e-9,
+                    "xyz-d50 round trip failed for \(c)")
+            }
+        }
+    }
+
+    // color(xyz-d50 0.25 0.5 none) computes to color(srgb -0.17244425
+    // 0.8615337 none). The blue channel is none (substituted 0); the fixture's
+    // blue output is none, so red and green are checked.
+    func testXyzD50ToSrgbFixtureValues() {
+        let srgb = ccXyzD50ToSrgb([0.25, 0.5, 0])
+        XCTAssertEqual(srgb[0], -0.17244425, accuracy: 1e-7)
+        XCTAssertEqual(srgb[1], 0.8615337, accuracy: 1e-7)
+    }
+
+    // color(xyz none 0.5 1) computes to color(srgb none 0.99095134
+    // 0.97994511). The x channel is none (substituted 0); the fixture's red
+    // output is none, so green and blue are checked.
+    func testXyzD65ToSrgbFixtureValues() {
+        let srgb = ccXyzD65ToSrgb([0, 0.5, 1])
+        XCTAssertEqual(srgb[1], 0.99095134, accuracy: 1e-7)
+        XCTAssertEqual(srgb[2], 0.97994511, accuracy: 1e-7)
+    }
 }

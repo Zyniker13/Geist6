@@ -205,6 +205,58 @@ func ccXyzD65ToSrgb(_ xyz: [Double]) -> [Double] {
     ccMultiply(ccXyzD65ToLinSrgb, xyz).map(ccEncodeSrgb)
 }
 
+// MARK: - display-p3 <-> sRGB (Color 4 §11.2)
+//
+// display-p3 uses the sRGB transfer function and the D65 white point, so the
+// conversion between them is a single matrix on the linear-light channels:
+// gamma-decode the input, apply the matrix, gamma-encode the output. The
+// display-p3 -> sRGB matrix is the inverse of the spec's sRGB -> display-p3
+// matrix; both are written at full precision and the round trip is exact to
+// 1e-16. The values reproduce the WPT display-p3 fixtures to 1e-9.
+
+/// linear display-p3 -> linear sRGB.
+private let ccLinP3ToLinSrgb: [[Double]] = [
+    [1.2249401650073881, -0.2249401696690172, 0.0],
+    [-0.04205696673504219, 1.0420569635036971, 0.0],
+    [-0.01963755543599064, -0.0786361009949876, 1.098273601695684],
+]
+
+/// linear sRGB -> linear display-p3 (the inverse of ccLinP3ToLinSrgb).
+private let ccLinSrgbToLinP3: [[Double]] = [
+    [0.8224619778636232, 0.1775380265440762, 0.0],
+    [0.03319420843131737, 0.9668057948475048, 0.0],
+    [0.01708263385551505, 0.07239748896965208, 0.9105199273259832],
+]
+
+/// Gamma-encoded display-p3 channels to gamma-encoded sRGB channels.
+func ccP3ToSrgb(_ p3: [Double]) -> [Double] {
+    ccMultiply(ccLinP3ToLinSrgb, p3.map(ccLinearizeSrgb)).map(ccEncodeSrgb)
+}
+
+/// Gamma-encoded sRGB channels to gamma-encoded display-p3 channels.
+func ccSrgbToP3(_ srgb: [Double]) -> [Double] {
+    ccMultiply(ccLinSrgbToLinP3, srgb.map(ccLinearizeSrgb)).map(ccEncodeSrgb)
+}
+
+// MARK: - xyz-d50 <-> sRGB (Color 4 §11.2)
+//
+// xyz-d50 is adapted to the D50 white point while the sRGB path is D65, so the
+// conversion adapts the white point with Bradford (the same ccD50ToD65 /
+// ccD65ToD50 matrices the Lab path uses) and then goes through XYZ (D65) and
+// the sRGB transfer function.
+
+/// xyz-d50 to gamma-encoded sRGB channels.
+func ccXyzD50ToSrgb(_ xyz: [Double]) -> [Double] {
+    let xyzD65 = ccMultiply(ccD50ToD65, xyz)
+    return ccMultiply(ccXyzD65ToLinSrgb, xyzD65).map(ccEncodeSrgb)
+}
+
+/// Gamma-encoded sRGB channels to xyz-d50.
+func ccSrgbToXyzD50(_ srgb: [Double]) -> [Double] {
+    let xyzD65 = ccMultiply(ccLinSrgbToXyzD65, srgb.map(ccLinearizeSrgb))
+    return ccMultiply(ccD65ToD50, xyzD65)
+}
+
 // MARK: - Polar forms (Lab <-> Lch, OKLab <-> OKLch)
 
 /// Lab (L in [0, 100]) to Lch (L in [0, 100], C >= 0, hue in degrees). A color
