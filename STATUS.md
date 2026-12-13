@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** `e6a83ee` (2026-12-13): `hsl(from …)`/`hwb(from …)` with a non-hsl source now converts the source through sRGB (cmToSRGB) before reading components, so lab/oklab/lch/oklch/hwb sources resolve instead of yielding all-`none`; an achromatic source serializes its hue as `none` (`hsl(none 0% L%)`), matching WPT. EF 1474 → 1446 (28 fixed, 0 regressions). WPT 9429/10875.
-- **Next step:** the large remaining css-color clusters: `none` propagation for partially-`none` sources (color-computed-none, ~522), `calc()` scaling inside relative-color components, wide-gamut (display-p3/rec2020/xyz) → sRGB conversion incl. out-of-gamut values, cross-space color-mix, and the `alpha()` function. Then M6-M10.
+- **Last done:** `214c44b` (2026-12-13): display-p3 and xyz-d50 conversions to and from sRGB added to ColorConvert.swift, verified against the WPT color-computed-none fixtures and round-tripped, with five new unit tests. Building block for the wide-gamut cluster; not wired into color-mix or relative-color yet, so WPT is unchanged at 9429/10875.
+- **Next step:** wire the new display-p3/xyz-d50 conversions (214c44b) into `cmToSRGB` (ColorMix.swift) and the relative-color conversion path: add the wide-gamut cases to the switch, resolving `none` the way `cmNumericTriple` does, then regenerate EF. After that the large remaining css-color clusters: `none` propagation for partially-`none` sources (color-computed-none, ~522), `calc()` scaling inside relative-color components (color-computed-powerless), cross-space color-mix, and the `alpha()` function. Then M6-M10.
 - **Blocked on:** nothing.
 
 ## Remaining css-color failures (EF now 1446 lines)
@@ -28,6 +28,7 @@
 
 ## Log
 
+- 2026-12-13: `214c44b`: display-p3 and xyz-d50 conversions to and from sRGB (ColorConvert.swift) + 5 fixture-verified unit tests; not wired yet, WPT unchanged at 9429/10875.
 - 2026-12-13: `e6a83ee`: hsl()/hwb() from non-hsl sources convert through sRGB (cmToSRGB); achromatic sources serialize hue as none. EF 1474 → 1446 (28 fixed, 0 regressions). WPT 9401 → 9429/10875.
 - 2026-12-13: `f8bbf12`: relative-color resolves components in the target space (lab/lch/oklab/oklch/hwb families), preserves `none` across spaces, fixes the Optional.none-vs-ColorComponent.none bug. EF 1771 → 1474 (297 fixed, 0 regressions). WPT 9401/10875.
 - 2026-12-13: `6a98328`: achromatic hsl() kept in HSL form so its hue survives; the r/g/b component reads and the `in hsl` color-mix hue rule fixed for HSL sources. EF 1777 → 1771 (six `color-mix(in hsl, …)` cases fixed, no regressions).
