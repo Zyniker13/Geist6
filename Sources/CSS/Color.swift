@@ -1877,6 +1877,11 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
                w1: Double, w2: Double,
                alphaP1: Double? = nil, alphaP2: Double? = nil,
                hueMethod: HueInterpolationMethod = .shorter) -> CSSColor? {
+    // A `none` component is taken from the other color (Color 5 §color-mix).
+    // Resolve those here so the paths below interpolate resolved components
+    // instead of bailing on a `none`; a component both colors leave `none`
+    // stays `none`.
+    let (c1, c2) = cmSubstituteNoneComponents(c1, c2)
     // Alpha (Color 5 §color-mix): a `none` alpha is substituted from the other
     // color; when both are `none` the result alpha is `none` but the components
     // interpolate as if both were opaque.

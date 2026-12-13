@@ -126,6 +126,33 @@ func cmIsNoneComponent(_ component: ColorComponent) -> Bool {
     return false
 }
 
+/// Substitute each `none` component with the other color's corresponding
+/// component when both colors are in the same space (Color 5 §color-mix: a
+/// `none` component is taken from the other color, and stays `none` only when
+/// both are `none`). Colors in different spaces, or with differing component
+/// counts, are returned unchanged — the mix paths convert those instead.
+func cmSubstituteNoneComponents(_ a: CSSColor, _ b: CSSColor)
+        -> (CSSColor, CSSColor) {
+    guard a.space == b.space,
+          a.components.count == b.components.count else {
+        return (a, b)
+    }
+    func substituting(_ color: CSSColor, from other: CSSColor) -> CSSColor {
+        var components = color.components
+        for i in components.indices where i < other.components.count {
+            if case .none = components[i] {
+                components[i] = other.components[i]
+            }
+        }
+        return CSSColor(space: color.space, components: components,
+                        alpha: color.alpha,
+                        isColorFunction: color.isColorFunction,
+                        isColorNotation: color.isColorNotation,
+                        systemColorName: color.systemColorName)
+    }
+    return (substituting(a, from: b), substituting(b, from: a))
+}
+
 /// Mix two colors in a lab-family space using the premultiplied-alpha model
 /// (Color 5 §color-mix). Returns nil when a color cannot be expressed in
 /// `space`.
