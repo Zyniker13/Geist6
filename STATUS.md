@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** `4f70913` (2026-12-13): fix none alpha handling in mixColors. When a color has `none` alpha in a color-mix, substitute from the other color instead of treating it as opaque. WPT 9080 → 9083/10875 (+3). EF 1795 → 1792 lines.
-- **Next step:** address remaining css-color failures (1609 total: ~744 color-mix + ~865 others including relative color syntax, alpha() function, and none-component handling in hsl/hwb paths). Then tackle M6-M10.
+- **Last done:** `7f88820` (2026-12-13): fix color-mix alpha calculation to divide by max(sum of raw weights, 1) per Color 5 spec. WPT 9083 → 9085/10875 (+2). EF 1792 → 1790 lines.
+- **Next step:** address remaining css-color failures (~1607 total: ~742 color-mix + ~865 others including relative color syntax, alpha() function, and none-component handling in hsl/hwb paths). Then tackle M6-M10.
 - **Blocked on:** nothing.
 
 ## Remaining color-mix failures (in expected-failures.txt with exact reasons)
