@@ -1,17 +1,16 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** CSS Color 4 conversion layer `Sources/CSS/ColorConvert.swift`
-  (2026-12-12): sRGB↔linear↔XYZ D65↔Bradford D50↔lab↔lch and ↔oklab↔oklch,
-  transcribed from the spec §19 reference and validated against it and the WPT
-  fixtures (white→oklab/lab exact; blue→lab and the no-space
-  `color-mix(white, blue)`=oklab(0.726 -0.016 -0.156) match). 11 unit tests
-  (ColorConvertTests). Not wired into `mixColors()` yet, so behavior is
-  unchanged: check.sh green, 68 XCTest, WPT 8568/10875.
-- **Next step:** wire ColorConvert into `mixColors()` for same-space
-  `in lab`/`lch`/`oklab`/`oklch` interpolation, the no-space→oklab default, and
-  `none`-component substitution; add lab/oklab/lch/oklch serializers; then
-  regenerate EF. Then the near-gray hwb edge case and the M6/M5 remainders.
+- **Last done:** `6984b2d` (2026-12-12): lab()/lch()/oklab()/oklch() serialize
+  in function form (Color 4 §16.3/§16.4), not color() form, via a new
+  `isColorNotation` flag (set only by the color() parser) and a new
+  `serializeLabLike()`. +3 unit tests. WPT 8568 -> 8657/10875 (+89,
+  same-space relative-color cases). check.sh green.
+- **Next step:** wire the committed ColorConvert.swift (§19 matrices, 11 unit
+  tests) into `mixColors()` for lab-family color-mix — `in lab`/`lch`/`oklab`/
+  `oklch` interpolation, the no-space->oklab default, and `none`-component
+  substitution; then regenerate EF. Then the near-gray hwb edge case and the
+  M6/M5 remainders.
 - **Blocked on:** nothing.
 
 ## Remaining color-mix failures (in expected-failures.txt with exact reasons)
@@ -24,9 +23,11 @@
   components are rounded to 8 bits, so all four are identical here; fixing
   it needs a full-precision path. Left as a known failure.
 - The `in lch`/`in oklch`/`in lab`/`in oklab` clusters and the no-space
-  (default oklab) cases are the next step's target: ColorConvert.swift now has
+  (default oklab) cases are the next step's target: ColorConvert.swift has
   the matrices, but `mixColors()` does not use them yet (it falls back to sRGB
-  and rejects no-space input), so they remain expected failures.
+  and rejects no-space input), so they remain expected failures. `6984b2d`
+  changed their `got` to function form but did not fix them — they need the
+  conversion wiring.
 
 Note for later: `sourceHSL`'s channel helper carries a `v > 1` range
 heuristic; no WPT case covers it yet, so it stays until one does.
@@ -37,23 +38,12 @@ heuristic; no WPT case covers it yet, so it stays until one does.
 
 ## Log
 
-- 2026-12-12: CSS Color 4 conversion layer ColorConvert.swift (sRGB, XYZ,
-  lab, lch, oklab, and oklch per the §19 reference, validated against the
-  fixtures) plus 11 unit tests; not wired into mixColors() yet, so WPT is
-  unchanged at 8568/10875. check.sh green.
-- 2026-12-12: gated docs/PERF.md recording behind RECORD_PERF; ordinary swift
-  test runs no longer rewrite or dirty the tracked perf file (ScalingTests gate
-  test added).
-- 2026-12-12: native hwb-space color-mix path + hue-weight fix (EF -55, +1
-  near-gray regression): WPT total 8568/10875.
-- 2026-12-12: `8512eb5`: hwb() keeps its components when any is none,
-  serializes as hwb(...), bare-number wh/bl as percentages (EF -20):
-  WPT total 8513/10875.
-- 2026-12-12: `9ade052`: hsl() keeps its form when any component is none
-  (EF -3): WPT total 8493/10875.
-- 2026-12-12: `sourceComponent` range detection keyed on `isColorFunction`
-  (ColorTests.swift, EF -20): WPT total 8490/10875.
-- 2026-12-12: bare-number scaling in relative-color components fixed
-  (ColorTests.swift, EF -23): WPT total 8470/10875.
-- 2026-12-12: WPT fuzzy comparison rewrite (WPTFuzzyCompare.swift), EF dump
-  feature, EF regenerated: WPT total 8447/10875. History in docs/LOG.md.
+- 2026-12-12: `6984b2d`: lab()/lch()/oklab()/oklch() serialize in function form (isColorNotation flag + serializeLabLike), +3 unit tests; WPT 8568 -> 8657/10875 (+89). check.sh green.
+- 2026-12-12: CSS Color 4 conversion layer ColorConvert.swift (§19 matrices) + 11 unit tests; not wired into mixColors() yet, so WPT unchanged at 8568/10875.
+- 2026-12-12: gated docs/PERF.md recording behind RECORD_PERF; ordinary swift test runs no longer dirty the tracked perf file (ScalingTests gate test added).
+- 2026-12-12: native hwb-space color-mix path + hue-weight fix (EF -55, +1 near-gray regression): WPT total 8568/10875.
+- 2026-12-12: `8512eb5`: hwb() keeps its components when any is none, bare-number wh/bl as percentages (EF -20): WPT total 8513/10875.
+- 2026-12-12: `9ade052`: hsl() keeps its form when any component is none (EF -3): WPT total 8493/10875.
+- 2026-12-12: `sourceComponent` range detection keyed on `isColorFunction` (EF -20): WPT total 8490/10875.
+- 2026-12-12: bare-number scaling in relative-color components fixed (EF -23): WPT total 8470/10875.
+- 2026-12-12: WPT fuzzy comparison rewrite (WPTFuzzyCompare.swift) + EF dump feature; WPT total 8447/10875. History in docs/LOG.md.
