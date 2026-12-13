@@ -1,16 +1,18 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** `f8bbf12` (2026-12-13): relative-color components now resolve against the target space (lab/oklab read l/a/b, lch/oklch read l/c/h, hwb gets its own h/w/b family), `none` is preserved across a space conversion, and an Optional.none-vs-ColorComponent.none bug that dropped whole colors is fixed. EF 1771 → 1474 (297 fixed, 0 regressions). WPT 9401/10875.
+- **Last done:** `e6a83ee` (2026-12-13): `hsl(from …)`/`hwb(from …)` with a non-hsl source now converts the source through sRGB (cmToSRGB) before reading components, so lab/oklab/lch/oklch/hwb sources resolve instead of yielding all-`none`; an achromatic source serializes its hue as `none` (`hsl(none 0% L%)`), matching WPT. EF 1474 → 1446 (28 fixed, 0 regressions). WPT 9429/10875.
 - **Next step:** the large remaining css-color clusters: `none` propagation for partially-`none` sources (color-computed-none, ~522), `calc()` scaling inside relative-color components, wide-gamut (display-p3/rec2020/xyz) → sRGB conversion incl. out-of-gamut values, cross-space color-mix, and the `alpha()` function. Then M6-M10.
 - **Blocked on:** nothing.
 
-## Remaining css-color failures (EF now 1474 lines)
+## Remaining css-color failures (EF now 1446 lines)
 
-- Relative color: target-space component resolution and all-`none`-source
-  preservation are fixed. A partially-`none` source (e.g.
-  `hwb(none 25% 25%)`) still yields all-`none`; it needs per-component
-  `none` propagation through the conversion (~522 in color-computed-none).
+- Relative color: target-space component resolution, all-`none`-source
+  preservation, and non-hsl sources via sRGB are fixed. A partially-`none`
+  source (e.g. `hwb(none 25% 25%)`) still yields all-`none`; it needs
+  per-component `none` propagation through the conversion (~522 in
+  color-computed-none). ~12 near-gray/quantization precision cases remain
+  (8-bit hslToSRGB rounding; exact-zero achromatic detection).
 - `calc()` inside a relative-color component mis-scales
   (color-computed-powerless).
 - Wide-gamut sources (display-p3/rec2020/xyz) are not converted to sRGB, so
@@ -26,6 +28,7 @@
 
 ## Log
 
+- 2026-12-13: `e6a83ee`: hsl()/hwb() from non-hsl sources convert through sRGB (cmToSRGB); achromatic sources serialize hue as none. EF 1474 → 1446 (28 fixed, 0 regressions). WPT 9401 → 9429/10875.
 - 2026-12-13: `f8bbf12`: relative-color resolves components in the target space (lab/lch/oklab/oklch/hwb families), preserves `none` across spaces, fixes the Optional.none-vs-ColorComponent.none bug. EF 1771 → 1474 (297 fixed, 0 regressions). WPT 9401/10875.
 - 2026-12-13: `6a98328`: achromatic hsl() kept in HSL form so its hue survives; the r/g/b component reads and the `in hsl` color-mix hue rule fixed for HSL sources. EF 1777 → 1771 (six `color-mix(in hsl, …)` cases fixed, no regressions).
 - 2026-12-13: `eb66b79`: color-mix substitutes a `none` component from the other color within a shared space (ColorMix.swift `cmSubstituteNoneComponents`, wired into `mixColors`). WPT 9085 → 9098/10875 (+13). EF 1790 → 1777 lines.
