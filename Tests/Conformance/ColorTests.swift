@@ -120,4 +120,40 @@ final class ColorTests: XCTestCase {
                 "color(from color(a98-rgb 1.7 1.5 1.3) a98-rgb r g b)")!),
             "color(a98-rgb 1.7 1.5 1.3)")
     }
+
+    // lab()/lch()/oklab()/oklch() serialize in their function form (Color 4
+    // §16.3/§16.4), not in color() form.
+    func testLabFamilySerializesInFunctionForm() {
+        XCTAssertEqual(serialize(color: parseColor("lab(60 30 50)")!),
+                       "lab(60 30 50)")
+        XCTAssertEqual(serialize(color: parseColor("lch(30 40 50)")!),
+                       "lch(30 40 50)")
+        XCTAssertEqual(serialize(color: parseColor("oklab(0.6 0.3 0.5)")!),
+                       "oklab(0.6 0.3 0.5)")
+        XCTAssertEqual(serialize(color: parseColor("oklch(0.6 0.3 50)")!),
+                       "oklch(0.6 0.3 50)")
+    }
+
+    // A lightness percentage resolves against the space's reference range
+    // (lab()/lch() 0-100, oklab()/oklch() 0-1); an alpha is appended after a
+    // slash when not opaque and dropped when opaque.
+    func testLabFamilyPercentageAndAlpha() {
+        XCTAssertEqual(serialize(color: parseColor("lch(50% 20 30)")!),
+                       "lch(50 20 30)")
+        XCTAssertEqual(serialize(color: parseColor("oklch(50% 20 30)")!),
+                       "oklch(0.5 20 30)")
+        XCTAssertEqual(serialize(color: parseColor("lab(60 30 50 / 0.51)")!),
+                       "lab(60 30 50 / 0.51)")
+        XCTAssertEqual(serialize(color: parseColor("lab(60 30 50 / 1)")!),
+                       "lab(60 30 50)")
+    }
+
+    // A none component stays none; a color written in color() notation keeps
+    // the color() form.
+    func testLabFamilyNoneAndColorNotation() {
+        XCTAssertEqual(serialize(color: parseColor("oklch(0.25 0 none)")!),
+                       "oklch(0.25 0 none)")
+        let s = serialize(color: parseColor("color(lab 0.6 0.3 0.5)")!)
+        XCTAssertTrue(s.hasPrefix("color(lab "), s)
+    }
 }

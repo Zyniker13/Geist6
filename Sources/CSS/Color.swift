@@ -43,6 +43,13 @@ public struct CSSColor: Sendable, Equatable, Hashable {
     /// value serializes in the color() form (keeping its space); a color from
     /// rgb(), a named color, hex, hsl(), or hwb() serializes as rgb()/rgba().
     public var isColorFunction: Bool
+    /// Whether this color serializes in the color() notation. Only the color()
+    /// function notation sets this; lab()/lch()/oklab()/oklch() and color-mix()
+    /// results leave it false so they serialize in function form (Color 4
+    /// §16.3/§16.4). It is separate from `isColorFunction` because that flag
+    /// also drives component normalization in relative colors and alpha(),
+    /// which must not change for a lab-family color written in function form.
+    public var isColorNotation: Bool
     /// The name of a system color (Color 4 §9), whose value depends on the
     /// user agent; nil for a resolved color. A system color serializes as its
     /// name.
@@ -51,11 +58,13 @@ public struct CSSColor: Sendable, Equatable, Hashable {
     public init(space: ColorSpace, components: [ColorComponent],
                 alpha: ColorComponent? = nil,
                 isColorFunction: Bool = false,
+                isColorNotation: Bool = false,
                 systemColorName: String? = nil) {
         self.space = space
         self.components = components
         self.alpha = alpha
         self.isColorFunction = isColorFunction
+        self.isColorNotation = isColorNotation
         self.systemColorName = systemColorName
     }
 }
@@ -645,7 +654,8 @@ func parseColorFunction(args: String) -> CSSColor? {
     guard components.count == 3 else { return nil }
     // The color() alpha clamps to [0, 1] (a percentage to [0, 100]).
     return CSSColor(space: space, components: components,
-                    alpha: clampAlpha(alpha), isColorFunction: true)
+                    alpha: clampAlpha(alpha), isColorFunction: true,
+                    isColorNotation: true)
 }
 
 
@@ -2172,6 +2182,19 @@ public func serialize(color: CSSColor) -> String {
     if let name = color.systemColorName {
         return name
     }
+    // Lab-family spaces serialize in their function form — lab(), lch(),
+    // oklab(), oklch() (Color 4 §16.3/§16.4) — unless they were written with
+    // the color() notation, which serializes in color() form (§11.2). The
+    // isColorNotation flag carries that choice; isColorFunction alone cannot
+    // distinguish the two, because relative colors and alpha() also set it.
+    switch color.space {
+    case .lab, .lch, .oklab, .oklch:
+        return color.isColorNotation
+            ? serializeColorFunction(color)
+            : serializeLabLike(color)
+    default:
+        break
+    }
     // A color() notation serializes in the color() form, keeping its space:
     // color(<space> <c1> <c2> <c3> [/ <alpha>]?), with each component as a
     // number (a percentage becomes a fraction).
@@ -2250,6 +2273,57 @@ func serializeColorFunction(_ color: CSSColor) -> String {
         }
         if !isOpaque {
             result += " / " + component(alpha)
+        }
+    }
+    result += ")"
+    return result
+}
+
+
+/// Serialize a lab-family color in its function form (Color 4 §16.3/§16.4):
+/// lab(), lch(), oklab(), or oklch(). Each component is a number; a
+/// percentage is resolved against the space's lightness reference range
+/// (lab()/lch() map 100% to 100, oklab()/oklch() map 100% to 1.0), and a
+/// none component stays none. An opaque alpha is dropped; otherwise the
+/// alpha is appended after a slash.
+func serializeLabLike(_ color: CSSColor) -> String {
+    let fnName: String
+    switch color.space {
+    case .lab:   fnName = "lab"
+    case .lch:   fnName = "lch"
+    case .oklab: fnName = "oklab"
+    case .oklch: fnName = "oklch"
+    default:     return ""
+    }
+    // The lightness reference range a percentage resolves against: lab() and
+    // lch() use 0-100, oklab() and oklch() use 0-1.
+    let rangeMax: Double =
+        (color.space == .lab || color.space == .lch) ? 100.0 : 1.0
+    func component(_ c: ColorComponent) -> String {
+        switch c {
+        case .number(let v):     return serializeNumber(v)
+        case .percentage(let v): return serializeNumber(v / 100.0 * rangeMax)
+        case .none:              return "none"
+        }
+    }
+    var result = fnName + "(" + color.components.map(component).joined(separator: " ")
+    if let alpha = color.alpha {
+        // An alpha of 1 is fully opaque; drop it. An alpha percentage is a
+        // [0, 1] fraction, so it is not scaled by the lightness range.
+        let isOpaque: Bool
+        switch alpha {
+        case .number(let v): isOpaque = v == 1
+        case .percentage(let v): isOpaque = v == 100
+        case .none: isOpaque = false
+        }
+        if !isOpaque {
+            let a: String
+            switch alpha {
+            case .number(let v): a = serializeAlpha(v)
+            case .percentage(let v): a = serializeAlpha(v / 100.0)
+            case .none: a = "none"
+            }
+            result += " / " + a
         }
     }
     result += ")"
