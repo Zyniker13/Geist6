@@ -1234,35 +1234,28 @@ func sourceComponent(_ source: CSSColor, index: Int) -> ColorComponent {
 }
 
 /// The source color's HSL components (hue, saturation, lightness), as
-/// ColorComponents. For M5, compute from the source's sRGB components.
+/// ColorComponents, for resolving the h/s/l keywords of a relative color.
 func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
     // A source already in the HSL space: read its components directly (hue,
-    // saturation, lightness).
+    // saturation, lightness). An achromatic hsl() keeps its authored hue here,
+    // so it is not treated as hueless.
     if source.space == .hsl, source.components.count == 3 {
         return source.components
     }
-    // Convert the source to sRGB 0-255, then to HSL.
-    guard source.space == .sRGB, source.components.count == 3 else {
+    // Any other source converts to gamma-encoded sRGB in [0, 1], then to HSL.
+    // Lab-family sources (lab/lch/oklab/oklch) convert through sRGB; sRGB,
+    // named, and hex colors convert directly. An achromatic result (saturation
+    // 0) has no hue: the hue is `none` (Color 4 §13.4), matching rcHue.
+    guard let srgb = cmToSRGB(source), srgb.count == 3 else {
         return [ColorComponent.none, ColorComponent.none, ColorComponent.none]
     }
-    func channel(_ c: ColorComponent) -> Double? {
-        switch c {
-        case .number(let v): return v > 1 ? v : v * 255
-        case .percentage(let v): return v / 100.0 * 255
-        case .none: return nil
-        }
-    }
-    guard let r = channel(source.components[0]),
-          let g = channel(source.components[1]),
-          let b = channel(source.components[2]) else {
-        return [ColorComponent.none, ColorComponent.none, ColorComponent.none]
-    }
-    let (h, s, l) = rgbToHSL(r: r, g: g, b: b)
+    let (h, s, l) = rgbToHSL(r: srgb[0] * 255, g: srgb[1] * 255,
+                             b: srgb[2] * 255)
     // Round to 10 decimal places to avoid floating-point artifacts (e.g. a
     // saturation that should be 50% computing as 49.99999999999999%).
     func round10(_ v: Double) -> Double { (v * 1e10).rounded() / 1e10 }
-    return [.number(round10(h)), .percentage(round10(s)),
-            .percentage(round10(l))]
+    let hue: ColorComponent = s == 0 ? ColorComponent.none : .number(round10(h))
+    return [hue, .percentage(round10(s)), .percentage(round10(l))]
 }
 
 /// Convert sRGB 0-255 to HSL (hue in degrees, saturation and lightness in %).
