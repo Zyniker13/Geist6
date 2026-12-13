@@ -1,21 +1,24 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** `6a98328` (2026-12-13): achromatic hsl() is kept in HSL form so its hue survives, and the r/g/b keywords plus `in hsl` color-mix read an HSL source's sRGB channels. EF 1777 → 1771 (six `color-mix(in hsl, …)` cases fixed, no regressions).
-- **Next step:** address remaining css-color failures: relative color syntax via the `sourceHSL` non-sRGB bug, cross-space color-mix with `none`, and the `alpha()` function. Then tackle M6-M10.
+- **Last done:** `f8bbf12` (2026-12-13): relative-color components now resolve against the target space (lab/oklab read l/a/b, lch/oklch read l/c/h, hwb gets its own h/w/b family), `none` is preserved across a space conversion, and an Optional.none-vs-ColorComponent.none bug that dropped whole colors is fixed. EF 1771 → 1474 (297 fixed, 0 regressions). WPT 9401/10875.
+- **Next step:** the large remaining css-color clusters: `none` propagation for partially-`none` sources (color-computed-none, ~522), `calc()` scaling inside relative-color components, wide-gamut (display-p3/rec2020/xyz) → sRGB conversion incl. out-of-gamut values, cross-space color-mix, and the `alpha()` function. Then M6-M10.
 - **Blocked on:** nothing.
 
-## Remaining css-color failures (EF now 1771 lines)
+## Remaining css-color failures (EF now 1474 lines)
 
-- Same-space two-color color-mix with `none` components (srgb, hsl, hwb, lab
-  family) is fixed: the `none` component is substituted from the other color
-  before interpolating, and a component both leave `none` stays `none`.
-- Cross-space color-mix with `none` (e.g. `color(display-p3 ...)` against an
-  sRGB endpoint) still fails; the substitution only applies within one space.
-- Relative color syntax: `sourceHSL()` returns `[.none, .none, .none]` for
-  non-sRGB sources, so `hsl(from <p3/lab/...> ...)` computes wrong (~175 cases
-  in color-computed-none.html, plus the relative-color/powerless files).
-- The `alpha()` function and one near-gray hwb hue edge case remain.
+- Relative color: target-space component resolution and all-`none`-source
+  preservation are fixed. A partially-`none` source (e.g.
+  `hwb(none 25% 25%)`) still yields all-`none`; it needs per-component
+  `none` propagation through the conversion (~522 in color-computed-none).
+- `calc()` inside a relative-color component mis-scales
+  (color-computed-powerless).
+- Wide-gamut sources (display-p3/rec2020/xyz) are not converted to sRGB, so
+  out-of-gamut relative-color and color-mix cases fail (negative / >1 values).
+- Cross-space color-mix (e.g. `in hsl` with a display-p3 endpoint) and the
+  `alpha()` function remain.
+- Non-color clusters (viewport-units, opacity-valid, url-request-modifiers,
+  parse-state/slotted) are lower priority.
 
 ## Needs the Maintainer
 
@@ -23,6 +26,7 @@
 
 ## Log
 
+- 2026-12-13: `f8bbf12`: relative-color resolves components in the target space (lab/lch/oklab/oklch/hwb families), preserves `none` across spaces, fixes the Optional.none-vs-ColorComponent.none bug. EF 1771 → 1474 (297 fixed, 0 regressions). WPT 9401/10875.
 - 2026-12-13: `6a98328`: achromatic hsl() kept in HSL form so its hue survives; the r/g/b component reads and the `in hsl` color-mix hue rule fixed for HSL sources. EF 1777 → 1771 (six `color-mix(in hsl, …)` cases fixed, no regressions).
 - 2026-12-13: `eb66b79`: color-mix substitutes a `none` component from the other color within a shared space (ColorMix.swift `cmSubstituteNoneComponents`, wired into `mixColors`). WPT 9085 → 9098/10875 (+13). EF 1790 → 1777 lines.
 - 2026-12-13: `0fd8385`: premultiplied-alpha interpolation for hsl/hwb color-mix. WPT 9050 → 9080/10875 (+30). EF 1825 → 1795 lines.
