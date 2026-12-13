@@ -1877,12 +1877,30 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
                w1: Double, w2: Double,
                alphaP1: Double? = nil, alphaP2: Double? = nil,
                hueMethod: HueInterpolationMethod = .shorter) -> CSSColor? {
-    // Alpha (Color 4 §13.2): alpha = p1*a1 + p2*a2 with the raw percentages;
-    // when the percentages are not given separately, fall back to the component
-    // weights.
-    let a1 = alphaValue(c1.alpha)
-    let a2 = alphaValue(c2.alpha)
+    // Alpha (Color 5 §color-mix): a `none` alpha is substituted from the other
+    // color; when both are `none` the result alpha is `none` but the components
+    // interpolate as if both were opaque.
+    let a1None = cmIsNoneAlpha(c1.alpha)
+    let a2None = cmIsNoneAlpha(c2.alpha)
+    let bothAlphaNone = a1None && a2None
+    let a1: Double
+    let a2: Double
+    if bothAlphaNone {
+        a1 = 1.0
+        a2 = 1.0
+    } else if a1None {
+        a1 = alphaValue(c2.alpha)
+        a2 = alphaValue(c2.alpha)
+    } else if a2None {
+        a1 = alphaValue(c1.alpha)
+        a2 = alphaValue(c1.alpha)
+    } else {
+        a1 = alphaValue(c1.alpha)
+        a2 = alphaValue(c2.alpha)
+    }
     let alpha = min(max(a1 * (alphaP1 ?? w1) + a2 * (alphaP2 ?? w2), 0), 1)
+    let resultAlpha: ColorComponent? = bothAlphaNone ? ColorComponent.none
+                                                     : (alpha == 1 ? nil : .number(alpha))
     switch space {
     case .sRGB:
         guard let rgb1 = srgbComponents(c1), let rgb2 = srgbComponents(c2)
