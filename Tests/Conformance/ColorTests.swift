@@ -508,4 +508,15 @@ final class ColorTests: XCTestCase {
         assertColorComputes("rgba(0, 0, 0, calc(NaN))", to: "rgba(0, 0, 0, 0)")
         assertColorComputes("rgba(0, 0, 0, calc(0 / 0))", to: "rgba(0, 0, 0, 0)")
     }
+
+    // CSS comments may appear anywhere whitespace is allowed, including inside a
+    // color function; they must not affect parsing (CSS Syntax 3.1; the WPT
+    // color-computed-rgb and color-computed-named-color cases pin this).
+    func testCommentsDoNotAffectColorParsing() {
+        assertColorComputes("rgb(/* R */ 10%, /* G */ 20%, /* B */ 30%)",
+                            to: "rgb(26, 51, 77)")
+        assertColorComputes("rgb(/* R */0, /* G */51, /* B */255)",
+                            to: "rgb(0, 51, 255)")
+        assertColorComputes("/**/transparent", to: "rgba(0, 0, 0, 0)")
+    }
 }

@@ -1,12 +1,12 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-14: `calc()` components evaluating to ±infinity or NaN clamp like any out-of-range value in rgb()/rgba() and color()/lab-family parses (stripTrailingUnit keeps sign-only strings intact; parseAlpha accepts calc()); EF 1232 → 1209 (23 fixed, 0 regressions); WPT 9643 → 9666/10875.
+- **Last done:** 2026-12-14: CSS comments (`/* … */`) are stripped before a color string is parsed (cssStripComments in parseColor), so an embedded comment no longer makes rgb()/rgba()/named-color parses fail; EF 1209 → 1207 (2 fixed, 0 regressions); WPT 9666 → 9668/10875.
 - **Next step:** follow the prioritized plan in `docs/FAILURES.md`: the remaining 318 color-computed-none cases (two-color mixes with `none` across spaces, and relative-color `none` propagation — `hsl(from hwb(...) h s l)` reuses the single-color conversions), then color-computed-powerless / relative-color / color-mix clusters. Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 1209)
+## Remaining failures (EF 1207)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
@@ -24,6 +24,7 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-14: strip CSS comments in parseColor (cssStripComments) so `/* … */` doesn't break color parsing; unit test testCommentsDoNotAffectColorParsing (3 cases); EF 1209 → 1207 (2 fixed, 0 regressions); WPT 9666 → 9668/10875. check.sh green.
 - 2026-12-14: `calc()` ±infinity/NaN components clamp in rgb()/rgba()/color()/lab-family parses (stripTrailingUnit + parseAlpha) + 2 unit tests; EF 1232 → 1209 (23 fixed, 0 regressions); WPT 9643 → 9666/10875. check.sh green.
 - 2026-12-14: color-mix() single all-`none` color yields the mix space with all-`none` (Color.swift single-color mix path) + 2 unit tests; EF 1257 → 1232 (25 fixed, 0 regressions); WPT 9618 → 9643/10875. check.sh green.
 - 2026-12-14: color-mix() single hwb() source into hsl (ColorMix.swift `cmHWBToHSLComponents` + Color.swift single-color mix path) + 3 unit tests; EF 1264 → 1257 (7 fixed, 0 regressions); WPT 9611 → 9618/10875. check.sh green.

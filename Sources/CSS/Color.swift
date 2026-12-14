@@ -69,6 +69,38 @@ public struct CSSColor: Sendable, Equatable, Hashable {
     }
 }
 
+/// Remove CSS comments (`/* ... */`) from a string. A comment starts with `/*`
+/// and ends with the first `*/`; an unterminated comment runs to the end of the
+/// input (CSS Syntax 3.1). A color value never contains `/*` as part of its
+/// syntax, so removing comments is safe.
+func cssStripComments(_ input: String) -> String {
+    let chars = Array(input)
+    var result = ""
+    result.reserveCapacity(chars.count)
+    var i = 0
+    while i < chars.count {
+        if chars[i] == "/", i + 1 < chars.count, chars[i + 1] == "*" {
+            // A comment: skip to the first "*/". An unterminated comment runs to
+            // the end of the input.
+            var j = i + 2
+            var closed = false
+            while j + 1 < chars.count {
+                if chars[j] == "*", chars[j + 1] == "/" {
+                    i = j + 2
+                    closed = true
+                    break
+                }
+                j += 1
+            }
+            if !closed { break }
+        } else {
+            result.append(chars[i])
+            i += 1
+        }
+    }
+    return result
+}
+
 /// Parse a color from a string (Color 4 §8.3 and §9). Returns nil when the
 /// input is not a valid color.
 ///
@@ -77,7 +109,10 @@ public struct CSSColor: Sendable, Equatable, Hashable {
 /// other spaces (lab, lch, oklab, oklch, hwb, color()), the conversions,
 /// gamut mapping, and color-mix() land with the milestone's steps.
 public func parseColor(_ input: String) -> CSSColor? {
-    let trimmed = cssTrim(input)
+    // CSS comments may appear anywhere whitespace is allowed, including inside a
+    // color function; the WPT parses rgb(/* R */ 10%, ...) and /**/transparent.
+    // This parser works on the raw string, so strip comments before parsing.
+    let trimmed = cssTrim(cssStripComments(input))
     if trimmed.isEmpty { return nil }
     // Hex color.
     if trimmed.hasPrefix("#") {
