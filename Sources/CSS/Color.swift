@@ -1343,9 +1343,12 @@ func sourceComponent(_ source: CSSColor, index: Int) -> ColorComponent {
 /// Resolve the r/g/b keyword of a relative color. When the target is sRGB and
 /// the source is a wide-gamut color() space (display-p3, xyz, xyz-d50), the
 /// source's channels are converted to sRGB first, because r/g/b name the
-/// target's channels. Any other source is read directly. The target space is
-/// checked so a same-space source such as color(display-p3 ... display-p3 r g b)
-/// is never converted (its r/g/b already name the source's own channels).
+/// target's channels. The wide-gamut RGB targets follow the same rule: the
+/// source converts to gamma-encoded sRGB, then to the target space (display-p3
+/// today; a98/prophoto/rec2020 once their sRGB conversion matrices land). Any
+/// other source is read directly. The target space is checked so a same-space
+/// source such as color(display-p3 ... display-p3 r g b) is never converted
+/// (its r/g/b already name the source's own channels).
 func rcSRGBKeyword(_ source: CSSColor, index: Int,
                    target: ColorSpace) -> ColorComponent {
     if target == .sRGB {
@@ -1365,16 +1368,54 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
             break
         }
     }
+    if target == .displayP3, source.space != .displayP3 {
+        switch source.space {
+        case .sRGB:
+            // An sRGB source in any notation: normalize the components to
+            // [0, 1] (a `none` computes as 0 inside the conversion, but a
+            // `none` at the resolved position stays `none`), then sRGB → P3.
+            guard index < source.components.count else { return .none }
+            if case .none = source.components[index] { return .none }
+            var channels: [Double] = []
+            for i in 0..<source.components.count {
+                switch sourceComponent(source, index: i) {
+                case .number(let v): channels.append(v)
+                case .percentage(let v): channels.append(v / 100.0)
+                case .none: channels.append(0)
+                }
+            }
+            let p3 = ccSrgbToP3(channels)
+            guard index < p3.count else { return .none }
+            return .number(p3[index])
+        case .XYZ, .XYZD65:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD65ToSrgb,
+                                            then: ccSrgbToP3)
+        case .XYZD50:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD50ToSrgb,
+                                            then: ccSrgbToP3)
+        case .lab, .lch, .oklab, .oklch:
+            return rcLabFamilySRGBComponent(source, index: index,
+                                            then: ccSrgbToP3)
+        default:
+            break
+        }
+    }
     return sourceComponent(source, index: index)
 }
 
 /// Convert a wide-gamut color() source to gamma-encoded sRGB and read channel
-/// `index`. A `none` component computes as 0 inside the conversion, but a
-/// `none` at the resolved position stays `none` in the result (Color 4
-/// §relative-color; the color-computed-none fixtures pin this down: only the
-/// missing channels are none, the present ones convert normally).
+/// `index`. `then`, when given, converts the sRGB triple further (a
+/// wide-gamut RGB target). A `none` component computes as 0 inside the
+/// conversion, but a `none` at the resolved position stays `none` in the
+/// result (Color 4 §relative-color; the color-computed-none fixtures pin this
+/// down: only the missing channels are none, the present ones convert
+/// normally).
 func rcWideGamutSRGBComponent(_ source: CSSColor, index: Int,
-                              convert: ([Double]) -> [Double]) -> ColorComponent {
+                              convert: ([Double]) -> [Double],
+                              then: (([Double]) -> [Double])? = nil
+) -> ColorComponent {
     guard index < source.components.count else { return .none }
     if case .none = source.components[index] { return .none }
     let channels = source.components.map { component -> Double in
@@ -1385,19 +1426,23 @@ func rcWideGamutSRGBComponent(_ source: CSSColor, index: Int,
         }
     }
     let srgb = convert(channels)
-    guard index < srgb.count else { return .none }
-    return .number(srgb[index])
+    let out = then?(srgb) ?? srgb
+    guard index < out.count else { return .none }
+    return .number(out[index])
 }
 
 /// Convert a lab-family color() source (lab/lch/oklab/oklch, rectangular or
-/// polar) to gamma-encoded sRGB and read channel `index`. Percentages are
+/// polar) to gamma-encoded sRGB and read channel `index`. `then`, when given,
+/// converts the sRGB triple further (a wide-gamut RGB target). Percentages are
 /// normalized per space (lab/lch lightness is 0-100, oklab/oklch lightness is
 /// 0-1, a polar hue percentage is 0-360 degrees); a `none` component computes
 /// as 0 inside the conversion, but a `none` at the resolved position stays
 /// `none` in the result (the same rule rcWideGamutSRGBComponent implements
 /// for wide-gamut sources; the color-computed-none fixtures pin it down).
 func rcLabFamilySRGBComponent(_ source: CSSColor,
-                              index: Int) -> ColorComponent {
+                              index: Int,
+                              then: (([Double]) -> [Double])? = nil
+) -> ColorComponent {
     guard index < source.components.count else { return .none }
     if case .none = source.components[index] { return .none }
     guard let c = cmNumericTripleOrZero(source) else { return .none }
@@ -1409,8 +1454,9 @@ func rcLabFamilySRGBComponent(_ source: CSSColor,
     case .oklch: srgb = ccOklabToSrgb(ccOklchToOklab(c))
     default: return .none
     }
-    guard index < srgb.count else { return .none }
-    return .number(srgb[index])
+    let out = then?(srgb) ?? srgb
+    guard index < out.count else { return .none }
+    return .number(out[index])
 }
 
 /// The x/y/z component of `source` for an xyz-family target (Color 4 §11.4):
