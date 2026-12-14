@@ -145,6 +145,29 @@ func ccOklabToSrgb(_ oklab: [Double]) -> [Double] {
     return ccMultiply(ccXyzD65ToLinSrgb, xyz).map(ccEncodeSrgb)
 }
 
+// MARK: - Direct lab-family conversions
+
+/// CIE Lab (D50) to OKLab, direct: Lab -> XYZ (D50) -> Bradford -> XYZ (D65)
+/// -> linear sRGB -> LMS -> OKLab. There is no sRGB round trip, so an
+/// out-of-gamut color keeps its exact components: the linear channels may go
+/// negative and the cube root keeps the sign (ccCbrt). color-mix() converts
+/// between the lab-family spaces this way (the color-computed-none fixtures
+/// pin the model down).
+func ccLabToOklab(_ lab: [Double]) -> [Double] {
+    let xyzD65 = ccMultiply(ccD50ToD65, ccLabToXyz(lab))
+    let lms = ccMultiply(ccXyzToLms, xyzD65)
+    return ccMultiply(ccLmsToOklab, lms.map(ccCbrt))
+}
+
+/// OKLab to CIE Lab (D50), direct: OKLab -> LMS -> XYZ (D65) -> Bradford ->
+/// XYZ (D50) -> Lab. The inverse of ccLabToOklab, likewise with no sRGB round
+/// trip and no clipping.
+func ccOklabToLab(_ oklab: [Double]) -> [Double] {
+    let lms = ccMultiply(ccOklabToLms, oklab)
+    let xyzD65 = ccMultiply(ccLmsToXyz, lms.map { $0 * $0 * $0 })
+    return ccXyzToLab(ccMultiply(ccD65ToD50, xyzD65))
+}
+
 // MARK: - sRGB <-> Lab (Color 4 §2.3, via D50-adapted XYZ)
 
 /// Gamma-encoded sRGB channels in [0, 1] to CIE Lab (L in [0, 100]). The path

@@ -1886,6 +1886,17 @@ func parseColorMix(args: String) -> CSSColor? {
             return CSSColor(space: .sRGB, components: components,
                             alpha: color.alpha, isColorFunction: true)
         }
+        // A single lab-family color with a `none` component mixed in another
+        // lab-family space: the color expressed in the mix space with its
+        // `none`s carried over where the shape allows (the color-computed-none
+        // fixtures pin this down; cmLabFamilyComponentsInSpace does the
+        // conversion through the direct Lab <-> OKLab matrices).
+        if cmIsLabFamily(space), cmIsLabFamily(color.space),
+           cmNoneMask(color.components).contains(true),
+           let t = cmLabFamilyComponentsInSpace(color, space) {
+            return CSSColor(space: space, components: t.components,
+                            alpha: color.alpha, isColorFunction: true)
+        }
         return color
     }
     // Two or more colors: the weighted average. Normalize the weights (Color 5

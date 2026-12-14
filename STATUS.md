@@ -1,18 +1,19 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-13: color-mix() into srgb — none-aware source conversion (`cmToSRGBNoneAware`): a single color with `none` is expressed in the mix space with its `none`s kept; the srgb mix path converts display-p3, xyz, lab, oklab, hsl, and hwb sources (none computes as 0, stays none at its position), substitutes a lone none from the other endpoint. EF 1425 → 1368 (57 fixed, 0 regressions); WPT 9450 → 9507/10875. 7 new unit tests.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: the remaining 448 color-computed-none cases (non-srgb mix targets — `in hsl`/`hwb`/`lch`/`oklch`/`lab` — and relative-color `none` propagation), then color-computed-powerless / relative-color / color-mix clusters. Then M6-M10.
+- **Last done:** 2026-12-13: color-mix() lab-family none-aware conversion — direct Lab↔OKLab matrices (ColorConvert.swift `ccLabToOklab`/`ccOklabToLab`, no sRGB round trip so out-of-gamut keeps components), `cmLabFamilyComponentsInSpace` (none-marker dependency rule: a target component is none only when every source component determining it is none; gray-hue rule), `mixLabFamily` and the single-color mix path wired to it. EF 1368 → 1264 (104 fixed, 0 regressions); WPT 9507 → 9611/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: the remaining 350 color-computed-none cases (hsl/hwb/rgb sources into non-srgb mix targets — the none-aware conversion from these sources — and relative-color `none` propagation), then color-computed-powerless / relative-color / color-mix clusters. Then M6-M10.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 1368: 1185 color, 183 non-color)
+## Remaining failures (EF 1264)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
-are in `docs/FAILURES.md`. Largest color clusters: color-computed-none (448 — the non-srgb-target
-mixes and relative-color `none` propagation), color-computed-powerless
-(379 — `calc()` scaling + HWB achromatic), color-computed-relative-color (149),
-color-computed-color-mix-function (58). Also outstanding: the sRGB → xyz `x y z` direction (nested
-relative-color round-trips), ~12 near-gray/quantization precision cases, cross-space color-mix, and
+are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
+(379 — `calc()` scaling + HWB achromatic), color-computed-none (350 — hsl/hwb/rgb
+sources into non-srgb mix targets and relative-color `none` propagation),
+color-computed-relative-color (149), color-computed-color-mix-function (52).
+Also outstanding: the sRGB → xyz `x y z` direction (nested relative-color
+round-trips), ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, selectors parsing 37, url-request-modifiers 23,
 random-item 19) is M6-M10.
 
@@ -22,6 +23,7 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-13: color-mix() lab-family none-aware conversion (ColorConvert.swift `ccLabToOklab`/`ccOklabToLab`, ColorMix.swift `cmLabFamilyComponentsInSpace` + mix/single paths) + EF regen; EF 1368 → 1264 (104 fixed, 0 regressions); WPT 9507 → 9611/10875.
 - 2026-12-13: color-mix() into srgb none-aware conversion (ColorMix.swift `cmToSRGBNoneAware` + Color.swift mix/single paths) + 7 unit tests; EF 1425 → 1368 (57 fixed, 0 regressions); WPT 9450 → 9507/10875.
 - 2026-12-13: `docs/FAILURES.md`: prioritized fix plan for the remaining 1425 EF lines — cluster sizes (color-computed-none 505, powerless 379, relative-color 149, color-mix 58), root causes, and the derived HWB→HSL `none` math. Docs only; WPT unchanged at 9450/10875.
 - 2026-12-13: `1d94e96`: wide-gamut relative-color r/g/b sources convert to sRGB (Color.swift) + 2 unit tests; EF 1446 → 1425 (21 fixed, 0 regressions); WPT 9429 → 9450/10875. check.sh green.

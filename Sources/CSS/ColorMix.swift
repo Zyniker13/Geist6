@@ -147,19 +147,90 @@ func cmWideGamutNoneAware(_ color: CSSColor,
 }
 
 /// The color's three components as plain numbers with `none` counted as 0
-/// (percentages resolve against the space's range like cmNumericTriple).
+/// (percentages resolve against the space's range like cmNumericTriple, and a
+/// polar hue percentage against 360).
 func cmNumericTripleOrZero(_ color: CSSColor) -> [Double]? {
     guard color.components.count == 3 else { return nil }
+    let polar = color.space == .lch || color.space == .oklch
     let rangeMax = (color.space == .lab || color.space == .lch) ? 100.0 : 1.0
     var out: [Double] = []
-    for component in color.components {
+    for (i, component) in color.components.enumerated() {
         switch component {
         case .number(let v): out.append(v)
-        case .percentage(let v): out.append(v / 100.0 * rangeMax)
+        case .percentage(let v):
+            if polar && i == 2 {
+                out.append(v / 100.0 * 360.0)
+            } else {
+                out.append(v / 100.0 * rangeMax)
+            }
         case .none: out.append(0)
         }
     }
     return out
+}
+
+/// A lab-family color expressed in another lab-family space, converting
+/// directly (Lab <-> OKLab through the ColorConvert matrices, no sRGB round
+/// trip) so an out-of-gamut color keeps its exact components. `none` components
+/// count as 0 inside the conversion and mark target components `none` where the
+/// shape allows it (the color-computed-none fixtures pin the model down); a
+/// converted polar hue is additionally `none` when its computed chroma is gray
+/// (the gray-hue rule), since a gray has no hue to carry over. `native` is
+/// false: the components are derived, and the hue markers include the gray
+/// rule.
+func cmLabFamilyComponentsInSpace(_ color: CSSColor, _ space: ColorSpace)
+        -> (components: [ColorComponent], native: Bool)? {
+    guard cmIsLabFamily(color.space), cmIsLabFamily(space),
+          color.components.count == 3 else { return nil }
+    if color.space == space {
+        return (color.components, true)
+    }
+    guard let triple = cmNumericTripleOrZero(color) else { return nil }
+    // The source in its cartesian family (L and a/b) with `none` counted as 0.
+    let sourceOk = color.space == .oklab || color.space == .oklch
+    var cartesian: [Double]
+    switch color.space {
+    case .lab: cartesian = triple
+    case .lch: cartesian = ccLchToLab(triple)
+    case .oklab: cartesian = triple
+    case .oklch: cartesian = ccOklchToOklab(triple)
+    default: return nil
+    }
+    let targetOk = space == .oklab || space == .oklch
+    if sourceOk != targetOk {
+        cartesian = sourceOk ? ccOklabToLab(cartesian) : ccLabToOklab(cartesian)
+    }
+    // The target's form: cartesian as-is, or polar (L, C, hue).
+    var target: [Double]
+    switch space {
+    case .lch: target = ccLabToLch(cartesian)
+    case .oklch: target = ccOklabToOklch(cartesian)
+    default: target = cartesian
+    }
+    // The `none` markers. A target component is `none` when every source
+    // component that determines it is `none`; otherwise it is computed with
+    // `none` counting as 0. L follows L in every shape. In a polar target C
+    // and the hue follow a and b together, and in a cartesian target a and b
+    // follow C and the hue together, so a single cartesian `none` leaves them
+    // computable from the other component (lab(50 none 10) mixed in lch is
+    // lch(50 10 90)) while two do not (lab(50 none none) is lch(50 none
+    // none)). Same-shape conversions carry all three positionally.
+    let mask = cmNoneMask(color.components)
+    let sourcePolar = color.space == .lch || color.space == .oklch
+    let targetPolar = space == .lch || space == .oklch
+    let pairNone = mask[1] && mask[2]
+    let marked: [Bool] = sourcePolar == targetPolar
+        ? mask
+        : [mask[0], pairNone, pairNone]
+    // A converted polar hue is additionally `none` when its computed chroma
+    // is gray (the gray-hue rule), since a gray has no hue to carry over.
+    let hueNone = targetPolar
+        && (marked[2] || target[1] < cmGrayChromaEpsilon)
+    let components: [ColorComponent] = (0..<3).map { i in
+        if targetPolar && i == 2 && hueNone { return .none }
+        return marked[i] ? .none : .number(target[i])
+    }
+    return (components, false)
 }
 
 /// A color's components expressed in the mix space `space`, converting through
@@ -256,8 +327,18 @@ func mixLabFamily(_ color1: CSSColor, _ weight1: Double?,
                   space: ColorSpace,
                   hueMethod: HueInterpolationMethod) -> CSSColor? {
     guard cmIsLabFamily(space) else { return nil }
-    guard let c1 = cmComponentsInSpace(color1, space),
-          let c2 = cmComponentsInSpace(color2, space) else { return nil }
+    // A lab-family source converts directly to the target space (no sRGB round
+    // trip, so an out-of-gamut color keeps its components); any other source
+    // converts through sRGB.
+    func componentsInMixSpace(_ color: CSSColor)
+            -> (components: [ColorComponent], native: Bool)? {
+        if cmIsLabFamily(color.space) {
+            return cmLabFamilyComponentsInSpace(color, space)
+        }
+        return cmComponentsInSpace(color, space)
+    }
+    guard let c1 = componentsInMixSpace(color1),
+          let c2 = componentsInMixSpace(color2) else { return nil }
 
     // Raw weight fractions (un-normalized): a weight is a percentage, so
     // rawP = pct / 100. When one weight is given the other shares the remainder;
@@ -360,17 +441,21 @@ func mixLabFamily(_ color1: CSSColor, _ weight1: Double?,
 
     if polar {
         // The hue. A color converted from another space has a derived hue that
-        // is `none` when its chroma is gray; a native color's hue is `none` only
-        // when it was written as `none`. A `none` hue is substituted from the
-        // other color; the hue is never premultiplied (Color 5).
+        // is `none` when it was written as `none` (the lab-family conversion
+        // carries the marker over, gray included) or when its chroma is gray;
+        // a native color's hue is `none` only when it was written as `none`. A
+        // `none` hue is substituted from the other color; the hue is never
+        // premultiplied (Color 5).
         let chroma1 = cmResolve(c1.components[1], space: space, index: 1) ?? 0
         let chroma2 = cmResolve(c2.components[1], space: space, index: 1) ?? 0
         let hue1None = c1.native
             ? cmIsNoneComponent(c1.components[2])
-            : chroma1 < cmGrayChromaEpsilon
+            : cmIsNoneComponent(c1.components[2])
+                || chroma1 < cmGrayChromaEpsilon
         let hue2None = c2.native
             ? cmIsNoneComponent(c2.components[2])
-            : chroma2 < cmGrayChromaEpsilon
+            : cmIsNoneComponent(c2.components[2])
+                || chroma2 < cmGrayChromaEpsilon
         var h1: Double?
         var h2: Double?
         if hue1None && !hue2None {

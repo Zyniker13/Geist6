@@ -308,4 +308,92 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(numericComponent(c, 1), 0.33)
         XCTAssertEqual(numericComponent(c, 2), 0.44)
     }
+
+    // MARK: - color-mix() with none components in the lab family
+
+    // A lab-family color mixed in another lab-family space converts directly
+    // (Lab <-> OKLab through the ColorConvert matrices, no sRGB round trip),
+    // and its `none`s carry into the target where the shape allows it
+    // (the color-computed-none fixtures pin this down). Polar to polar is
+    // positional: lch(none 20 180) mixed in oklch is oklch(none 0.26412556
+    // 175.27132911).
+    func testColorMixLabFamilySinglePolarToPolar() {
+        let c = parseColor("color-mix(in oklch, lch(none 20 180))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .oklch)
+        XCTAssertEqual(c?.components[0], ColorComponent.none)
+        guard let chroma = numericComponent(c, 1),
+              let hue = numericComponent(c, 2) else {
+            return XCTFail("C and hue should be numbers")
+        }
+        XCTAssertEqual(chroma, 0.26412556, accuracy: 1e-6)
+        XCTAssertEqual(hue, 175.27132911, accuracy: 1e-6)
+    }
+
+    // Cartesian to polar: a single `none` on a or b does not mark C or the
+    // hue — they compute from the other component (lab(50 none 10) mixed in
+    // lch is lch(50 10 90)).
+    func testColorMixLabFamilySingleCartesianToPolar() {
+        let c = parseColor("color-mix(in lch, lab(50 none 10))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .lch)
+        XCTAssertEqual(numericComponent(c, 0), 50.0)
+        XCTAssertEqual(numericComponent(c, 1), 10.0)
+        XCTAssertEqual(numericComponent(c, 2), 90.0)
+    }
+
+    // Both a and b `none`: C and the hue have no determining component left,
+    // so they stay `none` too (lab(50 none none) mixed in lch is
+    // lch(50 none none)).
+    func testColorMixLabFamilySingleBothChromaNone() {
+        let c = parseColor("color-mix(in lch, lab(50 none none))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .lch)
+        XCTAssertEqual(numericComponent(c, 0), 50.0)
+        XCTAssertEqual(c?.components[1], ColorComponent.none)
+        XCTAssertEqual(c?.components[2], ColorComponent.none)
+        let s = serialize(color: c!)
+        XCTAssertEqual(s, "lch(50 none none)")
+    }
+
+    // Two endpoints: the converted color's `none` components are substituted
+    // from the other color (lab(50 none 10) with lch(11 33 44) is
+    // lch(30.5 21.5 67)).
+    func testColorMixLabFamilyTwoNoneSubstituted() {
+        let c = parseColor("color-mix(in lch, lab(50 none 10), "
+                           + "lch(11 33 44))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .lch)
+        XCTAssertEqual(numericComponent(c, 0), 30.5)
+        XCTAssertEqual(numericComponent(c, 1), 21.5)
+        XCTAssertEqual(numericComponent(c, 2), 67.0)
+    }
+
+    // A converted color whose chroma is gray has no hue to carry over, so its
+    // hue is `none` and substituted from the other endpoint (the gray-hue
+    // rule): lab(50 0 0) with lch(11 33 44) is lch(30.5 16.5 44).
+    func testColorMixLabFamilyGrayHueSubstituted() {
+        let c = parseColor("color-mix(in lch, lab(50 0 0), lch(11 33 44))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .lch)
+        XCTAssertEqual(numericComponent(c, 0), 30.5)
+        XCTAssertEqual(numericComponent(c, 1), 16.5)
+        XCTAssertEqual(numericComponent(c, 2), 44.0)
+    }
+
+    // Cartesian to cartesian is positional and direct: oklab(0.5 none 0.1)
+    // mixed in lab is lab(42.22128134 none 47.39513153) — the `none` stays
+    // at a, and the conversion does not round-trip through sRGB.
+    func testColorMixLabFamilyDirectCartesianToCartesian() {
+        let c = parseColor("color-mix(in lab, oklab(0.5 none 0.1))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .lab)
+        XCTAssertEqual(c?.components[1], ColorComponent.none)
+        guard let l = numericComponent(c, 0),
+              let b = numericComponent(c, 2) else {
+            return XCTFail("L and b should be numbers")
+        }
+        XCTAssertEqual(l, 42.22128134, accuracy: 1e-6)
+        XCTAssertEqual(b, 47.39513153, accuracy: 1e-6)
+    }
 }
