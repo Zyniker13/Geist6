@@ -426,6 +426,11 @@ func parseComponent(_ token: String) -> ColorComponent? {
 
 /// Parse an alpha: a number in [0, 1] or a percentage.
 func parseAlpha(_ token: String) -> ColorComponent? {
+    // A calc() alpha evaluates to a number or percentage like any other
+    // alpha component (Values 4 §10.5); parseColorComponent handles it.
+    if token.lowercased().hasPrefix("calc(") {
+        return parseColorComponent(token)
+    }
     if token.hasSuffix("%") {
         guard let v = Double(token.dropLast()) else { return nil }
         return .percentage(v)
@@ -2561,7 +2566,10 @@ func stripTrailingUnit(_ s: String) -> String {
             break
         }
     }
-    return digits.isEmpty ? s : digits
+    // A sign alone is not a number: keep the whole string when no digit was
+    // collected, so special calc results like "-inf" survive intact instead
+    // of being truncated to their sign.
+    return digits.contains(where: { $0.isNumber }) ? digits : s
 }
 
 func parseColorComponent(_ token: String) -> ColorComponent? {

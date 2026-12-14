@@ -479,4 +479,33 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(l, 42.22128134, accuracy: 1e-6)
         XCTAssertEqual(b, 47.39513153, accuracy: 1e-6)
     }
+
+    // Parse + serialize helper that fails the test instead of trapping when
+    // the input does not parse (a force-unwrap crash would take the whole
+    // test run down).
+    private func assertColorComputes(_ input: String, to expected: String,
+                                     file: StaticString = #filePath,
+                                     line: UInt = #line) {
+        guard let color = parseColor(input) else {
+            return XCTFail(input + " did not parse", file: file, line: line)
+        }
+        XCTAssertEqual(serialize(color: color), expected, file: file, line: line)
+    }
+
+    // A calc() component evaluating to ±infinity clamps like any
+    // out-of-range value: rgb() channels clamp to [0, 255] and alpha to
+    // [0, 1], and NaN computes to 0 (Color 4 §8.4.1; the calc keywords come
+    // from Values 4 §10.5). The WPT color-computed-rgb cases pin these.
+    func testRGBInfinityComponentsClamp() {
+        assertColorComputes("rgb(calc(-infinity), 0, 0)", to: "rgb(0, 0, 0)")
+        assertColorComputes("rgb(0, calc(-infinity), 0)", to: "rgb(0, 0, 0)")
+        assertColorComputes("rgb(0, 0, calc(-infinity))", to: "rgb(0, 0, 0)")
+    }
+
+    func testRGBAInfinityNaNAlphaClamp() {
+        assertColorComputes("rgba(0, 0, 0, calc(infinity))", to: "rgb(0, 0, 0)")
+        assertColorComputes("rgba(0, 0, 0, calc(-infinity))", to: "rgba(0, 0, 0, 0)")
+        assertColorComputes("rgba(0, 0, 0, calc(NaN))", to: "rgba(0, 0, 0, 0)")
+        assertColorComputes("rgba(0, 0, 0, calc(0 / 0))", to: "rgba(0, 0, 0, 0)")
+    }
 }
