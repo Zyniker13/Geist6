@@ -128,6 +128,53 @@ final class ColorTests: XCTestCase {
                        "rgb(64, 128, 0)")
     }
 
+    // Tiny components serialize in plain decimal, never scientific notation:
+    // browsers write CSS numbers without an exponent (WPT:
+    // hsl(from oklch(0 0.2 180) h s l) is color(srgb -0.0266189 0.00845442
+    // 0.00006795), while Swift's String(Double) writes the last component
+    // as 6.794727041170567e-05).
+    func testTinyComponentsSerializeAsPlainDecimal() {
+        XCTAssertEqual(serializeNumber(0.00006794727041170567),
+                       "0.00006794727041170567")
+        XCTAssertEqual(serializeNumber(6.795e-05), "0.00006795")
+        XCTAssertEqual(serializeNumber(-1.5e-7), "-0.00000015")
+        XCTAssertEqual(serializeNumber(1e21), "1000000000000000000000")
+        // Values Swift already writes in decimal keep the shortest form.
+        XCTAssertEqual(serializeNumber(0.75), "0.75")
+        XCTAssertEqual(serializeNumber(127.5), "127.5")
+        XCTAssertEqual(serializeNumber(50), "50")
+        // The end-to-end case that regressed when hsl()/hwb() sources kept
+        // float precision.
+        XCTAssertEqual(serialize(color: parseColor(
+            "hsl(from oklch(0 0.2 180) h s l)")!),
+            "color(srgb -0.02661890443967671 0.008454424573676712 "
+                + "0.00006794727041170567)")
+    }
+
+    // A relative color's source must keep float precision: an hwb() source
+    // converts to sRGB without rounding to 8 bits, so resolving the target
+    // components against a gray source is exact (WPT: hsl(from hwb(180 100%
+    // 100%) h s l) is hsl(none 0% 50%), not hsl(none 0% 50.196%)).
+    func testRelativeColorHWBSourceKeepsFloatPrecision() {
+        XCTAssertEqual(serialize(color: parseColor(
+            "hsl(from hwb(180 100% 100%) h s l)")!),
+            "hsl(none 0% 50%)")
+        XCTAssertEqual(serialize(color: parseColor(
+            "hsl(from hwb(0 100% 100%) h s l)")!),
+            "hsl(none 0% 50%)")
+        XCTAssertEqual(serialize(color: parseColor(
+            "hsl(from hwb(180 100% 25%) h s l)")!),
+            "hsl(none 0% 80%)")
+        // The all-numeric hsl target converts through float sRGB too: the
+        // components are exact fractions (0.75, 0.25, 0.25), not 8-bit ones.
+        XCTAssertEqual(serialize(color: parseColor(
+            "hsl(from hsl(0 50% 50%) h s l)")!),
+            "color(srgb 0.75 0.25 0.25)")
+        // A plain hwb() still rounds to 8 bits when it serializes.
+        XCTAssertEqual(serialize(color: parseColor("hwb(180 100% 100%)")!),
+                       "rgb(128, 128, 128)")
+    }
+
     // A color() source stores its components in [0, 1] even when they are
     // out of gamut, so the r/g/b keywords resolve to the source's own
     // values: the range detection must not read 1.7 as a 0-255 number.

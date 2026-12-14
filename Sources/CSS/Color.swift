@@ -524,7 +524,10 @@ func parsePercentage(_ token: String) -> ColorComponent? {
 }
 
 /// Convert HSL to sRGB components in [0, 255] (Color 4 §8.4.5). Returns nil
-/// when the saturation or lightness is not a percentage.
+/// when the saturation or lightness is not a percentage. The components keep
+/// float precision: rounding to 8-bit happens only when an sRGB color
+/// serializes as rgb(), so relative-color keywords and color-mix() see the
+/// exact channel values.
 func hslToSRGB(hue: Double, s: ColorComponent, l: ColorComponent)
     -> [ColorComponent]? {
     guard case .percentage(let satP) = s,
@@ -546,7 +549,7 @@ func hslToSRGB(hue: Double, s: ColorComponent, l: ColorComponent)
     default: (r1, g1, b1) = (c, 0, x)
     }
     func to255(_ v: Double) -> Double {
-        ((v + m) * 255).rounded()
+        (v + m) * 255
     }
     return [.number(to255(r1)), .number(to255(g1)), .number(to255(b1))]
 }
@@ -652,7 +655,13 @@ func parseHWBComponent(_ token: String, isHue: Bool) -> ColorComponent? {
     return nil
 }
 
-/// Convert HWB to sRGB components in [0, 255] (Color 4 §8.4.9).
+/// Convert HWB to sRGB components in [0, 255] (Color 4 §8.4.9). The w+b < 1
+/// mix rounds its channels to 8-bit: a near-white hwb (e.g. hwb(180 99.999%
+/// 0%)) must collapse to a true gray so relative-color and color-mix() see
+/// chroma 0 and carry the other endpoint's hue, matching the reference
+/// browsers. The w+b >= 1 gray path keeps float precision (hwb(180 100% 100%)
+/// is gray 127.5, so a relative color reads L 50% exactly); rgb() serialization
+/// rounds it to 8 bits.
 func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent)
     -> [ColorComponent]? {
     guard case .percentage(let whP) = wh,
@@ -662,10 +671,11 @@ func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent)
     let w = whP / 100.0
     let b = blP / 100.0
     if w + b >= 1 {
-        // The whole gamut is wh + bl; the result is gray.
+        // The whole gamut is wh + bl; the result is gray. Keep float precision
+        // so a relative color resolving against this source reads the exact
+        // lightness; rgb() serialization rounds it to 8 bits.
         let gray = (w / (w + b)) * 255
-        return [.number(gray.rounded()), .number(gray.rounded()),
-                .number(gray.rounded())]
+        return [.number(gray), .number(gray), .number(gray)]
     }
     // The pure hue at full saturation (HSL(H, 100%, 50%)) mixed with white (W)
     // and black (B): each channel = W*255 + (1-W-B)*pureChannel (Color 4 §8.4.9).
@@ -3111,28 +3121,67 @@ public func srgbAlpha(_ color: CSSColor) -> Double? {
     }
 }
 
-/// Serialize a number: an integer when whole, else a decimal.
+/// Serialize a number: an integer when whole, else a decimal. Tiny or huge
+/// values are written in plain decimal notation, never scientific: browsers
+/// serialize CSS numbers without an exponent.
 func serializeNumber(_ v: Double) -> String {
     // An infinite or NaN value has no integer form; serialize it as a decimal
     // (converting it to Int would trap).
     if v.isInfinite || v.isNaN {
         return String(v)
     }
-    if v == v.rounded() {
+    if v == v.rounded(), abs(v) < 9e18 {
         return String(Int(v))
     }
-    return String(v)
+    let s = String(v)
+    if s.contains("e") || s.contains("E") {
+        return decimalFromScientific(s)
+    }
+    return s
 }
 
 /// Serialize an alpha value: an integer when whole, else a decimal.
 func serializeAlpha(_ v: Double) -> String {
-    if v.isInfinite || v.isNaN {
-        return String(v)
+    serializeNumber(v)
+}
+
+/// Rewrite Swift's scientific notation ("6.794727041170567e-05") as plain
+/// decimal ("0.00006794727041170567"). Swift's String(Double) switches to
+/// exponent form outside a narrow magnitude range; CSS has no exponent form,
+/// so browsers always write the plain decimal expansion.
+func decimalFromScientific(_ s: String) -> String {
+    guard let eIndex = s.firstIndex(where: { $0 == "e" || $0 == "E" }) else {
+        return s
     }
-    if v == v.rounded() {
-        return String(Int(v))
+    var mantissa = String(s[s.startIndex..<eIndex])
+    let expString = String(s[s.index(after: eIndex)...])
+    guard let exp = Int(expString) else { return s }
+    let sign = mantissa.hasPrefix("-") ? "-" : ""
+    if !sign.isEmpty { mantissa = String(mantissa.dropFirst()) }
+    // Split the mantissa into its integer and fraction digit strings.
+    var intDigits = ""
+    var fracDigits = ""
+    var inFrac = false
+    for ch in mantissa {
+        if ch == "." { inFrac = true; continue }
+        if inFrac { fracDigits.append(ch) } else { intDigits.append(ch) }
     }
-    return String(v)
+    let digits = intDigits + fracDigits
+    guard !digits.isEmpty else { return s }
+    // The decimal point sits after intDigits.count digits; `exp` moves it
+    // right (positive) or left (negative) that many more places.
+    let pointPos = intDigits.count + exp
+    if pointPos >= digits.count {
+        // A whole number: the digits followed by trailing zeros.
+        return sign + digits
+            + String(repeating: "0", count: pointPos - digits.count)
+    }
+    if pointPos > 0 {
+        let cut = digits.index(digits.startIndex, offsetBy: pointPos)
+        return sign + digits[..<cut] + "." + digits[cut...]
+    }
+    // A pure fraction: "0." followed by zeros, then the significant digits.
+    return sign + "0." + String(repeating: "0", count: -pointPos) + digits
 }
 
 /// Trim ASCII whitespace from both ends of a string (the library is
