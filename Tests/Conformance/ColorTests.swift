@@ -107,6 +107,27 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(f?.space, .sRGB)
     }
 
+    // The HWB mix must not double-round: HSL(H, 100%, 50%) has half-integer
+    // channels (hsl 90 is rgb(127.5, 255, 0)), and rounding them to 8-bit
+    // before the whiteness/blackness mix shifts the result by one (WPT:
+    // hwb(90 50% 0%) is rgb(191, 255, 128), not rgb(192, 255, 128)).
+    func testHWBMixDoesNotDoubleRound() {
+        XCTAssertEqual(serialize(color: parseColor("hwb(90 50% 0%)")!),
+                       "rgb(191, 255, 128)")
+        XCTAssertEqual(serialize(color: parseColor("hwb(90 50% 12.5%)")!),
+                       "rgb(175, 223, 128)")
+        XCTAssertEqual(serialize(color: parseColor("hwb(90 50% 25%)")!),
+                       "rgb(159, 191, 128)")
+        XCTAssertEqual(serialize(color: parseColor("hwb(90 50% 37.5%)")!),
+                       "rgb(143, 159, 128)")
+        // The w + b >= 1 gray path and the mixes that were already correct
+        // must not change.
+        XCTAssertEqual(serialize(color: parseColor("hwb(90 50% 50%)")!),
+                       "rgb(128, 128, 128)")
+        XCTAssertEqual(serialize(color: parseColor("hwb(90 0% 50%)")!),
+                       "rgb(64, 128, 0)")
+    }
+
     // A color() source stores its components in [0, 1] even when they are
     // out of gamut, so the r/g/b keywords resolve to the source's own
     // values: the range detection must not read 1.7 as a 0-255 number.

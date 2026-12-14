@@ -669,13 +669,23 @@ func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent)
     }
     // The pure hue at full saturation (HSL(H, 100%, 50%)) mixed with white (W)
     // and black (B): each channel = W*255 + (1-W-B)*pureChannel (Color 4 §8.4.9).
-    guard let pure = hslToSRGB(hue: h, s: .percentage(100),
-                               l: .percentage(50)) else { return nil }
-    var result: [ColorComponent] = []
-    for c in pure {
-        guard case .number(let p) = c else { return nil }
-        let mixed = w * 255 + (1 - w - b) * p
-        result.append(.number(mixed.rounded()))
+    // The pure channels stay unrounded: at s=100%, l=50% the hue triangle has
+    // half-integer channels (hsl 90 is rgb(127.5, 255, 0)), and rounding them
+    // to 8-bit before the mix double-rounds the result (hwb(90 50% 0%) would
+    // give 192 instead of 191). The formula mirrors hslToSRGB at s=100%,
+    // l=50%, where c = 1 and m = 0.
+    let x = 1 - abs((h / 60).truncatingRemainder(dividingBy: 2) - 1)
+    let pure: [Double]
+    switch h {
+    case 0..<60: pure = [1, x, 0]
+    case 60..<120: pure = [x, 1, 0]
+    case 120..<180: pure = [0, 1, x]
+    case 180..<240: pure = [0, x, 1]
+    case 240..<300: pure = [x, 0, 1]
+    default: pure = [1, 0, x]
+    }
+    let result = pure.map { p -> ColorComponent in
+        .number(((w + (1 - w - b) * p) * 255).rounded())
     }
     return result
 }
