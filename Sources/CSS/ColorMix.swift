@@ -52,6 +52,15 @@ func cmToSRGB(_ color: CSSColor) -> [Double]? {
         // srgbComponents converts an HSL-form color too (an achromatic hsl() is
         // stored in HSL form to preserve its hue), giving gamma-encoded sRGB.
         return srgbComponents(color)
+    case .displayP3:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccP3ToSrgb(c)
+    case .XYZ, .XYZD65:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccXyzD65ToSrgb(c)
+    case .XYZD50:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccXyzD50ToSrgb(c)
     case .lab:
         guard let c = cmNumericTriple(color) else { return nil }
         return ccLabToSrgb(c)

@@ -272,6 +272,37 @@ final class ColorTests: XCTestCase {
                         ColorComponent.none])
     }
 
+    // A wide-gamut color() source (display-p3, xyz) converts to sRGB wherever
+    // a relative color or a color-mix needs sRGB channels (Color 4
+    // §relative-color, §color-mix). The expected values are the
+    // relative-color-out-of-gamut and color-mix-out-of-gamut fixtures: the
+    // source is deliberately out of sRGB gamut, so the converted channels
+    // leave [0, 1]. The 8-bit rounding of hslToSRGB/hwbToSRGB stays inside
+    // the harness's 0.01 comparison epsilon.
+    func testWideGamutColorSourcesConvertToSRGB() throws {
+        let cases: [(String, Double, Double, Double)] = [
+            ("hsl(from color(display-p3 0 1 0) h s l / alpha)",
+             -0.5116, 1.01827, -0.31067),
+            ("hwb(from color(display-p3 0 1 0) h w b / alpha)",
+             -0.5116, 1.01827, -0.31067),
+            ("color-mix(in hsl, color(display-p3 0 1 0) 100%, rgb(0, 0, 0) 0%)",
+             -0.511814, 1.01832, -0.310726),
+            ("color-mix(in hwb, color(display-p3 0 1 0) 100%, rgb(0, 0, 0) 0%)",
+             -0.511814, 1.01832, -0.310726),
+        ]
+        for (input, r, g, b) in cases {
+            let c = parseColor(input)
+            XCTAssertNotNil(c, input)
+            XCTAssertEqual(c?.space, .sRGB, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 0)), r,
+                           accuracy: 0.005, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 1)), g,
+                           accuracy: 0.005, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 2)), b,
+                           accuracy: 0.005, input)
+        }
+    }
+
     // MARK: - color-mix() with none components into sRGB
 
     // A single color with a `none` component is expressed in the mix space

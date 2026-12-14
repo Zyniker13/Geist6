@@ -26,6 +26,10 @@ attempts to find:
 
 ## M5 status history
 
+- 2026-12-12: bare-number scaling in relative-color components fixed (EF -23):
+  WPT total 8470/10875.
+- 2026-12-12: WPT fuzzy comparison rewrite (WPTFuzzyCompare.swift) + EF dump
+  feature; WPT total 8447/10875.
 - 2026-12-12: srgbChannels color() percentage range (9a96f74): a color()-form
   percentage is a [0, 1] fraction (200% = 2.0), not 0-255. WPT 8039/10875.
 - 2026-12-12: color-mix calc weight with spaces (005b556), light-dark()

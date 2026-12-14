@@ -2518,7 +2518,13 @@ func srgbComponents(_ color: CSSColor) -> [Double]? {
         guard let rgb8 = srgbChannels(color) else { return nil }
         return rgb8.map { $0 / 255.0 }
     }
-    guard color.space == .sRGB, color.components.count == 3 else { return nil }
+    if color.space != .sRGB {
+        // A wide-gamut or lab-family color() source converts through
+        // cmToSRGB (Color 4 §conversions); a `none` component or a space
+        // without a conversion yields nil, as before.
+        return cmToSRGB(color)
+    }
+    guard color.components.count == 3 else { return nil }
     var result: [Double] = []
     for c in color.components {
         switch c {
