@@ -1,22 +1,23 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** `214c44b` (2026-12-13): display-p3 and xyz-d50 conversions to and from sRGB added to ColorConvert.swift, verified against the WPT color-computed-none fixtures and round-tripped, with five new unit tests. Building block for the wide-gamut cluster; not wired into color-mix or relative-color yet, so WPT is unchanged at 9429/10875.
-- **Next step:** wire the new display-p3/xyz-d50 conversions (214c44b) into `cmToSRGB` (ColorMix.swift) and the relative-color conversion path: add the wide-gamut cases to the switch, resolving `none` the way `cmNumericTriple` does, then regenerate EF. After that the large remaining css-color clusters: `none` propagation for partially-`none` sources (color-computed-none, ~522), `calc()` scaling inside relative-color components (color-computed-powerless), cross-space color-mix, and the `alpha()` function. Then M6-M10.
+- **Last done:** `1d94e96` (2026-12-13): wide-gamut relative-color r/g/b conversion wired into Color.swift. A display-p3, xyz, and xyz-d50 source is converted to sRGB when the target resolves r/g/b keywords; `none` computes as 0 inside the conversion and stays none at the resolved position; a same-space source is not converted. +2 unit tests. EF 1446 → 1425 (21 fixed, 0 regressions). WPT 9429 → 9450/10875. check.sh green.
+- **Next step:** the large remaining css-color blocks: two-color `color-mix` that computes None (the biggest cluster — color-mix does not yet convert wide-gamut endpoints or propagate a partially-`none` source), the missing `.hsl` case in `resolveComponent`, the sRGB → xyz `x y z` direction (nested relative-color round-trips), and `calc()` scaling inside relative-color components (color-computed-powerless). Then cross-space color-mix, `alpha()`, and M6-M10.
 - **Blocked on:** nothing.
 
-## Remaining css-color failures (EF now 1446 lines)
+## Remaining css-color failures (EF now 1425 lines)
 
-- Relative color: target-space component resolution, all-`none`-source
-  preservation, and non-hsl sources via sRGB are fixed. A partially-`none`
-  source (e.g. `hwb(none 25% 25%)`) still yields all-`none`; it needs
-  per-component `none` propagation through the conversion (~522 in
-  color-computed-none). ~12 near-gray/quantization precision cases remain
-  (8-bit hslToSRGB rounding; exact-zero achromatic detection).
-- `calc()` inside a relative-color component mis-scales
-  (color-computed-powerless).
-- Wide-gamut sources (display-p3/rec2020/xyz) are not converted to sRGB, so
-  out-of-gamut relative-color and color-mix cases fail (negative / >1 values).
+- Two-color `color-mix` computes None for many sources (the largest block);
+  color-mix does not yet convert wide-gamut endpoints or propagate a
+  partially-`none` source through the conversion.
+- `resolveComponent` has no `.hsl` case, so hsl relative-color sources fail.
+- sRGB → xyz-d50 / xyz `x y z` conversion is not implemented, so nested
+  relative-color round-trips (srgb → wide gamut → srgb) still fail.
+- A partially-`none` source (e.g. `hwb(none 25% 25%)`) still yields all-`none`;
+  it needs per-component `none` propagation through the conversion.
+- `calc()` inside a relative-color component mis-scales (color-computed-powerless).
+- ~12 near-gray/quantization precision cases remain (8-bit hslToSRGB rounding;
+  exact-zero achromatic detection).
 - Cross-space color-mix (e.g. `in hsl` with a display-p3 endpoint) and the
   `alpha()` function remain.
 - Non-color clusters (viewport-units, opacity-valid, url-request-modifiers,
@@ -28,6 +29,7 @@
 
 ## Log
 
+- 2026-12-13: `1d94e96`: wide-gamut relative-color r/g/b sources convert to sRGB (Color.swift) + 2 unit tests; EF 1446 → 1425 (21 fixed, 0 regressions); WPT 9429 → 9450/10875. check.sh green.
 - 2026-12-13: `214c44b`: display-p3 and xyz-d50 conversions to and from sRGB (ColorConvert.swift) + 5 fixture-verified unit tests; not wired yet, WPT unchanged at 9429/10875.
 - 2026-12-13: `e6a83ee`: hsl()/hwb() from non-hsl sources convert through sRGB (cmToSRGB); achromatic sources serialize hue as none. EF 1474 → 1446 (28 fixed, 0 regressions). WPT 9401 → 9429/10875.
 - 2026-12-13: `f8bbf12`: relative-color resolves components in the target space (lab/lch/oklab/oklch/hwb families), preserves `none` across spaces, fixes the Optional.none-vs-ColorComponent.none bug. EF 1771 → 1474 (297 fixed, 0 regressions). WPT 9401/10875.
