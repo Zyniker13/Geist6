@@ -1032,6 +1032,16 @@ func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
         case "b", "blackness": return rcHWB(source, 2)
         default: break
         }
+    case .XYZ, .XYZD65, .XYZD50:
+        // x / y / z (Color 4 §11.4). None of these keywords collides with an
+        // sRGB or HSL keyword, and "a" stays the alpha keyword (the check
+        // below this switch), so the order within this case does not matter.
+        switch lower {
+        case "x": return rcXYZComponent(source, space, 0)
+        case "y": return rcXYZComponent(source, space, 1)
+        case "z": return rcXYZComponent(source, space, 2)
+        default: break
+        }
     default: break
     }
     // "a" is the alpha keyword for every other target space.
@@ -1403,6 +1413,36 @@ func rcLabFamilySRGBComponent(_ source: CSSColor,
     return .number(srgb[index])
 }
 
+/// The x/y/z component of `source` for an xyz-family target (Color 4 §11.4):
+/// a same-space source passes its component through (preserving none and
+/// units); a different-space source converts via sRGB (ccSrgbToXyzD65 for
+/// xyz/xyz-d65, ccSrgbToXyzD50 for xyz-d50). A cross-space conversion of a
+/// source with any `none` component yields `none` — the same rule
+/// rcSpaceComponent implements for lab-family targets: a missing component
+/// cannot be converted, and the whole result is missing.
+func rcXYZComponent(_ source: CSSColor, _ space: ColorSpace,
+                    _ index: Int) -> ColorComponent? {
+    if source.space == space {
+        guard index < source.components.count else { return nil }
+        return source.components[index]
+    }
+    if source.components.contains(where: {
+        if case .none = $0 { return true }
+        return false
+    }) {
+        return ColorComponent.none
+    }
+    guard let srgb = cmToSRGB(source), srgb.count == 3 else { return nil }
+    let xyz: [Double]
+    switch space {
+    case .XYZ, .XYZD65: xyz = ccSrgbToXyzD65(srgb)
+    case .XYZD50: xyz = ccSrgbToXyzD50(srgb)
+    default: return nil
+    }
+    guard index < xyz.count else { return nil }
+    return .number(xyz[index])
+}
+
 /// The source color's HSL components (hue, saturation, lightness), as
 /// ColorComponents, for resolving the h/s/l keywords of a relative color.
 func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
@@ -1466,6 +1506,13 @@ func componentsIndexForKeyword(_ keyword: String, space: ColorSpace) -> Int {
         case "l", "lightness": return 0
         case "c", "chroma": return 1
         case "h", "hue": return 2
+        default: return 0
+        }
+    case .XYZ, .XYZD65, .XYZD50:
+        switch keyword {
+        case "x": return 0
+        case "y": return 1
+        case "z": return 2
         default: return 0
         }
     default:
@@ -2529,7 +2576,18 @@ func srgbComponents(_ color: CSSColor) -> [Double]? {
     for c in color.components {
         switch c {
         case .number(let v):
-            result.append(v > 1 ? v / 255.0 : v)
+            // A color() source, a relative-color result, and a color-mix
+            // result store their components in [0, 1], even out of gamut
+            // (Color 4 §conversions); an rgb()/named source stores 0-255.
+            // Detect the range by the source's notation, not by the value:
+            // an out-of-gamut color() component like 1.1225 is a [0, 1]
+            // number, not a 0-255 one (the same rule sourceComponent
+            // implements for relative-color keywords).
+            if color.isColorFunction || v <= 1 {
+                result.append(v)
+            } else {
+                result.append(v / 255.0)
+            }
         case .percentage(let v):
             result.append(v / 100.0)
         case .none:
