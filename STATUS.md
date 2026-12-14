@@ -1,27 +1,20 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** `1d94e96` (2026-12-13): wide-gamut relative-color r/g/b conversion wired into Color.swift. A display-p3, xyz, and xyz-d50 source is converted to sRGB when the target resolves r/g/b keywords; `none` computes as 0 inside the conversion and stays none at the resolved position; a same-space source is not converted. +2 unit tests. EF 1446 → 1425 (21 fixed, 0 regressions). WPT 9429 → 9450/10875. check.sh green.
-- **Next step:** the large remaining css-color blocks: two-color `color-mix` that computes None (the biggest cluster — color-mix does not yet convert wide-gamut endpoints or propagate a partially-`none` source), the missing `.hsl` case in `resolveComponent`, the sRGB → xyz `x y z` direction (nested relative-color round-trips), and `calc()` scaling inside relative-color components (color-computed-powerless). Then cross-space color-mix, `alpha()`, and M6-M10.
+- **Last done:** 2026-12-13: `docs/FAILURES.md` — cluster breakdown, root causes, derived `none`-conversion math, and a prioritized fix plan for the remaining 1425 EF lines. Docs only; WPT unchanged at 9450/10875. (Last code step: `1d94e96` wide-gamut relative-color r/g/b conversion, EF 1446 → 1425, WPT 9450/10875.)
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: (1) hwb → hsl/hwb `none` propagation (diagnosed — in `sourceHSL`/`rcHue`/`rcHWB`, treat a `none` source component as 0 inside the math and keep the per-component `none` rule), then generalize `none` propagation to the other source spaces, then the color-computed-powerless / relative-color / color-mix clusters. Then M6-M10.
 - **Blocked on:** nothing.
 
-## Remaining css-color failures (EF now 1425 lines)
+## Remaining failures (EF 1425: 1242 color, 183 non-color)
 
-- Two-color `color-mix` computes None for many sources (the largest block);
-  color-mix does not yet convert wide-gamut endpoints or propagate a
-  partially-`none` source through the conversion.
-- `resolveComponent` has no `.hsl` case, so hsl relative-color sources fail.
-- sRGB → xyz-d50 / xyz `x y z` conversion is not implemented, so nested
-  relative-color round-trips (srgb → wide gamut → srgb) still fail.
-- A partially-`none` source (e.g. `hwb(none 25% 25%)`) still yields all-`none`;
-  it needs per-component `none` propagation through the conversion.
-- `calc()` inside a relative-color component mis-scales (color-computed-powerless).
-- ~12 near-gray/quantization precision cases remain (8-bit hslToSRGB rounding;
-  exact-zero achromatic detection).
-- Cross-space color-mix (e.g. `in hsl` with a display-p3 endpoint) and the
-  `alpha()` function remain.
-- Non-color clusters (viewport-units, opacity-valid, url-request-modifiers,
-  parse-state/slotted) are lower priority.
+Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
+are in `docs/FAILURES.md`. Largest color clusters: color-computed-none (505 — a partially-`none`
+source collapses to all-`none`; needs per-component `none` propagation), color-computed-powerless
+(379 — `calc()` scaling + HWB achromatic), color-computed-relative-color (149),
+color-computed-color-mix-function (58). Also outstanding: the sRGB → xyz `x y z` direction (nested
+relative-color round-trips), ~12 near-gray/quantization precision cases, cross-space color-mix, and
+`alpha()`. Non-color (viewport-units 66, selectors parsing 37, url-request-modifiers 23,
+random-item 19) is M6-M10.
 
 ## Needs the Maintainer
 
@@ -29,6 +22,7 @@
 
 ## Log
 
+- 2026-12-13: `docs/FAILURES.md`: prioritized fix plan for the remaining 1425 EF lines — cluster sizes (color-computed-none 505, powerless 379, relative-color 149, color-mix 58), root causes, and the derived HWB→HSL `none` math. Docs only; WPT unchanged at 9450/10875.
 - 2026-12-13: `1d94e96`: wide-gamut relative-color r/g/b sources convert to sRGB (Color.swift) + 2 unit tests; EF 1446 → 1425 (21 fixed, 0 regressions); WPT 9429 → 9450/10875. check.sh green.
 - 2026-12-13: `214c44b`: display-p3 and xyz-d50 conversions to and from sRGB (ColorConvert.swift) + 5 fixture-verified unit tests; not wired yet, WPT unchanged at 9429/10875.
 - 2026-12-13: `e6a83ee`: hsl()/hwb() from non-hsl sources convert through sRGB (cmToSRGB); achromatic sources serialize hue as none. EF 1474 → 1446 (28 fixed, 0 regressions). WPT 9401 → 9429/10875.
