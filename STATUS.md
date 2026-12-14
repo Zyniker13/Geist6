@@ -1,16 +1,16 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-14: color-mix() single hwb() source into hsl — `cmHWBToHSLComponents` (ColorMix.swift) expresses the color in hsl carrying `none` per-component; an all-numeric result computes to sRGB (Color.swift single-color mix path). EF 1264 → 1257 (7 fixed, 0 regressions); WPT 9611 → 9618/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: the remaining 343 color-computed-none cases (hsl/hwb/rgb/lch/oklab sources into non-srgb mix targets — the none-aware conversion from these sources — and relative-color `none` propagation), then color-computed-powerless / relative-color / color-mix clusters. Then M6-M10.
+- **Last done:** 2026-12-14: color-mix() of a single all-`none` color yields the mix space with all-`none` (Color.swift single-color mix path) — before, the source's own space was kept. EF 1257 → 1232 (25 fixed, 0 regressions); WPT 9618 → 9643/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: the remaining 318 color-computed-none cases (two-color mixes with `none` across spaces, and relative-color `none` propagation — `hsl(from hwb(...) h s l)` reuses the single-color conversions), then color-computed-powerless / relative-color / color-mix clusters. Then M6-M10.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 1257)
+## Remaining failures (EF 1232)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
-(379 — `calc()` scaling + HWB achromatic), color-computed-none (343 — hsl/hwb/rgb
-sources into non-srgb mix targets and relative-color `none` propagation),
+(379 — `calc()` scaling + HWB achromatic), color-computed-none (318 — two-color
+mixes with `none` across spaces and relative-color `none` propagation),
 color-computed-relative-color (149), color-computed-color-mix-function (52).
 Also outstanding: the sRGB → xyz `x y z` direction (nested relative-color
 round-trips), ~12 near-gray/quantization precision cases, cross-space color-mix, and
@@ -23,6 +23,7 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-14: color-mix() single all-`none` color yields the mix space with all-`none` (Color.swift single-color mix path) + 2 unit tests; EF 1257 → 1232 (25 fixed, 0 regressions); WPT 9618 → 9643/10875. check.sh green.
 - 2026-12-14: color-mix() single hwb() source into hsl (ColorMix.swift `cmHWBToHSLComponents` + Color.swift single-color mix path) + 3 unit tests; EF 1264 → 1257 (7 fixed, 0 regressions); WPT 9611 → 9618/10875. check.sh green.
 - 2026-12-13: color-mix() lab-family none-aware conversion (ColorConvert.swift `ccLabToOklab`/`ccOklabToLab`, ColorMix.swift `cmLabFamilyComponentsInSpace` + mix/single paths) + EF regen; EF 1368 → 1264 (104 fixed, 0 regressions); WPT 9507 → 9611/10875.
 - 2026-12-13: color-mix() into srgb none-aware conversion (ColorMix.swift `cmToSRGBNoneAware` + Color.swift mix/single paths) + 7 unit tests; EF 1425 → 1368 (57 fixed, 0 regressions); WPT 9450 → 9507/10875.

@@ -359,6 +359,39 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(numericComponent(d, 2) ?? -1, 1, accuracy: 1e-2)
     }
 
+    // MARK: - color-mix() of a single all-`none` color
+
+    // A single color whose every component is `none` carries no color
+    // information, so mixing it into the mix space yields that space with
+    // `none` components (the color-computed-none fixtures pin this down).
+    // Before this the source's own space was kept instead of the mix space.
+    func testColorMixSingleAllNoneTakesMixSpace() {
+        // An sRGB-ish all-`none` source mixed in hsl yields hsl, not the source.
+        let a = parseColor("color-mix(in hsl, color(display-p3 none none none))")
+        XCTAssertEqual(serialize(color: a!), "hsl(none none none)")
+        // An rgb() all-`none` source mixed in hwb yields hwb.
+        let b = parseColor("color-mix(in hwb, rgb(none none none))")
+        XCTAssertEqual(serialize(color: b!), "hwb(none none none)")
+        // An hsl() all-`none` source mixed in lab yields lab.
+        let c = parseColor("color-mix(in lab, hsl(none none none))")
+        XCTAssertEqual(serialize(color: c!), "lab(none none none)")
+        // An hwb() all-`none` source mixed in lch yields lch.
+        let d = parseColor("color-mix(in lch, hwb(none none none))")
+        XCTAssertEqual(serialize(color: d!), "lch(none none none)")
+        // An rgb() all-`none` source mixed in oklch yields oklch.
+        let e = parseColor("color-mix(in oklch, rgb(none none none))")
+        XCTAssertEqual(serialize(color: e!), "oklch(none none none)")
+    }
+
+    func testColorMixSingleAllNoneSameSpaceUnchanged() {
+        // Mixing an all-`none` color in its own space is unchanged: it stays
+        // all-`none` in that space.
+        let c = parseColor("color-mix(in hsl, hsl(none none none))")
+        XCTAssertEqual(serialize(color: c!), "hsl(none none none)")
+        let d = parseColor("color-mix(in lab, lab(none none none))")
+        XCTAssertEqual(serialize(color: d!), "lab(none none none)")
+    }
+
     // MARK: - color-mix() with none components in the lab family
 
     // A lab-family color mixed in another lab-family space converts directly

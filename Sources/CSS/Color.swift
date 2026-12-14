@@ -1919,6 +1919,16 @@ func parseColorMix(args: String) -> CSSColor? {
             return CSSColor(space: .sRGB, components: channels,
                             alpha: color.alpha, isColorFunction: true)
         }
+        // A single color whose every component is `none` carries no color
+        // information, so mixing it into the mix space yields that space with
+        // `none` components (the color-computed-none fixtures pin this down).
+        // Without this the source's own space would be kept (color(display-p3
+        // none none none)) instead of the mix space (hsl(none none none)).
+        if color.components.count == 3,
+           cmNoneMask(color.components).allSatisfy({ $0 }) {
+            return CSSColor(space: space, components: [.none, .none, .none],
+                            alpha: color.alpha, isColorFunction: false)
+        }
         return color
     }
     // Two or more colors: the weighted average. Normalize the weights (Color 5
