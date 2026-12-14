@@ -740,4 +740,39 @@ final class ColorTests: XCTestCase {
         XCTAssertNotNil(parseColor("color(lab 20 0 10)"))
         XCTAssertNotNil(parseColor("color(lab none 0 0)"))
     }
+
+    // A `none` alpha is valid in the modern space-separated syntax of any color
+    // function (Color 5 §color-mix): it stands for an unspecified alpha. The
+    // legacy comma syntax rejects it (WPT color-invalid-rgb and
+    // color-invalid-hsl pin those as parse errors).
+    func testNoneAlphaParses() {
+        func alphaIsNone(_ input: String) -> Bool {
+            guard let c = parseColor(input), let a = c.alpha else { return false }
+            if case .none = a { return true }
+            return false
+        }
+        XCTAssertTrue(alphaIsNone("hsl(120deg 40% 40% / none)"))
+        XCTAssertTrue(alphaIsNone("hwb(120deg 10% 20% / none)"))
+        XCTAssertTrue(alphaIsNone("rgb(10 20 30 / none)"))
+        // The legacy comma syntax has no none alpha.
+        XCTAssertNil(parseColor("hsl(120, 40%, 40%, none)"))
+        XCTAssertNil(parseColor("rgb(10, 20, 30, none)"))
+        // Controls: a numeric alpha still parses, and a missing alpha is nil.
+        XCTAssertTrue(parseColor("hsl(120deg 40% 40% / 0.5)")?.alpha != nil)
+        XCTAssertNil(parseColor("hsl(120deg 40% 40%)")?.alpha)
+    }
+
+    // A color-mix() with a single `none` alpha substitutes the other color's
+    // alpha and premultiplies (Color 5 §color-mix). These are the exact values
+    // color-computed-color-mix-function.html pins.
+    func testColorMixSingleNoneAlpha() {
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "color-mix(in hsl, hsl(120deg 40% 40% / none), hsl(0deg 40% 40%))")!),
+            "color(srgb 0.56 0.56 0.24)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "color-mix(in hsl, hsl(120deg 40% 40% / none), hsl(0deg 40% 40% / 0.5))")!),
+            "color(srgb 0.56 0.56 0.24 / 0.5)")
+    }
 }

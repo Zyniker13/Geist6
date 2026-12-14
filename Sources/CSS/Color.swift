@@ -330,6 +330,9 @@ func parseRGBish(funcName: String, args: String) -> CSSColor? {
         var alpha: ColorComponent? = nil
         if parts.count == 4 {
             guard let a = parseAlpha(parts[3]) else { return nil }
+            // The legacy comma syntax has no none alpha: none belongs to the
+            // modern space-separated syntax only (Color 5).
+            if case .none = a { return nil }
             alpha = a
         }
         // The rgb() channels clamp to [0, 255] and the alpha to [0, 1].
@@ -409,6 +412,9 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
         components = [s, l]
         if parts.count == 4 {
             guard let a = parseAlpha(parts[3]) else { return nil }
+            // The legacy comma syntax has no none alpha: none belongs to the
+            // modern space-separated syntax only (Color 5).
+            if case .none = a { return nil }
             alpha = a
         }
     } else {
@@ -480,6 +486,12 @@ func parseComponent(_ token: String) -> ColorComponent? {
 
 /// Parse an alpha: a number in [0, 1] or a percentage.
 func parseAlpha(_ token: String) -> ColorComponent? {
+    // A `none` alpha is valid in any color function (Color 5 §color-mix): it
+    // stands for an unspecified alpha, substituted from the other color in a
+    // mix and kept as `none` in the computed value.
+    if token.lowercased() == "none" {
+        return ColorComponent.none
+    }
     // A calc() alpha evaluates to a number or percentage like any other
     // alpha component (Values 4 §10.5); parseColorComponent handles it.
     if token.lowercased().hasPrefix("calc(") {
