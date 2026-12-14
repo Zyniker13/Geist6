@@ -69,6 +69,99 @@ func cmToSRGB(_ color: CSSColor) -> [Double]? {
     }
 }
 
+/// A color as gamma-encoded sRGB channels plus a per-channel `none` mask, for
+/// the sRGB interpolation space of color-mix(): a `none` component converts
+/// as 0 inside the conversion and marks the same-position target channel as
+/// `none` (Color 5 §color-mix; the same rule rcWideGamutSRGBComponent
+/// implements for relative colors, which the color-computed-none fixtures pin
+/// down for both).
+func cmToSRGBNoneAware(_ color: CSSColor) -> (channels: [Double], noneMask: [Bool])? {
+    switch color.space {
+    case .sRGB:
+        guard color.components.count == 3 else { return nil }
+        var channels: [Double] = []
+        var mask: [Bool] = []
+        for component in color.components {
+            switch component {
+            case .number(let v):
+                channels.append(v > 1 ? v / 255.0 : v)
+                mask.append(false)
+            case .percentage(let v):
+                channels.append(v / 100.0)
+                mask.append(false)
+            case .none:
+                channels.append(0)
+                mask.append(true)
+            }
+        }
+        return (channels, mask)
+    case .hsl, .hwb:
+        // A `none` component leaves every sRGB channel indeterminate: the hue
+        // drives all three channels, and whiteness/blackness shift all three
+        // (Color 4 §12.5, §13.2).
+        if cmNoneMask(color.components).contains(true) {
+            return ([0, 0, 0], [true, true, true])
+        }
+        guard let ch = cmToSRGB(color), ch.count == 3 else { return nil }
+        return (ch, [false, false, false])
+    case .displayP3:
+        return cmWideGamutNoneAware(color, convert: ccP3ToSrgb)
+    case .XYZ, .XYZD65:
+        return cmWideGamutNoneAware(color, convert: ccXyzD65ToSrgb)
+    case .XYZD50:
+        return cmWideGamutNoneAware(color, convert: ccXyzD50ToSrgb)
+    case .lab:
+        guard let t = cmNumericTripleOrZero(color) else { return nil }
+        return (ccLabToSrgb(t), cmNoneMask(color.components))
+    case .oklab:
+        guard let t = cmNumericTripleOrZero(color) else { return nil }
+        return (ccOklabToSrgb(t), cmNoneMask(color.components))
+    default:
+        return nil
+    }
+}
+
+/// Whether any of the components is `none`.
+func cmNoneMask(_ components: [ColorComponent]) -> [Bool] {
+    components.map { component in
+        if case .none = component { return true }
+        return false
+    }
+}
+
+/// A wide-gamut color() as gamma-encoded sRGB channels plus a `none` mask,
+/// with `none` components computed as 0 inside the conversion (the
+/// rcWideGamutSRGBComponent rule).
+func cmWideGamutNoneAware(_ color: CSSColor,
+                          convert: ([Double]) -> [Double]
+) -> (channels: [Double], noneMask: [Bool])? {
+    guard color.components.count == 3 else { return nil }
+    let channels = color.components.map { component -> Double in
+        switch component {
+        case .number(let v): return v
+        case .percentage(let v): return v / 100.0
+        case .none: return 0
+        }
+    }
+    return (convert(channels), cmNoneMask(color.components))
+}
+
+/// The color's three components as plain numbers with `none` counted as 0
+/// (percentages resolve against the space's range like cmNumericTriple).
+func cmNumericTripleOrZero(_ color: CSSColor) -> [Double]? {
+    guard color.components.count == 3 else { return nil }
+    let rangeMax = (color.space == .lab || color.space == .lch) ? 100.0 : 1.0
+    var out: [Double] = []
+    for component in color.components {
+        switch component {
+        case .number(let v): out.append(v)
+        case .percentage(let v): out.append(v / 100.0 * rangeMax)
+        case .none: out.append(0)
+        }
+    }
+    return out
+}
+
 /// A color's components expressed in the mix space `space`, converting through
 /// sRGB when the color is not already in `space`. `native` is true when the
 /// color was already in `space`: a native color keeps its authored components

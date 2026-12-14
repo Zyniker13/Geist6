@@ -215,4 +215,97 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(numericComponent(c, 1), 0.5)
         XCTAssertEqual(numericComponent(c, 2), 1)
     }
+
+    // MARK: - color-mix() with none components into sRGB
+
+    // A single color with a `none` component is expressed in the mix space
+    // with its `none`s kept (Color 5 §color-mix; the color-computed-none
+    // fixtures): color-mix(in srgb, color(display-p3 none 0.5 1)) computes
+    // to color(srgb none 0.50960895 1.03498498) — the `none` converts as 0
+    // inside the conversion and stays `none` at its own position.
+    func testColorMixSingleNoneDisplayP3() {
+        let c = parseColor("color-mix(in srgb, color(display-p3 none 0.5 1))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .sRGB)
+        XCTAssertEqual(c?.components[0], ColorComponent.none)
+        guard let g = numericComponent(c, 1),
+              let b = numericComponent(c, 2) else {
+            return XCTFail("g/b should be numbers")
+        }
+        XCTAssertEqual(g, 0.50960895, accuracy: 1e-6)
+        XCTAssertEqual(b, 1.03498498, accuracy: 1e-6)
+    }
+
+    func testColorMixSingleNoneXyz() {
+        let c = parseColor("color-mix(in srgb, color(xyz none 0.5 1))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.components[0], ColorComponent.none)
+        guard let g = numericComponent(c, 1),
+              let b = numericComponent(c, 2) else {
+            return XCTFail("g/b should be numbers")
+        }
+        XCTAssertEqual(g, 0.99095134, accuracy: 1e-6)
+        XCTAssertEqual(b, 0.97994511, accuracy: 1e-6)
+    }
+
+    func testColorMixSingleNoneRgbKeepsNoneInColorForm() {
+        let c = parseColor("color-mix(in srgb, rgb(none 50 100))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .sRGB)
+        XCTAssertEqual(c?.components[0], ColorComponent.none)
+        guard let g = numericComponent(c, 1),
+              let b = numericComponent(c, 2) else {
+            return XCTFail("g/b should be numbers")
+        }
+        XCTAssertEqual(g, 50.0 / 255.0, accuracy: 1e-9)
+        XCTAssertEqual(b, 100.0 / 255.0, accuracy: 1e-9)
+        // The result serializes in color() function form with the `none` kept.
+        let s = serialize(color: c!)
+        XCTAssertTrue(s.hasPrefix("color(srgb none "), "got: \(s)")
+    }
+
+    // Two endpoints: a `none` is substituted from the other color and stays
+    // `none` only when both are `none` (Color 5 §color-mix).
+    func testColorMixTwoNoneSubstitutedFromOther() {
+        let c = parseColor("color-mix(in srgb, color(display-p3 none 0.5 1), "
+                           + "color(srgb 0.11 0.33 0.44))")
+        XCTAssertNotNil(c)
+        guard let r = numericComponent(c, 0), let g = numericComponent(c, 1),
+              let b = numericComponent(c, 2) else {
+            return XCTFail("all channels should be numbers")
+        }
+        XCTAssertEqual(r, 0.11, accuracy: 1e-9)
+        XCTAssertEqual(g, 0.41980447, accuracy: 1e-6)
+        XCTAssertEqual(b, 0.73749249, accuracy: 1e-6)
+    }
+
+    func testColorMixTwoAllNoneStaysNone() {
+        let c = parseColor("color-mix(in srgb, color(display-p3 none none none), "
+                           + "color(display-p3 none none none))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.components[0], ColorComponent.none)
+        XCTAssertEqual(c?.components[1], ColorComponent.none)
+        XCTAssertEqual(c?.components[2], ColorComponent.none)
+    }
+
+    // An hsl()/lab() source with any `none` leaves every channel
+    // indeterminate (the hue drives all three channels; lightness/a/b shift
+    // all three), so it is fully substituted from the other endpoint.
+    func testColorMixHslNoneAllTakesOtherEndpoint() {
+        let c = parseColor("color-mix(in srgb, hsl(none none none), "
+                           + "color(srgb 0.11 0.33 0.44))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(numericComponent(c, 0), 0.11)
+        XCTAssertEqual(numericComponent(c, 1), 0.33)
+        XCTAssertEqual(numericComponent(c, 2), 0.44)
+    }
+
+    func testColorMixLabNoneAllTakesOtherEndpoint() {
+        let c = parseColor("color-mix(in srgb, lab(none none none), "
+                           + "color(srgb 0.11 0.33 0.44))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(numericComponent(c, 0), 0.11)
+        XCTAssertEqual(numericComponent(c, 1), 0.33)
+        XCTAssertEqual(numericComponent(c, 2), 0.44)
+    }
 }

@@ -1873,6 +1873,19 @@ func parseColorMix(args: String) -> CSSColor? {
         if let w = weights[0] {
             color.alpha = .number(min(max(w / 100.0, 0), 1))
         }
+        // A single color with a `none` component (Color 5 §color-mix): the
+        // result is the color expressed in the mix space with its `none`s
+        // kept, so an sRGB-target mix of a color with `none` computes to
+        // color(srgb ...) with the `none`s (the color-computed-none fixtures
+        // pin this down).
+        if space == .sRGB, cmNoneMask(color.components).contains(true),
+           let t = cmToSRGBNoneAware(color) {
+            let components: [ColorComponent] = (0..<3).map { i in
+                t.noneMask[i] ? .none : .number(t.channels[i])
+            }
+            return CSSColor(space: .sRGB, components: components,
+                            alpha: color.alpha, isColorFunction: true)
+        }
         return color
     }
     // Two or more colors: the weighted average. Normalize the weights (Color 5
@@ -2167,12 +2180,21 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
                                                      : (alpha == 1 ? nil : .number(alpha))
     switch space {
     case .sRGB:
-        guard let rgb1 = srgbComponents(c1), let rgb2 = srgbComponents(c2)
+        guard let t1 = cmToSRGBNoneAware(c1), let t2 = cmToSRGBNoneAware(c2)
         else { return nil }
         var result: [ColorComponent] = []
         for i in 0..<3 {
-            let v = rgb1[i] * w1 + rgb2[i] * w2
-            result.append(.number(v))
+            // A `none` component is substituted from the other color and stays
+            // `none` only when both are `none` (Color 5 §color-mix).
+            if t1.noneMask[i] && t2.noneMask[i] {
+                result.append(.none)
+            } else if t1.noneMask[i] {
+                result.append(.number(t2.channels[i]))
+            } else if t2.noneMask[i] {
+                result.append(.number(t1.channels[i]))
+            } else {
+                result.append(.number(t1.channels[i] * w1 + t2.channels[i] * w2))
+            }
         }
         return CSSColor(space: .sRGB, components: result,
                         alpha: alpha == 1 ? nil : .number(alpha),
