@@ -1,12 +1,12 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-14: relative-color angle validity — angles rejected in non-hue component slots of rgb() and lab()/oklab() targets (hue only for hsl/hwb index 0 and lch/oklch index 2); EF 1193 → 1187 (6 fixed, 0 regressions); WPT 9682 → 9688/10875.
+- **Last done:** 2026-12-14: color() syntax rules — top-level commas rejected ("Using commas inside this function is an error") and lab-family spaces (lab/oklab/lch/oklch) restricted to number/none components in color() notation; EF 1187 → 1184 (3 fixed, 0 regressions); WPT 9688 → 9691/10875.
 - **Next step:** follow the prioritized plan in `docs/FAILURES.md`: the remaining color-computed-none cases (relative-color `none` propagation — `hsl(from hwb(...) h s l)` reuses the single-color conversions), then color-computed-powerless / relative-color / color-mix clusters. Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 1187)
+## Remaining failures (EF 1184)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
@@ -24,6 +24,7 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-14: color() syntax rules in parseColorFunction: top-level commas rejected (Color 4: "Using commas inside this function is an error"; commas nested in calc()/clamp() stay legal) and lab-family spaces (lab/oklab/lch/oklch) restricted to number/none components in color() notation (rgb-family keeps mixed %/number); unit test testColorFunctionSyntaxRules (8 cases); EF 1187 → 1184 (3 fixed: color-invalid-lab 2 + color-invalid-color-function 1, 0 regressions); WPT 9688 → 9691/10875. check.sh green.
 - 2026-12-14: relative-color angle validity in isRelativeComponentValid: angles (deg/grad/rad/turn) only in hue positions of hue families (hsl/hwb index 0, lch/oklch index 2); never valid in rgb()/lab()/oklab() targets; unit test testRelativeColorAngleRules (12 cases); EF 1193 → 1187 (6 color-invalid-relative-color fixed, 0 regressions); WPT 9682 → 9688/10875. check.sh green.
 - 2026-12-14: legacy comma hsl()/hsla() grammar in parseHSLish: saturation and lightness must be percentages (bare number or `none` rejected; modern space syntax unchanged); unit test testLegacyHslSyntaxRules (11 cases); EF 1199 → 1193 (6 fixed, 0 regressions); WPT 9676 → 9682/10875. check.sh green.
 - 2026-12-14: legacy comma rgb()/rgba() grammar rules in parseRGBish: reject the `none` keyword and mixed number/percentage components (alpha exempt from uniformity); unit test testLegacyRgbSyntaxRules (12 cases); EF 1207 → 1199 (8 fixed: 6 color-invalid-rgb + 2 color-invalid, 0 regressions); WPT 9668 → 9676/10875. check.sh green.

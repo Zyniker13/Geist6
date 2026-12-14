@@ -584,4 +584,26 @@ final class ColorTests: XCTestCase {
         XCTAssertNotNil(parseColor("rgb(from rebeccapurple r g b)"))
         XCTAssertNotNil(parseColor("lab(from lab(25 20 50) l a b)"))
     }
+
+    /// The color() function's own syntax rules (Color 4 §9.4): commas are an
+    /// error ("Using commas inside this function is an error"), and the
+    /// lab-family spaces restrict color() components to numbers and none —
+    /// WPT pins color(lab 20% 0 10 / 50%) and color(oklab ...) as invalid
+    /// while color(srgb 20% 0 10/50%) is valid.
+    func testColorFunctionSyntaxRules() {
+        // Commas inside color() are an error (WPT color-invalid-color-function).
+        XCTAssertNil(parseColor("color(srgb 0, 0, 0)"))
+        XCTAssertNil(parseColor("color(display-p3 0.3, 0.2, 0.1)"))
+        // The lab-family spaces take numbers, not percentages, in color()
+        // (WPT color-invalid-lab).
+        XCTAssertNil(parseColor("color(lab 20% 0 10 / 50%)"))
+        XCTAssertNil(parseColor("color(oklab 20% 0 10 / 50%)"))
+        // Controls: the rgb-family spaces accept mixed number/percentage
+        // components (WPT color-valid-color-function).
+        XCTAssertNotNil(parseColor("color(srgb 20% 0 10/50%)"))
+        XCTAssertNotNil(parseColor("color(display-p3 0.3 0.2 0.1)"))
+        // Numbers and none stay valid for the lab-family spaces.
+        XCTAssertNotNil(parseColor("color(lab 20 0 10)"))
+        XCTAssertNotNil(parseColor("color(lab none 0 0)"))
+    }
 }

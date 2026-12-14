@@ -732,6 +732,15 @@ func colorSpaceName(_ space: ColorSpace) -> String {
 /// Parse color() (Color 4 §11.2): color(<space> <c1> <c2> <c3> [/ <alpha>]?),
 /// where each component is a number, a percentage, or none.
 func parseColorFunction(args: String) -> CSSColor? {
+    // Color 4 §9.4: "Using commas inside this function is an error" — color()
+    // has no legacy comma-separated syntax. A comma is only legal nested
+    // inside a calc()/min()/max()/clamp() component (depth > 0).
+    var depth = 0
+    for c in args {
+        if c == "(" { depth += 1 }
+        else if c == ")" { depth -= 1 }
+        else if c == "," && depth == 0 { return nil }
+    }
     // Split into top-level tokens (calc() blocks stay intact) with "/" as its
     // own token.
     let tokens = splitColorTokens(args)
@@ -742,6 +751,16 @@ func parseColorFunction(args: String) -> CSSColor? {
     }
     // The first token is the space name.
     guard let space = colorSpaceNamed(tokens[0]) else { return nil }
+    // Color 4 §9.4: "Individual predefined color spaces may further restrict
+    // whether <number>s or <percentage>s or both, may be used." The lab-family
+    // spaces restrict color() components to numbers and none: WPT pins
+    // color(lab 20% 0 10 / 50%) and color(oklab ...) as invalid while
+    // color(srgb 20% 0 10/50%) is valid.
+    var componentsMustBeNumbers = false
+    switch space {
+    case .lab, .lch, .oklab, .oklch: componentsMustBeNumbers = true
+    default: break
+    }
     var components: [ColorComponent] = []
     var alpha: ColorComponent? = nil
     var seenSlash = false
@@ -755,6 +774,7 @@ func parseColorFunction(args: String) -> CSSColor? {
         } else {
             guard components.count < 3, let c = parseColorComponent(token)
             else { return nil }
+            if componentsMustBeNumbers, case .percentage = c { return nil }
             components.append(c)
         }
     }
