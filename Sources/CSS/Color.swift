@@ -904,11 +904,19 @@ func isRelativeComponentValid(_ token: String,
     if Double(token) != nil {
         return true
     }
-    // An angle-unit dimension (the hue).
+    // An angle-unit dimension is valid only in a hue position, and only for
+    // the families that have a hue: hsl/hwb (index 0) and lch/oklch (index 2).
+    // The rgb and lab/oklab families have no hue, so an angle is invalid in
+    // any of their component slots (Color 4 §12.2; the WPT
+    // color-invalid-relative-color.html pins angles in non-hue slots of rgb()
+    // and lab()-family targets).
     if let (_, unit) = splitDimension(token),
        unit == "deg" || unit == "grad" || unit == "rad" || unit == "turn" {
-        let hueIndex = (family == .hsl || family == .hwb) ? 0 : 2
-        return index == hueIndex
+        switch family {
+        case .hsl, .hwb: return index == 0
+        case .lch, .oklch: return index == 2
+        case .rgb, .lab, .oklab: return false
+        }
     }
     // A component keyword: valid only for its own family. The WPT accepts only
     // the short forms (r/g/b, h/s/l, h/w/b) in relative colors, not the long

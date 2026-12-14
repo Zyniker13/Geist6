@@ -562,4 +562,26 @@ final class ColorTests: XCTestCase {
         XCTAssertNotNil(parseColor("hsl(120 30 50)"))
         XCTAssertNotNil(parseColor("hsl(120 none none)"))
     }
+
+    // A relative-color component position takes an angle only where the family
+    // has a hue: hsl/hwb index 0 and lch/oklch index 2. The rgb and lab/oklab
+    // families have no hue, so an angle is invalid in any of their component
+    // slots (Color 4 §12.2; the WPT color-invalid-relative-color.html pins
+    // angles in non-hue slots of rgb() and lab()-family targets).
+    func testRelativeColorAngleRules() {
+        XCTAssertNil(parseColor("rgb(from rebeccapurple r 10 10deg)"))
+        XCTAssertNil(parseColor("rgb(from rgb(10%, 20%, 30%, 40%) r 10 10deg)"))
+        XCTAssertNil(parseColor("lab(from lab(.25 20 50) l 10 10deg)"))
+        XCTAssertNil(parseColor("lab(from lab(.25 20 50 / 40%) l 10 10deg)"))
+        XCTAssertNil(parseColor("oklab(from oklab(.25 20 50) l 10 10deg)"))
+        XCTAssertNil(parseColor("oklab(from oklab(.25 20 50 / 40%) l 10 10deg)"))
+        // Angles in a first slot were already rejected; keep them rejected.
+        XCTAssertNil(parseColor("rgb(from rebeccapurple r 10deg 10)"))
+        XCTAssertNil(parseColor("lab(from lab(.25 20 50) l 10deg 10)"))
+        // Controls: hue positions of hue families and non-angle components.
+        XCTAssertNotNil(parseColor("hsl(from rebeccapurple 0deg 0% 0%)"))
+        XCTAssertNotNil(parseColor("hsl(from rebeccapurple 25deg s l)"))
+        XCTAssertNotNil(parseColor("rgb(from rebeccapurple r g b)"))
+        XCTAssertNotNil(parseColor("lab(from lab(25 20 50) l a b)"))
+    }
 }
