@@ -1,18 +1,18 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-14: relative-color xyz x/y/z keywords resolve in the target space, and srgbComponents detects the component range by notation instead of value (be6d35f); EF 1092 → 1072 (20 fixed, 0 regressions); WPT 9783 → 9803/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (327 — `calc()` scaling + HWB achromatic), color-computed-none (318), color-computed-relative-color (123 — hueless hue serializing as `none` for achromatic lch/oklch sources), color-computed-color-mix-function (50). Small item first: `rcSRGBKeyword` only converts for sRGB targets — wide-gamut targets (display-p3, a98, prophoto, rec2020) pass raw source components through (needs conversion matrices). Then M6-M10.
+- **Last done:** 2026-12-14: wide-gamut r/g/b targets convert their sources (rcSRGBKeyword gained the display-p3 target branch: source → gamma-encoded sRGB → ccSrgbToP3; 510fafc); EF 1072 → 1062 (10 fixed, 0 regressions); WPT 9803 → 9813/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (327 — `calc()` scaling + HWB achromatic), color-computed-none (318), color-computed-relative-color (113 — hueless hue serializing as `none` for achromatic lch/oklch sources; 4 rec2020-target cases need the rec2020 sRGB conversion matrix), color-computed-color-mix-function (50). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 1072)
+## Remaining failures (EF 1062)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
 (327 — `calc()` scaling + HWB achromatic), color-computed-none (318 — two-color
 mixes with `none` across spaces and relative-color `none` propagation),
-color-computed-relative-color (123), color-computed-color-mix-function (50).
+color-computed-relative-color (113), color-computed-color-mix-function (50).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
 random-item 19) is M6-M10.
@@ -23,6 +23,7 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-14: 510fafc: wide-gamut r/g/b targets convert their sources — rcSRGBKeyword's display-p3 branch routes every convertible source (sRGB any notation, xyz-family, lab-family) through gamma-encoded sRGB then ccSrgbToP3; same-space display-p3 sources still pass through; EF 1072 → 1062 (10 fixed, 0 regressions); WPT 9803 → 9813/10875. check.sh green. a98/prophoto/rec2020 targets still need their sRGB matrices (4 rec2020 EF cases).
 - 2026-12-14: be6d35f (two fixes in one commit): relative-color xyz x/y/z keyword resolution (rcXYZComponent: same-space passthrough, otherwise sRGB → XYZ matrix per target white point; componentsIndexForKeyword extended) + srgbComponents notation detection (isColorFunction || v <= 1 replaces the v > 1 heuristic that mangled out-of-gamut [0,1] components). EF 1092 → 1072 (20 fixed: 16 xyz x/y/z + 4 srgb/rgb-inner sRGB round-trips, 0 regressions); WPT 9783 → 9803/10875. check.sh green.
 - 2026-12-14: wide-gamut color() sources (display-p3, xyz, xyz-d50, xyz-d65) convert to gamma-encoded sRGB wherever sRGB channels are needed: cmToSRGB gained the wide-gamut cases (ccP3ToSrgb/ccXyzD65ToSrgb/ccXyzD50ToSrgb via cmNumericTriple) and srgbComponents now delegates non-sRGB sources to cmToSRGB (before: nil → invalid); fixes the 2 relative-color-out-of-gamut + 2 color-mix-out-of-gamut cases plus the color-mix(in hsl/hwb, lab-family-source) cluster; unit test testWideGamutColorSourcesConvertToSRGB (4 fixture cases); EF 1168 → 1092 (76 fixed, 0 regressions, 28 already-failing entries re-annotated); WPT 9707 → 9783/10875. check.sh green.
 - 2026-12-14: lab-family relative-color sources (lab/lch/oklab/oklch) now convert to gamma-encoded sRGB when an r/g/b keyword resolves them (rcSRGBKeyword gained the lab-family cases; new rcLabFamilySRGBComponent normalizes percentages per space and keeps the none-at-position rule); before, the raw L/a/b passed through as r/g/b; unit test testRelativeColorLabFamilySourceConvertsToSRGB (8 fixture cases + all-none control); EF 1180 → 1168 (12 fixed: 8 relative-color-out-of-gamut + 4 color-computed-relative-color, 0 regressions); WPT 9695 → 9707/10875. check.sh green.
