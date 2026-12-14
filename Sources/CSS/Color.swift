@@ -310,6 +310,23 @@ func parseRGBish(funcName: String, args: String) -> CSSColor? {
         guard let r = parseColorComponent(parts[0]),
               let g = parseColorComponent(parts[1]),
               let b = parseColorComponent(parts[2]) else { return nil }
+        // Legacy comma syntax: the none keyword is invalid, and the three
+        // components must be all numbers or all percentages — they cannot
+        // mix (Color 4 §8.4.1, §8.4.2). The alpha argument is exempt from
+        // the uniformity rule.
+        var sawNumber = false
+        var sawPercentage = false
+        for component in [r, g, b] {
+            switch component {
+            case .none:
+                return nil
+            case .number:
+                sawNumber = true
+            case .percentage:
+                sawPercentage = true
+            }
+        }
+        guard !(sawNumber && sawPercentage) else { return nil }
         var alpha: ColorComponent? = nil
         if parts.count == 4 {
             guard let a = parseAlpha(parts[3]) else { return nil }

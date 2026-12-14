@@ -519,4 +519,28 @@ final class ColorTests: XCTestCase {
                             to: "rgb(0, 51, 255)")
         assertColorComputes("/**/transparent", to: "rgba(0, 0, 0, 0)")
     }
+
+    // The legacy comma rgb()/rgba() syntax has two grammar rules the modern
+    // space syntax does not: the none keyword is invalid, and the three
+    // components must be all numbers or all percentages (Color 4 §8.4.1,
+    // §8.4.2; the WPT color-invalid-rgb.html pins both). The alpha argument
+    // is exempt from the uniformity rule (the WPT color-valid-rgb.html
+    // accepts percentage components with a number alpha).
+    func testLegacyRgbSyntaxRules() {
+        // The none keyword is invalid in legacy comma syntax.
+        XCTAssertNil(parseColor("rgb(none, none, none)"))
+        XCTAssertNil(parseColor("rgb(128, 0, none)"))
+        XCTAssertNil(parseColor("rgba(none, none, none, none)"))
+        // The components must be all numbers or all percentages.
+        XCTAssertNil(parseColor("rgb(10%, 50%, 0)"))
+        XCTAssertNil(parseColor("rgb(255, 50%, 0%)"))
+        XCTAssertNil(parseColor("rgba(10%, 50%, 0, 1)"))
+        XCTAssertNil(parseColor("rgba(255, 50%, 0%, 1)"))
+        // Controls: uniform legacy syntax and the modern syntax still parse.
+        XCTAssertNotNil(parseColor("rgb(10%, 50%, 0%)"))
+        XCTAssertNotNil(parseColor("rgb(10, 50, 0)"))
+        XCTAssertNotNil(parseColor("rgba(10%, 50%, 0%, 1)"))
+        XCTAssertNotNil(parseColor("rgb(none none none)"))
+        XCTAssertNotNil(parseColor("rgb(250% 51 40%)"))
+    }
 }
