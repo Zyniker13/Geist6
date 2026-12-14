@@ -1349,6 +1349,8 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
         case .XYZD50:
             return rcWideGamutSRGBComponent(source, index: index,
                                             convert: ccXyzD50ToSrgb)
+        case .lab, .lch, .oklab, .oklch:
+            return rcLabFamilySRGBComponent(source, index: index)
         default:
             break
         }
@@ -1373,6 +1375,30 @@ func rcWideGamutSRGBComponent(_ source: CSSColor, index: Int,
         }
     }
     let srgb = convert(channels)
+    guard index < srgb.count else { return .none }
+    return .number(srgb[index])
+}
+
+/// Convert a lab-family color() source (lab/lch/oklab/oklch, rectangular or
+/// polar) to gamma-encoded sRGB and read channel `index`. Percentages are
+/// normalized per space (lab/lch lightness is 0-100, oklab/oklch lightness is
+/// 0-1, a polar hue percentage is 0-360 degrees); a `none` component computes
+/// as 0 inside the conversion, but a `none` at the resolved position stays
+/// `none` in the result (the same rule rcWideGamutSRGBComponent implements
+/// for wide-gamut sources; the color-computed-none fixtures pin it down).
+func rcLabFamilySRGBComponent(_ source: CSSColor,
+                              index: Int) -> ColorComponent {
+    guard index < source.components.count else { return .none }
+    if case .none = source.components[index] { return .none }
+    guard let c = cmNumericTripleOrZero(source) else { return .none }
+    let srgb: [Double]
+    switch source.space {
+    case .lab: srgb = ccLabToSrgb(c)
+    case .lch: srgb = ccLabToSrgb(ccLchToLab(c))
+    case .oklab: srgb = ccOklabToSrgb(c)
+    case .oklch: srgb = ccOklabToSrgb(ccOklchToOklab(c))
+    default: return .none
+    }
     guard index < srgb.count else { return .none }
     return .number(srgb[index])
 }

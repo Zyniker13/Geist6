@@ -237,6 +237,41 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(numericComponent(c, 2), 1)
     }
 
+    // A relative-color r/g/b keyword over a lab-family source (lab/lch/oklab/
+    // oklch) converts through sRGB first, because r/g/b name the target's
+    // channels (Color 4 §relative-color). The expected values are the
+    // relative-color-out-of-gamut fixtures: the sources are deliberately out
+    // of sRGB gamut, so the converted channels leave [0, 1].
+    func testRelativeColorLabFamilySourceConvertsToSRGB() throws {
+        let cases: [(String, Double, Double, Double)] = [
+            ("rgb(from lab(100 104.3 -50.9) r g b)", 1.5935, 0.58776, 1.40555),
+            ("rgb(from lab(0 104.3 -50.9) r g b)", 0.35137, -0.21392, 0.29945),
+            ("rgb(from lch(100 116 334) r g b)", 1.59336, 0.58802, 1.40517),
+            ("rgb(from lch(0 116 334) r g b)", 0.3513, -0.21385, 0.29918),
+            ("rgb(from oklab(1 0.365 -0.16) r g b)", 1.59297, 0.3602, 1.38555),
+            ("rgb(from oklab(0 0.365 -0.16) r g b)", 0.07636, -0.04559, 0.09322),
+            ("rgb(from oklch(1 0.399 336.3) r g b)", 1.59331, 0.35856, 1.38647),
+            ("rgb(from oklch(0 0.399 336.3) r g b)", 0.07651, -0.04579, 0.0937),
+        ]
+        for (input, r, g, b) in cases {
+            let c = parseColor(input)
+            XCTAssertNotNil(c, input)
+            XCTAssertEqual(c?.space, .sRGB, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 0)), r,
+                           accuracy: 1e-3, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 1)), g,
+                           accuracy: 1e-3, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 2)), b,
+                           accuracy: 1e-3, input)
+        }
+        // An all-none source stays all-none (the color-computed-none fixtures).
+        let n = parseColor("rgb(from lab(none none none) r g b)")
+        XCTAssertNotNil(n)
+        XCTAssertEqual(n?.components,
+                       [ColorComponent.none, ColorComponent.none,
+                        ColorComponent.none])
+    }
+
     // MARK: - color-mix() with none components into sRGB
 
     // A single color with a `none` component is expressed in the mix space
