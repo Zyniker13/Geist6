@@ -1,18 +1,18 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-14: relative-color hsl()/hwb() sources keep float precision and numbers serialize without exponents (hwbToSRGB's w+b >= 1 gray path unrounded; serializeNumber rewrites scientific notation; d626240); EF 1062 → 1041 (21 fixed, 0 regressions); WPT 9813 → 9834/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (327 — `calc()` scaling + HWB achromatic), color-computed-none (318), color-computed-relative-color (113 — hueless hue serializing as `none` for achromatic lch/oklch sources; 4 rec2020-target cases need the rec2020 sRGB conversion matrix), color-computed-color-mix-function (50). Then M6-M10.
+- **Last done:** 2026-12-14: a `none` alpha parses in the modern color syntax (parseAlpha accepts `none`), unblocking color-mix() and relative-color() sources written with a `none` alpha; the legacy comma rgb()/rgba()/hsl()/hsla() paths reject it (3c94c70); EF 1041 → 1033 (8 fixed, 0 regressions); WPT 9834 → 9842/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (301 — `calc()` scaling + HWB achromatic), color-computed-none (318), color-computed-relative-color (115 — hueless hue serializing as `none` for achromatic lch/oklch sources; 4 rec2020-target cases need the rec2020 sRGB conversion matrix), color-computed-color-mix-function (45). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 1041)
+## Remaining failures (EF 1033)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
-(327 — `calc()` scaling + HWB achromatic), color-computed-none (318 — two-color
+(301 — `calc()` scaling + HWB achromatic), color-computed-none (318 — two-color
 mixes with `none` across spaces and relative-color `none` propagation),
-color-computed-relative-color (113), color-computed-color-mix-function (50).
+color-computed-relative-color (115), color-computed-color-mix-function (45).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
 random-item 19) is M6-M10.
@@ -23,6 +23,7 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-14: 3c94c70: parseAlpha accepts the `none` keyword so a `none` alpha parses in any color function's modern space-separated syntax (rgb/hsl/hwb ... / none), unblocking color-mix() and relative-color() sources written with a `none` alpha; the legacy comma rgb()/rgba()/hsl()/hsla() paths reject a `none` alpha (WPT color-invalid-rgb and color-invalid-hsl pin those as parse errors); unit tests testNoneAlphaParses + testColorMixSingleNoneAlpha; EF 1041 → 1033 (8 fixed: 4 single-`none`-alpha color-mix + 4 all-`none` relative-color, 0 regressions; 4 both-`none`-alpha / `none`-source cases re-annotated, still failing pending the none-aware mixColors work); WPT 9834 → 9842/10875. check.sh green.
 - 2026-12-14: d626240: relative-color hsl()/hwb() sources keep float precision — hwbToSRGB's w+b >= 1 gray path no longer rounds (hwb(180 100% 100%) is gray 127.5, so hsl(from hwb(180 100% 100%) h s l) is hsl(none 0% 50%), not 50.196%), and hslToSRGB keeps float channels; the w+b < 1 mix still rounds so a near-white hwb collapses to true gray for color-mix(); serializeNumber rewrites Swift's scientific notation as plain decimal and guards the integer path against the Int64 trap (serializeAlpha shares it); unit tests testTinyComponentsSerializeAsPlainDecimal + testRelativeColorHWBSourceKeepsFloatPrecision; EF 1062 → 1041 (21 fixed: 20 color-computed-powerless + 1 color-mix-function, 0 regressions); WPT 9813 → 9834/10875. check.sh green.
 - 2026-12-14: 510fafc: wide-gamut r/g/b targets convert their sources — rcSRGBKeyword's display-p3 branch routes every convertible source (sRGB any notation, xyz-family, lab-family) through gamma-encoded sRGB then ccSrgbToP3; same-space display-p3 sources still pass through; EF 1072 → 1062 (10 fixed, 0 regressions); WPT 9803 → 9813/10875. check.sh green. a98/prophoto/rec2020 targets still need their sRGB matrices (4 rec2020 EF cases).
 - 2026-12-14: be6d35f (two fixes in one commit): relative-color xyz x/y/z keyword resolution (rcXYZComponent: same-space passthrough, otherwise sRGB → XYZ matrix per target white point; componentsIndexForKeyword extended) + srgbComponents notation detection (isColorFunction || v <= 1 replaces the v > 1 heuristic that mangled out-of-gamut [0,1] components). EF 1092 → 1072 (20 fixed: 16 xyz x/y/z + 4 srgb/rgb-inner sRGB round-trips, 0 regressions); WPT 9783 → 9803/10875. check.sh green.
