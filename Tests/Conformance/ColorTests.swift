@@ -309,6 +309,56 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(numericComponent(c, 2), 0.44)
     }
 
+    // MARK: - color-mix() with none components from hwb into hsl
+
+    // A single hwb() color mixed in the hsl space is expressed in hsl, carrying
+    // `none` per-component (the color-computed-none fixtures pin this down). A
+    // result with a `none` keeps the hsl() form; an all-numeric result computes
+    // to its sRGB value and serializes as color(srgb ...).
+    func testColorMixSingleHWBToHSLKeepsNoneForm() {
+        // A `none` hue carries into the hsl hue; saturation and lightness are
+        // computed from whiteness and blackness (0.5 * (1 + w - b) and
+        // (1 - w - b) / (1 - |w - b|)).
+        let c = parseColor("color-mix(in hsl, hwb(none 25% 25%))")
+        XCTAssertEqual(serialize(color: c!), "hsl(none 50% 50%)")
+        // Both whiteness and blackness `none`: saturation and lightness are
+        // `none` and the hue carries over.
+        let d = parseColor("color-mix(in hsl, hwb(180 none none))")
+        XCTAssertEqual(serialize(color: d!), "hsl(180 none none)")
+        // Every component `none`.
+        let e = parseColor("color-mix(in hsl, hwb(none none none))")
+        XCTAssertEqual(serialize(color: e!), "hsl(none none none)")
+    }
+
+    func testColorMixSingleHWBToHSLSaturation() {
+        // Whiteness 25%, blackness `none` (read as 0): lightness 62.5%,
+        // saturation 100%.
+        let c = parseColor("color-mix(in hsl, hwb(none 25% none))")
+        XCTAssertEqual(serialize(color: c!), "hsl(none 100% 62.5%)")
+        // Whiteness `none`, blackness 25%: lightness 37.5%, saturation 100%.
+        let d = parseColor("color-mix(in hsl, hwb(none none 25%))")
+        XCTAssertEqual(serialize(color: d!), "hsl(none 100% 37.5%)")
+    }
+
+    func testColorMixSingleHWBAllNumericComputesToSRGB() {
+        // An all-numeric result computes to its sRGB value: hwb(180 none 25%)
+        // is hsl(180 100% 37.5%), which is color(srgb 0 0.75 0.75).
+        let c = parseColor("color-mix(in hsl, hwb(180 none 25%))")
+        XCTAssertEqual(c?.space, .sRGB)
+        XCTAssertTrue(c?.isColorFunction == true)
+        let cr = numericComponent(c, 0), cg = numericComponent(c, 1),
+            cb = numericComponent(c, 2)
+        XCTAssertEqual(cr ?? -1, 0, accuracy: 1e-6)
+        XCTAssertEqual(cg ?? -1, 0.75, accuracy: 1e-2)
+        XCTAssertEqual(cb ?? -1, 0.75, accuracy: 1e-2)
+        // hwb(180 25% none) is hsl(180 100% 62.5%) = color(srgb 0.25 1 1).
+        let d = parseColor("color-mix(in hsl, hwb(180 25% none))")
+        XCTAssertEqual(d?.space, .sRGB)
+        XCTAssertEqual(numericComponent(d, 0) ?? -1, 0.25, accuracy: 1e-2)
+        XCTAssertEqual(numericComponent(d, 1) ?? -1, 1, accuracy: 1e-2)
+        XCTAssertEqual(numericComponent(d, 2) ?? -1, 1, accuracy: 1e-2)
+    }
+
     // MARK: - color-mix() with none components in the lab family
 
     // A lab-family color mixed in another lab-family space converts directly

@@ -1897,6 +1897,28 @@ func parseColorMix(args: String) -> CSSColor? {
             return CSSColor(space: space, components: t.components,
                             alpha: color.alpha, isColorFunction: true)
         }
+        // A single hwb() color mixed in the hsl space: express it in hsl,
+        // carrying `none` per-component (the color-computed-none fixtures pin
+        // this down). A result with a `none` keeps the hsl() form; an
+        // all-numeric result computes to its sRGB value and serializes as
+        // color(srgb ...).
+        if space == .hsl, color.space == .hwb, color.components.count == 3,
+           let hsl = cmHWBToHSLComponents(color) {
+            if hasNoneComponent(hsl) {
+                return CSSColor(space: .hsl, components: hsl,
+                                alpha: color.alpha, isColorFunction: false)
+            }
+            guard case .number(let h) = hsl[0],
+                  let rgb = hslToSRGB(hue: h, s: hsl[1], l: hsl[2]) else {
+                return color
+            }
+            let channels: [ColorComponent] = rgb.map { component in
+                guard case .number(let v) = component else { return .number(0) }
+                return .number(v / 255.0)
+            }
+            return CSSColor(space: .sRGB, components: channels,
+                            alpha: color.alpha, isColorFunction: true)
+        }
         return color
     }
     // Two or more colors: the weighted average. Normalize the weights (Color 5

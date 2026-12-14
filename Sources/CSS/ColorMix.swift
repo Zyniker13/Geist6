@@ -129,6 +129,53 @@ func cmNoneMask(_ components: [ColorComponent]) -> [Bool] {
     }
 }
 
+/// A single hwb() color expressed in the hsl mix space, carrying `none`
+/// per-component (Color 5 §color-mix; the color-computed-none fixtures pin this
+/// down). Returns the hsl components (hue in degrees, saturation and lightness
+/// as percentages) with `none` where the conversion leaves a component
+/// undefined.
+///
+/// The lightness of a gray (whiteness + blackness >= 1) is w / (w + b); below
+/// that it is 0.5 * (1 + w - b), with a `none` whiteness or blackness read as 0.
+/// The saturation is (1 - w - b) / (1 - |w - b|), or 0 for a gray. The hue
+/// carries over unless it is `none` or the result is a gray (a gray has no hue
+/// to carry). When both whiteness and blackness are `none`, saturation and
+/// lightness are `none` and the hue carries over.
+func cmHWBToHSLComponents(_ color: CSSColor) -> [ColorComponent]? {
+    guard color.space == .hwb, color.components.count == 3 else { return nil }
+    let mask = cmNoneMask(color.components)
+    func fraction(_ component: ColorComponent) -> Double {
+        switch component {
+        case .number(let v): return v / 100.0
+        case .percentage(let v): return v / 100.0
+        case .none: return 0
+        }
+    }
+    // When both whiteness and blackness are `none`, saturation and lightness
+    // are `none` and the hue carries over.
+    if mask[1] && mask[2] {
+        return [color.components[0], .none, .none]
+    }
+    let w = fraction(color.components[1])
+    let b = fraction(color.components[2])
+    let sum = w + b
+    let lightness: Double
+    let saturation: Double
+    if sum >= 1.0 {
+        // A gray: the lightness is the share of whiteness, saturation 0.
+        lightness = sum > 0 ? w / sum : 0
+        saturation = 0
+    } else {
+        lightness = 0.5 * (1 + w - b)
+        let denominator = 1 - abs(w - b)
+        saturation = denominator != 0 ? (1 - sum) / denominator : 0
+    }
+    // The hue carries over unless it is `none` or the result is a gray.
+    let gray = saturation < cmGrayChromaEpsilon
+    let hue: ColorComponent = (mask[0] || gray) ? .none : color.components[0]
+    return [hue, .percentage(saturation * 100), .percentage(lightness * 100)]
+}
+
 /// A wide-gamut color() as gamma-encoded sRGB channels plus a `none` mask,
 /// with `none` components computed as 0 inside the conversion (the
 /// rcWideGamutSRGBComponent rule).
