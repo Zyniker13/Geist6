@@ -543,4 +543,23 @@ final class ColorTests: XCTestCase {
         XCTAssertNotNil(parseColor("rgb(none none none)"))
         XCTAssertNotNil(parseColor("rgb(250% 51 40%)"))
     }
+
+    // The legacy comma hsl()/hsla() syntax requires percentage saturation and
+    // lightness: a bare number or the none keyword is invalid there (Color 4
+    // §8.3; the WPT color-invalid-hsl.html pins both rules). The modern space
+    // syntax accepts bare numbers and none, and the hue takes a number or angle.
+    func testLegacyHslSyntaxRules() {
+        XCTAssertNil(parseColor("hsl(10, 50%, 0)"))
+        XCTAssertNil(parseColor("hsl(0, 50, 30%)"))
+        XCTAssertNil(parseColor("hsl(0, 50%, 30)"))
+        XCTAssertNil(parseColor("hsla(10, 50%, 0, 1)"))
+        XCTAssertNil(parseColor("hsl(0, 50, 30%, 1)"))
+        XCTAssertNil(parseColor("hsl(0, 50%, 30, 1)"))
+        // Controls: uniform legacy syntax and the modern syntax still parse.
+        XCTAssertNotNil(parseColor("hsl(10, 50%, 0%)"))
+        XCTAssertNotNil(parseColor("hsl(120deg, 50%, 50%)"))
+        XCTAssertNotNil(parseColor("hsla(120, 100%, 50%, 0.5)"))
+        XCTAssertNotNil(parseColor("hsl(120 30 50)"))
+        XCTAssertNotNil(parseColor("hsl(120 none none)"))
+    }
 }

@@ -1,12 +1,12 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-14: legacy comma rgb()/rgba() grammar rules — `none` and mixing number/percentage components rejected (alpha exempt); EF 1207 → 1199 (8 fixed: 6 color-invalid-rgb + 2 color-invalid, 0 regressions); WPT 9668 → 9676/10875.
+- **Last done:** 2026-12-14: legacy comma hsl()/hsla() grammar — saturation and lightness must be percentages (bare number or `none` rejected); EF 1199 → 1193 (6 fixed, 0 regressions); WPT 9676 → 9682/10875.
 - **Next step:** follow the prioritized plan in `docs/FAILURES.md`: the remaining color-computed-none cases (relative-color `none` propagation — `hsl(from hwb(...) h s l)` reuses the single-color conversions), then color-computed-powerless / relative-color / color-mix clusters. Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 1199)
+## Remaining failures (EF 1193)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
@@ -24,6 +24,7 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-14: legacy comma hsl()/hsla() grammar in parseHSLish: saturation and lightness must be percentages (bare number or `none` rejected; modern space syntax unchanged); unit test testLegacyHslSyntaxRules (11 cases); EF 1199 → 1193 (6 fixed, 0 regressions); WPT 9676 → 9682/10875. check.sh green.
 - 2026-12-14: legacy comma rgb()/rgba() grammar rules in parseRGBish: reject the `none` keyword and mixed number/percentage components (alpha exempt from uniformity); unit test testLegacyRgbSyntaxRules (12 cases); EF 1207 → 1199 (8 fixed: 6 color-invalid-rgb + 2 color-invalid, 0 regressions); WPT 9668 → 9676/10875. check.sh green.
 - 2026-12-14: strip CSS comments in parseColor (cssStripComments) so `/* … */` doesn't break color parsing; unit test testCommentsDoNotAffectColorParsing (3 cases); EF 1209 → 1207 (2 fixed, 0 regressions); WPT 9666 → 9668/10875. check.sh green.
 - 2026-12-14: `calc()` ±infinity/NaN components clamp in rgb()/rgba()/color()/lab-family parses (stripTrailingUnit + parseAlpha) + 2 unit tests; EF 1232 → 1209 (23 fixed, 0 regressions); WPT 9643 → 9666/10875. check.sh green.

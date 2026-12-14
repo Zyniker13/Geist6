@@ -399,11 +399,13 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
         guard parts.count == 3 || parts.count == 4 else { return nil }
         guard let h = parseHue(parts[0]) else { return nil }
         hue = h
-        // A none component is stored as ColorComponent.none; a bare number for
-        // the saturation or lightness is treated as a percentage (the WPT uses
-        // "0" for 0%).
         guard let s = parseHSLComponent(parts[1]),
               let l = parseHSLComponent(parts[2]) else { return nil }
+        // Legacy comma syntax: the saturation and lightness must be
+        // percentages — a bare number or the none keyword is invalid
+        // (Color 4 §8.3; the WPT color-invalid-hsl.html pins both rules).
+        // The modern space syntax still accepts bare numbers and none.
+        guard parts[1].hasSuffix("%"), parts[2].hasSuffix("%") else { return nil }
         components = [s, l]
         if parts.count == 4 {
             guard let a = parseAlpha(parts[3]) else { return nil }
