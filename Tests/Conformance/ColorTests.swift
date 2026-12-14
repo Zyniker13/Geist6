@@ -156,4 +156,63 @@ final class ColorTests: XCTestCase {
         let s = serialize(color: parseColor("color(lab 0.6 0.3 0.5)")!)
         XCTAssertTrue(s.hasPrefix("color(lab "), s)
     }
+
+    // The numeric value of a component, for asserting a conversion's result
+    // without depending on the serializer's shortest-round-trip formatting.
+    private func numericComponent(_ color: CSSColor?, _ index: Int) -> Double? {
+        guard let color, index < color.components.count else { return nil }
+        if case .number(let v) = color.components[index] { return v }
+        return nil
+    }
+
+    // A relative-color r/g/b keyword over a wide-gamut color() source converts
+    // the source to sRGB first, because r/g/b name the target's channels
+    // (Color 4 §relative-color). A none component computes as 0 inside the
+    // conversion, but a none at the resolved position stays none in the result:
+    // only the missing channels are none, the present ones convert normally.
+    // The expected values are the color-computed-none / relative-color
+    // fixtures, which pin the exact matrices down.
+    func testRelativeColorWideGamutSourceConvertsToSRGB() throws {
+        // display-p3 none 0.5 1 -> srgb none 0.50960895 1.03498498.
+        let p3 = parseColor("rgb(from color(display-p3 none 0.5 1) r g b)")
+        XCTAssertNotNil(p3)
+        XCTAssertEqual(p3?.space, .sRGB)
+        XCTAssertEqual(p3?.components[0], ColorComponent.none)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(p3, 1)),
+                       0.50960895, accuracy: 1e-6)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(p3, 2)),
+                       1.03498498, accuracy: 1e-6)
+
+        // xyz none 0.5 1 -> srgb none 0.99095134 0.97994511.
+        let xyz = parseColor("rgb(from color(xyz none 0.5 1) r g b)")
+        XCTAssertNotNil(xyz)
+        XCTAssertEqual(xyz?.components[0], ColorComponent.none)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(xyz, 1)),
+                       0.99095134, accuracy: 1e-6)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(xyz, 2)),
+                       0.97994511, accuracy: 1e-6)
+
+        // xyz-d50 none 0.5 1 -> srgb none 0.99628519 1.11843052.
+        let d50 = parseColor("rgb(from color(xyz-d50 none 0.5 1) r g b)")
+        XCTAssertNotNil(d50)
+        XCTAssertEqual(d50?.components[0], ColorComponent.none)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(d50, 1)),
+                       0.99628519, accuracy: 1e-6)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(d50, 2)),
+                       1.11843052, accuracy: 1e-6)
+    }
+
+    // A same-space color() source is never converted: the r/g/b keywords
+    // already name the source's own channels. color(display-p3 ... display-p3
+    // r g b) keeps the source's display-p3 values (the target-space guard in
+    // rcSRGBKeyword; the color-computed-relative-color fixtures pin this).
+    func testRelativeColorSameSpaceSourceNotConverted() {
+        let c = parseColor("color(from color(display-p3 0.25 0.5 1) "
+                           + "display-p3 r g b)")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .displayP3)
+        XCTAssertEqual(numericComponent(c, 0), 0.25)
+        XCTAssertEqual(numericComponent(c, 1), 0.5)
+        XCTAssertEqual(numericComponent(c, 2), 1)
+    }
 }

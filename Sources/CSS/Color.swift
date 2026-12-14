@@ -952,11 +952,11 @@ func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
     // sRGB-family keywords.
     switch lower {
     case "r", "red":
-        return sourceComponent(source, index: 0)
+        return rcSRGBKeyword(source, index: 0, target: space)
     case "g", "green":
-        return sourceComponent(source, index: 1)
+        return rcSRGBKeyword(source, index: 1, target: space)
     case "b", "blue":
-        return sourceComponent(source, index: 2)
+        return rcSRGBKeyword(source, index: 2, target: space)
     default:
         break
     }
@@ -1231,6 +1231,53 @@ func sourceComponent(_ source: CSSColor, index: Int) -> ColorComponent {
     default:
         return c
     }
+}
+
+/// Resolve the r/g/b keyword of a relative color. When the target is sRGB and
+/// the source is a wide-gamut color() space (display-p3, xyz, xyz-d50), the
+/// source's channels are converted to sRGB first, because r/g/b name the
+/// target's channels. Any other source is read directly. The target space is
+/// checked so a same-space source such as color(display-p3 ... display-p3 r g b)
+/// is never converted (its r/g/b already name the source's own channels).
+func rcSRGBKeyword(_ source: CSSColor, index: Int,
+                   target: ColorSpace) -> ColorComponent {
+    if target == .sRGB {
+        switch source.space {
+        case .displayP3:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccP3ToSrgb)
+        case .XYZ, .XYZD65:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD65ToSrgb)
+        case .XYZD50:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD50ToSrgb)
+        default:
+            break
+        }
+    }
+    return sourceComponent(source, index: index)
+}
+
+/// Convert a wide-gamut color() source to gamma-encoded sRGB and read channel
+/// `index`. A `none` component computes as 0 inside the conversion, but a
+/// `none` at the resolved position stays `none` in the result (Color 4
+/// §relative-color; the color-computed-none fixtures pin this down: only the
+/// missing channels are none, the present ones convert normally).
+func rcWideGamutSRGBComponent(_ source: CSSColor, index: Int,
+                              convert: ([Double]) -> [Double]) -> ColorComponent {
+    guard index < source.components.count else { return .none }
+    if case .none = source.components[index] { return .none }
+    let channels = source.components.map { component -> Double in
+        switch component {
+        case .number(let v): return v
+        case .percentage(let v): return v / 100.0
+        case .none: return 0
+        }
+    }
+    let srgb = convert(channels)
+    guard index < srgb.count else { return .none }
+    return .number(srgb[index])
 }
 
 /// The source color's HSL components (hue, saturation, lightness), as
