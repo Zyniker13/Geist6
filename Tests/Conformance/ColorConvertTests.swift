@@ -206,4 +206,43 @@ final class ColorConvertTests: XCTestCase {
         XCTAssertEqual(srgb[1], 0.99095134, accuracy: 1e-7)
         XCTAssertEqual(srgb[2], 0.97994511, accuracy: 1e-7)
     }
+
+    // color-computed-relative-color.html pins the rec2020 <-> sRGB conversions:
+    // color(from color(srgb 0.25 0.5 0.75) rec2020 r g b) computes to
+    // color(rec2020 0.420493 0.518024 0.741381), and the reverse computes to
+    // color(srgb -0.328686 0.491201 0.76185). rec2020's transfer is an unclamped
+    // gamma 2.4, so the sRGB direction can leave the [0, 1] cube.
+    func testRec2020FixtureValues() {
+        let rec = ccSrgbToRec2020([0.25, 0.5, 0.75])
+        XCTAssertEqual(rec[0], 0.420493, accuracy: 1e-5)
+        XCTAssertEqual(rec[1], 0.518024, accuracy: 1e-5)
+        XCTAssertEqual(rec[2], 0.741381, accuracy: 1e-5)
+        let srgb = ccRec2020ToSrgb([0.25, 0.5, 0.75])
+        XCTAssertEqual(srgb[0], -0.328686, accuracy: 1e-5)
+        XCTAssertEqual(srgb[1], 0.491201, accuracy: 1e-5)
+        XCTAssertEqual(srgb[2], 0.76185, accuracy: 1e-5)
+    }
+
+    func testRec2020SrgbRoundTrip() {
+        let srgbs: [[Double]] = [
+            [1, 1, 1], [0, 0, 0], [1, 0, 0], [0, 0, 1],
+            [0.5, 0.5, 0.5], [0.2, 0.4, 0.6],
+        ]
+        for c in srgbs {
+            let back = ccRec2020ToSrgb(ccSrgbToRec2020(c))
+            for i in 0..<3 {
+                XCTAssertEqual(back[i], c[i], accuracy: 1e-9, "rec2020 round trip")
+            }
+        }
+    }
+
+    // rec2020's transfer is unclamped, so an out-of-gamut rec2020 channel maps to
+    // an sRGB channel outside [0, 1] and must still round-trip.
+    func testRec2020ExtendedNegativeRoundTrip() {
+        let rec: [Double] = [-0.3, 0.5, 1.2]
+        let back = ccSrgbToRec2020(ccRec2020ToSrgb(rec))
+        for i in 0..<3 {
+            XCTAssertEqual(back[i], rec[i], accuracy: 1e-9, "rec2020 extended round trip")
+        }
+    }
 }

@@ -261,6 +261,52 @@ func ccSrgbToP3(_ srgb: [Double]) -> [Double] {
     ccMultiply(ccLinSrgbToLinP3, srgb.map(ccLinearizeSrgb)).map(ccEncodeSrgb)
 }
 
+// MARK: - rec2020 <-> sRGB (CSS Color 4)
+//
+// rec2020 uses the BT.1886 gamma 2.4 transfer: no linear segment, and unclamped,
+// so negative rec2020 values map to negative linear-light values and back. Both
+// directions go through XYZ (D65): gamma-encoded sRGB <-> linear sRGB <->
+// XYZ (D65) <-> linear rec2020 <-> gamma-encoded rec2020.
+
+/// rec2020 gamma-encoded to linear-light (BT.1886 gamma 2.4, sign-preserving).
+func ccLin2020(_ c: Double) -> Double {
+    let sign: Double = c < 0 ? -1 : 1
+    return sign * pow(abs(c), 2.4)
+}
+
+/// Linear-light to rec2020 gamma-encoded (the inverse of `ccLin2020`).
+func ccGam2020(_ c: Double) -> Double {
+    let sign: Double = c < 0 ? -1 : 1
+    return sign * pow(abs(c), 1.0 / 2.4)
+}
+
+/// linear rec2020 -> XYZ (D65), the spec's exact rationals.
+private let ccLin2020ToXyzD65: [[Double]] = [
+    [63426534 / 99577255, 20160776 / 139408157, 47086771 / 278816314],
+    [26158966 / 99577255, 472592308 / 697040785, 8267143 / 139408157],
+    [0, 19567812 / 697040785, 295819943 / 278816314],
+]
+
+/// XYZ (D65) -> linear rec2020, the spec's exact rationals.
+private let ccXyzD65ToLin2020: [[Double]] = [
+    [30757411 / 17917100, -6372589 / 17917100, -4539589 / 17917100],
+    [-19765991 / 29648200, 47925759 / 29648200, 467509 / 29648200],
+    [792561 / 44930125, -1921689 / 44930125, 42328811 / 44930125],
+]
+
+/// Gamma-encoded sRGB channels to gamma-encoded rec2020 channels.
+func ccSrgbToRec2020(_ srgb: [Double]) -> [Double] {
+    let xyz = ccMultiply(ccLinSrgbToXyzD65, srgb.map(ccLinearizeSrgb))
+    return ccMultiply(ccXyzD65ToLin2020, xyz).map(ccGam2020)
+}
+
+/// Gamma-encoded rec2020 channels to gamma-encoded sRGB channels. Out-of-gamut
+/// rec2020 values map to sRGB channels below 0 or above 1.
+func ccRec2020ToSrgb(_ rec: [Double]) -> [Double] {
+    let xyz = ccMultiply(ccLin2020ToXyzD65, rec.map(ccLin2020))
+    return ccMultiply(ccXyzD65ToLinSrgb, xyz).map(ccEncodeSrgb)
+}
+
 // MARK: - xyz-d50 <-> sRGB (Color 4 §11.2)
 //
 // xyz-d50 is adapted to the D50 white point while the sRGB path is D65, so the

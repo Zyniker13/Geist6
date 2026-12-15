@@ -73,6 +73,9 @@ func cmToSRGB(_ color: CSSColor) -> [Double]? {
     case .oklch:
         guard let c = cmNumericTriple(color) else { return nil }
         return ccOklabToSrgb(ccOklchToOklab(c))
+    case .rec2020:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccRec2020ToSrgb(c)
     default:
         return nil
     }

@@ -1386,6 +1386,9 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
                                             convert: ccXyzD50ToSrgb)
         case .lab, .lch, .oklab, .oklch:
             return rcLabFamilySRGBComponent(source, index: index)
+        case .rec2020:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccRec2020ToSrgb)
         default:
             break
         }
@@ -1420,6 +1423,44 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
         case .lab, .lch, .oklab, .oklch:
             return rcLabFamilySRGBComponent(source, index: index,
                                             then: ccSrgbToP3)
+        default:
+            break
+        }
+    }
+    if target == .rec2020, source.space != .rec2020 {
+        switch source.space {
+        case .sRGB:
+            // An sRGB source in any notation: normalize the components to
+            // [0, 1] (a `none` computes as 0 inside the conversion, but a
+            // `none` at the resolved position stays `none`), then sRGB → rec2020.
+            guard index < source.components.count else { return .none }
+            if case .none = source.components[index] { return .none }
+            var channels: [Double] = []
+            for i in 0..<source.components.count {
+                switch sourceComponent(source, index: i) {
+                case .number(let v): channels.append(v)
+                case .percentage(let v): channels.append(v / 100.0)
+                case .none: channels.append(0)
+                }
+            }
+            let rec = ccSrgbToRec2020(channels)
+            guard index < rec.count else { return .none }
+            return .number(rec[index])
+        case .displayP3:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccP3ToSrgb,
+                                            then: ccSrgbToRec2020)
+        case .XYZ, .XYZD65:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD65ToSrgb,
+                                            then: ccSrgbToRec2020)
+        case .XYZD50:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD50ToSrgb,
+                                            then: ccSrgbToRec2020)
+        case .lab, .lch, .oklab, .oklch:
+            return rcLabFamilySRGBComponent(source, index: index,
+                                            then: ccSrgbToRec2020)
         default:
             break
         }
