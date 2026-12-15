@@ -2208,6 +2208,37 @@ func parseColorMix(args: String) -> CSSColor? {
             return CSSColor(space: space, components: [.none, .none, .none],
                             alpha: color.alpha, isColorFunction: false)
         }
+        // A single fully-numeric color mixed in a lab-family mix space: the
+        // result is the color expressed in the mix space, converted from the
+        // source's space. A lab-family source converts through the direct
+        // matrices (cmLabFamilyComponentsInSpace, which also applies the
+        // gray-hue rule); any other source converts through sRGB
+        // (cmComponentsInSpace), which does not, so the gray-hue rule is
+        // applied here for a derived polar component. A same-space source is
+        // returned unchanged below, so its authored components (including a
+        // written hue) are kept; the color-computed-powerless fixtures pin
+        // this down.
+        if cmIsLabFamily(space), color.space != space,
+           color.components.count == 3,
+           !cmNoneMask(color.components).contains(true) {
+            let converted: (components: [ColorComponent], native: Bool)?
+            if cmIsLabFamily(color.space) {
+                converted = cmLabFamilyComponentsInSpace(color, space)
+            } else {
+                converted = cmComponentsInSpace(color, space)
+            }
+            if let t = converted {
+                var components = t.components
+                if (space == .lch || space == .oklch),
+                   components.count == 3,
+                   case .number(let c) = components[1],
+                   c < cmGrayChromaEpsilon {
+                    components[2] = .none
+                }
+                return CSSColor(space: space, components: components,
+                                alpha: color.alpha, isColorNotation: false)
+            }
+        }
         return color
     }
     // Two or more colors: the weighted average. Normalize the weights (Color 5
