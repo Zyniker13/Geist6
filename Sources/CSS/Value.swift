@@ -1398,9 +1398,10 @@ func flattenComponentValues(_ values: [ComponentValue], into tokens: inout [Toke
 
 /// Evaluate a calc() token list to its computed value. Returns nil when the expression
 /// is not constant or uses an unhandled form. This is a recursive-descent parser with
-/// operator precedence (* / bind tighter than + -), paren grouping, the math
-/// functions (sign, abs, sqrt, round, floor, ceil), and em/rem -> px resolution
-/// (1em = 1rem = 16px, the default font size).
+/// operator precedence (* / bind tighter than + -), paren grouping, the CSS Values 4
+/// math function family (trigonometric, pow, exp, log, hypot, mod, rem, min, max,
+/// clamp) plus sign, abs, sqrt, round, floor, and ceil, the pi and e constants, and
+/// em/rem -> px resolution (1em = 1rem = 16px, the default font size).
 func evaluateCalcTokens(_ tokens: [Token]) -> String? {
     var parser = CalcParser(tokens: tokens)
     guard let (value, unit) = parser.parseExpression(), parser.isAtEnd else {
@@ -1558,7 +1559,7 @@ struct CalcParser {
         guard let (firstValue, firstUnit) = parseExpression() else { return nil }
         var args: [(Double, String)] = [(firstValue, firstUnit)]
         skipWhitespace()
-        while let token = peek(), case .delim(let c) = token, c == "," {
+        while case .comma? = peek() {
             advance()
             skipWhitespace()
             guard let (value, unit) = parseExpression() else { return nil }

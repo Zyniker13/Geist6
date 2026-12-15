@@ -1,0 +1,156 @@
+import XCTest
+@testable import CSS
+
+/// Unit tests for the CSS Values 4 math function family evaluated inside
+/// calc(). Only exactly representable results are asserted here; the WPT
+/// suite pins the fuzzy end-to-end behavior. `evaluateCalc` takes the
+/// contents of a calc() expression (without the calc() wrapper).
+final class ValueMathTests: XCTestCase {
+    /// The nearest double to e, the same literal the parser's `e` constant uses.
+    private let eLiteral = 2.718281828459045
+
+    // MARK: - Trigonometric functions
+
+    func testSinCosTanWithUnitlessRadians() {
+        XCTAssertEqual(evaluateCalc("sin(0)"), "0")
+        XCTAssertEqual(evaluateCalc("cos(0)"), "1")
+        XCTAssertEqual(evaluateCalc("tan(0)"), "0")
+        XCTAssertEqual(evaluateCalc("cos(pi)"), "-1")
+        XCTAssertEqual(evaluateCalc("sin(pi / 2)"), "1")
+    }
+
+    func testTrigAcceptsAngleUnits() {
+        // An angle argument converts to radians before evaluating.
+        XCTAssertEqual(evaluateCalc("sin(0deg)"), "0")
+        XCTAssertEqual(evaluateCalc("cos(0turn)"), "1")
+        XCTAssertEqual(evaluateCalc("tan(0grad)"), "0")
+        // A non-angle unit is not a valid trig argument.
+        XCTAssertNil(evaluateCalc("sin(1px)"))
+    }
+
+    func testCalcTrigRadians() {
+        XCTAssertEqual(calcTrigRadians(1, ""), 1.0)
+        XCTAssertEqual(calcTrigRadians(1, "rad"), 1.0)
+        XCTAssertEqual(calcTrigRadians(0.5, "turn"), Double.pi)
+        XCTAssertEqual(calcTrigRadians(0, "deg"), 0)
+        XCTAssertEqual(calcTrigRadians(0, "grad"), 0)
+        XCTAssertNil(calcTrigRadians(1, "px"))
+    }
+
+    func testInverseTrigReturnsDegrees() {
+        XCTAssertEqual(evaluateCalc("asin(0)"), "0deg")
+        XCTAssertEqual(evaluateCalc("acos(1)"), "0deg")
+        XCTAssertEqual(evaluateCalc("atan(0)"), "0deg")
+        XCTAssertEqual(evaluateCalc("atan2(0, 1)"), "0deg")
+        // Out-of-domain input is NaN, and a NaN calc result computes to 0
+        // with the unit normalized (an angle keeps deg).
+        XCTAssertEqual(evaluateCalc("asin(2)"), "0deg")
+        XCTAssertEqual(evaluateCalc("acos(-2)"), "0deg")
+    }
+
+    func testTrigInLargerExpression() {
+        // The shape the relative-color WPT cases use: sin of a keyword,
+        // scaled back into a percentage.
+        XCTAssertEqual(evaluateCalc("(sin(0) + 1) * 50"), "50")
+        XCTAssertEqual(evaluateCalc("sin(0) * 100"), "0")
+    }
+
+    // MARK: - Power, exponential, and logarithm
+
+    func testPow() {
+        XCTAssertEqual(evaluateCalc("pow(2, 3)"), "8")
+        XCTAssertEqual(evaluateCalc("pow(2, 0)"), "1")
+        XCTAssertEqual(evaluateCalc("pow(9, 0.5)"), "3")
+        // An integer exponent keeps the base's unit; a fractional one is unitless.
+        XCTAssertEqual(evaluateCalc("pow(2px, 3)"), "8px")
+        XCTAssertFalse(evaluateCalc("pow(2px, 0.5)")?.hasSuffix("px") ?? true)
+        XCTAssertNil(evaluateCalc("pow(2)"))
+    }
+
+    func testExpAndLog() {
+        XCTAssertEqual(evaluateCalc("exp(0)"), "1")
+        XCTAssertEqual(evaluateCalc("exp(1)"), String(eLiteral))
+        // log(x) is the natural logarithm; log(x, base) is the value first.
+        XCTAssertEqual(evaluateCalc("log(1)"), "0")
+        XCTAssertEqual(evaluateCalc("log(100, 10)"), "2")
+        XCTAssertEqual(evaluateCalc("log(1, 2)"), "0")
+        // log(0) is negative infinity, which the evaluator passes through;
+        // properties clamp it (the WPT opacity case).
+        XCTAssertEqual(evaluateCalc("log(0)"), "-inf")
+    }
+
+    // MARK: - Hypotenuse, mod, and rem
+
+    func testHypot() {
+        XCTAssertEqual(evaluateCalc("hypot(3, 4)"), "5")
+        XCTAssertEqual(evaluateCalc("hypot(3px, 4px)"), "5px")
+        XCTAssertEqual(evaluateCalc("hypot(1)"), "1")
+        XCTAssertEqual(evaluateCalc("hypot(0, 0)"), "0")
+        // No arguments is not a valid hypot.
+        XCTAssertNil(evaluateCalc("hypot()"))
+    }
+
+    func testModAndRem() {
+        // mod(a, b) = a - b * floor(a / b): the result takes the sign of b.
+        XCTAssertEqual(evaluateCalc("mod(10, 3)"), "1")
+        XCTAssertEqual(evaluateCalc("mod(-10, 3)"), "2")
+        XCTAssertEqual(evaluateCalc("mod(10, -3)"), "-2")
+        // rem(a, b) is the remainder with the sign of a, like fmod.
+        XCTAssertEqual(evaluateCalc("rem(10, 3)"), "1")
+        XCTAssertEqual(evaluateCalc("rem(-10, 3)"), "-1")
+        XCTAssertEqual(evaluateCalc("rem(10, -3)"), "1")
+        // Both keep the dividend's unit.
+        XCTAssertEqual(evaluateCalc("mod(10px, 3px)"), "1px")
+        XCTAssertEqual(evaluateCalc("rem(10px, 3px)"), "1px")
+        // A zero divisor is invalid.
+        XCTAssertNil(evaluateCalc("mod(1, 0)"))
+        XCTAssertNil(evaluateCalc("rem(1, 0)"))
+    }
+
+    // MARK: - Clamping functions
+
+    func testMinAndMax() {
+        XCTAssertEqual(evaluateCalc("min(3, 1, 2)"), "1")
+        XCTAssertEqual(evaluateCalc("max(3, 1, 2)"), "3")
+        XCTAssertEqual(evaluateCalc("min(3.5, 1.25)"), "1.25")
+        XCTAssertEqual(evaluateCalc("max(1)"), "1")
+        // The result keeps the selected argument's unit.
+        XCTAssertEqual(evaluateCalc("min(3px, 1px)"), "1px")
+        // No arguments is not a valid min/max.
+        XCTAssertNil(evaluateCalc("min()"))
+        XCTAssertNil(evaluateCalc("max()"))
+    }
+
+    func testClamp() {
+        // clamp(min, val, max) = max(min, min(val, max)).
+        XCTAssertEqual(evaluateCalc("clamp(1, 5, 9)"), "5")
+        XCTAssertEqual(evaluateCalc("clamp(1, -5, 9)"), "1")
+        XCTAssertEqual(evaluateCalc("clamp(1, 15, 9)"), "9")
+        XCTAssertEqual(evaluateCalc("clamp(1px, 5px, 3px)"), "3px")
+        // clamp takes exactly three arguments.
+        XCTAssertNil(evaluateCalc("clamp(1, 2)"))
+        XCTAssertNil(evaluateCalc("clamp(1, 2, 3, 4)"))
+    }
+
+    // MARK: - Constants and basics
+
+    func testConstants() {
+        XCTAssertEqual(evaluateCalc("pi"), String(Double.pi))
+        XCTAssertEqual(evaluateCalc("e"), String(eLiteral))
+        XCTAssertEqual(evaluateCalc("pi * 0"), "0")
+        XCTAssertEqual(evaluateCalc("2 * pi"), String(2 * Double.pi))
+    }
+
+    func testPreExistingFunctionsStillWork() {
+        // The sign/abs/sqrt/round family predates the math expansion and must
+        // keep working alongside it.
+        XCTAssertEqual(evaluateCalc("sign(-4)"), "-1")
+        XCTAssertEqual(evaluateCalc("abs(-2.5)"), "2.5")
+        XCTAssertEqual(evaluateCalc("sqrt(16)"), "4")
+        XCTAssertEqual(evaluateCalc("round(2.5)"), "3")
+        XCTAssertEqual(evaluateCalc("floor(2.9)"), "2")
+        XCTAssertEqual(evaluateCalc("ceil(2.1)"), "3")
+        // NaN from sqrt(-1) computes to 0; a unitless NaN resolves to px.
+        XCTAssertEqual(evaluateCalc("sqrt(-1)"), "0px")
+    }
+}
