@@ -1202,10 +1202,16 @@ func resolveCalcComponent(_ token: String, source: CSSColor, space: ColorSpace,
         inner = result
     }
     guard let evaluated = evaluateCalc(inner) else { return nil }
-    // The evaluated result is a number or percentage; convert it to a component.
+    // The evaluated result is a number, percentage, or angle; convert it to a
+    // component. An angle (calc(pi * 1rad)) becomes degrees, the same way a plain
+    // angle token is handled in resolveComponent.
     if evaluated.hasSuffix("%") {
         guard let v = Double(evaluated.dropLast()) else { return nil }
         return .percentage(v)
+    }
+    if let (v, unit) = splitDimension(evaluated),
+       unit == "deg" || unit == "grad" || unit == "rad" || unit == "turn" {
+        return .number(angleToDegrees(v, unit))
     }
     guard let v = Double(evaluated) else { return nil }
     return .number(v)

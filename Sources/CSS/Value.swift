@@ -1539,47 +1539,35 @@ struct CalcParser {
             if lower == "nan" { return (Double.nan, "") }
             if lower == "infinity" || lower == "+infinity" { return (Double.infinity, "") }
             if lower == "-infinity" { return (-Double.infinity, "") }
+            // The constants pi and e (CSS Values 4 §10.5). e is written as a
+            // literal so the folder does not depend on a platform math header.
+            if lower == "pi" { return (Double.pi, "") }
+            if lower == "e" { return (2.718281828459045, "") }
             return nil
         default:
             return nil
         }
     }
 
-    /// A math function: the function token consumed its "(", so parse the argument
-    /// expression until the matching ")".
+    /// A math function: the function token consumed its "(", so parse the
+    /// comma-separated argument expressions until the matching ")". The argument
+    /// count and kinds each function needs are checked in applyMathFunction,
+    /// which also applies the unit rules.
     mutating func parseMathFunction(_ name: String) -> (Double, String)? {
         skipWhitespace()
-        guard let (value, unit) = parseExpression() else { return nil }
+        guard let (firstValue, firstUnit) = parseExpression() else { return nil }
+        var args: [(Double, String)] = [(firstValue, firstUnit)]
         skipWhitespace()
+        while let token = peek(), case .delim(let c) = token, c == "," {
+            advance()
+            skipWhitespace()
+            guard let (value, unit) = parseExpression() else { return nil }
+            args.append((value, unit))
+            skipWhitespace()
+        }
         guard case .closeParen? = peek() else { return nil }
         advance()
-        let lower = name.lowercased()
-        let result: Double
-        switch lower {
-        case "sign":
-            result = value > 0 ? 1 : (value < 0 ? -1 : 0)
-        case "abs":
-            result = abs(value)
-        case "sqrt":
-            result = value < 0 ? Double.nan : value.squareRoot()
-        case "round":
-            result = value.rounded()
-        case "floor":
-            result = value.rounded(.down)
-        case "ceil":
-            result = value.rounded(.up)
-        default:
-            return nil
-        }
-        // sign() and sqrt() return a unitless number; abs(), round(), floor(), and
-        // ceil() keep their argument's unit (CSS Values 4 §10.5).
-        let resultUnit: String
-        if lower == "sign" || lower == "sqrt" {
-            resultUnit = ""
-        } else {
-            resultUnit = unit
-        }
-        return (result, resultUnit)
+        return applyMathFunction(name.lowercased(), args)
     }
 
     /// Resolve a dimension's value to its base unit. em and rem resolve to px
@@ -1601,6 +1589,144 @@ struct CalcParser {
         default:
             return unit
         }
+    }
+}
+
+/// The radian measure of a trigonometric argument. A unitless number is already
+/// in radians; an angle converts to radians. Any other unit is not a valid trig
+/// argument, so it returns nil.
+func calcTrigRadians(_ value: Double, _ unit: String) -> Double? {
+    switch unit.lowercased() {
+    case "": return value
+    case "rad": return value
+    case "deg": return value * Double.pi / 180.0
+    case "grad": return value * Double.pi / 200.0
+    case "turn": return value * 2.0 * Double.pi
+    default: return nil
+    }
+}
+
+/// Apply a CSS math function (Values 4 §10.5) to its parsed arguments. Returns the
+/// (value, unit) of the result, or nil for an unsupported function or argument
+/// count. sin/cos/tan take a number (radians) or an angle and return a number;
+/// asin/acos/atan/atan2 take a number and return an angle in degrees.
+func applyMathFunction(_ name: String, _ args: [(Double, String)]) -> (Double, String)? {
+    switch name {
+    case "sign":
+        guard let (value, _) = args.first else { return nil }
+        return (value > 0 ? 1 : (value < 0 ? -1 : 0), "")
+    case "abs":
+        guard let (value, unit) = args.first else { return nil }
+        return (abs(value), unit)
+    case "sqrt":
+        guard let (value, _) = args.first else { return nil }
+        return (value < 0 ? Double.nan : value.squareRoot(), "")
+    case "round":
+        guard let (value, unit) = args.first else { return nil }
+        return (value.rounded(), unit)
+    case "floor":
+        guard let (value, unit) = args.first else { return nil }
+        return (value.rounded(.down), unit)
+    case "ceil":
+        guard let (value, unit) = args.first else { return nil }
+        return (value.rounded(.up), unit)
+    case "sin", "cos", "tan":
+        guard let (value, unit) = args.first,
+              let radians = calcTrigRadians(value, unit) else { return nil }
+        let result: Double
+        switch name {
+        case "sin": result = sin(radians)
+        case "cos": result = cos(radians)
+        default: result = tan(radians)
+        }
+        return (result, "")
+    case "asin", "acos", "atan":
+        guard let (value, unit) = args.first,
+              let ratio = calcTrigRadians(value, unit) else { return nil }
+        let radians: Double
+        switch name {
+        case "asin": radians = asin(ratio)
+        case "acos": radians = acos(ratio)
+        default: radians = atan(ratio)
+        }
+        // The inverse family returns an angle; serialize it in degrees.
+        return (radians * 180.0 / Double.pi, "deg")
+    case "atan2":
+        guard args.count == 2 else { return nil }
+        let (y, yUnit) = args[0]
+        let (x, xUnit) = args[1]
+        guard let yRadians = calcTrigRadians(y, yUnit),
+              let xRadians = calcTrigRadians(x, xUnit) else { return nil }
+        return (atan2(yRadians, xRadians) * 180.0 / Double.pi, "deg")
+    case "pow":
+        guard args.count == 2 else { return nil }
+        let (base, baseUnit) = args[0]
+        let (exponent, _) = args[1]
+        // An integer exponent keeps the base's unit; a fractional one is unitless.
+        let unit = exponent == exponent.rounded() ? baseUnit : ""
+        return (pow(base, exponent), unit)
+    case "exp":
+        guard let (value, _) = args.first else { return nil }
+        return (exp(value), "")
+    case "log":
+        // log(x) is the natural logarithm; log(x, base) is the logarithm of x in
+        // the given base, the value first and the base second (as the WPT pins it).
+        if args.count == 1 {
+            guard let (value, _) = args.first else { return nil }
+            return (log(value), "")
+        }
+        guard args.count == 2 else { return nil }
+        let (value, _) = args[0]
+        let (base, _) = args[1]
+        return (log(value) / log(base), "")
+    case "hypot":
+        guard !args.isEmpty else { return nil }
+        var sumOfSquares = 0.0
+        var unit = ""
+        for (value, valueUnit) in args {
+            sumOfSquares += value * value
+            if unit.isEmpty { unit = valueUnit }
+        }
+        return (sumOfSquares.squareRoot(), unit)
+    case "mod":
+        guard args.count == 2 else { return nil }
+        let (dividend, modUnit) = args[0]
+        let (divisor, _) = args[1]
+        guard divisor != 0 else { return nil }
+        // CSS mod(a, b) = a - b * floor(a / b): the result takes the sign of b.
+        return (dividend - divisor * (dividend / divisor).rounded(.down), modUnit)
+    case "rem":
+        guard args.count == 2 else { return nil }
+        let (dividend, remUnit) = args[0]
+        let (divisor, _) = args[1]
+        guard divisor != 0 else { return nil }
+        // CSS rem(a, b) is the remainder with the sign of a, like fmod.
+        return (dividend.truncatingRemainder(dividingBy: divisor), remUnit)
+    case "min", "max", "clamp":
+        return applyClampingFunction(name, args)
+    default:
+        return nil
+    }
+}
+
+/// min(), max(), and clamp() select among their arguments. min and max take any
+/// number of arguments; clamp takes three (minimum, value, maximum). The result
+/// keeps the selected argument's unit.
+func applyClampingFunction(_ name: String, _ args: [(Double, String)]) -> (Double, String)? {
+    switch name {
+    case "min":
+        return args.min(by: { $0.0 < $1.0 })
+    case "max":
+        return args.max(by: { $0.0 < $1.0 })
+    case "clamp":
+        // clamp(min, val, max) = max(min, min(val, max)).
+        guard args.count == 3 else { return nil }
+        let (minValue, _) = args[0]
+        let (value, unit) = args[1]
+        let (maxValue, _) = args[2]
+        return (min(max(minValue, value), maxValue), unit)
+    default:
+        return nil
     }
 }
 
