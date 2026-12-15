@@ -1010,17 +1010,44 @@ func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
     // keyword (r/g/b, h/s/l, or the space's own) is also valid as the alpha and
     // resolves to that component's value.
     if isAlpha {
-        switch token.lowercased() {
-        case "a", "alpha":
-            return source.alpha ?? ColorComponent.number(1)
-        default:
-            break
+        let lowerTok = token.lowercased()
+        // For a lab/oklab target, "a" is the a* component, not the alpha
+        // keyword (Color 5 §relative-color; WPT pins
+        // `oklab(from oklab(0.25 0.2 0.5) l a a / a)` to alpha 0.2, the a*
+        // value, and `lab(from lab(25 20 50 / 40%) l a a / a)` to opaque,
+        // a* = 20 clamping to 1).
+        let isLabAsterisk = (space == .lab || space == .oklab)
+            && lowerTok == "a"
+        if !isLabAsterisk {
+            switch lowerTok {
+            case "a", "alpha":
+                return source.alpha ?? ColorComponent.number(1)
+            default:
+                break
+            }
         }
+        // Any other component keyword in the alpha position: the browser
+        // clamps the component's raw value on its native serialization scale
+        // to [0, 1] as a plain number — a percentage's numeric value is used
+        // directly (s -> 50% -> 50 -> 1), an rgb()/named channel as stored
+        // (r -> 102 -> 1) — so an out-of-range component keyword gives an
+        // opaque alpha (WPT color-computed-relative-color:
+        // `rgb(from rebeccapurple r r r / r)` is opaque, `hsl(from ... / s)`
+        // is opaque, `hwb(from rebeccapurple h w w / w)` is opaque).
+        if let raw = rawAlphaScale(token, source: source, space: space) {
+            return ColorComponent.number(min(max(raw, 0), 1))
+        }
+        // An unresolvable keyword falls through to the component path below;
+        // clampAlpha at the call site applies the alpha position's clamp.
     }
     let lower = token.lowercased()
-    // "alpha" is always the alpha keyword.
+    // "alpha" is always the alpha keyword. In a component position it
+    // resolves to the alpha on the [0, 1] scale: a percentage alpha is
+    // [0, 100] and becomes 0-1 (WPT: hsl(from rgb(20%, 40%, 60%, 80%)
+    // h alpha alpha / alpha) has s = l = 0.8, not 80%), matching what
+    // calc() already does with the keyword.
     if lower == "alpha" {
-        return source.alpha ?? ColorComponent.number(1)
+        return alphaAsUnitRange(source)
     }
     // Lab-family targets: the component keywords are those of the TARGET
     // space (Color 5 §relative-color), resolved in that space. A same-space
@@ -1066,9 +1093,10 @@ func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
         }
     default: break
     }
-    // "a" is the alpha keyword for every other target space.
+    // "a" is the alpha keyword for every other target space, resolving to
+    // the [0, 1] scale like "alpha" does in a component position.
     if lower == "a" {
-        return source.alpha ?? ColorComponent.number(1)
+        return alphaAsUnitRange(source)
     }
     // An angle-unit dimension (a hue): convert to degrees (Color 4 §3.7).
     if let (v, unit) = splitDimension(token) {
@@ -1104,6 +1132,70 @@ func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
     // For M5, fall back to the source's components by position.
     return sourceComponent(source, index: componentsIndexForKeyword(lower,
                                                                     space: space))
+}
+
+/// The raw computed value of a component keyword on its native serialization
+/// scale, for the alpha position of a relative color: an rgb()/named/hex
+/// channel as stored (0-255), a color() channel as stored ([0, 1]), a
+/// percentage as its numeric value (50% -> 50), degrees for a hue. The alpha
+/// position clamps this to [0, 1] as a plain number, so an out-of-range
+/// component keyword gives an opaque alpha (WPT color-computed-relative-color:
+/// `rgb(from rebeccapurple r r r / r)` is opaque because r = 102 clamps to 1;
+/// `hsl(from ... / s)` is opaque because s = 50% clamps to 1). Returns nil
+/// when the keyword does not resolve to a plain number on a native scale.
+func rawAlphaScale(_ token: String, source: CSSColor,
+                   space: ColorSpace) -> Double? {
+    let lower = token.lowercased()
+    // r/g/b over an sRGB-family source: read the stored channel directly.
+    // The component path normalizes channels to [0, 1], which loses the
+    // 0-255 scale the alpha position clamps on (r = 102 must clamp to 1,
+    // not to 0.4).
+    let rgbIndex: Int?
+    switch lower {
+    case "r", "red": rgbIndex = 0
+    case "g", "green": rgbIndex = 1
+    case "b", "blue": rgbIndex = 2
+    default: rgbIndex = nil
+    }
+    if let index = rgbIndex {
+        switch source.space {
+        case .sRGB, .displayP3, .a98RGB, .proPhotoRGB, .rec2020,
+             .sRGBLinear, .displayP3Linear:
+            guard index < source.components.count else { return nil }
+            switch source.components[index] {
+            case .number(let v): return v
+            case .percentage(let v): return v
+            case .none: return nil
+            }
+        default:
+            break  // a converting source; the generic resolution below
+        }
+    }
+    // Every other keyword (and r/g/b over a converting source): resolve it
+    // through the component path, whose results are already on the
+    // component's native scale — a percentage's numeric value (s -> 50% ->
+    // 50), a number as-is, degrees for a hue (rcSpaceComponent, rcHWB,
+    // rcXYZComponent, sourceHSL, rcSRGBKeyword).
+    guard let resolved = resolveComponent(token, source: source, space: space,
+                                          isAlpha: false) else { return nil }
+    switch resolved {
+    case .number(let v): return v
+    case .percentage(let v): return v
+    case .none: return nil
+    }
+}
+
+/// The source's alpha on the [0, 1] scale, for the alpha keyword in a
+/// component position: a percentage alpha is [0, 100] and becomes 0-1,
+/// `none` stays `none`, and a missing alpha is opaque. calc() already
+/// resolves the keyword this way (resolveKeywordNative).
+func alphaAsUnitRange(_ source: CSSColor) -> ColorComponent {
+    guard let alpha = source.alpha else { return .number(1) }
+    switch alpha {
+    case .number(let v): return .number(v)
+    case .percentage(let v): return .number(v / 100.0)
+    case .none: return .none
+    }
 }
 
 /// Resolve one component of a lab-family target (Color 5 §relative-color). A

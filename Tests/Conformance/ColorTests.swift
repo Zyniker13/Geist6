@@ -325,6 +325,80 @@ final class ColorTests: XCTestCase {
             "lch(50 0 40)")
     }
 
+    // The alpha position of a relative color clamps a component keyword's raw
+    // value on its native serialization scale to [0, 1] as a plain number
+    // (Color 5 §relative-color; WPT color-computed-relative-color): a
+    // percentage's numeric value is used directly (s -> 50% -> 50 -> 1), an
+    // rgb()/named channel as stored (r -> 102 -> 1), so an out-of-range
+    // component keyword gives an opaque alpha.
+    func testRelativeColorAlphaPositionComponentKeywordClamps() {
+        // r = 102 (named source) clamps to 1: opaque.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "rgb(from rebeccapurple r r r / r)")!),
+            "color(srgb 0.4 0.4 0.4)")
+        // r = 20% (percentage source): the numeric value 20 clamps to 1.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "rgb(from rgb(20%, 40%, 60%, 80%) r r r / r)")!),
+            "color(srgb 0.2 0.2 0.2)")
+        // s = 50% (from an rgb source, converted): 50 clamps to 1. The WPT
+        // case puts the alpha keyword in the saturation slot: hsl(270, 1%,
+        // 40%) — a bare-number saturation is a percentage.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hsl(from rebeccapurple h alpha l / s)")!),
+            "color(srgb 0.4 0.396 0.404)")
+        // l = 40%: 40 clamps to 1.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hsl(from rebeccapurple h l l / l)")!),
+            "color(srgb 0.4 0.24 0.56)")
+        // w = 20% from an sRGB source: 20 clamps to 1.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hwb(from rebeccapurple h w w / w)")!),
+            "color(srgb 0.5019607843137255 0.2 0.8)")
+        // b = 40% (b's stored channel is 153): clamps to 1.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hwb(from rebeccapurple h alpha w / b)")!),
+            "color(srgb 0.403921568627451 0.011764705882352941 0.8)")
+        // A lab-family "a" in the alpha position is the a* component: a* = 20
+        // clamps to 1 (lab), a* = 0.2 stays 0.2 (oklab), regardless of the
+        // source's own alpha.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lab(from lab(25 20 50 / 40%) l a a / a)")!),
+            "lab(25 20 20)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "oklab(from oklab(0.25 0.2 0.5) l a a / a)")!),
+            "oklab(0.25 0.2 0.2 / 0.2)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "oklab(from oklab(0.25 0.2 0.5 / 40%) l a a / a)")!),
+            "oklab(0.25 0.2 0.2 / 0.2)")
+    }
+
+    // The alpha keyword in a component position resolves to the alpha on the
+    // [0, 1] scale: a percentage alpha is [0, 100] and becomes 0-1 (WPT:
+    // hsl(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha) has s = l =
+    // 0.8, not 80%), matching calc()'s resolution of the keyword. The alpha
+    // position keeps the alpha's own meaning: 80% -> 0.8.
+    func testRelativeColorAlphaKeywordInComponentPosition() {
+        let c = parseColor(
+            "hsl(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha)")
+        XCTAssertNotNil(c)
+        // s and l resolve to the alpha on the [0, 1] scale (0.8), giving an
+        // almost-black color instead of 80%-saturated.
+        XCTAssertEqual(numericComponent(c, 0) ?? -1, 0.008, accuracy: 0.0005)
+        XCTAssertEqual(numericComponent(c, 1) ?? -1, 0.008, accuracy: 0.0005)
+        XCTAssertEqual(numericComponent(c, 2) ?? -1, 0.008, accuracy: 0.0005)
+        let s = serialize(color: c!)
+        XCTAssertTrue(s.hasSuffix("/ 0.8)"), s)
+    }
+
     // A none component stays none; a color written in color() notation keeps
     // the color() form.
     func testLabFamilyNoneAndColorNotation() {
