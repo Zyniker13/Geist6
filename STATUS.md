@@ -1,18 +1,18 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-15: single-arg color-mix in a lab-family space converts a fully-numeric source to the mix space (3f7a5ae); EF 1028 → 972 (56 color-computed-powerless fixed, 0 regressions); WPT 9847 → 9903/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (245 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-relative-color (110 — hueless hue serializing as `none` for achromatic lch/oklch sources), color-computed-color-mix-function (45). Then M6-M10.
+- **Last done:** 2026-12-15: calc() evaluates the full Values 4 math family — trig, pow, exp, log, hypot, mod, rem, min, max, clamp, pi/e, and angle-unit calc results in color components (284a59f); then fixed the comma-argument bug that blocked every multi-argument math call (c272e70, caught by the new ValueMathTests, 13 tests); EF 972 → 955 (17 fixed, 0 regressions); WPT 9903 → 9920/10875.
+- **Next step:** the math gaps the WPT output now pins down: percentage-chroma inversion in relative colors (`(c / 150) * 100%` must map back to the source chroma — lch 100% chroma is 150, oklch 0.4), angle-unit cancellation inside division (`50rad / (50deg * (180 / pi))`), keyword resolution reading the source vs target space (`oklch(from green pow(l, 1) c h)`), and the `a` keyword in lab/oklab relative colors; then follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (245 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-relative-color (96 — hueless hue serializing as `none` for achromatic lch/oklch sources), color-computed-color-mix-function (45). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 972)
+## Remaining failures (EF 955)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
 (318 — two-color mixes with `none` across spaces and relative-color `none`
 propagation), color-computed-powerless (245 — `calc()` scaling, HWB achromatic,
-and the gray-hue / hwb-rounding subsets), color-computed-relative-color (110),
+and the gray-hue / hwb-rounding subsets), color-computed-relative-color (96),
 color-computed-color-mix-function (45).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
@@ -24,6 +24,8 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-15: c272e70: parseMathFunction matched `.delim(",")` for argument separators, but the tokenizer emits a dedicated `.comma` token, so every multi-argument math call (pow, hypot, mod, rem, min, max, clamp, atan2, and two-argument log) failed to parse; match `.comma` instead. Add ValueMathTests (13 tests: the whole math family, pi/e, unit handling, NaN/infinity contracts, invalid arguments) — they failed on the multi-argument forms before the fix. EF 957 → 955 (2 fixed: sin(clamp(0, l, 50)) and the min/max NaN/infinity width case; 3 entries re-annotated with new failure reasons — percentage-chroma inversion and angle-unit cancellation, now separate bugs); WPT 9918 → 9920/10875.
+- 2026-12-15: 284a59f: calc() evaluates the full Values 4 math family — sin, cos, and tan take a number (radians) or any angle unit and return a unitless number; asin, acos, atan, and atan2 return degrees; pow, exp, log (natural or log(value, base)), hypot, mod (floored), rem (truncating), min, max, and clamp keep the chosen argument's unit; pi and e constants; a calc() result with an angle unit resolves as degrees in color components; EF 972 → 957 (15 fixed: 14 relative-color trig/pi/log/angle cases + calc(log(0)) opacity, 0 regressions); WPT 9903 → 9918/10875. check.sh green.
 - 2026-12-15: 3f7a5ae: single-arg color-mix in a lab-family space (lch/oklch/lab/oklab) converts a fully-numeric source to the mix space — a lab-family source converts through the direct lab matrices and any other source through sRGB — applying the gray-hue rule to a derived polar component so a near-gray result serializes hue none; a same-space source keeps its authored components; EF 1028 → 972 (56 color-computed-powerless fixed, 0 regressions); WPT 9847 → 9903/10875. check.sh green.
 - 2026-12-15: 2229211: rec2020 ↔ sRGB conversion (both directions) — rec2020 forward and reverse via a BT.1886 gamma 2.4 sign-preserving transfer chained through rec2020 ↔ XYZ-D65 and XYZ-D65 ↔ sRGB exact-fraction matrices (ccLin2020, ccGam2020, ccRec2020ToLinXyzD65, ccLinXyzD65ToRec2020, ccSrgbToRec2020, and ccRec2020ToSrgb); wired into the sRGB target component switch, rcSRGBKeyword (rec2020 target and source branches), and color-mix cmToSRGB; unit tests testRec2020FixtureValues, testRec2020SrgbRoundTrip, and testRec2020ExtendedNegativeRoundTrip; EF 1033 → 1028 (5 fixed: rec2020→srgb, srgb→rec2020, two nested xyz round-trips, and a color-mix in xyz, 0 regressions); WPT 9842 → 9847/10875. check.sh green.
 - 2026-12-14: 3c94c70: parseAlpha accepts the `none` keyword so a `none` alpha parses in any color function's modern space-separated syntax (rgb/hsl/hwb ... / none), unblocking color-mix() and relative-color() sources written with a `none` alpha; the legacy comma rgb()/rgba()/hsl()/hsla() paths reject a `none` alpha (WPT color-invalid-rgb and color-invalid-hsl pin those as parse errors); unit tests testNoneAlphaParses + testColorMixSingleNoneAlpha; EF 1041 → 1033 (8 fixed: 4 single-`none`-alpha color-mix + 4 all-`none` relative-color, 0 regressions; 4 both-`none`-alpha / `none`-source cases re-annotated, still failing pending the none-aware mixColors work); WPT 9834 → 9842/10875. check.sh green.
