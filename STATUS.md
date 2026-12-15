@@ -1,19 +1,20 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-15: two related lab-family color fixes (91ba323) — percentage components now resolve against each component's own reference range (lab a/b: 125, lch c: 150, oklab/oklch a/b/c: 0.4, polar hue: 360) instead of one lightness range, applied as `v * range / 100` to avoid an IEEE 754 artifact; and in a relative-color calc() over a lab/oklab source the `a` keyword is the a* component, not alpha (Color 5), while staying alpha in the alpha position and for non-lab sources. EF 955 → 944 (11 fixed, 0 regressions); WPT 9920 → 9931/10875.
-- **Next step:** the remaining math gaps the WPT output now pins down: angle-unit cancellation inside division (`50rad / (50deg * (180 / pi))`), and keyword resolution reading the source vs target space (`oklch(from green pow(l, 1) c h)`); then follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (245 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-relative-color (96 — hueless hue serializing as `none` for achromatic lch/oklch sources), color-computed-color-mix-function (45). Then M6-M10.
+- **Last done:** 2026-12-15: lab-family relative-color results clamp and normalize their components (Color 5 §relative-color) — lightness to [0,100] (lab/lch) or [0,1] (oklab/oklch), chroma to [0,∞), and the hue to [0,360); the a/b channels of lab()/oklab() are not clamped. normalizeLabFamilyComponents is applied to the resolved result in parseRelativeNotation, so keyword- and literal-component forms both clamp. EF 944 → 923 (21 fixed, 0 regressions); WPT 9931 → 9952/10875.
+- **Next step:** the remaining math gaps the WPT output now pins down: angle-unit cancellation inside division (`50rad / (50deg * (180 / pi))`), and keyword resolution reading the source vs target space (`oklch(from green pow(l, 1) c h)`); then follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (243 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-relative-color (66 — hueless hue serializing as `none` for achromatic lch/oklch sources, plus the negative-angle hue sign), color-computed-color-mix-function (44). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 944)
+## Remaining failures (EF 923)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
 (318 — two-color mixes with `none` across spaces and relative-color `none`
-propagation), color-computed-powerless (245 — `calc()` scaling, HWB achromatic,
-and the gray-hue / hwb-rounding subsets), color-computed-relative-color (96),
-color-computed-color-mix-function (45).
+propagation), color-computed-powerless (243 — `calc()` scaling, HWB achromatic,
+and the gray-hue / hwb-rounding subsets), color-computed-relative-color (66 —
+hueless hue serializing as `none` for achromatic lch/oklch sources, plus the
+negative-angle hue sign), color-computed-color-mix-function (44).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
 random-item 19) is M6-M10.
@@ -24,6 +25,7 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-15: lab-family relative-color results now clamp and normalize their components (Color 5 §relative-color): lightness to [0,100] (lab/lch) or [0,1] (oklab/oklch), chroma to [0,∞), and the hue to [0,360); the a/b channels of lab()/oklab() are not clamped. normalizeLabFamilyComponents is applied to the resolved result in parseRelativeNotation, so keyword- and literal-component forms both clamp; unit test testRelativeColorLabFamilyClampsAndNormalizes. EF 944 → 923 (21 fixed, 0 regressions); WPT 9931 → 9952/10875.
 - 2026-12-15: 91ba323: two related lab-family fixes: percentage components resolve against each component's own reference range (lab a/b: 125, lch c: 150, oklab/oklch a/b/c: 0.4, polar hue: 360) instead of one lightness range — added labLikePercentRange and routed serializeLabLike, cmNumericTriple, cmNumericTripleOrZero, and cmResolve through it, applied as `v * range / 100` to avoid an IEEE 754 artifact (-20% chroma was 0.08000000000000002, not 0.08); and in a relative-color calc() over a lab/oklab source the `a` keyword is the a* component, not alpha (Color 5) — resolveKeywordNative now takes isAlpha so `a` stays alpha in the alpha position and for non-lab sources; unit tests testRelativeColorPercentageChromaInversion, testLabFamilyPercentageSerialization, testRelativeColorCalcAKeywordIsAChannel; EF 955 → 944 (11 fixed, 0 regressions); WPT 9920 → 9931/10875. check.sh green.
 - 2026-12-15: c272e70: parseMathFunction matched `.delim(",")` for argument separators, but the tokenizer emits a dedicated `.comma` token, so every multi-argument math call (pow, hypot, mod, rem, min, max, clamp, atan2, and two-argument log) failed to parse; match `.comma` instead. Add ValueMathTests (13 tests: the whole math family, pi/e, unit handling, NaN/infinity contracts, invalid arguments) — they failed on the multi-argument forms before the fix. EF 957 → 955 (2 fixed: sin(clamp(0, l, 50)) and the min/max NaN/infinity width case; 3 entries re-annotated with new failure reasons — percentage-chroma inversion and angle-unit cancellation, now separate bugs); WPT 9918 → 9920/10875.
 - 2026-12-15: 284a59f: calc() evaluates the full Values 4 math family — sin, cos, and tan take a number (radians) or any angle unit and return a unitless number; asin, acos, atan, and atan2 return degrees; pow, exp, log (natural or log(value, base)), hypot, mod (floored), rem (truncating), min, max, and clamp keep the chosen argument's unit; pi and e constants; a calc() result with an angle unit resolves as degrees in color components; EF 972 → 957 (15 fixed: 14 relative-color trig/pi/log/angle cases + calc(log(0)) opacity, 0 regressions); WPT 9903 → 9918/10875. check.sh green.

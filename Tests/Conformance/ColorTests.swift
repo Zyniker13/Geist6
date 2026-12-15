@@ -288,6 +288,43 @@ final class ColorTests: XCTestCase {
                        "lab(60 30 50)")
     }
 
+    // A lab-family relative-color result clamps lightness to the space's range,
+    // clamps chroma to [0, ∞), and normalizes the hue to [0, 360) (Color 5
+    // §relative-color); the a/b channels of lab()/oklab() are not clamped.
+    func testRelativeColorLabFamilyClampsAndNormalizes() {
+        // Keyword components resolve to the (clamped/normalized) source values.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lab(from lab(200 300 400 / 500%) l a b / alpha)")!),
+            "lab(100 300 400)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "oklab(from oklab(2 3 4 / 500%) l a b / alpha)")!),
+            "oklab(1 3 4)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lch(from lch(200 300 400 / 500%) l c h / alpha)")!),
+            "lch(100 300 40)")
+        // Literal out-of-range components clamp too.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lab(from lab(0.7 45 30 / 40%) 200 300 400 / 500)")!),
+            "lab(100 300 400)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "oklab(from oklab(0.7 0.45 0.3 / 40%) 2 3 4 / 500)")!),
+            "oklab(1 3 4)")
+        // A hue outside [0, 360) normalizes; a negative chroma clamps to 0.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lch(from lch(0.7 45 30 / 40%) 50 120 400 / 500)")!),
+            "lch(50 120 40)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lch(from lch(0.7 45 30 / 40%) 50 -120 40 / 500)")!),
+            "lch(50 0 40)")
+    }
+
     // A none component stays none; a color written in color() notation keeps
     // the color() form.
     func testLabFamilyNoneAndColorNotation() {

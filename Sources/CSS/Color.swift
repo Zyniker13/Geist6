@@ -1864,6 +1864,14 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
                             isColorFunction: true)
         }
     }
+    // A lab-family relative-color result clamps and normalizes its components
+    // (Color 5 §relative-color): lightness to [0, 100] (lab/lch) or [0, 1]
+    // (oklab/oklch), chroma to [0, ∞), and the hue to [0, 360). The a/b channels
+    // of lab()/oklab() are not clamped.
+    if resultSpace == .lab || resultSpace == .lch
+        || resultSpace == .oklab || resultSpace == .oklch {
+        components = normalizeLabFamilyComponents(components, space: resultSpace)
+    }
     return CSSColor(space: resultSpace, components: components, alpha: alpha,
                     isColorFunction: isColorFunction)
 }
@@ -1875,6 +1883,38 @@ func hwbPercentComponent(_ c: ColorComponent) -> ColorComponent {
     case .percentage(let v): return .percentage(v)
     case .number(let v): return .percentage(v)
     case .none: return .percentage(0)
+    }
+}
+
+/// Clamp and normalize the components of a lab-family relative-color result
+/// (Color 5 §relative-color). Lightness is clamped to [0, 100] for lab()/lch()
+/// and [0, 1] for oklab()/oklch(); chroma (lch/oklch) is clamped to [0, ∞); and
+/// the hue (lch/oklch) is normalized to [0, 360). The a/b channels of lab() and
+/// oklab() are not clamped. Only numeric components change; `none` and
+/// percentages pass through unchanged.
+func normalizeLabFamilyComponents(_ components: [ColorComponent],
+                                  space: ColorSpace) -> [ColorComponent] {
+    let lightnessMax: Double
+    switch space {
+    case .lab, .lch: lightnessMax = 100.0
+    case .oklab, .oklch: lightnessMax = 1.0
+    default: return components
+    }
+    let isPolar = (space == .lch || space == .oklch)
+    return components.enumerated().map { index, component in
+        guard case .number(let v) = component else { return component }
+        switch index {
+        case 0:
+            return .number(min(max(v, 0.0), lightnessMax))
+        case 1 where isPolar:
+            return .number(max(v, 0.0))
+        case 2 where isPolar:
+            let h = ((v.truncatingRemainder(dividingBy: 360)) + 360)
+                .truncatingRemainder(dividingBy: 360)
+            return .number(h)
+        default:
+            return component
+        }
     }
 }
 
