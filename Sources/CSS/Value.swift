@@ -1463,9 +1463,20 @@ struct CalcParser {
             advance()
             skipWhitespace()
             guard let (rhs, rhsUnit) = parseTerm() else { return nil }
-            // + and - require compatible units (both unitless, or the same unit).
-            if unit != rhsUnit { return nil }
-            value = c == "+" ? value + rhs : value - rhs
+            // + and - require compatible units (Values 4 §10.2): both
+            // unitless, the same unit, or two angles, which convert to a
+            // common unit and serialize in degrees.
+            if unit != rhsUnit {
+                if let lhsDeg = calcAngleToDegrees(value, unit),
+                   let rhsDeg = calcAngleToDegrees(rhs, rhsUnit) {
+                    value = c == "+" ? lhsDeg + rhsDeg : lhsDeg - rhsDeg
+                    unit = "deg"
+                } else {
+                    return nil
+                }
+            } else {
+                value = c == "+" ? value + rhs : value - rhs
+            }
             skipWhitespace()
         }
         return (value, unit)
@@ -1480,18 +1491,40 @@ struct CalcParser {
             skipWhitespace()
             guard let (rhs, rhsUnit) = parseUnary() else { return nil }
             if c == "*" {
+                // A dimension times a dimension is a type error (Values 4
+                // §10.2); a number times a dimension keeps the dimension's
+                // unit.
+                if !unit.isEmpty && !rhsUnit.isEmpty { return nil }
                 value *= rhs
                 unit = unit.isEmpty ? rhsUnit : unit
             } else {
+                // Division (Values 4 §10.2): angle / angle (and dimension /
+                // dimension of the same unit) is a unitless number, the
+                // ratio in a common unit; dimension / number keeps the
+                // dividend's unit; number / dimension is invalid.
+                var lhsValue = value
+                var rhsValue = rhs
+                var dividesToNumber = false
+                if let lhsDeg = calcAngleToDegrees(value, unit),
+                   let rhsDeg = calcAngleToDegrees(rhs, rhsUnit) {
+                    lhsValue = lhsDeg
+                    rhsValue = rhsDeg
+                    dividesToNumber = true
+                } else if !unit.isEmpty, unit == rhsUnit {
+                    dividesToNumber = true
+                } else if !rhsUnit.isEmpty {
+                    return nil
+                }
                 // Division by zero: 0/0 is NaN, x/0 is +/-infinity (CSS Values 4
                 // §10.4), not an error.
-                if rhs == 0 {
-                    value = value == 0 ? Double.nan
-                        : (value > 0 ? Double.infinity : -Double.infinity)
+                if rhsValue == 0 {
+                    lhsValue = lhsValue == 0 ? Double.nan
+                        : (lhsValue > 0 ? Double.infinity : -Double.infinity)
                 } else {
-                    value /= rhs
+                    lhsValue /= rhsValue
                 }
-                unit = unit.isEmpty ? rhsUnit : unit
+                value = lhsValue
+                if dividesToNumber { unit = "" }
             }
             skipWhitespace()
         }
@@ -1590,6 +1623,20 @@ struct CalcParser {
         default:
             return unit
         }
+    }
+}
+
+/// The degree measure of an angle (CSS Values 4 §3.8): deg is the reference,
+/// grad is a 1/100 of a right angle, rad is 180/pi degrees, turn is 360.
+/// Nil when the unit is not an angle unit (including the empty unitless
+/// string), so callers can use it to test "is this an angle" too.
+func calcAngleToDegrees(_ value: Double, _ unit: String) -> Double? {
+    switch unit.lowercased() {
+    case "deg": return value
+    case "grad": return value * 0.9
+    case "rad": return value * 180.0 / Double.pi
+    case "turn": return value * 360
+    default: return nil
     }
 }
 

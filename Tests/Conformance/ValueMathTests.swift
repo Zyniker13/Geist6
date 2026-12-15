@@ -132,6 +132,58 @@ final class ValueMathTests: XCTestCase {
         XCTAssertNil(evaluateCalc("clamp(1, 2, 3, 4)"))
     }
 
+    // MARK: - Units in arithmetic
+
+    /// Evaluate a calc and assert the result is `value` in `unit` (within
+    /// floating-point slack for the unit conversions).
+    private func assertCalc(_ expr: String, _ value: Double, _ unit: String,
+                            file: StaticString = #filePath,
+                            line: UInt = #line) {
+        guard let text = evaluateCalc(expr) else {
+            XCTFail("\(expr) did not evaluate", file: file, line: line)
+            return
+        }
+        guard !unit.isEmpty ? text.hasSuffix(unit) : true,
+              let v = Double(unit.isEmpty ? text
+                                 : String(text.dropLast(unit.count))) else {
+            XCTFail("\(expr) evaluated to \(text), expected \(value)\(unit)",
+                    file: file, line: line)
+            return
+        }
+        XCTAssertEqual(v, value, accuracy: 1e-9, file: file, line: line)
+    }
+
+    func testAngleAdditionAcrossUnits() {
+        // Angles add and subtract across units: both convert to a common
+        // unit (Values 4 §10.2), and the result serializes in degrees. The
+        // relative-color WPT cases pin the hue results.
+        assertCalc("90deg + (pi * 0.5rad)", 180, "deg")
+        assertCalc("0.25turn + 100grad", 180, "deg")
+        assertCalc("1turn - 90deg", 270, "deg")
+        // Same-unit operands need no conversion and keep the unit.
+        XCTAssertEqual(evaluateCalc("2rad + 2rad"), "4rad")
+        // A length and an angle are not compatible.
+        XCTAssertNil(evaluateCalc("10px + 1deg"))
+    }
+
+    func testAngleDivisionCancelsUnits() {
+        // angle / angle is a unitless number: the ratio in a common unit.
+        // 50deg * (180 / pi) is 2864.79deg, the same angle as 50rad, so
+        // the quotient is exactly 1 (the WPT sin(l * ...) case).
+        assertCalc("50rad / (50deg * (180 / pi))", 1, "")
+        assertCalc("360deg / 1turn", 1, "")
+        // angle / number keeps the angle's unit.
+        assertCalc("50rad / 50", 1, "rad")
+        assertCalc("90deg / 3", 30, "deg")
+        // Dimensions of the same unit divide to a unitless number.
+        assertCalc("10px / 5px", 2, "")
+        // number / dimension and dimension * dimension are invalid.
+        XCTAssertNil(evaluateCalc("1 / 2rad"))
+        XCTAssertNil(evaluateCalc("2px * 3px"))
+        // The font-relative-units case: a length quotient times an angle.
+        assertCalc("1em / 1px * 1deg", 16, "deg")
+    }
+
     // MARK: - Constants and basics
 
     func testConstants() {

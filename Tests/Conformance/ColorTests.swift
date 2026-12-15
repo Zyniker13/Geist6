@@ -958,4 +958,31 @@ final class ColorTests: XCTestCase {
                 "color-mix(in hsl, hsl(120deg 40% 40% / none), hsl(0deg 40% 40% / 0.5))")!),
             "color(srgb 0.56 0.56 0.24 / 0.5)")
     }
+
+    // The angle-unit arithmetic inside a relative-color calc (WPT
+    // color-computed-relative-color): 50deg * (180 / pi) is 50rad, so the
+    // division cancels to 1 and sin(50 rad) sets the lightness; the two
+    // oklch hue calcs add angles across units (90deg + 90deg, 90deg + 90deg).
+    func testRelativeColorCalcAngleArithmetic() throws {
+        let hslCase = parseColor(
+            "hsl(from hsl(50 50 50) h s calc((sin(l * "
+            + "(50rad / (50deg * (180 / pi)))) + 1) * 50))")
+        XCTAssertNotNil(hslCase)
+        // color(srgb 0.553 0.492 0.184), the WPT's fuzzy expectation.
+        XCTAssertEqual(try XCTUnwrap(numericComponent(hslCase, 0)), 0.553,
+                       accuracy: 1e-3)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(hslCase, 1)), 0.492,
+                       accuracy: 1e-3)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(hslCase, 2)), 0.184,
+                       accuracy: 1e-3)
+        // oklch(0.5 0.3 180): both hue calcs are 180deg.
+        let hue1 = parseColor("oklch(from blue .5 .3 calc(90deg + (pi * 0.5rad)))")
+        XCTAssertNotNil(hue1)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(hue1, 2)), 180,
+                       accuracy: 1e-9)
+        let hue2 = parseColor("oklch(from blue .5 .3 calc(0.25turn + 100grad))")
+        XCTAssertNotNil(hue2)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(hue2, 2)), 180,
+                       accuracy: 1e-9)
+    }
 }
