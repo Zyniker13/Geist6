@@ -1190,7 +1190,8 @@ func resolveCalcComponent(_ token: String, source: CSSColor, space: ColorSpace,
                     !(inner[end].isLetter || inner[end].isNumber)
                 if beforeOk && afterOk,
                    let value = resolveKeywordNative(keyword, source: source,
-                                                    space: space) {
+                                                    space: space,
+                                                    isAlpha: isAlpha) {
                     result += value
                     i = end
                     continue
@@ -1219,12 +1220,23 @@ func resolveCalcComponent(_ token: String, source: CSSColor, space: ColorSpace,
 
 /// The source's native value for a component keyword, as a string for calc
 /// substitution. The value is the component as the source stores it, so the calc
-/// arithmetic works in the source's native units.
+/// arithmetic works in the source's native units. `isAlpha` is true when this
+/// calc is the alpha position: there both "a" and "alpha" are the alpha keyword
+/// (Color 5 §relative-color, matching the non-calc path). In a component
+/// position "alpha" is the alpha keyword, but "a" is the a* component of a
+/// lab/oklab source and the alpha keyword for every other source.
 func resolveKeywordNative(_ keyword: String, source: CSSColor,
-                          space: ColorSpace) -> String? {
+                          space: ColorSpace, isAlpha: Bool) -> String? {
     let lower = keyword.lowercased()
-    // The alpha keyword resolves to the source's alpha (a [0,1] number).
-    if lower == "a" || lower == "alpha" {
+    let labFamilySource: Bool
+    switch source.space {
+    case .lab, .oklab: labFamilySource = true
+    default: labFamilySource = false
+    }
+    // "alpha" is always the alpha keyword. "a" is the alpha keyword in the
+    // alpha position and for non-lab-family sources; for a lab/oklab source in
+    // a component position it is the a* component, handled below.
+    if lower == "alpha" || (lower == "a" && (isAlpha || !labFamilySource)) {
         if let alpha = source.alpha {
             switch alpha {
             case .number(let v): return serializeNumber(v)
@@ -3059,12 +3071,26 @@ func serializeColorFunction(_ color: CSSColor) -> String {
 }
 
 
+/// The reference range a percentage component resolves against in the lab
+/// family (Color 4 §8.4/§8.5; WPT color-valid-lab pins these): lightness is
+/// 100 for lab()/lch() and 1 for oklab()/oklch(); the a/b components (lab,
+/// oklab) and the c component (lch, oklch) are 125 for lab(), 150 for lch(),
+/// and 0.4 for oklab()/oklch(); a polar hue percentage is 360.
+func labLikePercentRange(_ space: ColorSpace, _ index: Int) -> Double {
+    switch space {
+    case .lab:   return index == 0 ? 100.0 : 125.0
+    case .lch:   return index == 0 ? 100.0 : (index == 1 ? 150.0 : 360.0)
+    case .oklab: return index == 0 ? 1.0 : 0.4
+    case .oklch: return index == 0 ? 1.0 : (index == 1 ? 0.4 : 360.0)
+    default:     return 1.0
+    }
+}
+
 /// Serialize a lab-family color in its function form (Color 4 §16.3/§16.4):
 /// lab(), lch(), oklab(), or oklch(). Each component is a number; a
-/// percentage is resolved against the space's lightness reference range
-/// (lab()/lch() map 100% to 100, oklab()/oklch() map 100% to 1.0), and a
-/// none component stays none. An opaque alpha is dropped; otherwise the
-/// alpha is appended after a slash.
+/// percentage is resolved against its component's reference range
+/// (labLikePercentRange), and a none component stays none. An opaque alpha
+/// is dropped; otherwise the alpha is appended after a slash.
 func serializeLabLike(_ color: CSSColor) -> String {
     let fnName: String
     switch color.space {
@@ -3074,18 +3100,19 @@ func serializeLabLike(_ color: CSSColor) -> String {
     case .oklch: fnName = "oklch"
     default:     return ""
     }
-    // The lightness reference range a percentage resolves against: lab() and
-    // lch() use 0-100, oklab() and oklch() use 0-1.
-    let rangeMax: Double =
-        (color.space == .lab || color.space == .lch) ? 100.0 : 1.0
-    func component(_ c: ColorComponent) -> String {
+    func component(_ c: ColorComponent, index: Int) -> String {
         switch c {
         case .number(let v):     return serializeNumber(v)
-        case .percentage(let v): return serializeNumber(v / 100.0 * rangeMax)
+        case .percentage(let v):
+            return serializeNumber(v * labLikePercentRange(color.space, index) / 100.0)
         case .none:              return "none"
         }
     }
-    var result = fnName + "(" + color.components.map(component).joined(separator: " ")
+    var result = fnName + "("
+    for (i, c) in color.components.enumerated() {
+        if i > 0 { result += " " }
+        result += component(c, index: i)
+    }
     if let alpha = color.alpha {
         // An alpha of 1 is fully opaque; drop it. An alpha percentage is a
         // [0, 1] fraction, so it is not scaled by the lightness range.

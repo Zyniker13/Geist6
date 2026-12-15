@@ -78,6 +78,78 @@ final class ColorTests: XCTestCase {
             "hsl(none 50% 50%)")
     }
 
+    // A percentage component in the lab family resolves against a
+    // per-component reference range (Color 4 §8.4/§8.5; WPT
+    // color-valid-lab): lightness is 100 for lab()/lch() and 1 for
+    // oklab()/oklch(); the a/b components (lab, oklab) and the c component
+    // (lch, oklch) are 125 for lab(), 150 for lch(), and 0.4 for
+    // oklab()/oklch(). Two WPT relative-color cases round-trip a source's
+    // components through calc() percentages and must come back unchanged.
+    func testRelativeColorPercentageChromaInversion() {
+        let c = parseColor(
+            "lch(from lch(0.7 45 30) calc((l / 100) * 100%) "
+            + "calc((c / 150) * 100%) calc((h / 360) * 360deg) "
+            + "/ calc(alpha * 100%))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(serialize(color: c!), "lch(0.7 45 30)")
+        let d = parseColor(
+            "oklch(from oklch(0.7 0.45 30) calc(l * 100%) "
+            + "calc((c / 0.4) * 100%) calc((h / 360) * 360deg) "
+            + "/ calc(alpha * 100%))")
+        XCTAssertNotNil(d)
+        XCTAssertEqual(serialize(color: d!), "oklch(0.7 0.45 30)")
+    }
+
+    // Plain-parse percentages serialize against the same per-component
+    // reference ranges (WPT color-valid-lab).
+    func testLabFamilyPercentageSerialization() {
+        XCTAssertEqual(
+            serialize(color: parseColor("lch(50% 50% 20)")!),
+            "lch(50 75 20)")
+        XCTAssertEqual(
+            serialize(color: parseColor("oklch(50% 50% 20)")!),
+            "oklch(0.5 0.2 20)")
+        XCTAssertEqual(
+            serialize(color: parseColor("lab(50% 50% -20%)")!),
+            "lab(50 62.5 -25)")
+        XCTAssertEqual(
+            serialize(color: parseColor("oklab(50% 50% -20%)")!),
+            "oklab(0.5 0.2 -0.08)")
+    }
+
+    // Inside calc(), the "a" keyword is the a* component of a lab/oklab
+    // source, not alpha (Color 5 §relative-color; WPT
+    // color-computed-relative-color). In the alpha position it stays the
+    // alpha keyword.
+    func testRelativeColorCalcAKeywordIsAChannel() {
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lab(from lab(25 20 50) calc(l) calc(a) calc(b))")!),
+            "lab(25 20 50)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "oklab(from oklab(0.25 0.2 0.5) calc(l) calc(a) "
+                + "calc(b))")!),
+            "oklab(0.25 0.2 0.5)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lab(from lab(50 5 10 / 0.8) calc(l + 1) calc(a + 1) "
+                + "calc(b + 1) / calc(alpha + 0.01))")!),
+            "lab(51 6 11 / 0.81)")
+        // The full percentage inversion round-trip, with a/125 inside calc.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lab(from lab(25 20 50) calc((l / 100) * 100%) "
+                + "calc((a / 125) * 100%) calc((b / 125) * 100%) "
+                + "/ calc(alpha * 100%))")!),
+            "lab(25 20 50)")
+        // In the alpha position, "a" is still the alpha keyword.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lab(from lab(25 20 50) l a a / a)")!),
+            "lab(25 20 20)")
+    }
+
     // An all-numeric hsl() still converts to sRGB (the computed value of
     // hsl() is rgb()); only a none component keeps the hsl() form.
     func testNumericHSLConvertsToSRGB() {

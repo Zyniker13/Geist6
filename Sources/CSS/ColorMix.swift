@@ -18,24 +18,18 @@ func cmIsLabFamily(_ space: ColorSpace) -> Bool {
     space == .lab || space == .lch || space == .oklab || space == .oklch
 }
 
-/// A color's three components as plain numbers (percentages resolved against
-/// the space's range, a polar hue percentage against 360), or nil when a
-/// component is `none` or the color does not have three components.
+/// A color's three components as plain numbers (each percentage resolved
+/// against its component's reference range, see labLikePercentRange), or nil
+/// when a component is `none` or the color does not have three components.
 func cmNumericTriple(_ color: CSSColor) -> [Double]? {
     guard color.components.count == 3 else { return nil }
-    let polar = color.space == .lch || color.space == .oklch
-    let rangeMax = (color.space == .lab || color.space == .lch) ? 100.0 : 1.0
     var out: [Double] = []
     for (i, component) in color.components.enumerated() {
         switch component {
         case .number(let v):
             out.append(v)
         case .percentage(let v):
-            if polar && i == 2 {
-                out.append(v / 100.0 * 360.0)
-            } else {
-                out.append(v / 100.0 * rangeMax)
-            }
+            out.append(v * labLikePercentRange(color.space, i) / 100.0)
         case .none:
             return nil
         }
@@ -206,22 +200,16 @@ func cmWideGamutNoneAware(_ color: CSSColor,
 }
 
 /// The color's three components as plain numbers with `none` counted as 0
-/// (percentages resolve against the space's range like cmNumericTriple, and a
-/// polar hue percentage against 360).
+/// (percentages resolve against each component's reference range, see
+/// labLikePercentRange, like cmNumericTriple).
 func cmNumericTripleOrZero(_ color: CSSColor) -> [Double]? {
     guard color.components.count == 3 else { return nil }
-    let polar = color.space == .lch || color.space == .oklch
-    let rangeMax = (color.space == .lab || color.space == .lch) ? 100.0 : 1.0
     var out: [Double] = []
     for (i, component) in color.components.enumerated() {
         switch component {
         case .number(let v): out.append(v)
         case .percentage(let v):
-            if polar && i == 2 {
-                out.append(v / 100.0 * 360.0)
-            } else {
-                out.append(v / 100.0 * rangeMax)
-            }
+            out.append(v * labLikePercentRange(color.space, i) / 100.0)
         case .none: out.append(0)
         }
     }
@@ -321,19 +309,14 @@ func cmComponentsInSpace(_ color: CSSColor, _ space: ColorSpace)
 }
 
 /// Resolve one component to a number, or nil when it is `none`. A percentage
-/// resolves against the space's range (360 for a polar hue).
+/// resolves against the component's reference range (see labLikePercentRange).
 func cmResolve(_ component: ColorComponent, space: ColorSpace, index: Int)
         -> Double? {
     switch component {
     case .number(let v):
         return v
     case .percentage(let v):
-        let polar = space == .lch || space == .oklch
-        if polar && index == 2 {
-            return v / 100.0 * 360.0
-        }
-        let rangeMax = (space == .lab || space == .lch) ? 100.0 : 1.0
-        return v / 100.0 * rangeMax
+        return v * labLikePercentRange(space, index) / 100.0
     case .none:
         return nil
     }
