@@ -381,6 +381,30 @@ final class ColorTests: XCTestCase {
             "oklab(0.25 0.2 0.2 / 0.2)")
     }
 
+    // A relative color whose alpha is none keeps the target's functional
+    // notation: none can only be serialized in a notation that carries it
+    // (Color 4 §8.5; WPT color-computed-relative-color). Concrete components
+    // with a none alpha stay in hsl()/hwb() form instead of collapsing to
+    // rgb().
+    func testRelativeColorNoneAlphaKeepsFunctionalNotation() {
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hsl(from rebeccapurple h s l / none)")!),
+            "hsl(270 50% 40% / none)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hsl(from hsl(120deg 20% 50% / .5) h s l / none)")!),
+            "hsl(120 20% 50% / none)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hsl(from hsl(120deg 20% 50% / none) h s l / alpha)")!),
+            "hsl(120 20% 50% / none)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hwb(from rebeccapurple h w b / none)")!),
+            "hwb(270 20% 40% / none)")
+    }
+
     // The alpha keyword in a component position resolves to the alpha on the
     // [0, 1] scale: a percentage alpha is [0, 100] and becomes 0-1 (WPT:
     // hsl(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha) has s = l =

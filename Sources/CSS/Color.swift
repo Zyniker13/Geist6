@@ -598,6 +598,9 @@ func plainHSLToSRGBColor(_ color: CSSColor) -> CSSColor? {
     guard !color.isColorFunction else { return nil }
     guard color.components.count == 3 else { return nil }
     guard !hasNoneComponent(color.components) else { return nil }
+    // A none alpha cannot be serialized in the rgb() notation, so a color
+    // carrying one keeps its hsl() form (Color 4 §8.5).
+    if let a = color.alpha, case .none = a { return nil }
     guard case .number(let hue) = color.components[0] else { return nil }
     guard let rgb = hslToSRGB(hue: hue, s: color.components[1],
                               l: color.components[2]) else { return nil }
@@ -1438,6 +1441,20 @@ func clampAlpha(_ alpha: ColorComponent?) -> ColorComponent? {
     }
 }
 
+/// True when a relative color's resolved value must keep its functional
+/// notation: any component or the alpha is the none keyword. A none can only
+/// be serialized in a notation that carries it (Color 4 §8.5), and only the
+/// functional form does, so the color stays in hsl()/hwb() form instead of
+/// converting to sRGB.
+func relativeColorKeepsPolarNotation(components: [ColorComponent],
+                                     alpha: ColorComponent?) -> Bool {
+    for c in components {
+        if case .none = c { return true }
+    }
+    if let a = alpha, case .none = a { return true }
+    return false
+}
+
 func sourceComponent(_ source: CSSColor, index: Int) -> ColorComponent {
     guard index < source.components.count else { return .none }
     let c = source.components[index]
@@ -1861,31 +1878,27 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
         resultSpace = .sRGB
         isColorFunction = true  // serializes as color(srgb)
     case "hsl", "hsla":
-        // An hsl(from ...) with all-numeric components converts to sRGB and
-        // serializes as color(srgb); a none component keeps the hsl() form.
-        if components.allSatisfy({
-            if case .none = $0 { return false }
-            return true
-        }) {
-            resultSpace = .sRGB
-            isColorFunction = true
-        } else {
+        // An hsl(from ...) with all-numeric components and a numeric alpha
+        // converts to sRGB and serializes as color(srgb); a none component or
+        // a none alpha keeps the hsl() form (Color 4 §8.5: none can only be
+        // serialized in a notation that carries it).
+        if relativeColorKeepsPolarNotation(components: components, alpha: alpha) {
             resultSpace = .hsl
             isColorFunction = false
-        }
-    case "hwb":
-        // An hwb(from ...) with all-numeric components converts to sRGB and
-        // serializes as color(srgb); a none component keeps the hwb() form
-        // (Color 4 §13.4).
-        if components.allSatisfy({
-            if case .none = $0 { return false }
-            return true
-        }) {
+        } else {
             resultSpace = .sRGB
             isColorFunction = true
-        } else {
+        }
+    case "hwb":
+        // An hwb(from ...) with all-numeric components and a numeric alpha
+        // converts to sRGB and serializes as color(srgb); a none component or
+        // a none alpha keeps the hwb() form (Color 4 §8.5).
+        if relativeColorKeepsPolarNotation(components: components, alpha: alpha) {
             resultSpace = .hwb
             isColorFunction = false
+        } else {
+            resultSpace = .sRGB
+            isColorFunction = true
         }
     case "lab":
         resultSpace = .lab
