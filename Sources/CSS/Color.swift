@@ -1879,6 +1879,17 @@ func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
     if source.space == .hsl, source.components.count == 3 {
         return source.components
     }
+    // An hwb() source with a `none` component keeps the hwb() form (Color 4
+    // §13.4) and cannot convert to sRGB: sRGB has no way to carry a none, and
+    // the old path routed it through cmToSRGB (which has no hwb case) and
+    // collapsed it to [none, none, none]. Convert it per-component to HSL
+    // instead, so a none stays none and the numeric components convert exactly
+    // (WPT: hsl(from hwb(none 25% 25%) h s l) is hsl(none 50% 50%),
+    // hsl(from hwb(180 none 25%) h s l) is color(srgb 0 0.75 0.75)).
+    if source.space == .hwb, source.components.count == 3,
+       let hsl = cmHWBToHSLComponents(source) {
+        return hsl
+    }
     // Any other source converts to gamma-encoded sRGB in [0, 1], then to HSL.
     // Lab-family sources (lab/lch/oklab/oklch) convert through sRGB; sRGB,
     // named, and hex colors convert directly. An achromatic result (saturation

@@ -659,6 +659,28 @@ final class ColorTests: XCTestCase {
             "lch(20 0 180)")
     }
 
+    // An hwb() source with a `none` component keeps the hwb() form and cannot
+    // convert to sRGB (Color 4 §13.4): reading its h/s/l converts per-component
+    // to HSL, so a none stays none and the numeric components convert exactly,
+    // instead of the source collapsing to hsl(none none none) (WPT:
+    // hsl(from hwb(none 25% 25%) h s l) is hsl(none 50% 50%),
+    // hsl(from hwb(none none 25%) h s l) is hsl(none 100% 37.5%),
+    // hsl(from hwb(180 none 25%) h s l) is color(srgb 0 0.75 0.75)).
+    func testRelativeColorHslFromHwbNoneSourceConvertsPerComponent() {
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hsl(from hwb(none 25% 25%) h s l)")!),
+            "hsl(none 50% 50%)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hsl(from hwb(none none 25%) h s l)")!),
+            "hsl(none 100% 37.5%)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hsl(from hwb(180 none 25%) h s l)")!),
+            "color(srgb 0 0.75 0.75)")
+    }
+
     // An RGB-family source whose three channels are equal (any gray, black and
     // white included) is achromatic: a polar target reads its chroma as 0 and
     // its hue as none, exactly as the lab-family cases above (WPT:
