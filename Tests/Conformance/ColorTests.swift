@@ -985,6 +985,21 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(serialize(color: d!), "hsl(none 100% 37.5%)")
     }
 
+    // A two-endpoint mix of an hwb() carrying `none` into the hsl space: the
+    // hwb endpoint converts to hsl(none 50% 50%) keeping the none hue, the hue
+    // is substituted from the hsl endpoint, and the all-numeric result computes
+    // to sRGB (WPT color-computed-none color-mix-function).
+    func testColorMixHwbNoneIntoHslSubstitutesHue() {
+        let c = parseColor("color-mix(in hsl, hwb(none 25% 25%), hsl(11 33 44))")
+        XCTAssertEqual(c?.space, .sRGB)
+        XCTAssertTrue(c?.isColorFunction == true)
+        let cr = numericComponent(c, 0), cg = numericComponent(c, 1),
+            cb = numericComponent(c, 2)
+        XCTAssertEqual(cr ?? -1, 0.66505, accuracy: 1e-4)
+        XCTAssertEqual(cg ?? -1, 0.346468, accuracy: 1e-4)
+        XCTAssertEqual(cb ?? -1, 0.27495, accuracy: 1e-4)
+    }
+
     func testColorMixSingleHWBAllNumericComputesToSRGB() {
         // An all-numeric result computes to its sRGB value: hwb(180 none 25%)
         // is hsl(180 100% 37.5%), which is color(srgb 0 0.75 0.75).

@@ -3183,12 +3183,29 @@ func hslComponents(_ color: CSSColor) -> [Double]? {
 /// The HSL components of a color for color-mix(), with `none` preserved as a
 /// nil element instead of failing the whole conversion. A color in the hsl
 /// space reads its components directly (a none component stays nil so
-/// color-mix can substitute it from the other endpoint); any other color
-/// converts through sRGB, which never yields a none component.
+/// color-mix can substitute it from the other endpoint); an hwb() with a none
+/// component converts through the hwb->hsl conversion, which also keeps none;
+/// any other color converts through sRGB, which never yields a none component.
 func hslComponentsForMix(_ color: CSSColor) -> [Double?]? {
     if color.space == .hsl, color.components.count == 3 {
         var result: [Double?] = []
         for c in color.components {
+            switch c {
+            case .number(let v): result.append(v)
+            case .percentage(let v): result.append(v)
+            case .none: result.append(nil)
+            }
+        }
+        return result
+    }
+    // An hwb() carrying a `none` component stores .hwb, and the sRGB round trip
+    // below cannot represent a none component (srgbComponents fails on it).
+    // Convert it to the hsl() mix space with the tested hwb->hsl conversion
+    // instead: it keeps `none` per component so color-mix can substitute it
+    // from the other endpoint (Color 5 color-mix).
+    if color.space == .hwb, let hsl = cmHWBToHSLComponents(color) {
+        var result: [Double?] = []
+        for c in hsl {
             switch c {
             case .number(let v): result.append(v)
             case .percentage(let v): result.append(v)
