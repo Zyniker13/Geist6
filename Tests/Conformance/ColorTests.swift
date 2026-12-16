@@ -1009,4 +1009,46 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(numericComponent(hue2, 2)), 180,
                        accuracy: 1e-9)
     }
+
+    // The w/b calc() keywords of an hwb() target (WPT
+    // color-computed-relative-color): "b" is blackness, not the sRGB blue
+    // channel, and "w" is not a keyword of any other target space. Both
+    // serialize as bare 0-100 numbers — the hwb() scale where a bare number
+    // is a percentage — so the calc arithmetic works in the source's native
+    // scale (Color 4 §8.4.9).
+    func testRelativeColorHWBCalcKeywords() throws {
+        // calc(h)/calc(w)/calc(b) over rebeccapurple: hue 270, whiteness 20,
+        // blackness 40 — the color round-trips to itself.
+        let plain = parseColor("hwb(from rebeccapurple calc(h) calc(w) calc(b))")
+        XCTAssertNotNil(plain)
+        XCTAssertEqual(serialize(color: plain!), "color(srgb 0.4 0.2 0.6)")
+        // A percentage-channel source converts through sRGB first, and the
+        // alpha keyword carries the source alpha through calc().
+        let pct = parseColor(
+            "hwb(from rgb(20%, 40%, 60%, 80%) calc(h) calc(w) calc(b) / calc(alpha))")
+        XCTAssertNotNil(pct)
+        XCTAssertEqual(serialize(color: pct!), "color(srgb 0.2 0.4 0.6 / 0.8)")
+        // Arithmetic on the bare-number scale: (w / 100) * 100% rebuilds the
+        // percentage and (h / 360) * 360deg keeps the hue an angle; a 100%
+        // alpha serializes as opaque.
+        let arith = parseColor(
+            "hwb(from rebeccapurple calc((h / 360) * 360deg) "
+            + "calc((w / 100) * 100%) calc((b / 100) * 100%) / calc(alpha * 100%))")
+        XCTAssertNotNil(arith)
+        XCTAssertEqual(serialize(color: arith!), "color(srgb 0.4 0.2 0.6)")
+        // An hwb source keeps its own components, and w + 1 adds one
+        // percentage point (the WPT's fuzzy expectation).
+        let chained = parseColor(
+            "hwb(from hwb(20 30 40 / 0.8) calc(h + 1) calc(w + 1) calc(b + 1) "
+            + "/ calc(alpha + 0.01))")
+        XCTAssertNotNil(chained)
+        XCTAssertTrue(wptFuzzyColorEqual(serialize(color: chained!),
+                                         "color(srgb 0.59 0.41 0.31 / 0.81)"),
+                      serialize(color: chained!))
+        // "b" stays the blue channel for every other target space, and the
+        // r/g/b calc keywords still divide by 255 for an rgb() target.
+        let blue = parseColor("rgb(from rebeccapurple calc(r) calc(g) calc(b))")
+        XCTAssertNotNil(blue)
+        XCTAssertEqual(serialize(color: blue!), "color(srgb 0.4 0.2 0.6)")
+    }
 }

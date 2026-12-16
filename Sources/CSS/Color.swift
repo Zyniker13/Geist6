@@ -1269,7 +1269,8 @@ func resolveCalcComponent(_ token: String, source: CSSColor, space: ColorSpace,
     var inner = String(token.dropFirst(5).dropLast())
     // Substitute the component keywords (whole words) with their native values.
     let keywords = ["alpha", "a", "red", "green", "blue", "hue", "saturation",
-                    "lightness", "r", "g", "b", "h", "s", "l", "c"]
+                    "lightness", "whiteness", "blackness", "r", "g", "b", "h",
+                    "s", "l", "c", "w"]
     let sorted = keywords.sorted { $0.count > $1.count }
     for keyword in sorted {
         var result = ""
@@ -1360,6 +1361,28 @@ func resolveKeywordNative(_ keyword: String, source: CSSColor,
     if isSpaceKeyword, sourceIndex >= 0,
        sourceIndex < source.components.count {
         return nativeComponentString(source.components[sourceIndex])
+    }
+    // An hwb target's w/b keywords are whiteness and blackness (Color 4
+    // §8.4.9): "b" is blackness there, not the sRGB blue channel, and both
+    // serialize as bare 0-100 numbers — the hwb() scale where a bare number
+    // is a percentage — so the calc arithmetic (calc(w + 1), calc((w / 100)
+    // * 100%)) works in the source's native scale. For any other target
+    // space they are not component keywords: they stay unsubstituted so the
+    // calc is invalid, as in the browser ("b" falls through to the sRGB blue
+    // channel below).
+    if space == .hwb,
+       lower == "w" || lower == "whiteness" || lower == "b"
+       || lower == "blackness" {
+        let hwbIndex = (lower == "w" || lower == "whiteness") ? 1 : 2
+        guard let resolved = rcHWB(source, hwbIndex) else { return nil }
+        switch resolved {
+        case .number(let v): return serializeNumber(v)
+        case .percentage(let v): return serializeNumber(v)
+        case .none: return nil
+        }
+    }
+    if lower == "w" || lower == "whiteness" || lower == "blackness" {
+        return nil
     }
     // The HSL keywords resolve through the source's HSL components (hue in
     // degrees, saturation and lightness as 0-100 percentages).
