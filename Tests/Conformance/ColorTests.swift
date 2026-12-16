@@ -634,6 +634,34 @@ final class ColorTests: XCTestCase {
             "lch(20 0 180)")
     }
 
+    // An RGB-family source whose three channels are equal (any gray, black and
+    // white included) is achromatic: a polar target reads its chroma as 0 and
+    // its hue as none, exactly as the lab-family cases above (WPT:
+    // lch(from color(display-p3 0 0 0) l c h / alpha) is lch(0 0 none)). The
+    // comparison is exact in the source space, so a tiny channel difference is
+    // not achromatic and keeps its hue.
+    func testRelativeColorRGBFamilyAchromaticSourceHasNoHue() {
+        // display-p3 black: three equal (zero) channels, WPT-pinned results.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lch(from color(display-p3 0 0 0) l c h / alpha)")!),
+            "lch(0 0 none)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "oklch(from color(display-p3 0 0 0) l c h / alpha)")!),
+            "oklch(0 0 none)")
+        // A gray sRGB source (equal channels) is achromatic too: chroma 0 and
+        // hue none, while the lightness still converts.
+        let gray = serialize(color: parseColor(
+            "lch(from color(srgb 0.5 0.5 0.5) l c h)")!)
+        XCTAssertTrue(gray.hasSuffix(" 0 none)"), gray)
+        // Channels that differ are not achromatic: the hue survives as a
+        // number (WPT: lch(from color(srgb 0.25 0.5 0.75) l c h) has a hue).
+        let chromatic = serialize(color: parseColor(
+            "lch(from color(srgb 0.25 0.5 0.75) l c h)")!)
+        XCTAssertFalse(chromatic.hasSuffix(" 0 none)"), chromatic)
+    }
+
     // The alpha keyword in a component position resolves to the alpha on the
     // [0, 1] scale: a percentage alpha is [0, 100] and becomes 0-1 (WPT:
     // hsl(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha) has s = l =

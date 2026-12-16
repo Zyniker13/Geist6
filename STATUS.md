@@ -1,19 +1,19 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-16: achromatic relative-color sources — an achromatic source's hue keyword resolves to `none` and its chroma keyword to `0` in every target space (rcHue, rcSpaceComponent, sourceHSL via the isAchromaticSource helper; exact-zero components only, same-space sources keep their stored components); EF 852 → 810 (39 fixed, 0 regressions); WPT 10026 → 10065/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (311 — per-family-pair `none`-aware conversions), color-computed-powerless (192 — the remaining `calc()` scaling subset), color-computed-color-mix-function (33), color-computed-relative-color (31). Then M6-M10.
+- **Last done:** 2026-12-16: RGB-family achromatic relative-color sources — isAchromaticSource() now also treats an sRGB, sRGB-linear, display-P3, display-P3-linear, a98, proPhoto, or rec2020 source whose three channels are exactly equal as achromatic, so its hue keyword resolves to `none` and its chroma to `0` like the hsl()/lch()/lab() cases; exact channel equality in the source space, no round trip; EF 810 → 788 (22 fixed, 0 regressions); WPT 10065 → 10087/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (311 — per-family-pair `none`-aware conversions), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (33), color-computed-relative-color (29). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 810)
+## Remaining failures (EF 788)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
 (311 — two-color mixes with `none` across spaces and relative-color `none`
-propagation), color-computed-powerless (192 — the remaining `calc()`
-scaling subset), color-computed-color-mix-function (33),
-color-computed-relative-color (31).
+propagation), color-computed-powerless (172 — near-achromatic relative-color
+sources at the browser's tolerance boundary), color-computed-color-mix-function
+(33), color-computed-relative-color (29).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
 random-item 19) is M6-M10.
@@ -23,6 +23,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-16: RGB-family achromatic relative-color sources (Color 4 §13.4): isAchromaticSource() now returns true for an sRGB, sRGB-linear, display-P3, display-P3-linear, a98, proPhoto, or rec2020 source whose three channels are exactly equal (any gray, black, and white included), so its hue keyword resolves to `none` and its chroma to `0` like the hsl()/lch()/lab() achromatic cases; the comparison is exact channel equality in the source space (no sRGB round trip, so float noise cannot invent a hue), and a `none` channel keeps the source chromatic; unit test testRelativeColorRGBFamilyAchromaticSourceHasNoHue; EF 810 → 788 (22 fixed, 0 regressions); WPT 10065 → 10087/10875. check.sh green.
 
 - 2026-12-16: achromatic relative-color sources resolve hue to `none` and chroma to `0` (Color 4 §13.4): an hsl() source with zero saturation or black/white lightness, an lch()/oklch() source with zero chroma, and a lab()/oklab() source with zero a and b have no hue or chroma to read, but the sRGB round trip turned them into nearly-gray colors whose float-noise saturation hid the zero — rcHue() now snaps an achromatic source's hue to none before the round trip, rcSpaceComponent() resolves a cross-space achromatic source's c keyword to 0 and h to none for polar targets (same-space sources keep their stored components), and sourceHSL() returns [none, 0%, l] for achromatic lab-family sources; the check is on exact zeros only (hsl(180 0.001% 50%) keeps its hue); unit test testRelativeColorAchromaticSourceHasNoHueOrChroma; EF 852 → 810 (39 fixed, 0 regressions); WPT 10026 → 10065/10875. check.sh green.
 

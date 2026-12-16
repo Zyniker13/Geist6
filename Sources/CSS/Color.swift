@@ -1283,7 +1283,9 @@ func rcSpaceComponent(_ source: CSSColor, _ space: ColorSpace,
 
 /// True when the source is achromatic in its own space: an hsl() with zero
 /// saturation or black/white lightness, an lch()/oklch() with zero chroma,
-/// or a lab()/oklab() with zero a and b. A relative color reads such a
+/// a lab()/oklab() with zero a and b, or an RGB-family space (sRGB,
+/// display-p3, a98-rgb, prophoto-rgb, rec2020 and their linear variants)
+/// whose three channels are equal. A relative color reads such a
 /// source's hue as `none` and its chroma as 0 (Color 4 §13.4; WPT:
 /// hwb(from hsl(180 0 50%) h w b) is hwb(none 50% 50%), lch(from hsl(180 0 50%)
 /// l c h) is lch(53.38896474 0 none)). The components must be exact zeros:
@@ -1299,6 +1301,16 @@ func isAchromaticSource(_ source: CSSColor) -> Bool {
         case .none: return false
         }
     }
+    // A channel normalized to a [0, 1] number for the RGB-family equality
+    // check below, or nil when it is `none` (a missing channel is not a value
+    // to compare). Percentages divide by 100, matching sourceComponent.
+    func channelValue(_ component: ColorComponent) -> Double? {
+        switch component {
+        case .number(let v): return v
+        case .percentage(let v): return v / 100.0
+        case .none: return nil
+        }
+    }
     switch source.space {
     case .hsl:
         if isZero(source.components[1]) { return true }
@@ -1311,6 +1323,19 @@ func isAchromaticSource(_ source: CSSColor) -> Bool {
         return isZero(source.components[1])
     case .lab, .oklab:
         return isZero(source.components[1]) && isZero(source.components[2])
+    case .sRGB, .sRGBLinear, .displayP3, .displayP3Linear,
+         .a98RGB, .proPhotoRGB, .rec2020:
+        // An RGB-family source is achromatic when its three channels are
+        // equal (any gray, black and white included). The comparison is exact
+        // in the source space — no sRGB round trip, so float noise cannot
+        // invent a hue — the same exact rule the lab-family cases follow. A
+        // `none` channel makes channelValue nil, so a source with a missing
+        // channel is not achromatic here (WPT: lch(from color(display-p3 0 0
+        // 0) l c h) is lch(0 0 none)).
+        guard let c0 = channelValue(source.components[0]),
+              let c1 = channelValue(source.components[1]),
+              let c2 = channelValue(source.components[2]) else { return false }
+        return c0 == c1 && c1 == c2
     default:
         return false
     }
