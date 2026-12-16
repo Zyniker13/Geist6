@@ -1,20 +1,20 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-16: lab-family target keywords in calc() resolve against the source converted into the target space — resolveKeywordNative mirrors resolveComponent (Color 5 §relative-color), so `l`/`c`/`h` read the target space's components instead of the source's HSL/sRGB channels; EF 886 → 883 (3 fixed, 0 regressions); WPT 9989 → 9992/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (242 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-color-mix-function (44), color-computed-relative-color (36 — hueless hue serializing as `none` for achromatic lch/oklch sources). Then M6-M10.
+- **Last done:** 2026-12-16: hwb() endpoints in color-mix mix from their authored components — numeric hwb() keeps its source components (hwbSourceComponents), cmSubstituteNoneComponents preserves them, and the hwb mix branch substitutes none per component, returns hwb(none none none) when every component is none on both ends, and keeps float precision; EF 883 → 852 (31 fixed, 0 regressions); WPT 9992 → 10023/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (311 — per-family-pair `none`-aware conversions), color-computed-powerless (230 — `calc()` scaling and the gray-hue-threshold subset), color-computed-color-mix-function (33), color-computed-relative-color (35 — hueless hue serializing as `none` for achromatic lch/oklch sources). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 883)
+## Remaining failures (EF 852)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
-(318 — two-color mixes with `none` across spaces and relative-color `none`
-propagation), color-computed-powerless (243 — `calc()` scaling, HWB achromatic,
-and the gray-hue / hwb-rounding subsets), color-computed-relative-color (38 —
+(311 — two-color mixes with `none` across spaces and relative-color `none`
+propagation), color-computed-powerless (230 — `calc()` scaling and the
+gray-hue-threshold subset), color-computed-relative-color (35 —
 hueless hue serializing as `none` for achromatic lch/oklch sources),
-color-computed-color-mix-function (44).
+color-computed-color-mix-function (33).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
 random-item 19) is M6-M10.
@@ -24,6 +24,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-16: c9c6c1d: hwb() endpoints in color-mix() mix from their authored components (Color 5 §color-mix): numeric hwb() stores its hue/w/b in hwbSourceComponents (the .sRGB storage is untouched, so serialization and testHWBComponents are unchanged), cmSubstituteNoneComponents preserves the field when it rebuilds a color, and the hwb mix branch reads components as written, substitutes a none component from the other endpoint per component, returns hwb(none none none) when both endpoints are all-none, and converts the mixed components with round8: false so the result keeps float precision (the hwb() serializer rounds, the color() serializer does not); the gray-hue rule and hue interpolation are unchanged; unit tests testColorMixHwbSourceMixesInAuthoredComponents + testColorMixHwbNoneSubstitutedPerComponent; EF 883 → 852 (31 fixed, 0 regressions); WPT 9992 → 10023/10875. check.sh green.
 
 - 2026-12-16: lab-family target keywords in calc() read the target space (Color 5 §relative-color): resolveKeywordNative resolves a lab-family target's l/lightness, a/b, c/chroma, and h/hue against the source converted into the target space (rcSpaceComponent), mirroring the WPT-pinned non-calc resolveComponent — so `oklch(from green pow(l, 1) c h)` gets green's oklch L 0.519752 instead of its HSL lightness (25.098, clamped to 1 by the oklch target), `lch(from blue calc((49.44 - l) * infinity) 0 0)` gets blue's lch L, and `oklch(from lch(20 0.01 180) l calc(c * 1000) h)` converts through; the alpha check now only sees non-lab-family targets, so `a` is the a* channel in every position for them; unit test testRelativeColorTargetSpaceKeywordsInMathFunctions (RED first: calc path returned oklch(1 ...), direct path oklch(0.51975183 ...)); EF 886 → 883 (3 fixed, 0 regressions; 14 powerless calc(c * 1000) entries re-annotated — c now resolves in the target space, still failing on c/h); WPT 9989 → 9992/10875.
 
