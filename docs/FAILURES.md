@@ -1,31 +1,31 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 10112/10875, `expected-failures.txt` = 763 lines (2026-12-16).
-Split: **591 css-color**, **172 non-color**. Nearly all color failures are in
+Snapshot: WPT 10119/10875, `expected-failures.txt` = 756 lines (2026-12-16).
+Split: **584 css-color**, **172 non-color**. Nearly all color failures are in
 `css/css-color/parsing`, so closing M5 is almost entirely a css-color problem. `STATUS.md` carries the current
 milestone; this file is the work plan for draining the list (M10's "done when" is an empty EF).
 
 Cluster sizes come from grouping EF lines on their `"file"` value; root causes were confirmed by
 reading `Sources/CSS/Color.swift`, `ColorMix.swift`, and `ColorConvert.swift` and sampling inputs.
 
-## Color clusters (css-color, 591 cases)
+## Color clusters (css-color, 584 cases)
 
 | Cluster (file) | Cases | Root cause | Status |
 |---|---|---|---|
-| color-computed-none | 298 | partially-`none` source collapses to all-`none` | diagnosed (below); single-color + hwb-source relative-color slices done |
+| color-computed-none | 291 | partially-`none` source collapses to all-`none` | diagnosed (below); single-color + hwb-source relative-color + hwb-in-hsl color-mix slices done |
 | color-computed-powerless | 172 | near-achromatic sources the browser treats as achromatic (tolerance) | partly diagnosed |
 | color-computed-color-mix-function | 22 | `color-mix` hue interpolation + `none` endpoints | needs diagnosis |
 | color-computed-relative-color | 28 | relative-color resolution (alpha/`/ ` position suspected); achromatic-hue subset fixed 2026-12-16 | needs diagnosis |
 | opacity-valid / opacity-computed | 24 / 7 | `opacity` value parsing/serialization | needs diagnosis |
 | color-computed-lab / -hwb | 8 / 2 | lab/hwb computed serialization | needs diagnosis |
 
-The first four clusters are 520 of the 591 color failures; everything else is ≤ 33 each.
+The first four clusters are 513 of the 584 color failures; everything else is ≤ 33 each.
 color-mix-out-of-gamut, relative-color-out-of-gamut, and the color-valid/invalid
 clusters are fully fixed (0 cases left). hwb endpoints now mix from their authored
 components (`c9c6c1d`: 31 cases across these clusters). hsl endpoints now substitute
-per-component `none` in color-mix (2026-12-16: 19 cases across these clusters). hwb() sources in relative-color now read h/s/l per-component via cmHWBToHSLComponents (2026-12-16: 6 cases).
+per-component `none` in color-mix (2026-12-16: 19 cases across these clusters). hwb() sources in relative-color now read h/s/l per-component via cmHWBToHSLComponents (2026-12-16: 6 cases). hwb() endpoints in color-mix(in hsl) now substitute per-component `none` (2026-12-16: 7 cases).
 
-## Root cause: `none` propagation (color-computed-none, 298)
+## Root cause: `none` propagation (color-computed-none, 291)
 
 `sourceHSL` (Color.swift:1285) converts a non-hsl source through `cmToSRGB`; when the source has
 any `none` component `cmToSRGB` returns nil and `sourceHSL` returns `[none, none, none]`

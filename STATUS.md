@@ -1,16 +1,16 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-16: hwb() sources in relative-color read h/s/l per-component (Color 4 §relative-color) — sourceHSL converted every non-hsl source through cmToSRGB, which has no hwb case, so an hwb() source carrying a `none` component (kept in the hwb form, since sRGB cannot carry a `none`) collapsed to hsl(none none none); it now converts hwb sources through cmHWBToHSLComponents, so a `none` stays `none` and the numeric components convert exactly; EF 769 → 763 (6 fixed, 0 regressions); WPT 10106 → 10112/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (298 — per-family-pair `none`-aware conversions), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (28). Then M6-M10.
+- **Last done:** 2026-12-16: hwb() endpoints in color-mix(in hsl) substitute per-component `none` (Color 5 §color-mix) — hslComponentsForMix routed the hwb source through a none-unaware sRGB conversion, which collapsed its `none` components and lost the `none` hue; it now routes .hwb sources through cmHWBToHSLComponents, which preserves `none` per component, so the in-hsl mix substitutes them correctly; EF 763 → 756 (7 fixed, 0 regressions); WPT 10112 → 10119/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (291 — per-family-pair `none`-aware conversions), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (28). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 763)
+## Remaining failures (EF 756)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
-(298 — two-color mixes with `none` across spaces and relative-color `none`
+(291 — two-color mixes with `none` across spaces and relative-color `none`
 propagation), color-computed-powerless (172 — near-achromatic relative-color
 sources at the browser's tolerance boundary), color-computed-color-mix-function
 (22), color-computed-relative-color (28).
@@ -23,6 +23,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-16: hwb() endpoints in color-mix(in hsl) substitute per-component `none` (Color 5 §color-mix): hslComponentsForMix read a source's HSL components for the in-hsl mix but routed non-hsl sources through the none-unaware sRGB conversion, which collapsed an hwb() endpoint's `none` components and lost its `none` hue; it now routes .hwb sources through cmHWBToHSLComponents, which preserves `none` per component, so the in-hsl mix substitutes them correctly; unit test testColorMixHwbNoneIntoHslSubstitutesHue; EF 763 → 756 (7 fixed, 6 re-annotated, 0 regressions); WPT 10112 → 10119/10875. check.sh green.
 
 - 2026-12-16: hwb() sources in relative-color read h/s/l per-component (Color 4 §relative-color): sourceHSL converted every non-hsl source through cmToSRGB, which has no hwb case, so an hwb() source carrying a `none` component — kept in the hwb form because sRGB cannot carry a `none` — collapsed to hsl(none none none); it now converts hwb sources through cmHWBToHSLComponents, so a `none` stays `none` and the numeric components convert exactly (hsl(from hwb(none 25% 25%) h s l) → hsl(none 50% 50%)); unit test testRelativeColorHslFromHwbNoneSourceConvertsPerComponent; EF 769 → 763 (6 fixed, 0 regressions); WPT 10106 → 10112/10875. check.sh green.
 
