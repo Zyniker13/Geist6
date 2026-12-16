@@ -1284,11 +1284,17 @@ func rcHue(_ source: CSSColor) -> ColorComponent? {
 }
 
 /// Whiteness (index 1) or blackness (index 2) of `source` for an hwb target,
-/// as a percentage. An hwb source reads its own component; any other source
-/// converts to sRGB and computes HWB (Color 4 §8.4.9).
+/// as a percentage. An hwb source reads its own component; an all-numeric
+/// hwb() source reads the components as written (its sRGB round trip loses
+/// them — overflow w + b becomes a gray, 8-bit rounding destroys near-gray
+/// precision), the same way color-mix() does; any other source converts to
+/// sRGB and computes HWB (Color 4 §8.4.9).
 func rcHWB(_ source: CSSColor, _ index: Int) -> ColorComponent? {
     if source.space == .hwb, source.components.count == 3 {
         return source.components[index]
+    }
+    if let authored = source.hwbSourceComponents, authored.count == 3 {
+        return authored[index]
     }
     guard let rgb = cmToSRGB(source) else { return ColorComponent.none }
     let (_, w, b) = srgbToHWB(r: rgb[0], g: rgb[1], b: rgb[2])

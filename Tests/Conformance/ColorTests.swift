@@ -556,6 +556,27 @@ final class ColorTests: XCTestCase {
             "hwb(270 20% 40% / none)")
     }
 
+    // An all-numeric hwb() source resolves an hwb target's h/w/b keywords
+    // from the components as written, not through its sRGB representation:
+    // the round trip loses them (an overflow w + b becomes a gray, 8-bit
+    // rounding destroys near-gray precision), the same way color-mix() in
+    // the hwb space does (WPT: hwb(from hwb(120deg 20% 50% / .5) h w b /
+    // none) is hwb(120 20% 50% / none), not 20% 49.8039215686%).
+    func testRelativeColorHwbKeywordsReadSourceComponentsAsWritten() {
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hwb(from hwb(120deg 20% 50% / .5) h w b / none)")!),
+            "hwb(120 20% 50% / none)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hwb(from hwb(120deg 20% 50% / .5) none w b / alpha)")!),
+            "hwb(none 20% 50% / 0.5)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hwb(from hwb(120deg 20% 50% / none) h w b / alpha)")!),
+            "hwb(120 20% 50% / none)")
+    }
+
     // The alpha keyword in a component position resolves to the alpha on the
     // [0, 1] scale: a percentage alpha is [0, 100] and becomes 0-1 (WPT:
     // hsl(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha) has s = l =
