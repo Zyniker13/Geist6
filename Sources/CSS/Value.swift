@@ -484,6 +484,17 @@ let nonMathFunctions: Set<String> = [
     "sibling-index", "sibling-count", "anchor", "anchor-size",
 ]
 
+/// The relative-color component keywords (Color 5 §relative-color): the
+/// component keywords of the source color (r, g, b, a of rgb; h, s of hsl and
+/// hwb; l, c of the lab family; w of hwb) that the math functions take as
+/// operands inside a relative color's components. This validator is
+/// context-free and accepts them anywhere a numeric expression is validated;
+/// the color parser enforces the real context rules (a keyword outside a
+/// relative color has no source to resolve against).
+let relativeColorComponentKeywords: Set<String> = [
+    "r", "g", "b", "a", "h", "s", "l", "c", "w",
+]
+
 /// Validate a numeric expression (the argument of a trig or math function): the
 /// component values must form a well-formed expression — an operand, then any
 /// number of (operator, operand) pairs. A dangling operator, a juxtaposed operand,
@@ -504,6 +515,12 @@ func validateNumericExpression(_ values: [ComponentValue],
             // the IEEE special values).
             if lower == "infinity" || lower == "-infinity"
                 || lower == "+infinity" || lower == "nan" {
+                return true
+            }
+            // The relative-color component keywords are operands of the math
+            // functions inside a relative color (Color 5 §relative-color), in
+            // every math-function context, not only the clamp bounds.
+            if relativeColorComponentKeywords.contains(lower) {
                 return true
             }
             // "none" is an operand only when allowNone (the clamp/min/max bounds).
@@ -1089,23 +1106,31 @@ public func evaluateValue(_ value: CSSValue) -> String? {
 /// digits of any number argument; when an argument is anything else (a dimension, a
 /// function, an empty string), the result is "none".
 func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
+    guard case .function(_, let argsText) = value else { return nil }
     switch name.lowercased() {
     case "ident":
         return evaluateIdent(value)
     case "clamp", "min", "max":
         return evaluateClampMinMax(name.lowercased(), value)
     case "calc":
-        guard case .function("calc", let argsText) = value else { return nil }
         return evaluateCalc(argsText)
     case "rgb":
-        guard case .function("rgb", let argsText) = value else { return nil }
-        return evaluateRGB(argsText)
+        if let serialized = evaluateRGB(argsText) { return serialized }
+        // A relative rgb() (Color 5 §relative-color): fall through to the
+        // color parser below.
     case "attr":
-        guard case .function("attr", let argsText) = value else { return nil }
         return evaluateAttr(argsText)
     default:
-        return nil
+        break
     }
+    // A function this evaluator does not compute may still be a color: a
+    // relative color (Color 5 §relative-color) evaluates with the color
+    // parser, which resolves the source color's component keywords. The
+    // parser only accepts real color syntax, so other functions still fail.
+    if let color = parseColor(name.lowercased() + "(" + argsText + ")") {
+        return serialize(color: color)
+    }
+    return nil
 }
 
 /// Evaluate ident(): the concatenation of its arguments.
@@ -1573,6 +1598,12 @@ struct CalcParser {
             if lower == "nan" { return (Double.nan, "") }
             if lower == "infinity" || lower == "+infinity" { return (Double.infinity, "") }
             if lower == "-infinity" { return (-Double.infinity, "") }
+            // "none" is an operand of the clamp/min/max bounds (Values 4; the
+            // WPT clamp-color-computed cases): it evaluates to (0, "none") and
+            // applyClampingFunction treats it as unbounded. Its "none" unit is
+            // incompatible with every arithmetic operation, so a none outside a
+            // clamping bound stays invalid.
+            if lower == "none" { return (0, "none") }
             // The constants pi and e (CSS Values 4 §10.5). e is written as a
             // literal so the folder does not depend on a platform math header.
             if lower == "pi" { return (Double.pi, "") }
@@ -1767,12 +1798,15 @@ func applyClampingFunction(_ name: String, _ args: [(Double, String)]) -> (Doubl
     case "max":
         return args.max(by: { $0.0 < $1.0 })
     case "clamp":
-        // clamp(min, val, max) = max(min, min(val, max)).
+        // clamp(min, val, max) = max(min, min(val, max)). A none bound is
+        // unbounded (Values 4; WPT clamp-color-computed), the same way the
+        // plain-value evaluator handles it. The unit follows the value
+        // argument.
         guard args.count == 3 else { return nil }
-        let (minValue, _) = args[0]
         let (value, unit) = args[1]
-        let (maxValue, _) = args[2]
-        return (min(max(minValue, value), maxValue), unit)
+        let lower = args[0].1 == "none" ? -Double.infinity : args[0].0
+        let upper = args[2].1 == "none" ? Double.infinity : args[2].0
+        return (min(max(lower, value), upper), unit)
     default:
         return nil
     }

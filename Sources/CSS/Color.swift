@@ -928,6 +928,25 @@ func relativeFamily(_ funcName: String) -> RelativeComponentFamily {
     }
 }
 
+/// The CSS Values 4 math function family plus calc(): the functions valid as a
+/// relative-color component (Color 5 §relative-color). A component token is a
+/// math function when it is `name(...)` with `name` one of these,
+/// case-insensitive.
+let mathFunctionNames: Set<String> = [
+    "calc", "min", "max", "clamp", "pow", "hypot", "mod", "rem", "sqrt",
+    "exp", "log", "abs", "sign", "round", "floor", "ceil", "sin", "cos",
+    "tan", "asin", "acos", "atan", "atan2",
+]
+
+func isMathFunctionComponent(_ token: String) -> Bool {
+    let lower = token.lowercased()
+    guard let open = lower.firstIndex(of: "("),
+          token.hasSuffix(")") else { return false }
+    let name = lower[lower.startIndex..<open]
+    guard !name.isEmpty else { return false }
+    return mathFunctionNames.contains(String(name))
+}
+
 /// Whether a relative-color component token is valid for its family at the given
 /// index: the family's component keywords (and their long forms), a number, a
 /// percentage, none, or the alpha keyword — but not another family's keywords or
@@ -937,9 +956,10 @@ func isRelativeComponentValid(_ token: String,
                               family: RelativeComponentFamily,
                               index: Int) -> Bool {
     let lower = token.lowercased()
-    // A calc() is valid for any position; its component keywords are resolved and
-    // its unit compatibility checked when it is evaluated.
-    if lower.hasPrefix("calc("), token.hasSuffix(")") { return true }
+    // A math function (calc() and the Values 4 family) is valid for any
+    // position; its component keywords are resolved and its unit compatibility
+    // checked when it is evaluated.
+    if isMathFunctionComponent(token) { return true }
     // none and the alpha keyword are valid everywhere.
     if lower == "none" || lower == "a" || lower == "alpha" { return true }
     // A number or percentage.
@@ -998,10 +1018,15 @@ func isRelativeComponentValid(_ token: String,
 func resolveComponent(_ token: String, source: CSSColor, space: ColorSpace,
                       isAlpha: Bool) -> ColorComponent? {
     if token.lowercased() == "none" { return ColorComponent.none }
-    // A calc() component: substitute the component keywords with the source's
-    // native values, evaluate the calc, and convert the result to the component.
-    if token.lowercased().hasPrefix("calc("), token.hasSuffix(")") {
-        return resolveCalcComponent(token, source: source, space: space,
+    // A math function component (calc() and the Values 4 family): substitute
+    // the component keywords with the source's native values, evaluate it, and
+    // convert the result to the component. A bare math function is wrapped in
+    // calc() so the shared evaluation path handles it; nesting math functions
+    // inside calc() is valid (Values 4 §10.5).
+    if isMathFunctionComponent(token) {
+        let expr = token.lowercased().hasPrefix("calc(")
+            ? token : "calc(" + token + ")"
+        return resolveCalcComponent(expr, source: source, space: space,
                                     isAlpha: isAlpha)
     }
     if token.hasSuffix("%") {
@@ -1873,15 +1898,15 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
                (funcName == "rgb" || funcName == "rgba"),
                case .number(let v) = c {
                 components.append(.number(v / 255.0))
-            } else if token.lowercased().hasPrefix("calc("),
+            } else if isMathFunctionComponent(token),
                case .number(let v) = c,
                (funcName == "rgb" || funcName == "rgba"),
                source.space == .sRGB, source.isColorFunction == false {
-                // A calc() component in an r/g/b position of an rgb() target
-                // resolves to the source's native 0-255 value (for an
-                // rgb()/named source); the color(srgb ...) result needs [0, 1],
-                // so normalize it by dividing by 255. The h/s/l and alpha
-                // positions are not 0-255 and are left alone.
+                // A math function component in an r/g/b position of an rgb()
+                // target resolves to the source's native 0-255 value (for an
+                // rgb()/named source); the color(srgb ...) result needs
+                // [0, 1], so normalize it by dividing by 255. The h/s/l and
+                // alpha positions are not 0-255 and are left alone.
                 components.append(.number(v / 255.0))
             } else {
                 components.append(c)

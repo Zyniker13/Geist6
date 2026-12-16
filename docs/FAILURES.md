@@ -56,8 +56,10 @@ not regress; check whether that rule is really spec behaviour or an artefact bef
 ## Non-color clusters (183 cases)
 
 Lower priority for M5 but needed for M6-M10: viewport-units (66), selectors parsing
-parse-state/slotted/part (37), url-request-modifiers (23), random-item (19), clamp-color (9),
-using-font-relative-units (9), calc-infinity-nan (5). These are mostly value parsing/serialization
+parse-state/slotted/part (37), url-request-modifiers (23), random-item (19),
+using-font-relative-units (9), calc-infinity-nan (5). clamp-color (9) was fixed
+2026-12-16 (relative-color math-function components on both evaluation paths).
+These are mostly value parsing/serialization
 gaps, independent of the color work.
 
 ## Prioritized plan

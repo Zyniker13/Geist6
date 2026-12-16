@@ -1,12 +1,12 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-15: negative hue angle sign (Color 4) — splitDimension now keeps a dimension token's leading sign, so a relative-color hue of -400deg resolves to a hue of 320deg instead of 40deg; EF 897 → 895 (2 fixed, 0 regressions); WPT 9978 → 9980/10875.
-- **Next step:** keyword resolution reading the source vs target space (`oklch(from green pow(l, 1) c h)` — math-function components and target-space keywords); then follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (243 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-relative-color (38 — hueless hue serializing as `none` for achromatic lch/oklch sources), color-computed-color-mix-function (44). Then M6-M10.
+- **Last done:** 2026-12-16: relative-color math-function components on both evaluation paths — the color parser accepts any math function as a relative-color component, and the value evaluator (parseValue/evaluateValue, the css-values fixtures' path) accepts the component keywords as math-function operands and evaluates relative colors through the color parser; EF 895 → 886 (9 fixed, 0 regressions); WPT 9980 → 9989/10875.
+- **Next step:** keyword resolution reading the source vs target space (`oklch(from green pow(l, 1) c h)` — `l` resolves to 1, the HSL lightness clamped, instead of the source's oklch L 0.519752; the math-function and value-evaluator paths now work, so this is the only thing left for that case); then follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (243 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-relative-color (38 — hueless hue serializing as `none` for achromatic lch/oklch sources), color-computed-color-mix-function (44). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 895)
+## Remaining failures (EF 886)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
@@ -24,6 +24,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-16: relative-color math-function components on both evaluation paths (Color 5 §relative-color, Values 4 §10): the color parser accepts any math function as a relative-color component (isMathFunctionComponent routes it through resolveCalcComponent wrapped as calc(), so the calc evaluator does the work; a none bound is ±infinity); the value evaluator's numeric-expression validator accepts the component keywords (r, g, b, a, h, s, l, c, w) as operands, and evaluateFunction falls back to the color parser for functions it does not compute, so `rgb(from red clamp(r, 30, 300) g b)` evaluates to `color(srgb 1 0 0)` through parseValue/evaluateValue (the css-values fixtures' path); unit tests testRelativeColorMathFunctionComponents + testRelativeColorThroughValueEvaluator; EF 895 → 886 (9 fixed, 0 regressions; the oklch pow case re-annotated — it now parses and evaluates, failing on the keyword-resolution scale bug instead); WPT 9980 → 9989/10875.
 
 - 2026-12-15: negative hue angle sign (Color 4): splitDimension skipped a leading + or - without recording it, so a negative dimension parsed as its absolute value — a relative-color hue of -400deg computed a hue of 40deg instead of 320deg (Color 4 positive modulo); keeping the sign as part of the parsed digits keeps negative dimensions negative for every caller; unit test testRelativeColorNegativeAngleDimension; EF 897 → 895 (2 fixed, 0 regressions); WPT 9978 → 9980/10875.
 - 2026-12-15: hwb()'s calc() w/b keywords (Color 4 §8.4.9): resolveCalcComponent's substitution list gains whiteness, blackness, and w; resolveKeywordNative resolves an hwb target's w/b as whiteness/blackness (rcHWB) serialized as bare 0-100 numbers — the hwb() scale where a bare number is a percentage — so calc(w + 1) and calc((w / 100) * 100%) work in the source's native scale; for other target spaces w/whiteness/blackness stay unsubstituted (invalid, as in the browser) and "b" remains the sRGB blue channel; unit test testRelativeColorHWBCalcKeywords; EF 901 → 897 (4 fixed, 0 regressions); WPT 9974 → 9978/10875.

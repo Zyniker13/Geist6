@@ -150,6 +150,74 @@ final class ColorTests: XCTestCase {
             "lab(25 20 20)")
     }
 
+    // Math functions (calc() and the Values 4 family) are valid relative-color
+    // components (Color 5 §relative-color; WPT clamp-color-computed and
+    // color-computed-relative-color): the component keywords resolve inside
+    // them and the result converts like a calc() component.
+    func testRelativeColorMathFunctionComponents() {
+        // clamp() around a component keyword (WPT clamp-color-computed).
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "rgb(from red clamp(r, 30, 300) g b)")!),
+            "color(srgb 1 0 0)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "rgb(from red clamp(30, 300, r) g b)")!),
+            "color(srgb 1 0 0)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "rgb(from red clamp(r - 30, r, 300) g b)")!),
+            "color(srgb 1 0 0)")
+        // A none bound is unbounded (Values 4; the WPT expects the source's
+        // value through the clamp).
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "rgb(from red clamp(3, r, none) g b)")!),
+            "color(srgb 1 0 0)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "rgb(from red clamp(none, r, 300) g b)")!),
+            "color(srgb 1 0 0)")
+        // A math function without keywords still normalizes through the
+        // rgb()-notation 0-255 path.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "rgb(from red clamp(255, 0, 255) g b)")!),
+            "color(srgb 1 0 0)")
+        // pow() over a component keyword evaluates the keyword exactly like
+        // calc() does: an oklch source's lightness goes straight through, and
+        // an sRGB channel keyword keeps the source's native 0-255 value (which
+        // the rgb() target normalizes to [0, 1]).
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "oklch(from oklch(0.5 0.1 100) pow(l, 1) c h)")!),
+            "oklch(0.5 0.1 100)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "rgb(from red pow(r, 1) g b)")!),
+            "color(srgb 1 0 0)")
+    }
+
+    func testRelativeColorThroughValueEvaluator() {
+        // The css-values fixtures (clamp-color-computed) evaluate through
+        // parseValue/evaluateValue, not the color parser directly: the math
+        // functions must accept the relative-color component keywords, and a
+        // relative color must evaluate to its computed serialization.
+        XCTAssertNotNil(parseValue("rgb(from red clamp(r, 30, 300) g b)"))
+        XCTAssertEqual(
+            evaluateValue(parseValue(
+                "rgb(from red clamp(r, 30, 300) g b)")!),
+            "color(srgb 1 0 0)")
+        XCTAssertEqual(
+            evaluateValue(parseValue(
+                "rgb(from red clamp(none, r, r + 30) g b)")!),
+            "color(srgb 1 0 0)")
+        // A plain clamp over numbers still evaluates through the value path.
+        XCTAssertEqual(
+            evaluateValue(parseValue("rgb(clamp(10, 20, 30) 0 0)")!),
+            "rgb(20, 0, 0)")
+    }
+
     // An all-numeric hsl() still converts to sRGB (the computed value of
     // hsl() is rgb()); only a none component keeps the hsl() form.
     func testNumericHSLConvertsToSRGB() {
