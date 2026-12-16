@@ -1,12 +1,12 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-16: relative-color math-function components on both evaluation paths — the color parser accepts any math function as a relative-color component, and the value evaluator (parseValue/evaluateValue, the css-values fixtures' path) accepts the component keywords as math-function operands and evaluates relative colors through the color parser; EF 895 → 886 (9 fixed, 0 regressions); WPT 9980 → 9989/10875.
-- **Next step:** keyword resolution reading the source vs target space (`oklch(from green pow(l, 1) c h)` — `l` resolves to 1, the HSL lightness clamped, instead of the source's oklch L 0.519752; the math-function and value-evaluator paths now work, so this is the only thing left for that case); then follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (243 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-relative-color (38 — hueless hue serializing as `none` for achromatic lch/oklch sources), color-computed-color-mix-function (44). Then M6-M10.
+- **Last done:** 2026-12-16: lab-family target keywords in calc() resolve against the source converted into the target space — resolveKeywordNative mirrors resolveComponent (Color 5 §relative-color), so `l`/`c`/`h` read the target space's components instead of the source's HSL/sRGB channels; EF 886 → 883 (3 fixed, 0 regressions); WPT 9989 → 9992/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (242 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-color-mix-function (44), color-computed-relative-color (36 — hueless hue serializing as `none` for achromatic lch/oklch sources). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 886)
+## Remaining failures (EF 883)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
@@ -24,6 +24,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-16: lab-family target keywords in calc() read the target space (Color 5 §relative-color): resolveKeywordNative resolves a lab-family target's l/lightness, a/b, c/chroma, and h/hue against the source converted into the target space (rcSpaceComponent), mirroring the WPT-pinned non-calc resolveComponent — so `oklch(from green pow(l, 1) c h)` gets green's oklch L 0.519752 instead of its HSL lightness (25.098, clamped to 1 by the oklch target), `lch(from blue calc((49.44 - l) * infinity) 0 0)` gets blue's lch L, and `oklch(from lch(20 0.01 180) l calc(c * 1000) h)` converts through; the alpha check now only sees non-lab-family targets, so `a` is the a* channel in every position for them; unit test testRelativeColorTargetSpaceKeywordsInMathFunctions (RED first: calc path returned oklch(1 ...), direct path oklch(0.51975183 ...)); EF 886 → 883 (3 fixed, 0 regressions; 14 powerless calc(c * 1000) entries re-annotated — c now resolves in the target space, still failing on c/h); WPT 9989 → 9992/10875.
 
 - 2026-12-16: relative-color math-function components on both evaluation paths (Color 5 §relative-color, Values 4 §10): the color parser accepts any math function as a relative-color component (isMathFunctionComponent routes it through resolveCalcComponent wrapped as calc(), so the calc evaluator does the work; a none bound is ±infinity); the value evaluator's numeric-expression validator accepts the component keywords (r, g, b, a, h, s, l, c, w) as operands, and evaluateFunction falls back to the color parser for functions it does not compute, so `rgb(from red clamp(r, 30, 300) g b)` evaluates to `color(srgb 1 0 0)` through parseValue/evaluateValue (the css-values fixtures' path); unit tests testRelativeColorMathFunctionComponents + testRelativeColorThroughValueEvaluator; EF 895 → 886 (9 fixed, 0 regressions; the oklch pow case re-annotated — it now parses and evaluates, failing on the keyword-resolution scale bug instead); WPT 9980 → 9989/10875.
 

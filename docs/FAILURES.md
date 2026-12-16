@@ -1,29 +1,27 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 9643/10875, `expected-failures.txt` = 1232 lines (2026-12-14, after `466edb9`).
-Split: **1049 css-color**, **183 non-color**. Nearly all color failures are in
+Snapshot: WPT 9992/10875, `expected-failures.txt` = 883 lines (2026-12-16).
+Split: **711 css-color**, **172 non-color**. Nearly all color failures are in
 `css/css-color/parsing`, so closing M5 is almost entirely a css-color problem. `STATUS.md` carries the current
 milestone; this file is the work plan for draining the list (M10's "done when" is an empty EF).
 
 Cluster sizes come from grouping EF lines on their `"file"` value; root causes were confirmed by
 reading `Sources/CSS/Color.swift`, `ColorMix.swift`, and `ColorConvert.swift` and sampling inputs.
 
-## Color clusters (css-color, 1049 cases)
+## Color clusters (css-color, 711 cases)
 
 | Cluster (file) | Cases | Root cause | Status |
 |---|---|---|---|
 | color-computed-none | 318 | partially-`none` source collapses to all-`none` | diagnosed (below); single-color slices done |
-| color-computed-powerless | 379 | `calc()` component scaling; HWB achromatic / `w+b` overflow | partly diagnosed |
-| color-computed-relative-color | 149 | relative-color resolution (alpha/`/ ` position suspected) | needs diagnosis |
-| color-computed-color-mix-function | 52 | `color-mix` hue interpolation + `none` endpoints | needs diagnosis |
-| color-mix-out-of-gamut | 18 | mix result out of sRGB gamut not re-encoded | needs diagnosis |
+| color-computed-powerless | 242 | `calc()` component scaling; HWB achromatic / `w+b` overflow | partly diagnosed |
+| color-computed-color-mix-function | 44 | `color-mix` hue interpolation + `none` endpoints | needs diagnosis |
+| color-computed-relative-color | 36 | relative-color resolution (alpha/`/ ` position suspected) | needs diagnosis |
 | opacity-valid / opacity-computed | 24 / 7 | `opacity` value parsing/serialization | needs diagnosis |
-| color-computed-rgb | 12 | `calc(±infinity)` clamping; `%` → 0-255 rounding | needs diagnosis |
-| relative-color-out-of-gamut | 10 | same as color-mix-out-of-gamut | needs diagnosis |
-| color-valid-* / color-invalid-* | ~40 | validity edge cases (rgb/lab/hsl/relative-color) | needs diagnosis |
-| color-computed-lab / -hwb | 8 / 6 | lab/hwb computed serialization | needs diagnosis |
+| color-computed-lab / -hwb | 8 / 2 | lab/hwb computed serialization | needs diagnosis |
 
-The first four clusters are 898 of the 1049 color failures; everything else is ≤ 52 each.
+The first four clusters are 640 of the 711 color failures; everything else is ≤ 44 each.
+color-mix-out-of-gamut, relative-color-out-of-gamut, and the color-valid/invalid
+clusters are fully fixed (0 cases left).
 
 ## Root cause: `none` propagation (color-computed-none, 318)
 
@@ -53,11 +51,11 @@ work, not one function. The lab-family "any `none` → all `none`" rule in `rcSp
 pinned by existing tests (`lch(from oklch(none none 180) l c h) → lch(none none none)`) and must
 not regress; check whether that rule is really spec behaviour or an artefact before extending it.
 
-## Non-color clusters (183 cases)
+## Non-color clusters (172 cases)
 
 Lower priority for M5 but needed for M6-M10: viewport-units (66), selectors parsing
-parse-state/slotted/part (37), url-request-modifiers (23), random-item (19),
-using-font-relative-units (9), calc-infinity-nan (5). clamp-color (9) was fixed
+parse-state/slotted/part (28), url-request-modifiers (23), random-item (19),
+using-font-relative-units (9), calc-infinity-nan (4). clamp-color (9) was fixed
 2026-12-16 (relative-color math-function components on both evaluation paths).
 These are mostly value parsing/serialization
 gaps, independent of the color work.

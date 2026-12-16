@@ -1354,6 +1354,39 @@ func resolveKeywordNative(_ keyword: String, source: CSSColor,
     case .lab, .oklab: labFamilySource = true
     default: labFamilySource = false
     }
+    // A lab-family target's component keywords are the TARGET space's
+    // components, resolved against the source converted into that space
+    // (Color 5 §relative-color, mirroring resolveComponent): "l" is the
+    // target's lightness even for an sRGB source — not the HSL lightness,
+    // which a lab target would clamp — and "a" is the a* component in every
+    // position (WPT oklab(from oklab(0.25 0.2 0.5) l a a / a)).
+    let targetIndex: Int?
+    switch (space, lower) {
+    case (.lab, "l"), (.lab, "lightness"),
+         (.oklab, "l"), (.oklab, "lightness"):
+        targetIndex = 0
+    case (.lab, "a"), (.oklab, "a"):
+        targetIndex = 1
+    case (.lab, "b"), (.oklab, "b"):
+        targetIndex = 2
+    case (.lch, "l"), (.lch, "lightness"),
+         (.oklch, "l"), (.oklch, "lightness"):
+        targetIndex = 0
+    case (.lch, "c"), (.lch, "chroma"), (.oklch, "c"), (.oklch, "chroma"):
+        targetIndex = 1
+    case (.lch, "h"), (.lch, "hue"), (.oklch, "h"), (.oklch, "hue"):
+        targetIndex = 2
+    default:
+        targetIndex = nil
+    }
+    if let targetIndex {
+        // Mirror resolveComponent exactly: the keyword's value is what the
+        // source converts to in the target space. A failed conversion or a
+        // none component stays unsubstituted, so the calc is invalid.
+        guard let resolved = rcSpaceComponent(source, space, targetIndex)
+        else { return nil }
+        return nativeComponentString(resolved)
+    }
     // "alpha" is always the alpha keyword. "a" is the alpha keyword in the
     // alpha position and for non-lab-family sources; for a lab/oklab source in
     // a component position it is the a* component, handled below.

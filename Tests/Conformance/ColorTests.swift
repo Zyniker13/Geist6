@@ -218,6 +218,31 @@ final class ColorTests: XCTestCase {
             "rgb(20, 0, 0)")
     }
 
+    // A lab-family target's component keywords are the target space's
+    // components, resolved against the source converted into that space —
+    // inside math functions too (Color 5 §relative-color; WPT
+    // clamp-color-computed: oklch(from green pow(l, 1) c h) computes to
+    // oklch(0.519752 0.176858 142.4953), green's oklch lightness). The calc
+    // path used to resolve `l` through the source's HSL lightness (25.098 for
+    // green), which the oklch target clamped to 1.
+    func testRelativeColorTargetSpaceKeywordsInMathFunctions() {
+        // The direct (non-calc) path is WPT-pinned: green as oklch is
+        // 0.519752 0.176858 142.4953.
+        let direct = serialize(color: parseColor("oklch(from green l c h)")!)
+        XCTAssertTrue(direct.hasPrefix("oklch(0.51975183"), direct)
+        // The math functions must agree with the direct path.
+        XCTAssertEqual(
+            serialize(color: parseColor("oklch(from green pow(l, 1) c h)")!),
+            direct)
+        XCTAssertEqual(
+            serialize(color: parseColor("oklch(from green calc(l) c h)")!),
+            direct)
+        // The value evaluator routes the same case (the css-values fixtures).
+        let value = parseValue("oklch(from green pow(l, 1) c h)")
+        XCTAssertNotNil(value)
+        XCTAssertEqual(evaluateValue(value!), direct)
+    }
+
     // An all-numeric hsl() still converts to sRGB (the computed value of
     // hsl() is rgb()); only a none component keeps the hsl() form.
     func testNumericHSLConvertsToSRGB() {
