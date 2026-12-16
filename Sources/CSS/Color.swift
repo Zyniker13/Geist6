@@ -2915,8 +2915,33 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
                         alpha: alpha == 1 ? nil : .number(alpha),
                         isColorFunction: true)
     case .hsl:
-        guard let hsl1 = hslComponents(c1), let hsl2 = hslComponents(c2)
+        guard let e1opt = hslComponentsForMix(c1), let e2opt = hslComponentsForMix(c2)
         else { return nil }
+        // A `none` component takes the value of the other endpoint (Color 5,
+        // the same rule color-mix applies in every space); when both are none
+        // the mix keeps that component none, which serialization reports as
+        // `none` -- handled by the all-none guard below.
+        var e1 = e1opt
+        var e2 = e2opt
+        for i in 0..<3 {
+            if e1[i] == nil { e1[i] = e2[i] }
+            else if e2[i] == nil { e2[i] = e1[i] }
+        }
+        // When every component of both endpoints is `none`, the result keeps
+        // the none components and serializes in the hsl() form (WPT
+        // color-computed-color-mix-function).
+        if e1.allSatisfy({ $0 == nil }), e2.allSatisfy({ $0 == nil }) {
+            return CSSColor(space: .hsl, components: [.none, .none, .none],
+                            alpha: c1.alpha)
+        }
+        // Interpolation needs concrete numbers for the components it mixes; a
+        // component that is none on both endpoints stays none (see above).
+        guard let h1 = e1[0], let h2 = e2[0],
+              let s1 = e1[1], let l1 = e1[2],
+              let s2 = e2[1], let l2 = e2[2]
+        else { return nil }
+        let hsl1: [Double] = [h1, s1, l1]
+        let hsl2: [Double] = [h2, s2, l2]
         // Premultiplied-alpha interpolation (Color 5 §color-mix): the components
         // are premultiplied by the normalized weights and the effective alphas,
         // averaged, and unpremultiplied.
@@ -3135,6 +3160,28 @@ func hslComponents(_ color: CSSColor) -> [Double]? {
             case .number(let v): result.append(v)
             case .percentage(let v): result.append(v)
             case .none: return nil
+            }
+        }
+        return result
+    }
+    guard let rgb = srgbComponents(color) else { return nil }
+    let (h, s, l) = rgbToHSL(r: rgb[0] * 255, g: rgb[1] * 255, b: rgb[2] * 255)
+    return [h, s, l]
+}
+
+/// The HSL components of a color for color-mix(), with `none` preserved as a
+/// nil element instead of failing the whole conversion. A color in the hsl
+/// space reads its components directly (a none component stays nil so
+/// color-mix can substitute it from the other endpoint); any other color
+/// converts through sRGB, which never yields a none component.
+func hslComponentsForMix(_ color: CSSColor) -> [Double?]? {
+    if color.space == .hsl, color.components.count == 3 {
+        var result: [Double?] = []
+        for c in color.components {
+            switch c {
+            case .number(let v): result.append(v)
+            case .percentage(let v): result.append(v)
+            case .none: result.append(nil)
             }
         }
         return result

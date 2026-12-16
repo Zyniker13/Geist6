@@ -336,6 +336,31 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(serialize(color: c!), "hwb(none none none)")
     }
 
+    // `none` components in hsl() color-mix substitute from the other endpoint
+    // per component (Color 5 §color-mix), mirroring the hwb() path: each
+    // `none` takes the other endpoint's value, and an all-`none` pair stays
+    // hsl(none none none) (WPT color-computed-none and
+    // color-computed-color-mix-function).
+    func testColorMixHslNoneSubstitutedPerComponent() {
+        let a = parseColor("color-mix(in hsl, hsl(none 50% 50%), "
+                           + "hsl(11 33 44))")
+        XCTAssertNotNil(a)
+        XCTAssertTrue(wptFuzzyColorEqual(serialize(color: a!),
+                                         "color(srgb 0.66505 0.34646833 "
+                                         + "0.27495)"),
+                      serialize(color: a!))
+        let b = parseColor("color-mix(in hsl, hsl(180 50% 50%), "
+                           + "hsl(180 50% none))")
+        XCTAssertNotNil(b)
+        XCTAssertTrue(wptFuzzyColorEqual(serialize(color: b!),
+                                         "color(srgb 0.25 0.75 0.75)"),
+                      serialize(color: b!))
+        let c = parseColor("color-mix(in hsl, hsl(none none none), "
+                           + "hsl(none none none))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(serialize(color: c!), "hsl(none none none)")
+    }
+
     // Tiny components serialize in plain decimal, never scientific notation:
     // browsers write CSS numbers without an exponent (WPT:
     // hsl(from oklch(0 0.2 180) h s l) is color(srgb -0.0266189 0.00845442
