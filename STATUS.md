@@ -1,20 +1,20 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-15: hwb()'s calc() w/b keywords (Color 4 §8.4.9) — an hwb(from ...) target resolves calc(w)/calc(b) as whiteness, blackness, and w on the bare 0-100 scale hwb() uses for a bare number, so the calc arithmetic works in the source's native scale; "b" stays the sRGB blue channel for every other target space. EF 901 → 897 (4 fixed, 0 regressions); WPT 9974 → 9978/10875.
-- **Next step:** keyword resolution reading the source vs target space (`oklch(from green pow(l, 1) c h)` — math-function components and target-space keywords); then follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (243 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-relative-color (40 — hueless hue serializing as `none` for achromatic lch/oklch sources, plus the negative-angle hue sign), color-computed-color-mix-function (44). Then M6-M10.
+- **Last done:** 2026-12-15: negative hue angle sign (Color 4) — splitDimension now keeps a dimension token's leading sign, so a relative-color hue of -400deg resolves to a hue of 320deg instead of 40deg; EF 897 → 895 (2 fixed, 0 regressions); WPT 9978 → 9980/10875.
+- **Next step:** keyword resolution reading the source vs target space (`oklch(from green pow(l, 1) c h)` — math-function components and target-space keywords); then follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (243 — `calc()` scaling, HWB achromatic, and the gray-hue-threshold / hwb-rounding subsets), color-computed-none (318), color-computed-relative-color (38 — hueless hue serializing as `none` for achromatic lch/oklch sources), color-computed-color-mix-function (44). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 897)
+## Remaining failures (EF 895)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
 (318 — two-color mixes with `none` across spaces and relative-color `none`
 propagation), color-computed-powerless (243 — `calc()` scaling, HWB achromatic,
-and the gray-hue / hwb-rounding subsets), color-computed-relative-color (40 —
-hueless hue serializing as `none` for achromatic lch/oklch sources, plus the
-negative-angle hue sign), color-computed-color-mix-function (44).
+and the gray-hue / hwb-rounding subsets), color-computed-relative-color (38 —
+hueless hue serializing as `none` for achromatic lch/oklch sources),
+color-computed-color-mix-function (44).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
 random-item 19) is M6-M10.
@@ -25,6 +25,7 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-15: negative hue angle sign (Color 4): splitDimension skipped a leading + or - without recording it, so a negative dimension parsed as its absolute value — a relative-color hue of -400deg computed a hue of 40deg instead of 320deg (Color 4 positive modulo); keeping the sign as part of the parsed digits keeps negative dimensions negative for every caller; unit test testRelativeColorNegativeAngleDimension; EF 897 → 895 (2 fixed, 0 regressions); WPT 9978 → 9980/10875.
 - 2026-12-15: hwb()'s calc() w/b keywords (Color 4 §8.4.9): resolveCalcComponent's substitution list gains whiteness, blackness, and w; resolveKeywordNative resolves an hwb target's w/b as whiteness/blackness (rcHWB) serialized as bare 0-100 numbers — the hwb() scale where a bare number is a percentage — so calc(w + 1) and calc((w / 100) * 100%) work in the source's native scale; for other target spaces w/whiteness/blackness stay unsubstituted (invalid, as in the browser) and "b" remains the sRGB blue channel; unit test testRelativeColorHWBCalcKeywords; EF 901 → 897 (4 fixed, 0 regressions); WPT 9974 → 9978/10875.
 - 2026-12-15: relative-color `none` alpha keeps functional notation (Color 4 §8.5): an hsl(from ...)/hwb(from ...) result with a `none` alpha (or any `none` component) stays in hsl()/hwb() form instead of collapsing to color(srgb ...) — parseRelativeColorFunction's hsl/hwb target branches consult relativeColorKeepsPolarNotation (components + alpha), and plainHSLToSRGBColor returns nil for a `none` alpha so serialization falls through to serializePolar; unit test testRelativeColorNoneAlphaKeepsFunctionalNotation; EF 905 → 901 (4 fixed, 0 regressions; 2 hwb b-precision entries re-annotated — now failing as hwb(120 20% 49.8% / none), pending the HWB round-trip cluster); WPT 9970 → 9974/10875.
 - 2026-12-15: calc() unit arithmetic (Values 4 §10.2): `+`/`-` between different angle units convert both to degrees (90deg + pi*0.5rad = 180deg, 0.25turn + 100grad = 180deg); `/` cancels angle/angle and same-unit dimension/dimension to a unitless number (50rad / (50deg * (180/pi)) = 1), dimension/number keeps the unit, number/dimension and dimension*dimension are invalid; unit tests testAngleAdditionAcrossUnits + testAngleDivisionCancelsUnits + testRelativeColorCalcAngleArithmetic; EF 908 → 905 (3 fixed, 0 regressions; 7 using-font-relative-units entries re-annotated — 1em/1px is now a unitless 16, still failing on the page's 10px font-size context); WPT 9967 → 9970/10875.

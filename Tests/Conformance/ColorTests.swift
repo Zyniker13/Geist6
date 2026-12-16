@@ -325,6 +325,21 @@ final class ColorTests: XCTestCase {
             "lch(50 0 40)")
     }
 
+    func testRelativeColorNegativeAngleDimension() {
+        // A negative angle dimension keeps its sign and normalizes with
+        // positive modulo (Color 4): -400deg -> 320, not 40. splitDimension
+        // was skipping the leading sign without recording it, so "-400deg"
+        // parsed as +400. WPT color-computed-relative-color cases 8 and 11.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lch(from lch(0.7 45 30 / 40%) 50 120 -400deg / -500)")!),
+            "lch(50 120 320 / 0)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "oklch(from oklch(0.7 0.45 30 / 40%) 0.5 1.2 -400deg / -500)")!),
+            "oklch(0.5 1.2 320 / 0)")
+    }
+
     // The alpha position of a relative color clamps a component keyword's raw
     // value on its native serialization scale to [0, 1] as a plain number
     // (Color 5 §relative-color; WPT color-computed-relative-color): a

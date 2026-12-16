@@ -3098,11 +3098,13 @@ func parseColorComponent(_ token: String) -> ColorComponent? {
 /// not a dimension.
 func splitDimension(_ token: String) -> (Double, String)? {
     var i = token.startIndex
-    // An optional sign.
+    var digits = ""
+    // An optional sign, kept as part of the number: a negative dimension
+    // must stay negative (-400deg is -400 degrees, not 400).
     if i < token.endIndex, token[i] == "+" || token[i] == "-" {
+        digits.append(token[i])
         i = token.index(after: i)
     }
-    var digits = ""
     while i < token.endIndex, token[i].isNumber || token[i] == "." ||
             token[i] == "e" || token[i] == "E" ||
             ((token[i] == "+" || token[i] == "-") &&
