@@ -1,25 +1,25 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 10023/10875, `expected-failures.txt` = 852 lines (2026-12-16).
-Split: **680 css-color**, **172 non-color**. Nearly all color failures are in
+Snapshot: WPT 10065/10875, `expected-failures.txt` = 810 lines (2026-12-16).
+Split: **638 css-color**, **172 non-color**. Nearly all color failures are in
 `css/css-color/parsing`, so closing M5 is almost entirely a css-color problem. `STATUS.md` carries the current
 milestone; this file is the work plan for draining the list (M10's "done when" is an empty EF).
 
 Cluster sizes come from grouping EF lines on their `"file"` value; root causes were confirmed by
 reading `Sources/CSS/Color.swift`, `ColorMix.swift`, and `ColorConvert.swift` and sampling inputs.
 
-## Color clusters (css-color, 680 cases)
+## Color clusters (css-color, 638 cases)
 
 | Cluster (file) | Cases | Root cause | Status |
 |---|---|---|---|
 | color-computed-none | 311 | partially-`none` source collapses to all-`none` | diagnosed (below); single-color slices done |
-| color-computed-powerless | 230 | `calc()` component scaling; HWB achromatic / `w+b` overflow | partly diagnosed |
+| color-computed-powerless | 192 | remaining `calc()` component scaling | partly diagnosed |
 | color-computed-color-mix-function | 33 | `color-mix` hue interpolation + `none` endpoints | needs diagnosis |
-| color-computed-relative-color | 35 | relative-color resolution (alpha/`/ ` position suspected) | needs diagnosis |
+| color-computed-relative-color | 31 | relative-color resolution (alpha/`/ ` position suspected); achromatic-hue subset fixed 2026-12-16 | needs diagnosis |
 | opacity-valid / opacity-computed | 24 / 7 | `opacity` value parsing/serialization | needs diagnosis |
 | color-computed-lab / -hwb | 8 / 2 | lab/hwb computed serialization | needs diagnosis |
 
-The first four clusters are 609 of the 680 color failures; everything else is ≤ 35 each.
+The first four clusters are 567 of the 638 color failures; everything else is ≤ 33 each.
 color-mix-out-of-gamut, relative-color-out-of-gamut, and the color-valid/invalid
 clusters are fully fixed (0 cases left). hwb endpoints now mix from their authored
 components (`c9c6c1d`: 31 cases across these clusters).
@@ -71,8 +71,8 @@ gaps, independent of the color work.
    (the two-color hwb-source mixes landed with `c9c6c1d`).
 2. **Generalize `none` propagation** to the other source spaces, reusing `ColorConvert.swift`
    matrices; keep the pinned lab-family behaviour unless proven wrong. Drains most of color-computed-none.
-3. **color-computed-powerless**: `calc()` scaling inside relative-color components, then HWB
-   achromatic / `w+b > 100%` serialization.
+3. **color-computed-powerless**: `calc()` scaling inside relative-color components (the
+   achromatic-hue and hwb `w+b` subsets are fixed: `c9c6c1d`, 2026-12-16).
 4. **color-computed-relative-color** and **color-mix** clusters: diagnose the alpha/`/ ` and hue
    interpolation cases, then fix.
 5. **Out-of-gamut** re-encoding (color-mix + relative-color, 28 cases).

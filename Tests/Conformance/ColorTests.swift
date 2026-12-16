@@ -577,6 +577,63 @@ final class ColorTests: XCTestCase {
             "hwb(120 20% 50% / none)")
     }
 
+    // An achromatic source has no hue or chroma to read: the hue keyword
+    // resolves to none and the chroma keyword to 0, in every target space
+    // (Color 4 §13.4; WPT: hwb(from hsl(180 0 50%) h w b) is hwb(none 50%
+    // 50%), lch(from hsl(180 0 50%) l c h) is lch(53.38896474 0 none),
+    // hsl(from lch(20 0 180) h s l) is hsl(none 0% 18.93757452%)). The check
+    // is on exact zeros: a tiny-but-nonzero saturation keeps its hue, and a
+    // same-space source keeps its stored components at zero chroma.
+    func testRelativeColorAchromaticSourceHasNoHueOrChroma() {
+        // hsl() source with zero saturation: hwb() and polar targets.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hwb(from hsl(180 0 50%) h w b)")!),
+            "hwb(none 50% 50%)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lch(from hsl(180 0 50%) l c h)")!),
+            "lch(53.38896474111432 0 none)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "oklch(from hsl(180 0 50%) l c h)")!),
+            "oklch(0.5981807305268477 0 none)")
+        // hsl() source with black lightness.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hwb(from hsl(180 50% 0) h w b)")!),
+            "hwb(none 0% 100%)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lch(from hsl(180 50% 0) l c h)")!),
+            "lch(0 0 none)")
+        // lch()/oklch() source with zero chroma, polar targets.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lch(from oklch(0.2 0 180) l c h)")!),
+            "lch(7.226370370370372 0 none)")
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "oklch(from lch(20 0 180) l c h)")!),
+            "oklch(0.3103448279847176 0 none)")
+        // lab-family source, hsl() target: hue none, saturation 0, lightness
+        // still converts.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "hsl(from lch(20 0 180) h s l)")!),
+            "hsl(none 0% 18.9375747833%)")
+        // A tiny-but-nonzero saturation is not achromatic: the hue survives
+        // and the all-numeric result collapses to color(srgb), not none.
+        let tiny = serialize(color: parseColor(
+            "hwb(from hsl(180 0.001% 50%) h w b)")!)
+        XCTAssertTrue(tiny.hasPrefix("color(srgb"), tiny)
+        // A same-space source keeps its stored components even at zero chroma.
+        XCTAssertEqual(
+            serialize(color: parseColor(
+                "lch(from lch(20 0 180) l c h)")!),
+            "lch(20 0 180)")
+    }
+
     // The alpha keyword in a component position resolves to the alpha on the
     // [0, 1] scale: a percentage alpha is [0, 100] and becomes 0-1 (WPT:
     // hsl(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha) has s = l =

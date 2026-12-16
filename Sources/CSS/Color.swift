@@ -1264,9 +1264,56 @@ func rcSpaceComponent(_ source: CSSColor, _ space: ColorSpace,
         // (nil) and fail the whole parse instead of yielding the none component.
         return ColorComponent.none
     }
+    // A cross-space achromatic source has no chroma or hue to read: the c
+    // keyword resolves to 0 and h to none (WPT: lch(from hsl(180 0 50%) l c h)
+    // is lch(53.38896474 0 none), oklch(from lch(20 0 180) l c h) is
+    // oklch(0.31034483 0 none)). A same-space source keeps its stored
+    // components even at zero chroma (lch(from lch(20 0 180) l c h) is
+    // lch(20 0 180)).
+    if source.space != space,
+       (space == .lch || space == .oklch),
+       (index == 1 || index == 2),
+       isAchromaticSource(source) {
+        return index == 1 ? ColorComponent.number(0) : ColorComponent.none
+    }
     guard let (components, _) = cmComponentsInSpace(source, space),
           index < components.count else { return nil }
     return components[index]
+}
+
+/// True when the source is achromatic in its own space: an hsl() with zero
+/// saturation or black/white lightness, an lch()/oklch() with zero chroma,
+/// or a lab()/oklab() with zero a and b. A relative color reads such a
+/// source's hue as `none` and its chroma as 0 (Color 4 §13.4; WPT:
+/// hwb(from hsl(180 0 50%) h w b) is hwb(none 50% 50%), lch(from hsl(180 0 50%)
+/// l c h) is lch(53.38896474 0 none)). The components must be exact zeros:
+/// a tiny-but-nonzero chroma keeps its hue (hwb(from hsl(180 0.0011% 50%)
+/// h w b) serializes a number, not none). A source with a `none` component
+/// is not achromatic here — the none cluster resolves elsewhere.
+func isAchromaticSource(_ source: CSSColor) -> Bool {
+    guard source.components.count >= 3 else { return false }
+    func isZero(_ component: ColorComponent) -> Bool {
+        switch component {
+        case .number(let v): return v == 0
+        case .percentage(let v): return v == 0
+        case .none: return false
+        }
+    }
+    switch source.space {
+    case .hsl:
+        if isZero(source.components[1]) { return true }
+        switch source.components[2] {
+        case .number(let l): return l == 0 || l == 1
+        case .percentage(let l): return l == 0 || l == 100
+        case .none: return false
+        }
+    case .lch, .oklch:
+        return isZero(source.components[1])
+    case .lab, .oklab:
+        return isZero(source.components[1]) && isZero(source.components[2])
+    default:
+        return false
+    }
 }
 
 /// The hue of `source` for an hwb target (Color 4 §hwb): the source's hue in
@@ -1275,7 +1322,20 @@ func rcSpaceComponent(_ source: CSSColor, _ space: ColorSpace,
 func rcHue(_ source: CSSColor) -> ColorComponent? {
     if source.space == .hsl || source.space == .hwb,
        source.components.count == 3 {
+        // An achromatic hsl() source has no hue to read; the authored hue
+        // survives only in an hsl() target, which reads components directly
+        // (WPT: hwb(from hsl(180 0 50%) h w b) is hwb(none 50% 50%)).
+        if source.space == .hsl, isAchromaticSource(source) {
+            return ColorComponent.none
+        }
         return source.components[0]
+    }
+    // A lab-family source with zero chroma (or zero a and b) is achromatic:
+    // its sRGB round-trip is only nearly gray, so the exact-zero check has
+    // to happen in the source space, before the conversion (WPT:
+    // hwb(from lch(20 0 180) h w b) is hwb(none 18.93757452% 81.06242548%)).
+    if isAchromaticSource(source) {
+        return ColorComponent.none
     }
     guard let rgb = cmToSRGB(source) else { return ColorComponent.none }
     let (h, s, _) = rgbToHSL(r: rgb[0] * 255, g: rgb[1] * 255, b: rgb[2] * 255)
@@ -1806,6 +1866,14 @@ func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
     // Round to 10 decimal places to avoid floating-point artifacts (e.g. a
     // saturation that should be 50% computing as 49.99999999999999%).
     func round10(_ v: Double) -> Double { (v * 1e10).rounded() / 1e10 }
+    // A lab-family source with zero chroma (or zero a and b) is achromatic:
+    // its sRGB round-trip is only nearly gray, so the exact-zero check has
+    // to happen in the source space. Hue becomes none and saturation 0;
+    // lightness still converts (WPT: hsl(from lch(20 0 180) h s l) is
+    // hsl(none 0% 18.93757452%)).
+    if isAchromaticSource(source) {
+        return [ColorComponent.none, .percentage(0), .percentage(round10(l))]
+    }
     let hue: ColorComponent = s == 0 ? ColorComponent.none : .number(round10(h))
     return [hue, .percentage(round10(s)), .percentage(round10(l))]
 }
