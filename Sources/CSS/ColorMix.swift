@@ -356,7 +356,8 @@ func cmSubstituteNoneComponents(_ a: CSSColor, _ b: CSSColor)
                         alpha: color.alpha,
                         isColorFunction: color.isColorFunction,
                         isColorNotation: color.isColorNotation,
-                        systemColorName: color.systemColorName)
+                        systemColorName: color.systemColorName,
+                        hwbSourceComponents: color.hwbSourceComponents)
     }
     return (substituting(a, from: b), substituting(b, from: a))
 }

@@ -54,18 +54,27 @@ public struct CSSColor: Sendable, Equatable, Hashable {
     /// user agent; nil for a resolved color. A system color serializes as its
     /// name.
     public var systemColorName: String?
+    /// The HWB components as written, for a color parsed from hwb() with all
+    /// numeric components. Such a color computes to sRGB (its serialization
+    /// is rgb()), but color-mix() in the hwb space interpolates the components
+    /// as written: the sRGB round trip loses them (an overflow w + b >= 100%
+    /// becomes a gray, and 8-bit rounding destroys near-gray precision). nil
+    /// for every other color.
+    public var hwbSourceComponents: [ColorComponent]?
 
     public init(space: ColorSpace, components: [ColorComponent],
                 alpha: ColorComponent? = nil,
                 isColorFunction: Bool = false,
                 isColorNotation: Bool = false,
-                systemColorName: String? = nil) {
+                systemColorName: String? = nil,
+                hwbSourceComponents: [ColorComponent]? = nil) {
         self.space = space
         self.components = components
         self.alpha = alpha
         self.isColorFunction = isColorFunction
         self.isColorNotation = isColorNotation
         self.systemColorName = systemColorName
+        self.hwbSourceComponents = hwbSourceComponents
     }
 }
 
@@ -650,7 +659,12 @@ func parseHWB(args: String) -> CSSColor? {
     }
     guard case .number(let hDeg) = h,
           let rgb = hwbToSRGB(hue: hDeg, wh: w, bl: b) else { return nil }
-    return CSSColor(space: .sRGB, components: rgb, alpha: alpha)
+    // Keep the components as written: the sRGB round trip loses them (an
+    // overflow w + b >= 100% becomes a gray, and 8-bit rounding destroys
+    // near-gray precision), and color-mix() in the hwb space interpolates the
+    // components as written.
+    return CSSColor(space: .sRGB, components: rgb, alpha: alpha,
+                    hwbSourceComponents: [h, w, b])
 }
 
 /// Parse an hwb() component: the hue is a number (degrees) or none; the
@@ -676,9 +690,13 @@ func parseHWBComponent(_ token: String, isHue: Bool) -> ColorComponent? {
 /// chroma 0 and carry the other endpoint's hue, matching the reference
 /// browsers. The w+b >= 1 gray path keeps float precision (hwb(180 100% 100%)
 /// is gray 127.5, so a relative color reads L 50% exactly); rgb() serialization
-/// rounds it to 8 bits.
-func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent)
-    -> [ColorComponent]? {
+/// rounds it to 8 bits. `round8` rounds the non-gray channels to 8 bits (the
+/// standalone parse path, whose serialization rounds again for rgb()); the
+/// color-mix path passes false, because a color() serialization keeps the
+/// float precision (WPT color-computed-powerless expects 0.71195538, not
+/// 182/255).
+func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent,
+               round8: Bool = true) -> [ColorComponent]? {
     guard case .percentage(let whP) = wh,
           case .percentage(let blP) = bl else { return nil }
     let h = ((hue.truncatingRemainder(dividingBy: 360)) + 360)
@@ -710,7 +728,8 @@ func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent)
     default: pure = [1, 0, x]
     }
     let result = pure.map { p -> ColorComponent in
-        .number(((w + (1 - w - b) * p) * 255).rounded())
+        let v = (w + (1 - w - b) * p) * 255
+        return .number(round8 ? v.rounded() : v)
     }
     return result
 }
@@ -2858,8 +2877,30 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
                         alpha: alpha == 1 ? nil : .number(alpha),
                         isColorFunction: true)
     case .hwb:
-        guard let hwb1 = hwbComponents(c1), let hwb2 = hwbComponents(c2)
+        guard let e1opt = hwbComponents(c1), let e2opt = hwbComponents(c2)
         else { return nil }
+        // Substitute `none` components between the endpoints at the component
+        // level: the space-level substitution at the top of mixColors only
+        // fires when the stored spaces match, and an hwb() with a none
+        // component stores .hwb while an all-numeric hwb() stores sRGB.
+        var e1 = e1opt
+        var e2 = e2opt
+        for i in 0..<3 {
+            if e1[i] == nil, let v = e2[i] { e1[i] = v }
+            else if e2[i] == nil, let v = e1[i] { e2[i] = v }
+        }
+        // When every component of both endpoints is `none`, the result keeps
+        // the none components and serializes in the hwb() form (WPT
+        // color-computed-color-mix-function).
+        if e1.allSatisfy({ $0 == nil }), e2.allSatisfy({ $0 == nil }) {
+            return CSSColor(space: .hwb, components: [.none, .none, .none],
+                            alpha: c1.alpha)
+        }
+        guard let h1 = e1[0], let h2 = e2[0],
+              let w1f = e1[1], let b1f = e1[2],
+              let w2f = e2[1], let b2f = e2[2] else { return nil }
+        let hwb1: [Double] = [h1, w1f, b1f]
+        let hwb2: [Double] = [h2, w2f, b2f]
         // Premultiplied-alpha interpolation (Color 5 §color-mix): the components
         // are premultiplied by the normalized weights and the effective alphas,
         // averaged, and unpremultiplied.
@@ -2901,8 +2942,12 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
             w = nw1 * hwb1[1] + nw2 * hwb2[1]
             b = nw1 * hwb1[2] + nw2 * hwb2[2]
         }
+        // The mix output is a color() serialization, which keeps float
+        // precision (WPT color-computed-powerless), so do not round the
+        // channels to 8 bits here.
         guard let rgb = hwbToSRGB(hue: h, wh: .percentage(w * 100),
-                                  bl: .percentage(b * 100)) else {
+                                  bl: .percentage(b * 100),
+                                  round8: false) else {
             return nil
         }
         let normalized = rgb.map { component -> ColorComponent in
@@ -3001,25 +3046,40 @@ func hslComponents(_ color: CSSColor) -> [Double]? {
 }
 
 /// The HWB components (hue degrees, whiteness fraction, blackness fraction) of
-/// a color, or nil when it cannot convert. A color in the hwb space reads its
-/// components directly; any other color converts through sRGB.
-func hwbComponents(_ color: CSSColor) -> [Double]? {
+/// a color, or nil when it cannot be expressed in the hwb space. A component
+/// is nil when it is the `none` keyword, which color-mix substitutes from the
+/// other endpoint. A color in the hwb space reads its components directly; an
+/// all-numeric hwb() reads the components as written (`hwbSourceComponents`),
+/// because its sRGB round trip loses them; any other color converts through
+/// sRGB.
+func hwbComponents(_ color: CSSColor) -> [Double?]? {
     if color.space == .hwb, color.components.count == 3 {
-        guard case .number(let h) = color.components[0] else { return nil }
-        func fraction(_ c: ColorComponent) -> Double? {
-            switch c {
-            case .percentage(let v): return v / 100.0
-            case .number(let v): return v
-            case .none: return nil
-            }
-        }
-        guard let w = fraction(color.components[1]),
-              let b = fraction(color.components[2]) else { return nil }
-        return [h, w, b]
+        return hwbComponentsAsWritten(color.components)
+    }
+    if let authored = color.hwbSourceComponents, authored.count == 3 {
+        return hwbComponentsAsWritten(authored)
     }
     guard let rgb = srgbComponents(color) else { return nil }
     let (h, w, b) = srgbToHWB(r: rgb[0], g: rgb[1], b: rgb[2])
     return [h, w, b]
+}
+
+/// Read [hue, whiteness, blackness] from components as written: the hue is a
+/// number in degrees, whiteness and blackness a percentage or a bare number
+/// (a percentage). A `none` component stays nil for color-mix to substitute
+/// from the other endpoint.
+private func hwbComponentsAsWritten(_ components: [ColorComponent])
+        -> [Double?]? {
+    let h: Double?
+    if case .number(let hv) = components[0] { h = hv } else { h = nil }
+    func fraction(_ c: ColorComponent) -> Double? {
+        switch c {
+        case .percentage(let v): return v / 100.0
+        case .number(let v): return v
+        case .none: return nil
+        }
+    }
+    return [h, fraction(components[1]), fraction(components[2])]
 }
 
 /// The HWB components of an sRGB color with channels in [0, 1]: whiteness is

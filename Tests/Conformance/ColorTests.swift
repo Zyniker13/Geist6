@@ -293,6 +293,49 @@ final class ColorTests: XCTestCase {
                        "rgb(64, 128, 0)")
     }
 
+    // A color-mix over hwb() sources mixes the components as authored, not
+    // through an sRGB round trip (WPT color-computed-powerless and
+    // color-computed-color-mix-function): an all-numeric hwb() keeps its
+    // authored hue, whiteness, and blackness, and the result serializes in
+    // color() form with float precision (0.71195538, not the 8-bit 182/255).
+    func testColorMixHwbSourceMixesInAuthoredComponents() {
+        let a = parseColor("color-mix(in hwb, hwb(180 99.999% 0%), "
+                           + "hwb(11 33 44))")
+        XCTAssertNotNil(a)
+        XCTAssertTrue(wptFuzzyColorEqual(serialize(color: a!),
+                                         "color(srgb 0.71195538 0.78 0.664995)"),
+                      serialize(color: a!))
+        let b = parseColor("color-mix(in hwb, hwb(180 100% 25%), "
+                           + "hwb(11 33 44))")
+        XCTAssertNotNil(b)
+        XCTAssertTrue(wptFuzzyColorEqual(serialize(color: b!),
+                                         "color(srgb 0.65841584 0.65841584 "
+                                         + "0.65841584)"),
+                      serialize(color: b!))
+    }
+
+    // `none` components substitute from the other endpoint per component
+    // (Color 5 §color-mix), and an all-`none` pair stays hwb(none none none)
+    // (WPT color-computed-powerless and color-computed-color-mix-function).
+    func testColorMixHwbNoneSubstitutedPerComponent() {
+        let a = parseColor("color-mix(in hwb, hwb(none none none), "
+                           + "hwb(30deg 30% 40%))")
+        XCTAssertNotNil(a)
+        XCTAssertTrue(wptFuzzyColorEqual(serialize(color: a!),
+                                         "color(srgb 0.6 0.45 0.3)"),
+                      serialize(color: a!))
+        let b = parseColor("color-mix(in hwb, hwb(120deg 10% 20%), "
+                           + "hwb(none none none))")
+        XCTAssertNotNil(b)
+        XCTAssertTrue(wptFuzzyColorEqual(serialize(color: b!),
+                                         "color(srgb 0.1 0.8 0.1)"),
+                      serialize(color: b!))
+        let c = parseColor("color-mix(in hwb, hwb(none none none), "
+                           + "hwb(none none none))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(serialize(color: c!), "hwb(none none none)")
+    }
+
     // Tiny components serialize in plain decimal, never scientific notation:
     // browsers write CSS numbers without an exponent (WPT:
     // hsl(from oklch(0 0.2 180) h s l) is color(srgb -0.0266189 0.00845442
