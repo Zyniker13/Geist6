@@ -53,6 +53,52 @@ work, not one function. The lab-family "any `none` → all `none`" rule in `rcSp
 pinned by existing tests (`lch(from oklch(none none 180) l c h) → lch(none none none)`) and must
 not regress; check whether that rule is really spec behaviour or an artefact before extending it.
 
+### Remaining 291: verified map and `none` semantics (2026-12-16)
+
+The hwb-source slices are done. The remaining 291 split into **112 relative-color** and **179
+color-mix** cases (all in `color-computed-none.html`).
+
+**Relative-color (112):** 20 (target ← source) pairs, ~5-6 cases each — hsl←{lab,lch,oklab,oklch},
+hwb←{hsl,lab,lch,oklab,oklch}, lab←oklab, lch←{hsl,hwb,lab,oklab,oklch}, oklch←{hsl,hwb,lab,lch,
+oklab}. Each non-native target reads h/s/l (or l/c/h) via `sourceHSL`/`rcHue`/`rcHWB`/
+`rcSpaceComponent`, all routing a non-native source through the none-unaware `cmToSRGB` and
+collapsing to `[none,none,none]` on any `none`.
+
+Verified `none` semantics for an hsl target from a lab-family source (the lch/lab fixture cases):
+
+- `l` is `none` **iff** source `L` is `none`; else the converted HSL lightness (a `none` component
+  reads as its neutral 0 inside the conversion).
+- `s` is `none` **iff** every chroma component is `none` (lch `C`; lab `a` and `b`); else it
+  computes with `none` → 0.
+- `h` is `none` when the source is achromatic (all chroma `none`) **or** a polar source whose hue
+  keyword is `none`; else it computes. E.g. `lch(20 none 180) → hsl(none none 18.94%)`,
+  `lch(20 20 none) → hsl(none 35.06% 21.65%)`, `lab(50 none none) → hsl(none none 46.63%)`.
+
+The `none` keyword is distinct from a literal 0: `lab(50 0 0)` has present zero chroma, so `s`
+computes to 0%, not `none`.
+
+**Color-mix (179):** target hsl (53), hwb, lch (28), oklch; sources hsl/hwb/lab-family/rgb. The
+mix space reads each endpoint via `hslComponentsForMix` (in hsl), `hwbComponents` (in hwb), or
+`cmComponentsInSpace` (lab-family targets). The hsl/hwb source branches preserve `none`; **every
+other source** falls through to `srgbComponents`, which routes a lab-family/`color()` source through
+the none-unaware `cmToSRGB` (and returns nil for a `none` channel), bailing the whole mix.
+Confirmed substitution model: an all-`none` (or L+C-`none`) source is replaced by the other
+endpoint — `color-mix(in hsl, lch(none none none), hsl(11 33 44))` is exactly hsl(11 33 44)'s sRGB,
+`color(srgb 0.5852 0.348 0.2948)`. The in-hsl mix interpolates h/s/l, converts to sRGB, and returns
+`space: .sRGB, isColorFunction: true`, so an in-gamut result serializes as `color(srgb ...)`; the
+all-none-both-endpoints guard returns hsl/hwb `(none none none)`.
+
+**Implementation (plan item 2):** a none-aware sRGB reader already exists (`cmToSRGBNoneAware`, used
+by the in-srgb mix) but is not sufficient alone — it yields sRGB channels rather than mix-space
+components, and its lab-family `none` handling (it pairs the source components' mask with the
+converted sRGB channels, and has no explicit `.lch`/`.oklch` branch) needs verification. The fix
+needs a none-aware source → mix-space reader that reads the source's authored components with
+`none`, converts present components with `none` → 0 through the ColorConvert matrices, and marks
+each output component `none` by the rules above; route `hslComponentsForMix`, `hwbComponents`, and
+the lab-family-target path through it. Keep `rcSpaceComponent`'s pinned lab-family "any none → all
+none" rule for lab-family targets unless a fixture proves it wrong; verify each pair against the
+fixture before committing.
+
 ## Non-color clusters (172 cases)
 
 Lower priority for M5 but needed for M6-M10: viewport-units (66), selectors parsing
