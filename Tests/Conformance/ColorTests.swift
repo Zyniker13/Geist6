@@ -451,6 +451,58 @@ final class ColorTests: XCTestCase {
         eq("hsl(from lch(none 20 none) h s l)", "hsl(none 266.58541811% none)")
     }
 
+    // A none-bearing hsl()/hwb()/lab-family source resolving into a
+    // lab-family target (lab, oklab, lch, oklch) masks per component, the
+    // model sourceHSLLabFamilyNone implements for hsl() targets: each `none`
+    // masks only the target components it feeds — a `none` lightness masks L;
+    // a missing chroma (every chroma component `none`) masks C and, for a
+    // cartesian target, a and b; a `none` hue, a missing chroma, or an
+    // achromatic source masks the hue. The present components convert exactly,
+    // reading `none` as its neutral 0. The none-unaware path collapsed every
+    // cross-space source with any `none` to all `none` (lch(from oklch(0.2
+    // none 180) l c h) is lch(7.22637037 none none), not lch(none none none)).
+    func testRelativeColorLabFamilyTargetNoneMasksPerComponent() {
+        func eq(_ input: String, _ expected: String) {
+            let got = serialize(color: parseColor(input)!)
+            XCTAssertTrue(wptFuzzyColorEqual(got, expected),
+                          input + " => " + got + ", expected " + expected)
+        }
+        // Controls: an all-`none` source stays all-`none` — the path must not
+        // start computing components that are `none`.
+        eq("lch(from lab(none none none) l c h)", "lch(none none none)")
+        eq("lch(from oklch(none none none) l c h)", "lch(none none none)")
+        eq("lab(from hsl(none none none) l a b)", "lab(none none none)")
+        eq("lab(from hwb(none none none) l a b)", "lab(none none none)")
+        // L `none` masks only L (the fixture that disproved the
+        // whole-result-missing rule for partial sources).
+        eq("lch(from oklch(0.2 none 180) l c h)", "lch(7.22637037 none none)")
+        eq("lch(from lab(none 10 10) l c h)", "lch(none 14.14213562 45)")
+        // A missing chroma masks C and the hue; L computes.
+        eq("lch(from lab(50 none none) l c h)", "lch(50 none none)")
+        eq("oklch(from lab(50 none none) l c h)", "oklch(0.56896552 none none)")
+        eq("lch(from oklab(0.5 none none) l c h)", "lch(42 none none)")
+        // A `none` hue masks only the hue; a present chroma still gives a
+        // computed hue.
+        eq("lch(from lab(50 10 none) l c h)", "lch(50 10 0)")
+        eq("oklch(from lab(50 10 none) l c h)",
+           "oklch(0.57220592 0.02980361 359.47844895)")
+        // A cartesian target reads the source's own a and b positionally.
+        eq("lab(from oklab(none 0.1 0.1) l a b)",
+           "lab(none -1.96485158 6.29937155)")
+        // hsl() and hwb() sources mask per component too.
+        eq("lch(from hsl(none 50% 50%) l c h)",
+           "lch(46.42043661 59.74639249 none)")
+        eq("oklch(from hsl(none 50% 50%) l c h)",
+           "oklch(0.55233858 0.16366995 none)")
+        eq("lch(from hwb(180 none 25%) l c h)",
+           "lch(69.91337803 42.54334477 196.45478916)")
+        eq("oklch(from hwb(180 none 25%) l c h)",
+           "oklch(0.72924735 0.12448121 194.7689599)")
+        // Cross-family lab<->oklab conversions keep the browser's exact values.
+        eq("oklch(from lab(none 10 10) l c h)",
+           "oklch(none 0.3755088 12.38482735)")
+    }
+
     // A color() source stores its components in [0, 1] even when they are
     // out of gamut, so the r/g/b keywords resolve to the source's own
     // values: the range detection must not read 1.7 as a 0-255 number.
