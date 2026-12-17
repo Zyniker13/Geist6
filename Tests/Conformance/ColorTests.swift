@@ -636,16 +636,21 @@ final class ColorTests: XCTestCase {
             serialize(color: parseColor(
                 "hsl(from rebeccapurple h l l / l)")!),
             "color(srgb 0.4 0.24 0.56)")
-        // w = 20% from an sRGB source: 20 clamps to 1.
+        // w = 20% from an sRGB source: 20 clamps to 1. The channels are the
+        // exact hwb(270, 20%, 20%) values: a relative-color result keeps full
+        // float precision, and the WPT's color-computed-relative-color expects
+        // color(srgb 0.5 0.2 0.8) for the same shape (h w 20%).
         XCTAssertEqual(
             serialize(color: parseColor(
                 "hwb(from rebeccapurple h w w / w)")!),
-            "color(srgb 0.5019607843137255 0.2 0.8)")
-        // b = 40% (b's stored channel is 153): clamps to 1.
+            "color(srgb 0.5 0.2 0.8)")
+        // b = 40% (b's stored channel is 153): clamps to 1. The channels are
+        // the exact hwb(270, 1%, 20%) values (the alpha keyword's 1 lands in
+        // the whiteness slot as 1%), again at full float precision.
         XCTAssertEqual(
             serialize(color: parseColor(
                 "hwb(from rebeccapurple h alpha w / b)")!),
-            "color(srgb 0.403921568627451 0.011764705882352941 0.8)")
+            "color(srgb 0.405 0.01 0.8)")
         // A lab-family "a" in the alpha position is the a* component: a* = 20
         // clamps to 1 (lab), a* = 0.2 stays 0.2 (oklab), regardless of the
         // source's own alpha.
@@ -1446,21 +1451,49 @@ final class ColorTests: XCTestCase {
         // blackness 40 — the color round-trips to itself.
         let plain = parseColor("hwb(from rebeccapurple calc(h) calc(w) calc(b))")
         XCTAssertNotNil(plain)
-        XCTAssertEqual(serialize(color: plain!), "color(srgb 0.4 0.2 0.6)")
+        // The WPT asserts this case fuzzily (color-computed-relative-color
+        // expects color(srgb 0.4 0.2 0.6)): the spec formula's arithmetic
+        // (w + (1 - w - b) * channel) lands the blue channel one ULP above
+        // 0.6 in IEEE doubles, so compare the components with accuracy
+        // instead of the serialized string.
+        XCTAssertEqual(try XCTUnwrap(numericComponent(plain, 0)), 0.4,
+                       accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(plain, 1)), 0.2,
+                       accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(plain, 2)), 0.6,
+                       accuracy: 1e-9)
         // A percentage-channel source converts through sRGB first, and the
-        // alpha keyword carries the source alpha through calc().
+        // alpha keyword carries the source alpha through calc(). The WPT's
+        // fuzzy expectation is color(srgb 0.2 0.4 0.6 / 0.8); the blue
+        // channel again carries the one-ULP float artifact.
         let pct = parseColor(
             "hwb(from rgb(20%, 40%, 60%, 80%) calc(h) calc(w) calc(b) / calc(alpha))")
         XCTAssertNotNil(pct)
-        XCTAssertEqual(serialize(color: pct!), "color(srgb 0.2 0.4 0.6 / 0.8)")
+        XCTAssertEqual(try XCTUnwrap(numericComponent(pct, 0)), 0.2,
+                       accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(pct, 1)), 0.4,
+                       accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(pct, 2)), 0.6,
+                       accuracy: 1e-9)
+        if case .some(.number(let a)) = pct?.alpha {
+            XCTAssertEqual(a, 0.8, accuracy: 1e-9)
+        } else {
+            XCTFail("expected a numeric alpha")
+        }
         // Arithmetic on the bare-number scale: (w / 100) * 100% rebuilds the
         // percentage and (h / 360) * 360deg keeps the hue an angle; a 100%
-        // alpha serializes as opaque.
+        // alpha serializes as opaque, so the serialization carries no "/ ...".
         let arith = parseColor(
             "hwb(from rebeccapurple calc((h / 360) * 360deg) "
             + "calc((w / 100) * 100%) calc((b / 100) * 100%) / calc(alpha * 100%))")
         XCTAssertNotNil(arith)
-        XCTAssertEqual(serialize(color: arith!), "color(srgb 0.4 0.2 0.6)")
+        XCTAssertEqual(try XCTUnwrap(numericComponent(arith, 0)), 0.4,
+                       accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(arith, 1)), 0.2,
+                       accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(numericComponent(arith, 2)), 0.6,
+                       accuracy: 1e-9)
+        XCTAssertFalse(serialize(color: arith!).contains("/"))
         // An hwb source keeps its own components, and w + 1 adds one
         // percentage point (the WPT's fuzzy expectation).
         let chained = parseColor(

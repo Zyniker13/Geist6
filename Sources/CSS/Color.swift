@@ -1386,6 +1386,106 @@ func rcLabFamilyTargetNone(_ source: CSSColor, _ space: ColorSpace,
     }
 }
 
+/// Resolve one component (hue = 0, whiteness = 1, blackness = 2) of an hwb()
+/// target from a cross-space source that carries `none` components. Returns
+/// nil when this pair is not handled here, and the caller falls back to the
+/// whole-result-missing collapse in rcHue/rcHWB.
+///
+/// The masking rules are pinned by the color-computed-none fixtures:
+/// - The target hue is `none` when the source's own hue is `none` (an hsl()
+///   hue keyword `none`, or a polar source's hue keyword `none`) or the
+///   zero-filled source is achromatic — a gray has no hue to carry over.
+/// - The target whiteness and blackness are `none` together only when the
+///   source's lightness AND every one of its chroma components are `none`;
+///   otherwise they convert from the zero-filled source through sRGB, exactly
+///   as the all-numeric path does.
+func rcHWBTargetNone(_ source: CSSColor, _ index: Int) -> ColorComponent? {
+    // A same-space hwb() source reads its own components in rcHue/rcHWB, and a
+    // source with no `none` converts cleanly there; only a cross-space
+    // hsl()/lab-family source with `none` needs this path.
+    guard source.space != .hwb,
+          source.components.count == 3,
+          index < 3,
+          source.components.contains(where: {
+              if case .none = $0 { return true }
+              return false
+          }),
+          source.space == .hsl || cmIsLabFamily(source.space) else { return nil }
+
+    let comps = source.components
+    func isNone(_ component: ColorComponent) -> Bool {
+        if case .none = component { return true }
+        return false
+    }
+
+    // The zero-filled sRGB channels (every `none` read as 0) and the mask
+    // decisions, per source space.
+    let srgb: [Double]
+    let hueNone: Bool
+    let lightnessNone: Bool
+    let chromaNone: Bool
+    switch source.space {
+    case .hsl:
+        // The established hsl() component read: a bare number in an s/l
+        // position is a percentage, and a `none` reads as 0.
+        var h = 0.0
+        var s = 0.0
+        var l = 0.0
+        for (i, component) in comps.enumerated() {
+            switch component {
+            case .number(let v):
+                if i == 0 { h = v } else if i == 1 { s = v } else { l = v }
+            case .percentage(let v):
+                if i == 1 { s = v } else if i == 2 { l = v }
+            case .none:
+                break
+            }
+        }
+        guard let rgb = hslToSRGB(hue: h, s: .percentage(s),
+                                  l: .percentage(l)),
+              rgb.count == 3 else { return nil }
+        srgb = rgb.map(rcChannelToUnit)
+        hueNone = isNone(comps[0]) || rcHSLZeroAchromatic(comps)
+        lightnessNone = isNone(comps[2])
+        chromaNone = isNone(comps[1])
+    case .lab, .oklab, .lch, .oklch:
+        guard let triple = cmNumericTripleOrZero(source) else { return nil }
+        var cartesian = triple
+        if source.space == .lch { cartesian = ccLchToLab(triple) }
+        if source.space == .oklch { cartesian = ccOklchToOklab(triple) }
+        srgb = (source.space == .oklab || source.space == .oklch)
+            ? ccOklabToSrgb(cartesian)
+            : ccLabToSrgb(cartesian)
+        if source.space == .lab || source.space == .oklab {
+            // A cartesian source has no hue keyword; it is achromatic when
+            // both zero-filled chroma channels are 0.
+            hueNone = triple[1] == 0 && triple[2] == 0
+            lightnessNone = isNone(comps[0])
+            chromaNone = isNone(comps[1]) && isNone(comps[2])
+        } else {
+            // A polar source carries its hue as the third component.
+            hueNone = isNone(comps[2]) || triple[1] == 0
+            lightnessNone = isNone(comps[0])
+            chromaNone = isNone(comps[1])
+        }
+    default:
+        return nil
+    }
+
+    let (hue, w, b) = srgbToHWB(r: srgb[0], g: srgb[1], b: srgb[2])
+    switch index {
+    case 0:
+        if hueNone { return ColorComponent.none }
+        return .number((hue * 1e10).rounded() / 1e10)
+    case 1:
+        if lightnessNone && chromaNone { return ColorComponent.none }
+        return .percentage((w * 100 * 1e10).rounded() / 1e10)
+    default:
+        if lightnessNone && chromaNone { return ColorComponent.none }
+        return .percentage((b * 100 * 1e10).rounded() / 1e10)
+    }
+}
+
 /// True when a zero-filled hsl() source (every `none` read as 0) describes a
 /// gray: zero saturation or black/white lightness — the isAchromaticSource
 /// rule for hsl(), with `none` filled in.
@@ -1549,6 +1649,12 @@ func isAchromaticSource(_ source: CSSColor) -> Bool {
 /// degrees, or `none` when the source is achromatic (no hue) or has no
 /// resolvable components. An hsl/hwb source keeps its own stored hue.
 func rcHue(_ source: CSSColor) -> ColorComponent? {
+    // A cross-space hsl()/lab-family source carrying `none` resolves the target
+    // hue per-component (rcHWBTargetNone); a pair it does not handle falls
+    // through to the reads below.
+    if let component = rcHWBTargetNone(source, 0) {
+        return component
+    }
     if source.space == .hsl || source.space == .hwb,
        source.components.count == 3 {
         // An achromatic hsl() source has no hue to read; the authored hue
@@ -1579,6 +1685,12 @@ func rcHue(_ source: CSSColor) -> ColorComponent? {
 /// precision), the same way color-mix() does; any other source converts to
 /// sRGB and computes HWB (Color 4 §8.4.9).
 func rcHWB(_ source: CSSColor, _ index: Int) -> ColorComponent? {
+    // A cross-space hsl()/lab-family source carrying `none` resolves the target
+    // whiteness/blackness per-component (rcHWBTargetNone); a pair it does not
+    // handle falls through to the reads below.
+    if let component = rcHWBTargetNone(source, index) {
+        return component
+    }
     if source.space == .hwb, source.components.count == 3 {
         return source.components[index]
     }
@@ -2633,7 +2745,12 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
                 b = hwbPercentComponent(c)
             }
         }
-        if let rgb = hwbToSRGB(hue: h, wh: w, bl: b) {
+        // A relative-color result serializes with full float precision (the
+        // sibling hsl path and color-mix() both keep it), so do not round the
+        // channels to 8 bits here: rounding drops the sign of a near-zero
+        // out-of-gamut channel (hwb(from oklab(none 0.1 none) h w b) would
+        // serialize -0.001/-0.000008 as 0 and lose the minus signs).
+        if let rgb = hwbToSRGB(hue: h, wh: w, bl: b, round8: false) {
             let normalized = rgb.map { component -> ColorComponent in
                 switch component {
                 case .number(let v): return .number(v / 255.0)
