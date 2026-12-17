@@ -1707,6 +1707,12 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
         case .rec2020:
             return rcWideGamutSRGBComponent(source, index: index,
                                             convert: ccRec2020ToSrgb)
+        case .a98RGB:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccA98ToSrgb)
+        case .sRGBLinear:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccLinearToSrgb)
         default:
             break
         }
@@ -1779,6 +1785,107 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
         case .lab, .lch, .oklab, .oklch:
             return rcLabFamilySRGBComponent(source, index: index,
                                             then: ccSrgbToRec2020)
+        default:
+            break
+        }
+    }
+    if target == .sRGBLinear, source.space != .sRGBLinear {
+        switch source.space {
+        case .sRGB:
+            // An sRGB source in any notation: normalize the components to
+            // [0, 1] (a `none` computes as 0 inside the conversion, but a
+            // `none` at the resolved position stays `none`), then sRGB ->
+            // srgb-linear (the sRGB transfer function, per channel).
+            guard index < source.components.count else { return .none }
+            if case .none = source.components[index] { return .none }
+            var channels: [Double] = []
+            for i in 0..<source.components.count {
+                switch sourceComponent(source, index: i) {
+                case .number(let v): channels.append(v)
+                case .percentage(let v): channels.append(v / 100.0)
+                case .none: channels.append(0)
+                }
+            }
+            let lin = channels.map(ccLinearizeSrgb)
+            guard index < lin.count else { return .none }
+            return .number(lin[index])
+        case .displayP3:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccP3ToSrgb,
+                                            then: ccSrgbToLinear)
+        case .displayP3Linear:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccP3LinearToSrgb,
+                                            then: ccSrgbToLinear)
+        case .rec2020:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccRec2020ToSrgb,
+                                            then: ccSrgbToLinear)
+        case .a98RGB:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccA98ToSrgb,
+                                            then: ccSrgbToLinear)
+        case .XYZ, .XYZD65:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD65ToSrgb,
+                                            then: ccSrgbToLinear)
+        case .XYZD50:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD50ToSrgb,
+                                            then: ccSrgbToLinear)
+        case .lab, .lch, .oklab, .oklch:
+            return rcLabFamilySRGBComponent(source, index: index,
+                                            then: ccSrgbToLinear)
+        default:
+            break
+        }
+    }
+    if target == .a98RGB, source.space != .a98RGB {
+        switch source.space {
+        case .sRGB:
+            // An sRGB source in any notation: normalize the components to
+            // [0, 1] (a `none` computes as 0 inside the conversion, but a
+            // `none` at the resolved position stays `none`), then sRGB -> a98.
+            guard index < source.components.count else { return .none }
+            if case .none = source.components[index] { return .none }
+            var channels: [Double] = []
+            for i in 0..<source.components.count {
+                switch sourceComponent(source, index: i) {
+                case .number(let v): channels.append(v)
+                case .percentage(let v): channels.append(v / 100.0)
+                case .none: channels.append(0)
+                }
+            }
+            let a98 = ccSrgbToA98(channels)
+            guard index < a98.count else { return .none }
+            return .number(a98[index])
+        case .displayP3:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccP3ToSrgb,
+                                            then: ccSrgbToA98)
+        case .displayP3Linear:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccP3LinearToSrgb,
+                                            then: ccSrgbToA98)
+        case .rec2020:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccRec2020ToSrgb,
+                                            then: ccSrgbToA98)
+        case .sRGBLinear:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccLinearToSrgb,
+                                            then: ccSrgbToA98)
+        case .XYZ, .XYZD65:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD65ToSrgb,
+                                            then: ccSrgbToA98)
+        case .XYZD50:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD50ToSrgb,
+                                            then: ccSrgbToA98)
+        case .lab, .lch, .oklab, .oklch:
+            return rcLabFamilySRGBComponent(source, index: index,
+                                            then: ccSrgbToA98)
         default:
             break
         }

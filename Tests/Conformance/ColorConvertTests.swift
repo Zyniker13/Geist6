@@ -245,4 +245,68 @@ final class ColorConvertTests: XCTestCase {
             XCTAssertEqual(back[i], rec[i], accuracy: 1e-9, "rec2020 extended round trip")
         }
     }
+
+    // color-computed-relative-color.html pins the a98-rgb <-> sRGB conversions:
+    // color(from color(srgb 0.25 0.5 0.75) a98-rgb r g b) computes to
+    // color(a98-rgb 0.346741 0.496104 0.736143), and the reverse computes to
+    // color(srgb -0.153577 0.503993 0.764016). a98-rgb's transfer is an
+    // unclamped power 563/256, so the sRGB direction can leave the [0, 1] cube.
+    // The 1e-4 accuracy covers the primaries-derived matrices' ~6e-5 residual.
+    func testA98FixtureValues() {
+        let a98 = ccSrgbToA98([0.25, 0.5, 0.75])
+        XCTAssertEqual(a98[0], 0.346741, accuracy: 1e-4)
+        XCTAssertEqual(a98[1], 0.496104, accuracy: 1e-4)
+        XCTAssertEqual(a98[2], 0.736143, accuracy: 1e-4)
+        let srgb = ccA98ToSrgb([0.25, 0.5, 0.75])
+        XCTAssertEqual(srgb[0], -0.153577, accuracy: 1e-4)
+        XCTAssertEqual(srgb[1], 0.503993, accuracy: 1e-4)
+        XCTAssertEqual(srgb[2], 0.764016, accuracy: 1e-4)
+    }
+
+    func testA98SrgbRoundTrip() {
+        let srgbs: [[Double]] = [
+            [1, 1, 1], [0, 0, 0], [1, 0, 0], [0, 0, 1],
+            [0.5, 0.5, 0.5], [0.2, 0.4, 0.6],
+        ]
+        for c in srgbs {
+            let back = ccA98ToSrgb(ccSrgbToA98(c))
+            for i in 0..<3 {
+                XCTAssertEqual(back[i], c[i], accuracy: 1e-9, "a98 round trip")
+            }
+        }
+    }
+
+    // a98-rgb's transfer is unclamped, so an out-of-gamut a98 channel maps to
+    // an sRGB channel outside [0, 1] and must still round-trip.
+    func testA98ExtendedNegativeRoundTrip() {
+        let a98: [Double] = [-0.3, 0.5, 1.2]
+        let back = ccSrgbToA98(ccA98ToSrgb(a98))
+        for i in 0..<3 {
+            XCTAssertEqual(back[i], a98[i], accuracy: 1e-9, "a98 extended round trip")
+        }
+    }
+
+    // color-computed-relative-color.html pins the srgb-linear conversion:
+    // color(from color(srgb 0.25 0.5 0.75) srgb-linear r g b) computes to
+    // color(srgb-linear 0.0508761 0.214041 0.522522). srgb-linear is sRGB's
+    // primaries and white with the transfer function removed, so the conversion
+    // is the sRGB transfer applied per channel (an exact computation).
+    func testSrgbLinearFixtureValues() {
+        let lin = ccSrgbToLinear([0.25, 0.5, 0.75])
+        XCTAssertEqual(lin[0], 0.0508761, accuracy: 1e-6)
+        XCTAssertEqual(lin[1], 0.214041, accuracy: 1e-6)
+        XCTAssertEqual(lin[2], 0.522522, accuracy: 1e-6)
+    }
+
+    func testSrgbLinearRoundTrip() {
+        let srgbs: [[Double]] = [
+            [1, 1, 1], [0, 0, 0], [0.5, 0.5, 0.5], [0.2, 0.4, 0.6],
+        ]
+        for c in srgbs {
+            let back = ccLinearToSrgb(ccSrgbToLinear(c))
+            for i in 0..<3 {
+                XCTAssertEqual(back[i], c[i], accuracy: 1e-9, "srgb-linear round trip")
+            }
+        }
+    }
 }

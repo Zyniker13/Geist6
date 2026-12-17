@@ -63,6 +63,18 @@ func ccEncodeSrgb(_ c: Double) -> Double {
     return 12.92 * c
 }
 
+/// Gamma-encoded sRGB channels to linear-light sRGB. The srgb-linear space is
+/// sRGB's primaries and white with the transfer function removed, so the
+/// conversion is the sRGB transfer applied per channel (Color 4 §11.1).
+func ccSrgbToLinear(_ srgb: [Double]) -> [Double] {
+    srgb.map(ccLinearizeSrgb)
+}
+
+/// Linear-light sRGB (srgb-linear) channels to gamma-encoded sRGB channels.
+func ccLinearToSrgb(_ lin: [Double]) -> [Double] {
+    lin.map(ccEncodeSrgb)
+}
+
 // MARK: - Matrices (CSS Color 4 §19)
 //
 // The sRGB <-> XYZ pair is written as the spec's exact rationals; the rest are
@@ -261,6 +273,14 @@ func ccSrgbToP3(_ srgb: [Double]) -> [Double] {
     ccMultiply(ccLinSrgbToLinP3, srgb.map(ccLinearizeSrgb)).map(ccEncodeSrgb)
 }
 
+/// Linear display-p3 (display-p3-linear) channels to gamma-encoded sRGB
+/// channels: the display-p3-linear space is display-p3 with the transfer
+/// function removed, so the conversion is the linear P3 -> linear sRGB matrix
+/// followed by the sRGB transfer (Color 4 §11.1).
+func ccP3LinearToSrgb(_ p3: [Double]) -> [Double] {
+    ccMultiply(ccLinP3ToLinSrgb, p3).map(ccEncodeSrgb)
+}
+
 // MARK: - rec2020 <-> sRGB (CSS Color 4)
 //
 // rec2020 uses the BT.1886 gamma 2.4 transfer: no linear segment, and unclamped,
@@ -304,6 +324,55 @@ func ccSrgbToRec2020(_ srgb: [Double]) -> [Double] {
 /// rec2020 values map to sRGB channels below 0 or above 1.
 func ccRec2020ToSrgb(_ rec: [Double]) -> [Double] {
     let xyz = ccMultiply(ccLin2020ToXyzD65, rec.map(ccLin2020))
+    return ccMultiply(ccXyzD65ToLinSrgb, xyz).map(ccEncodeSrgb)
+}
+
+// MARK: - a98-rgb <-> sRGB (CSS Color 4)
+//
+// a98-rgb (Adobe RGB 1998) uses a pure power transfer function — exponent
+// 563/256, sign-preserving and unclamped, so out-of-gamut values stay signed —
+// and the D65 white point. Both directions go through XYZ (D65): gamma-encoded
+// sRGB <-> linear sRGB <-> XYZ (D65) <-> linear a98 <-> gamma-encoded a98. The
+// linear a98 <-> XYZ (D65) pair is derived from the a98 primaries and the D65
+// white point (the same D65 the sRGB matrices use); it reproduces the WPT a98
+// relative-color fixtures to well under the comparison fuzz.
+
+/// a98-rgb gamma-encoded to linear-light (pure power 563/256, sign-preserving).
+func ccLinA98(_ c: Double) -> Double {
+    let sign: Double = c < 0 ? -1 : 1
+    return sign * pow(abs(c), 563.0 / 256.0)
+}
+
+/// Linear-light to a98-rgb gamma-encoded (the inverse of `ccLinA98`).
+func ccGamA98(_ c: Double) -> Double {
+    let sign: Double = c < 0 ? -1 : 1
+    return sign * pow(abs(c), 256.0 / 563.0)
+}
+
+/// linear a98 -> XYZ (D65).
+private let ccLinA98ToXyzD65: [[Double]] = [
+    [0.5766690429101305, 0.1855582379065463, 0.18822864623499466],
+    [0.29734497525053605, 0.6273635662554661, 0.07529145849399786],
+    [0.02703136138641234, 0.07068885253582723, 0.9913375368376386],
+]
+
+/// XYZ (D65) -> linear a98 (the inverse of ccLinA98ToXyzD65).
+private let ccXyzD65ToLinA98: [[Double]] = [
+    [2.0415879038107465, -0.5650069742788597, -0.34473135077832967],
+    [-0.9692436362808798, 1.8759675015077206, 0.041555057407175605],
+    [0.013444280632031154, -0.11836239223101841, 1.0151749943912058],
+]
+
+/// Gamma-encoded sRGB channels to gamma-encoded a98-rgb channels.
+func ccSrgbToA98(_ srgb: [Double]) -> [Double] {
+    let xyz = ccMultiply(ccLinSrgbToXyzD65, srgb.map(ccLinearizeSrgb))
+    return ccMultiply(ccXyzD65ToLinA98, xyz).map(ccGamA98)
+}
+
+/// Gamma-encoded a98-rgb channels to gamma-encoded sRGB channels. Out-of-gamut
+/// a98 values map to sRGB channels below 0 or above 1.
+func ccA98ToSrgb(_ a98: [Double]) -> [Double] {
+    let xyz = ccMultiply(ccLinA98ToXyzD65, a98.map(ccLinA98))
     return ccMultiply(ccXyzD65ToLinSrgb, xyz).map(ccEncodeSrgb)
 }
 
