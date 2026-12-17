@@ -1,20 +1,19 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-17: per-component `none` masks for lab-family relative-color targets (Color 4 §none; color-computed-none slice): rcSpaceComponent's any-none→all-none collapse is replaced for hsl(), hwb(), and lab-family sources resolving into lab/oklab/lch/oklch — rcLabFamilyTargetNone masks only the target components the missing components feed (none lightness masks L; missing chroma masks the target chroma and a cartesian target's a/b; a none hue or an achromatic zero fill masks the hue — a missing chroma alone does not: hwb(180, none, none) zero-fills to saturated cyan, so its hue survives); lab-family sources convert directly through cmLabFamilyComponentsInSpace (color-mix's helper, gray-hue rule included), hsl()/hwb() sources through sRGB at float precision with `none` read as 0 (hwb w/b via hwbPercentComponent); unit test testRelativeColorLabFamilyTargetNoneMasksPerComponent (RED first: 13 collapses, then 2 hue cases); EF 729 → 667 (62 fixed, 0 regressions); WPT 10146 → 10208/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (~207 left — 179 two-color mixes with `none`, the 28 hwb-target rc `none` cases, and the rest), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (23). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
+- **Last done:** 2026-12-17: hwb() relative-color targets from none-bearing cross-space sources (Color 4 §none; color-computed-none slice): rcHue/rcHWB fell through to cmToSRGB, which returns nil for none-bearing sources, so hsl()/lab-family sources carrying `none` collapsed to color(component.none) for hwb() targets; rcHWBTargetNone (modeled on rcLabFamilyTargetNone) resolves the hue and zero-fills w/b through sRGB at float precision, masking only what the missing components feed; the hwb rc result path passes round8: false so tiny out-of-gamut channels keep their sign (8-bit rounding quantized them to zero and dropped the minus, breaking the WPT fuzzy skeleton comparison); updated the hwb rc unit expectations that had encoded the old rounding (the two alpha-clamp cases now assert the exact float values the WPT expects, e.g. color(srgb 0.5 0.2 0.8); the calc() keyword cases compare components at 1e-9 accuracy — the spec formula lands one channel one ULP off and the WPT asserts these fuzzily); EF 667 → 638 (29 fixed, 0 regressions); WPT 10208 → 10237/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (179 left — all two-color mixes with `none`), color-computed-powerless (171 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (23). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 667)
+## Remaining failures (EF 638)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
-(~207 left after the 2026-12-17 lab-family-target slice — two-color mixes
-with `none` across spaces, hwb-target relative-color `none` cases),
-color-computed-powerless (172 — near-achromatic relative-color
-sources at the browser's tolerance boundary), color-computed-color-mix-function
-(22), color-computed-relative-color (23).
+(179 left after the 2026-12-17 hwb-target slice — two-color mixes with
+`none` across spaces), color-computed-powerless (171 — near-achromatic
+relative-color sources at the browser's tolerance boundary),
+color-computed-color-mix-function (22), color-computed-relative-color (23).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
 random-item 19) is M6-M10.
@@ -24,6 +23,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-17: hwb() relative-color targets from none-bearing cross-space sources: rcHue/rcHWB collapsed such sources to color(component.none) because they fell through to cmToSRGB, which returns nil for none-bearing sources; added rcHWBTargetNone (per-component masks like rcLabFamilyTargetNone; w/b zero-fill through sRGB at float precision), and the hwb rc result path passes round8: false so tiny out-of-gamut channels keep their sign (the 8-bit rounding quantized them to zero and broke the WPT fuzzy skeleton comparison); updated the unit expectations that had encoded the old rounding — the two alpha-clamp cases now assert the exact float values the WPT expects and the calc() keyword cases compare components at 1e-9 accuracy (the spec formula lands one channel one ULP off; the WPT asserts these fuzzily); EF 667 → 638 (29 fixed, 0 regressions); WPT 10208 → 10237/10875. check.sh green.
 
 - 2026-12-17: hue fix for the lab-family-target `none` masks: a missing chroma alone does not mask the target hue — hwb(180, none, none) zero-fills to hsl(180, 100%, 50%) (saturated cyan, not a gray), so lch/oklch(from hwb(180 none none) l c h) keeps its computed hue; the hue is masked only by a none source hue or an achromatic zero fill (which already covers hsl(180, none, 50%)); dropped chromaNone from the hue condition in rcLabFamilyTargetNone; unit test extended (RED: 2 hue cases); EF 669 → 667 (2 fixed, 0 regressions); WPT 10206 → 10208/10875. check.sh green.
 
