@@ -12,7 +12,7 @@ reading `Sources/CSS/Color.swift`, `ColorMix.swift`, and `ColorConvert.swift` an
 
 | Cluster (file) | Cases | Root cause | Status |
 |---|---|---|---|
-| color-computed-none | 291 | partially-`none` source collapses to all-`none` | diagnosed (below); single-color + hwb-source relative-color + hwb-in-hsl color-mix slices done |
+| color-computed-none | 291 | partially-`none` source collapses to all-`none` | **done (2026-12-17)**: per-component `none` substitution for every target family; 0 cases left |
 | color-computed-powerless | 172 | near-achromatic sources the browser treats as achromatic (tolerance) | partly diagnosed |
 | color-computed-color-mix-function | 22 | `color-mix` hue interpolation + `none` endpoints | needs diagnosis |
 | color-computed-relative-color | 28 | relative-color resolution (alpha/`/ ` position suspected); achromatic-hue subset fixed 2026-12-16 | needs diagnosis |
@@ -56,7 +56,10 @@ not regress; check whether that rule is really spec behaviour or an artefact bef
 ### Remaining 291: verified map and `none` semantics (2026-12-16)
 
 The hwb-source slices are done. The remaining 291 split into **112 relative-color** and **179
-color-mix** cases (all in `color-computed-none.html`).
+color-mix** cases (all in `color-computed-none.html`). Both halves are now done (2026-12-17):
+the relative-color half via rcLabFamilyTargetNone/rcHWBTargetNone and the per-component masks
+(729 → 638 across the 2026-12-17 slices), the color-mix half via per-component `none`
+substitution for every target family plus the gray-hue rule fix (638 → 459).
 
 **Relative-color (112):** 20 (target ← source) pairs, ~5-6 cases each — hsl←{lab,lch,oklab,oklch},
 hwb←{hsl,lab,lch,oklab,oklch}, lab←oklab, lch←{hsl,hwb,lab,oklab,oklch}, oklch←{hsl,hwb,lab,lch,
