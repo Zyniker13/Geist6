@@ -1307,8 +1307,9 @@ func rcSpaceComponent(_ source: CSSColor, _ space: ColorSpace,
 /// - a missing chroma — every chroma component of the source `none` (C for a
 ///   polar source, a and b for a cartesian source, s for hsl(), w and b for
 ///   hwb()) — masks the target chroma, and the a and b of a cartesian target;
-/// - a `none` hue, a missing chroma, or an achromatic source masks the target
-///   hue.
+/// - a `none` hue or an achromatic source masks the target hue. A missing
+///   chroma alone does not: the zero-filled source may still be saturated
+///   (hwb(180, none, none) is hsl(180, 100%, 50%), not a gray).
 ///
 /// The present components convert exactly, reading `none` as its neutral 0: a
 /// lab-family source converts directly through the ColorConvert matrices
@@ -1378,7 +1379,7 @@ func rcLabFamilyTargetNone(_ source: CSSColor, _ space: ColorSpace,
         if targetCartesian {
             return chromaNone ? ColorComponent.none : converted[2]
         }
-        if chromaNone || hueNone || achromatic {
+        if hueNone || achromatic {
             return ColorComponent.none
         }
         return converted[2]

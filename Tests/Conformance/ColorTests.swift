@@ -501,6 +501,17 @@ final class ColorTests: XCTestCase {
         // Cross-family lab<->oklab conversions keep the browser's exact values.
         eq("oklch(from lab(none 10 10) l c h)",
            "oklch(none 0.3755088 12.38482735)")
+        // A missing chroma does not mask the hue of a polar target: the
+        // zero fill of hwb(180, none, none) is hsl(180, 100%, 50%) ->
+        // rgb(0, 255, 255), not a gray, so the hue survives.
+        eq("lch(from hwb(180 none none) l c h)",
+           "lch(none none 196.45478916)")
+        eq("oklch(from hwb(180 none none) l c h)",
+           "oklch(none none 194.7689599)")
+        // A control: an hsl() source with a none saturation zero-fills
+        // to a gray, which masks the target hue.
+        eq("lch(from hsl(180 none 50%) l c h)",
+           "lch(53.38896474 none none)")
     }
 
     // A color() source stores its components in [0, 1] even when they are
