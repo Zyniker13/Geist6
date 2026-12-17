@@ -1,19 +1,19 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-16: srgb-linear and a98-rgb as relative-color targets (Color 4 §relative-color): rcSRGBKeyword had no conversion path for either target and returned the source components unchanged, so color(from color(srgb ...) srgb-linear/a98-rgb ...) and the a98 → sRGB direction came out wrong; ColorConvert gained the per-channel sRGB transfer helpers (srgb-linear is sRGB with the transfer removed), the display-p3-linear → sRGB path, and the a98-rgb matrices derived from its primaries with its unclamped 563/256 power transfer, and rcSRGBKeyword now routes every source space into the new srgb-linear and a98-rgb target blocks; unit tests testA98FixtureValues, testA98SrgbRoundTrip, testA98ExtendedNegativeRoundTrip, testSrgbLinearFixtureValues, and testSrgbLinearRoundTrip; EF 734 → 731 (3 fixed, 0 regressions); WPT 10141 → 10144/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (269 — per-family-pair `none`-aware conversions), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (25). Then M6-M10.
+- **Last done:** 2026-12-17: prophoto-rgb relative-color conversions (Color 4 §relative-color): prophoto sources had no conversion path in rcSRGBKeyword and prophoto-rgb was not a target at all; ColorConvert gained ccSrgbToProPhoto/ccProPhotoToSrgb — the published ProPhoto matrix (lin prophoto ↔ XYZ D50) plus its numeric inverse, routed through the Bradford-adapted sRGB ↔ XYZ path with prophoto-rgb's unclamped, sign-preserving power-1.8 transfer (reproduces the WPT fixtures to ~5e-5, well under the 0.01 fuzz); rcSRGBKeyword now routes prophoto sources into the sRGB, srgb-linear, and a98-rgb target blocks and has a full prophoto-rgb target block covering every source space; unit tests testProPhotoFixtureValues, testProPhotoSrgbRoundTrip, testProPhotoWhiteMapsToSrgbWhite, testProPhotoExtendedNegativeRoundTrip; EF 731 → 729 (2 fixed, 0 regressions); WPT 10144 → 10146/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (269 — per-family-pair `none`-aware conversions), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (23). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 731)
+## Remaining failures (EF 729)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
 (269 — two-color mixes with `none` across spaces and relative-color `none`
 propagation), color-computed-powerless (172 — near-achromatic relative-color
 sources at the browser's tolerance boundary), color-computed-color-mix-function
-(22), color-computed-relative-color (25).
+(22), color-computed-relative-color (23).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
 random-item 19) is M6-M10.
@@ -23,6 +23,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-17: prophoto-rgb relative-color conversions (Color 4 §relative-color): prophoto-rgb sources had no conversion path in rcSRGBKeyword (it returned the source components unchanged) and prophoto-rgb was not a relative-color target at all; ColorConvert now has ccSrgbToProPhoto/ccProPhotoToSrgb, built from the published ProPhoto matrix (lin prophoto ↔ XYZ D50) and its numeric inverse, routed through the Bradford-adapted sRGB ↔ XYZ path with prophoto-rgb's unclamped, sign-preserving power-1.8 transfer (reproduces the WPT fixtures to ~5e-5, well under the 0.01 fuzz); rcSRGBKeyword routes prophoto sources into the sRGB, srgb-linear, and a98-rgb target blocks and gains a full prophoto-rgb target block covering every source space; unit tests testProPhotoFixtureValues, testProPhotoSrgbRoundTrip, testProPhotoWhiteMapsToSrgbWhite, testProPhotoExtendedNegativeRoundTrip; EF 731 → 729 (2 fixed, 0 regressions); WPT 10144 → 10146/10875. check.sh green.
 
 - 2026-12-16: srgb-linear and a98-rgb relative-color targets (Color 4 §relative-color): rcSRGBKeyword had no conversion path for either target and fell through to returning the source components unchanged, so color(from color(srgb 0.25 0.5 0.75) srgb-linear/a98-rgb ...) and the a98 → sRGB direction were wrong; ColorConvert now has the per-channel sRGB transfer helpers (srgb-linear is sRGB with the transfer function removed), the display-p3-linear → sRGB path, and the a98-rgb conversion matrices derived from its primaries plus its unclamped, sign-preserving 563/256 power transfer, and rcSRGBKeyword routes every source space (sRGB, display-p3, display-p3-linear, rec2020, a98, srgb-linear, XYZ, and the lab family) into the new srgb-linear and a98-rgb target blocks; unit tests testA98FixtureValues, testA98SrgbRoundTrip, testA98ExtendedNegativeRoundTrip, testSrgbLinearFixtureValues, and testSrgbLinearRoundTrip; EF 734 → 731 (3 fixed, 0 regressions); WPT 10141 → 10144/10875. check.sh green.
 

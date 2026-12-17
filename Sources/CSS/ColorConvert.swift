@@ -376,6 +376,57 @@ func ccA98ToSrgb(_ a98: [Double]) -> [Double] {
     return ccMultiply(ccXyzD65ToLinSrgb, xyz).map(ccEncodeSrgb)
 }
 
+// MARK: - prophoto-rgb <-> sRGB (CSS Color 4)
+//
+// prophoto-rgb (Kodak ProPhoto RGB) uses a pure power 1.8 transfer,
+// sign-preserving and unclamped like a98's, so out-of-gamut values stay
+// signed. Unlike a98/rec2020 its white point is D50, so the conversion
+// adapts the white point with Bradford (the same ccD65ToD50/ccD50ToD65
+// matrices the xyz-d50 and Lab paths use): gamma-encoded sRGB <-> linear
+// sRGB <-> XYZ (D65) <-> XYZ (D50) <-> linear prophoto <-> gamma-encoded
+// prophoto. The linear prophoto <-> XYZ (D50) pair is the published
+// ProPhoto matrix (the one Chromium and WebKit use); it reproduces the WPT
+// prophoto relative-color fixtures to ~5e-5, well under the comparison fuzz.
+
+/// prophoto-rgb gamma-encoded to linear-light (pure power 1.8, sign-preserving).
+func ccLinProPhoto(_ c: Double) -> Double {
+    let sign: Double = c < 0 ? -1 : 1
+    return sign * pow(abs(c), 1.8)
+}
+
+/// Linear-light to prophoto-rgb gamma-encoded (the inverse of `ccLinProPhoto`).
+func ccGamProPhoto(_ c: Double) -> Double {
+    let sign: Double = c < 0 ? -1 : 1
+    return sign * pow(abs(c), 1.0 / 1.8)
+}
+
+/// linear prophoto -> XYZ (D50), the published ProPhoto matrix.
+private let ccLinProPhotoToXyzD50: [[Double]] = [
+    [0.7976749, 0.1351917, 0.0313534],
+    [0.2880402, 0.7118741, 0.0000857],
+    [0.0, 0.0, 0.82521],
+]
+
+/// XYZ (D50) -> linear prophoto, the numeric inverse of ccLinProPhotoToXyzD50.
+private let ccXyzD50ToLinProPhoto: [[Double]] = [
+    [1.3459433669363314, -0.2556075180707466, -0.05111183237794368],
+    [-0.5445988224617447, 1.5081673018116568, 0.020535105951705396],
+    [0.0, 0.0, 1.2118127506937628],
+]
+
+/// Gamma-encoded sRGB channels to gamma-encoded prophoto-rgb channels.
+func ccSrgbToProPhoto(_ srgb: [Double]) -> [Double] {
+    let xyz = ccSrgbToXyzD50(srgb)
+    return ccMultiply(ccXyzD50ToLinProPhoto, xyz).map(ccGamProPhoto)
+}
+
+/// Gamma-encoded prophoto-rgb channels to gamma-encoded sRGB channels.
+/// Out-of-gamut prophoto values map to sRGB channels below 0 or above 1.
+func ccProPhotoToSrgb(_ pro: [Double]) -> [Double] {
+    let xyz = ccMultiply(ccLinProPhotoToXyzD50, pro.map(ccLinProPhoto))
+    return ccXyzD50ToSrgb(xyz)
+}
+
 // MARK: - xyz-d50 <-> sRGB (Color 4 §11.2)
 //
 // xyz-d50 is adapted to the D50 white point while the sRGB path is D65, so the

@@ -1684,8 +1684,8 @@ func sourceComponent(_ source: CSSColor, index: Int) -> ColorComponent {
 /// the source is a wide-gamut color() space (display-p3, xyz, xyz-d50), the
 /// source's channels are converted to sRGB first, because r/g/b name the
 /// target's channels. The wide-gamut RGB targets follow the same rule: the
-/// source converts to gamma-encoded sRGB, then to the target space (display-p3
-/// today; a98/prophoto/rec2020 once their sRGB conversion matrices land). Any
+/// source converts to gamma-encoded sRGB, then to the target space
+/// (display-p3, rec2020, srgb-linear, a98-rgb, and prophoto-rgb). Any
 /// other source is read directly. The target space is checked so a same-space
 /// source such as color(display-p3 ... display-p3 r g b) is never converted
 /// (its r/g/b already name the source's own channels).
@@ -1710,6 +1710,9 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
         case .a98RGB:
             return rcWideGamutSRGBComponent(source, index: index,
                                             convert: ccA98ToSrgb)
+        case .proPhotoRGB:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccProPhotoToSrgb)
         case .sRGBLinear:
             return rcWideGamutSRGBComponent(source, index: index,
                                             convert: ccLinearToSrgb)
@@ -1825,6 +1828,10 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
             return rcWideGamutSRGBComponent(source, index: index,
                                             convert: ccA98ToSrgb,
                                             then: ccSrgbToLinear)
+        case .proPhotoRGB:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccProPhotoToSrgb,
+                                            then: ccSrgbToLinear)
         case .XYZ, .XYZD65:
             return rcWideGamutSRGBComponent(source, index: index,
                                             convert: ccXyzD65ToSrgb,
@@ -1875,6 +1882,10 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
             return rcWideGamutSRGBComponent(source, index: index,
                                             convert: ccLinearToSrgb,
                                             then: ccSrgbToA98)
+        case .proPhotoRGB:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccProPhotoToSrgb,
+                                            then: ccSrgbToA98)
         case .XYZ, .XYZD65:
             return rcWideGamutSRGBComponent(source, index: index,
                                             convert: ccXyzD65ToSrgb,
@@ -1886,6 +1897,61 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
         case .lab, .lch, .oklab, .oklch:
             return rcLabFamilySRGBComponent(source, index: index,
                                             then: ccSrgbToA98)
+        default:
+            break
+        }
+    }
+    if target == .proPhotoRGB, source.space != .proPhotoRGB {
+        switch source.space {
+        case .sRGB:
+            // An sRGB source in any notation: normalize the components to
+            // [0, 1] (a `none` computes as 0 inside the conversion, but a
+            // `none` at the resolved position stays `none`), then sRGB ->
+            // prophoto-rgb.
+            guard index < source.components.count else { return .none }
+            if case .none = source.components[index] { return .none }
+            var channels: [Double] = []
+            for i in 0..<source.components.count {
+                switch sourceComponent(source, index: i) {
+                case .number(let v): channels.append(v)
+                case .percentage(let v): channels.append(v / 100.0)
+                case .none: channels.append(0)
+                }
+            }
+            let pro = ccSrgbToProPhoto(channels)
+            guard index < pro.count else { return .none }
+            return .number(pro[index])
+        case .displayP3:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccP3ToSrgb,
+                                            then: ccSrgbToProPhoto)
+        case .displayP3Linear:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccP3LinearToSrgb,
+                                            then: ccSrgbToProPhoto)
+        case .rec2020:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccRec2020ToSrgb,
+                                            then: ccSrgbToProPhoto)
+        case .a98RGB:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccA98ToSrgb,
+                                            then: ccSrgbToProPhoto)
+        case .sRGBLinear:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccLinearToSrgb,
+                                            then: ccSrgbToProPhoto)
+        case .XYZ, .XYZD65:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD65ToSrgb,
+                                            then: ccSrgbToProPhoto)
+        case .XYZD50:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD50ToSrgb,
+                                            then: ccSrgbToProPhoto)
+        case .lab, .lch, .oklab, .oklch:
+            return rcLabFamilySRGBComponent(source, index: index,
+                                            then: ccSrgbToProPhoto)
         default:
             break
         }

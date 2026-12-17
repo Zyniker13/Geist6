@@ -286,6 +286,58 @@ final class ColorConvertTests: XCTestCase {
         }
     }
 
+    // color-computed-relative-color.html pins the prophoto-rgb <-> sRGB
+    // conversions: color(from color(srgb 0.25 0.5 0.75) prophoto-rgb r g b)
+    // computes to color(prophoto-rgb 0.374929 0.416494 0.663803), and the
+    // reverse computes to color(srgb -0.510562 0.61232 0.825249).
+    // prophoto-rgb's transfer is an unclamped power 1.8, so the sRGB direction
+    // can leave the [0, 1] cube. The 1e-4 accuracy covers the published
+    // matrix's ~5e-5 residual against the fixtures.
+    func testProPhotoFixtureValues() {
+        let pro = ccSrgbToProPhoto([0.25, 0.5, 0.75])
+        XCTAssertEqual(pro[0], 0.374929, accuracy: 1e-4)
+        XCTAssertEqual(pro[1], 0.416494, accuracy: 1e-4)
+        XCTAssertEqual(pro[2], 0.663803, accuracy: 1e-4)
+        let srgb = ccProPhotoToSrgb([0.25, 0.5, 0.75])
+        XCTAssertEqual(srgb[0], -0.510562, accuracy: 1e-4)
+        XCTAssertEqual(srgb[1], 0.61232, accuracy: 1e-4)
+        XCTAssertEqual(srgb[2], 0.825249, accuracy: 1e-4)
+    }
+
+    func testProPhotoSrgbRoundTrip() {
+        let srgbs: [[Double]] = [
+            [1, 1, 1], [0, 0, 0], [1, 0, 0], [0, 0, 1],
+            [0.5, 0.5, 0.5], [0.2, 0.4, 0.6],
+        ]
+        for c in srgbs {
+            let back = ccProPhotoToSrgb(ccSrgbToProPhoto(c))
+            for i in 0..<3 {
+                XCTAssertEqual(back[i], c[i], accuracy: 1e-9, "prophoto round trip")
+            }
+        }
+    }
+
+    // prophoto-rgb's white is D50, and the conversion adapts it to D65 on the
+    // way to sRGB, so prophoto white maps to sRGB white. The 1e-3 accuracy
+    // covers the published matrix's ~1e-4 rounding; a missing Bradford
+    // adaptation would be off by far more.
+    func testProPhotoWhiteMapsToSrgbWhite() {
+        let srgb = ccProPhotoToSrgb([1, 1, 1])
+        for i in 0..<3 {
+            XCTAssertEqual(srgb[i], 1.0, accuracy: 1e-3, "prophoto white")
+        }
+    }
+
+    // prophoto-rgb's transfer is unclamped, so an out-of-gamut prophoto channel
+    // maps to an sRGB channel outside [0, 1] and must still round-trip.
+    func testProPhotoExtendedNegativeRoundTrip() {
+        let pro: [Double] = [-0.3, 0.5, 1.2]
+        let back = ccSrgbToProPhoto(ccProPhotoToSrgb(pro))
+        for i in 0..<3 {
+            XCTAssertEqual(back[i], pro[i], accuracy: 1e-9, "prophoto extended round trip")
+        }
+    }
+
     // color-computed-relative-color.html pins the srgb-linear conversion:
     // color(from color(srgb 0.25 0.5 0.75) srgb-linear r g b) computes to
     // color(srgb-linear 0.0508761 0.214041 0.522522). srgb-linear is sRGB's
