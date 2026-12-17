@@ -3163,6 +3163,76 @@ func parseColorMix(args: String) -> CSSColor? {
             return CSSColor(space: space, components: [.none, .none, .none],
                             alpha: color.alpha, isColorFunction: false)
         }
+        // A single lab-family color with a `none` component mixed in the hsl
+        // space: express it in hsl, carrying `none` per-component
+        // (sourceHSLLabFamilyNone; the color-computed-none fixtures pin this
+        // down). A result with a `none` keeps the hsl() form; an all-numeric
+        // result computes to its sRGB value and serializes as color(srgb ...).
+        if space == .hsl, cmIsLabFamily(color.space),
+           hasNoneComponent(color.components),
+           let hsl = sourceHSLLabFamilyNone(color) {
+            if hasNoneComponent(hsl) {
+                return CSSColor(space: .hsl, components: hsl,
+                                alpha: color.alpha, isColorFunction: false)
+            }
+            guard case .number(let h) = hsl[0],
+                  let rgb = hslToSRGB(hue: h, s: hsl[1], l: hsl[2]) else {
+                return color
+            }
+            let channels: [ColorComponent] = rgb.map { component in
+                guard case .number(let v) = component else { return .number(0) }
+                return .number(v / 255.0)
+            }
+            return CSSColor(space: .sRGB, components: channels,
+                            alpha: color.alpha, isColorFunction: true)
+        }
+        // A single hsl()/lab-family color with a `none` component mixed in the
+        // hwb space: express it in hwb per-component (rcHWBTargetNone; the
+        // color-computed-none fixtures pin this down). A result with a `none`
+        // keeps the hwb() form; an all-numeric result computes to its sRGB
+        // value and serializes as color(srgb ...).
+        if space == .hwb,
+           (color.space == .hsl || cmIsLabFamily(color.space)),
+           color.components.count == 3, hasNoneComponent(color.components) {
+            var comps: [ColorComponent] = []
+            for i in 0..<3 {
+                guard let component = rcHWBTargetNone(color, i) else {
+                    return color
+                }
+                comps.append(component)
+            }
+            if hasNoneComponent(comps) {
+                return CSSColor(space: .hwb, components: comps,
+                                alpha: color.alpha, isColorFunction: false)
+            }
+            guard case .number(let h) = comps[0],
+                  let rgb = hwbToSRGB(hue: h, wh: comps[1], bl: comps[2],
+                                      round8: false) else {
+                return color
+            }
+            let channels: [ColorComponent] = rgb.map { component in
+                guard case .number(let v) = component else { return .number(0) }
+                return .number(v / 255.0)
+            }
+            return CSSColor(space: .sRGB, components: channels,
+                            alpha: color.alpha, isColorFunction: true)
+        }
+        // A single hsl()/hwb() color with a `none` component mixed in a
+        // lab-family space: express it in the mix space per-component
+        // (rcLabFamilyTargetNone; the color-computed-none fixtures pin this
+        // down). A lab-family source above already converts through the direct
+        // matrices.
+        if cmIsLabFamily(space), !cmIsLabFamily(color.space),
+           color.components.count == 3, hasNoneComponent(color.components) {
+            var comps: [ColorComponent] = []
+            for i in 0..<3 {
+                guard let component = rcLabFamilyTargetNone(color, space, i)
+                else { return color }
+                comps.append(component)
+            }
+            return CSSColor(space: space, components: comps,
+                            alpha: color.alpha, isColorFunction: true)
+        }
         // A single fully-numeric color mixed in a lab-family mix space: the
         // result is the color expressed in the mix space, converted from the
         // source's space. A lab-family source converts through the direct
@@ -3769,6 +3839,12 @@ func hslComponents(_ color: CSSColor) -> [Double]? {
 /// component converts through the hwb->hsl conversion, which also keeps none;
 /// any other color converts through sRGB, which never yields a none component.
 func hslComponentsForMix(_ color: CSSColor) -> [Double?]? {
+    // A source that is entirely `none` contributes nothing to the mix: every
+    // component substitutes from the other endpoint (Color 5 §color-mix).
+    if color.components.count == 3,
+       cmNoneMask(color.components).allSatisfy({ $0 }) {
+        return [nil, nil, nil]
+    }
     if color.space == .hsl, color.components.count == 3 {
         var result: [Double?] = []
         for c in color.components {
@@ -3796,6 +3872,22 @@ func hslComponentsForMix(_ color: CSSColor) -> [Double?]? {
         }
         return result
     }
+    // A lab-family source carrying a `none` component resolves per-component
+    // into hsl (sourceHSLLabFamilyNone): the `none`s carry over where the
+    // shape allows and the present components convert through sRGB (the
+    // color-computed-none fixtures pin this down).
+    if cmIsLabFamily(color.space), hasNoneComponent(color.components),
+       let hsl = sourceHSLLabFamilyNone(color) {
+        var result: [Double?] = []
+        for c in hsl {
+            switch c {
+            case .number(let v): result.append(v)
+            case .percentage(let v): result.append(v)
+            case .none: result.append(nil)
+            }
+        }
+        return result
+    }
     guard let rgb = srgbComponents(color) else { return nil }
     let (h, s, l) = rgbToHSL(r: rgb[0] * 255, g: rgb[1] * 255, b: rgb[2] * 255)
     return [h, s, l]
@@ -3809,11 +3901,35 @@ func hslComponentsForMix(_ color: CSSColor) -> [Double?]? {
 /// because its sRGB round trip loses them; any other color converts through
 /// sRGB.
 func hwbComponents(_ color: CSSColor) -> [Double?]? {
+    // A source that is entirely `none` contributes nothing to the mix: every
+    // component substitutes from the other endpoint (Color 5 §color-mix).
+    if color.components.count == 3,
+       cmNoneMask(color.components).allSatisfy({ $0 }) {
+        return [nil, nil, nil]
+    }
     if color.space == .hwb, color.components.count == 3 {
         return hwbComponentsAsWritten(color.components)
     }
     if let authored = color.hwbSourceComponents, authored.count == 3 {
         return hwbComponentsAsWritten(authored)
+    }
+    // An hsl()/lab-family source carrying a `none` component resolves
+    // per-component into hwb (rcHWBTargetNone): the hue is `none` when the
+    // source hue is `none` or the zero-filled source is achromatic, and
+    // whiteness/blackness are `none` only when the source lightness and chroma
+    // are both `none` (the color-computed-none fixtures pin this down).
+    if (color.space == .hsl || cmIsLabFamily(color.space)),
+       hasNoneComponent(color.components) {
+        var result: [Double?] = []
+        for i in 0..<3 {
+            guard let component = rcHWBTargetNone(color, i) else { return nil }
+            switch component {
+            case .none: result.append(nil)
+            case .number(let v): result.append(i == 0 ? v : v / 100.0)
+            case .percentage(let v): result.append(v / 100.0)
+            }
+        }
+        return result
     }
     guard let rgb = srgbComponents(color) else { return nil }
     let (h, w, b) = srgbToHWB(r: rgb[0], g: rgb[1], b: rgb[2])

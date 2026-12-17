@@ -378,6 +378,29 @@ func mixLabFamily(_ color1: CSSColor, _ weight1: Double?,
         if cmIsLabFamily(color.space) {
             return cmLabFamilyComponentsInSpace(color, space)
         }
+        // A source that is entirely `none` contributes nothing to the mix:
+        // every component substitutes from the other endpoint (Color 5
+        // §color-mix).
+        if color.components.count == 3,
+           cmNoneMask(color.components).allSatisfy({ $0 }) {
+            return ([.none, .none, .none], false)
+        }
+        // An hsl()/hwb() source carrying a `none` component resolves
+        // per-component into the target's shape (rcLabFamilyTargetNone): each
+        // `none` masks only the target components it feeds, and the present
+        // components convert through sRGB at the float precision the
+        // relative-color path uses (the color-computed-none fixtures pin this
+        // down).
+        if color.space == .hsl || color.space == .hwb,
+           hasNoneComponent(color.components) {
+            var resolved: [ColorComponent] = []
+            for i in 0..<3 {
+                guard let component = rcLabFamilyTargetNone(color, space, i)
+                else { return nil }
+                resolved.append(component)
+            }
+            return (resolved, false)
+        }
         return cmComponentsInSpace(color, space)
     }
     guard let c1 = componentsInMixSpace(color1),
@@ -485,20 +508,22 @@ func mixLabFamily(_ color1: CSSColor, _ weight1: Double?,
     if polar {
         // The hue. A color converted from another space has a derived hue that
         // is `none` when it was written as `none` (the lab-family conversion
-        // carries the marker over, gray included) or when its chroma is gray;
-        // a native color's hue is `none` only when it was written as `none`. A
-        // `none` hue is substituted from the other color; the hue is never
-        // premultiplied (Color 5).
-        let chroma1 = cmResolve(c1.components[1], space: space, index: 1) ?? 0
-        let chroma2 = cmResolve(c2.components[1], space: space, index: 1) ?? 0
+        // carries the marker over, gray included) or when its chroma is a
+        // known gray; a native color's hue is `none` only when it was written
+        // as `none`. A `none` chroma is indeterminate, not a known gray: a
+        // source like hwb(180, none, none) keeps its (converted) hue even
+        // though its chroma masks out. A `none` hue is substituted from the
+        // other color; the hue is never premultiplied (Color 5).
+        let chroma1 = cmResolve(c1.components[1], space: space, index: 1)
+        let chroma2 = cmResolve(c2.components[1], space: space, index: 1)
         let hue1None = c1.native
             ? cmIsNoneComponent(c1.components[2])
             : cmIsNoneComponent(c1.components[2])
-                || chroma1 < cmGrayChromaEpsilon
+                || (chroma1.map { $0 < cmGrayChromaEpsilon } ?? false)
         let hue2None = c2.native
             ? cmIsNoneComponent(c2.components[2])
             : cmIsNoneComponent(c2.components[2])
-                || chroma2 < cmGrayChromaEpsilon
+                || (chroma2.map { $0 < cmGrayChromaEpsilon } ?? false)
         var h1: Double?
         var h2: Double?
         if hue1None && !hue2None {
