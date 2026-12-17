@@ -13,13 +13,13 @@ reading `Sources/CSS/Color.swift`, `ColorMix.swift`, and `ColorConvert.swift` an
 | Cluster (file) | Cases | Root cause | Status |
 |---|---|---|---|
 | color-computed-none | 291 | partially-`none` source collapses to all-`none` | **done (2026-12-17)**: per-component `none` substitution for every target family; 0 cases left |
-| color-computed-powerless | 172 | near-achromatic sources the browser treats as achromatic (tolerance) | partly diagnosed |
+| color-computed-powerless | 171 | near-achromatic sources the browser treats as achromatic (tolerance) | partly diagnosed |
 | color-computed-color-mix-function | 22 | `color-mix` hue interpolation + `none` endpoints | needs diagnosis |
-| color-computed-relative-color | 28 | relative-color resolution (alpha/`/ ` position suspected); achromatic-hue subset fixed 2026-12-16 | needs diagnosis |
+| color-computed-relative-color | 23 | relative-color resolution (alpha/`/ ` position suspected); achromatic-hue subset fixed 2026-12-16 | needs diagnosis |
 | opacity-valid / opacity-computed | 24 / 7 | `opacity` value parsing/serialization | needs diagnosis |
 | color-computed-lab / -hwb | 8 / 2 | lab/hwb computed serialization | needs diagnosis |
 
-The first four clusters are 513 of the 584 color failures; everything else is ≤ 33 each.
+The first four clusters are 216 of the 459 remaining EF cases (counts as of 2026-12-17); everything else is ≤ 33 each.
 color-mix-out-of-gamut, relative-color-out-of-gamut, and the color-valid/invalid
 clusters are fully fixed (0 cases left). hwb endpoints now mix from their authored
 components (`c9c6c1d`: 31 cases across these clusters). hsl endpoints now substitute
