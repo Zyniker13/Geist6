@@ -1,17 +1,18 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-17: prophoto-rgb relative-color conversions (Color 4 §relative-color): prophoto sources had no conversion path in rcSRGBKeyword and prophoto-rgb was not a target at all; ColorConvert gained ccSrgbToProPhoto/ccProPhotoToSrgb — the published ProPhoto matrix (lin prophoto ↔ XYZ D50) plus its numeric inverse, routed through the Bradford-adapted sRGB ↔ XYZ path with prophoto-rgb's unclamped, sign-preserving power-1.8 transfer (reproduces the WPT fixtures to ~5e-5, well under the 0.01 fuzz); rcSRGBKeyword now routes prophoto sources into the sRGB, srgb-linear, and a98-rgb target blocks and has a full prophoto-rgb target block covering every source space; unit tests testProPhotoFixtureValues, testProPhotoSrgbRoundTrip, testProPhotoWhiteMapsToSrgbWhite, testProPhotoExtendedNegativeRoundTrip; EF 731 → 729 (2 fixed, 0 regressions); WPT 10144 → 10146/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (269 — per-family-pair `none`-aware conversions), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (23). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
+- **Last done:** 2026-12-17: per-component `none` masks for lab-family relative-color targets (Color 4 §none; color-computed-none slice): rcSpaceComponent's any-none→all-none collapse is replaced for hsl(), hwb(), and lab-family sources resolving into lab/oklab/lch/oklch — rcLabFamilyTargetNone masks only the target components the missing components feed (none lightness masks L; missing chroma masks the target chroma and a cartesian target's a/b; none hue, missing chroma, or an achromatic source masks the hue); lab-family sources convert directly through cmLabFamilyComponentsInSpace (color-mix's helper, gray-hue rule included), hsl()/hwb() sources through sRGB at float precision with `none` read as 0 (hwb w/b via hwbPercentComponent); unit test testRelativeColorLabFamilyTargetNoneMasksPerComponent (RED first: 13 collapses); EF 729 → 669 (60 fixed, 0 regressions); WPT 10146 → 10206/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (~209 left — 179 two-color mixes with `none`, hwb-target rc `none` cases, and the rest), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (23). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 729)
+## Remaining failures (EF 669)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
-(269 — two-color mixes with `none` across spaces and relative-color `none`
-propagation), color-computed-powerless (172 — near-achromatic relative-color
+(~209 left after the 2026-12-17 lab-family-target slice — two-color mixes
+with `none` across spaces, hwb-target relative-color `none` cases),
+color-computed-powerless (172 — near-achromatic relative-color
 sources at the browser's tolerance boundary), color-computed-color-mix-function
 (22), color-computed-relative-color (23).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
@@ -23,6 +24,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-17: per-component `none` masks for lab-family relative-color targets (Color 4 §none; Color 5 §relative-color): rcSpaceComponent collapsed any `none` source component to an all-`none` result for cross-space lab-family targets, but the WPT fixtures show each `none` masks only the target components it feeds — a lab-family source converts directly through cmLabFamilyComponentsInSpace (color-mix's helper; L follows L, a cross-shape conversion carries the chroma pair together, a converted polar hue is `none` when its chroma is gray), and an hsl()/hwb() source converts through sRGB at float precision with `none` read as 0 (rcLabFamilyTargetNone + rcZeroFilledViaSRGB; hwb w/b via hwbPercentComponent, whose none-to-0 mapping is the zero fill); hwb() lightness is whiteness+blackness together, hsl() lightness is its L, and an achromatic zero-filled source masks the target hue; unit test testRelativeColorLabFamilyTargetNoneMasksPerComponent (RED first: 13 of 17 cases collapsed to all-none); EF 729 → 669 (60 fixed, 0 regressions); WPT 10146 → 10206/10875. check.sh green.
 
 - 2026-12-17: prophoto-rgb relative-color conversions (Color 4 §relative-color): prophoto-rgb sources had no conversion path in rcSRGBKeyword (it returned the source components unchanged) and prophoto-rgb was not a relative-color target at all; ColorConvert now has ccSrgbToProPhoto/ccProPhotoToSrgb, built from the published ProPhoto matrix (lin prophoto ↔ XYZ D50) and its numeric inverse, routed through the Bradford-adapted sRGB ↔ XYZ path with prophoto-rgb's unclamped, sign-preserving power-1.8 transfer (reproduces the WPT fixtures to ~5e-5, well under the 0.01 fuzz); rcSRGBKeyword routes prophoto sources into the sRGB, srgb-linear, and a98-rgb target blocks and gains a full prophoto-rgb target block covering every source space; unit tests testProPhotoFixtureValues, testProPhotoSrgbRoundTrip, testProPhotoWhiteMapsToSrgbWhite, testProPhotoExtendedNegativeRoundTrip; EF 731 → 729 (2 fixed, 0 regressions); WPT 10144 → 10146/10875. check.sh green.
 
