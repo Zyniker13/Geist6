@@ -1,16 +1,16 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-16: hwb() endpoints in color-mix(in hsl) substitute per-component `none` (Color 5 §color-mix) — hslComponentsForMix routed the hwb source through a none-unaware sRGB conversion, which collapsed its `none` components and lost the `none` hue; it now routes .hwb sources through cmHWBToHSLComponents, which preserves `none` per component, so the in-hsl mix substitutes them correctly; EF 763 → 756 (7 fixed, 0 regressions); WPT 10112 → 10119/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (291 — per-family-pair `none`-aware conversions), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (28). Then M6-M10.
+- **Last done:** 2026-12-16: hsl() relative-color targets reading lab-family source components with per-component `none` (Color 4 §relative-color): a `none` component zeroed in the source converts to an out-of-gamut sRGB color whose max+min can be negative, so rgbToHSL returned a negative saturation and a non-complemented hue; sourceHSLLabFamilyNone now emits the canonical HSL form — folding the sign into the hue, (h, -s) == (h+180, s), which hslToSRGB leaves invariant — so the hsl() serialization matches the browsers; unit test testRelativeColorHSLSourceLabFamilyNonePropagation; EF 756 → 734 (22 fixed, 0 regressions); WPT 10119 → 10141/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (269 — per-family-pair `none`-aware conversions), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (28). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 756)
+## Remaining failures (EF 734)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
-(291 — two-color mixes with `none` across spaces and relative-color `none`
+(269 — two-color mixes with `none` across spaces and relative-color `none`
 propagation), color-computed-powerless (172 — near-achromatic relative-color
 sources at the browser's tolerance boundary), color-computed-color-mix-function
 (22), color-computed-relative-color (28).
@@ -23,6 +23,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-16: hsl() relative-color targets from lab-family sources with per-component `none` (Color 4 §relative-color): sourceHSLLabFamilyNone zeroed the source's missing components and converted through sRGB, but an out-of-gamut result with negative max+min made rgbToHSL return a negative saturation and a non-complemented hue, so the hsl() serialization was 180 degrees off and sign-flipped versus the browsers; it now canonicalizes that form by folding the sign into the hue — (h, -s) denotes the same color as (h+180, s), and hslToSRGB is invariant under the swap, so the color(srgb) round-trip is unaffected — fixing all 22 hsl-from-lab-family `none` cases (the 6 all-none controls already passed); unit test testRelativeColorHSLSourceLabFamilyNonePropagation (RED first: 12 collapses to hsl(none none none), then 2 hue/sign mismatches); EF 756 → 734 (22 fixed, 0 regressions); WPT 10119 → 10141/10875. check.sh green.
 
 - 2026-12-16: hwb() endpoints in color-mix(in hsl) substitute per-component `none` (Color 5 §color-mix): hslComponentsForMix read a source's HSL components for the in-hsl mix but routed non-hsl sources through the none-unaware sRGB conversion, which collapsed an hwb() endpoint's `none` components and lost its `none` hue; it now routes .hwb sources through cmHWBToHSLComponents, which preserves `none` per component, so the in-hsl mix substitutes them correctly; unit test testColorMixHwbNoneIntoHslSubstitutesHue; EF 763 → 756 (7 fixed, 6 re-annotated, 0 regressions); WPT 10112 → 10119/10875. check.sh green.
 
