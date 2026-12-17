@@ -1,19 +1,19 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-16: hsl() relative-color targets reading lab-family source components with per-component `none` (Color 4 §relative-color): a `none` component zeroed in the source converts to an out-of-gamut sRGB color whose max+min can be negative, so rgbToHSL returned a negative saturation and a non-complemented hue; sourceHSLLabFamilyNone now emits the canonical HSL form — folding the sign into the hue, (h, -s) == (h+180, s), which hslToSRGB leaves invariant — so the hsl() serialization matches the browsers; unit test testRelativeColorHSLSourceLabFamilyNonePropagation; EF 756 → 734 (22 fixed, 0 regressions); WPT 10119 → 10141/10875.
-- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (269 — per-family-pair `none`-aware conversions), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (28). Then M6-M10.
+- **Last done:** 2026-12-16: srgb-linear and a98-rgb as relative-color targets (Color 4 §relative-color): rcSRGBKeyword had no conversion path for either target and returned the source components unchanged, so color(from color(srgb ...) srgb-linear/a98-rgb ...) and the a98 → sRGB direction came out wrong; ColorConvert gained the per-channel sRGB transfer helpers (srgb-linear is sRGB with the transfer removed), the display-p3-linear → sRGB path, and the a98-rgb matrices derived from its primaries with its unclamped 563/256 power transfer, and rcSRGBKeyword now routes every source space into the new srgb-linear and a98-rgb target blocks; unit tests testA98FixtureValues, testA98SrgbRoundTrip, testA98ExtendedNegativeRoundTrip, testSrgbLinearFixtureValues, and testSrgbLinearRoundTrip; EF 734 → 731 (3 fixed, 0 regressions); WPT 10141 → 10144/10875.
+- **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-none (269 — per-family-pair `none`-aware conversions), color-computed-powerless (172 — near-achromatic sources at the browser's tolerance boundary), color-computed-color-mix-function (22), color-computed-relative-color (25). Then M6-M10.
 - **Deferred (2026-12-14):** color-computed-none single (cross-family, 78) and two-color (122) groups — both need per-family-pair `none`-aware conversions; deferred in favor of smaller clusters (step 6 of the plan).
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 734)
+## Remaining failures (EF 731)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-none
 (269 — two-color mixes with `none` across spaces and relative-color `none`
 propagation), color-computed-powerless (172 — near-achromatic relative-color
 sources at the browser's tolerance boundary), color-computed-color-mix-function
-(22), color-computed-relative-color (28).
+(22), color-computed-relative-color (25).
 Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
 `alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
 random-item 19) is M6-M10.
@@ -23,6 +23,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-16: srgb-linear and a98-rgb relative-color targets (Color 4 §relative-color): rcSRGBKeyword had no conversion path for either target and fell through to returning the source components unchanged, so color(from color(srgb 0.25 0.5 0.75) srgb-linear/a98-rgb ...) and the a98 → sRGB direction were wrong; ColorConvert now has the per-channel sRGB transfer helpers (srgb-linear is sRGB with the transfer function removed), the display-p3-linear → sRGB path, and the a98-rgb conversion matrices derived from its primaries plus its unclamped, sign-preserving 563/256 power transfer, and rcSRGBKeyword routes every source space (sRGB, display-p3, display-p3-linear, rec2020, a98, srgb-linear, XYZ, and the lab family) into the new srgb-linear and a98-rgb target blocks; unit tests testA98FixtureValues, testA98SrgbRoundTrip, testA98ExtendedNegativeRoundTrip, testSrgbLinearFixtureValues, and testSrgbLinearRoundTrip; EF 734 → 731 (3 fixed, 0 regressions); WPT 10141 → 10144/10875. check.sh green.
 
 - 2026-12-16: hsl() relative-color targets from lab-family sources with per-component `none` (Color 4 §relative-color): sourceHSLLabFamilyNone zeroed the source's missing components and converted through sRGB, but an out-of-gamut result with negative max+min made rgbToHSL return a negative saturation and a non-complemented hue, so the hsl() serialization was 180 degrees off and sign-flipped versus the browsers; it now canonicalizes that form by folding the sign into the hue — (h, -s) denotes the same color as (h+180, s), and hslToSRGB is invariant under the swap, so the color(srgb) round-trip is unaffected — fixing all 22 hsl-from-lab-family `none` cases (the 6 all-none controls already passed); unit test testRelativeColorHSLSourceLabFamilyNonePropagation (RED first: 12 collapses to hsl(none none none), then 2 hue/sign mismatches); EF 756 → 734 (22 fixed, 0 regressions); WPT 10119 → 10141/10875. check.sh green.
 
