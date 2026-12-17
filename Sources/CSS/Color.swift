@@ -1890,6 +1890,19 @@ func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
        let hsl = cmHWBToHSLComponents(source) {
         return hsl
     }
+    // A lab-family source with a `none` component (Color 4): the none-unaware
+    // cmToSRGB below returns nil for any `none`, collapsing the source to
+    // [none, none, none] and discarding the present components. Convert it
+    // per-component instead: the `none` components read as their neutral 0
+    // inside the conversion, and each output component is `none` by the
+    // per-component rule (sourceHSLLabFamilyNone).
+    if source.components.count == 3,
+       source.space == .lab || source.space == .lch
+           || source.space == .oklab || source.space == .oklch,
+       cmNoneMask(source.components).contains(true),
+       let hsl = sourceHSLLabFamilyNone(source) {
+        return hsl
+    }
     // Any other source converts to gamma-encoded sRGB in [0, 1], then to HSL.
     // Lab-family sources (lab/lch/oklab/oklch) convert through sRGB; sRGB,
     // named, and hex colors convert directly. An achromatic result (saturation
@@ -1912,6 +1925,81 @@ func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
     }
     let hue: ColorComponent = s == 0 ? ColorComponent.none : .number(round10(h))
     return [hue, .percentage(round10(s)), .percentage(round10(l))]
+}
+
+/// Convert a lab-family source (lab/lch/oklab/oklch) that has a `none`
+/// component to HSL per-component (Color 4). The `none` components read as
+/// their neutral 0 inside the conversion; each output component is `none` by
+/// the per-component rule: l is `none` only if the source L is `none`; s is
+/// `none` only if every chroma component is `none` (a present zero computes
+/// to 0%); h is `none` when the source is achromatic (every chroma component
+/// `none` or exactly 0), or for a polar source whose hue is `none`.
+func sourceHSLLabFamilyNone(_ source: CSSColor) -> [ColorComponent]? {
+    guard source.components.count == 3 else { return nil }
+    let comps = source.components
+    let isPolar = source.space == .lch || source.space == .oklch
+    func isNone(_ c: ColorComponent) -> Bool {
+        if case .none = c { return true }
+        return false
+    }
+    func isNoneOrZero(_ c: ColorComponent) -> Bool {
+        switch c {
+        case .none: return true
+        case .number(let v): return v == 0
+        case .percentage(let v): return v == 0
+        }
+    }
+    // Chroma components: lab/oklab carry a (1) and b (2); lch/oklch carry C
+    // (1). A polar source's hue (2) is not a chroma component.
+    let chromaNone: Bool
+    let achromatic: Bool
+    if isPolar {
+        chromaNone = isNone(comps[1])
+        achromatic = isNoneOrZero(comps[1])
+    } else {
+        chromaNone = isNone(comps[1]) && isNone(comps[2])
+        achromatic = isNoneOrZero(comps[1]) && isNoneOrZero(comps[2])
+    }
+    let hueNone = isPolar && isNone(comps[2])
+    let lNone = isNone(comps[0])
+    // Convert with `none` reading as its neutral 0.
+    var zeroed = comps
+    for i in 0..<3 where isNone(zeroed[i]) {
+        zeroed[i] = .number(0)
+    }
+    let zeroSource = CSSColor(space: source.space, components: zeroed,
+                              alpha: source.alpha)
+    guard let srgb = cmToSRGB(zeroSource), srgb.count == 3 else { return nil }
+    let (hRaw, sRaw, l) = rgbToHSL(r: srgb[0] * 255, g: srgb[1] * 255,
+                                   b: srgb[2] * 255)
+    // rgbToHSL yields a negative saturation for out-of-gamut colors whose
+    // sRGB max+min is negative (the d/(max+min) denominator goes negative).
+    // The canonical HSL form keeps saturation non-negative and folds the sign
+    // into the hue: (h, -s) denotes the same color as (h + 180, s), and
+    // hslToSRGB is invariant under that swap, so the color(srgb) round-trip
+    // is unaffected.
+    let h: Double
+    let s: Double
+    if sRaw < 0 {
+        h = (hRaw + 180).truncatingRemainder(dividingBy: 360)
+        s = -sRaw
+    } else {
+        h = hRaw
+        s = sRaw
+    }
+    func round10(_ v: Double) -> Double { (v * 1e10).rounded() / 1e10 }
+    let outL: ColorComponent =
+        lNone ? ColorComponent.none : .percentage(round10(l))
+    if achromatic {
+        // Achromatic: no hue; saturation is `none` when every chroma
+        // component is `none`, otherwise the present-zero 0%.
+        return [ColorComponent.none,
+                chromaNone ? ColorComponent.none : .percentage(0),
+                outL]
+    }
+    let outH: ColorComponent =
+        (hueNone || s == 0) ? ColorComponent.none : .number(round10(h))
+    return [outH, .percentage(round10(s)), outL]
 }
 
 /// Convert sRGB 0-255 to HSL (hue in degrees, saturation and lightness in %).

@@ -408,6 +408,49 @@ final class ColorTests: XCTestCase {
                        "rgb(128, 128, 128)")
     }
 
+    // A lab-family source with a `none` component converts to HSL per
+    // component (Color 4): the `none` components read as their neutral 0
+    // inside the conversion, and each output component is `none` by the
+    // per-component rule. l is `none` iff the source L is `none`; s is `none`
+    // iff every chroma component is `none` (a present zero computes to 0%);
+    // h is `none` when the source is achromatic (every chroma component
+    // `none` or 0) or a polar source whose hue is `none`. An all-computed
+    // result serializes as color(srgb ...); a result with any `none` stays in
+    // hsl() notation. The none-unaware path below collapsed every one of these
+    // to [none, none, none].
+    func testRelativeColorHSLSourceLabFamilyNonePropagation() {
+        func eq(_ input: String, _ expected: String) {
+            let got = serialize(color: parseColor(input)!)
+            XCTAssertTrue(wptFuzzyColorEqual(got, expected),
+                          input + " => " + got + ", expected " + expected)
+        }
+        // An all-`none` source stays all-`none` (a control: the path must not
+        // start computing components that are `none`).
+        eq("hsl(from lab(none none none) h s l)", "hsl(none none none)")
+        eq("hsl(from lch(none none none) h s l)", "hsl(none none none)")
+        // L is `none`: h and s compute, l is `none`.
+        eq("hsl(from lab(none 10 10) h s l)", "hsl(15.41935071 846.24593338% none)")
+        eq("hsl(from oklch(none 0.2 180) h s l)", "hsl(345.65323987 193.08743918% none)")
+        // Every chroma component `none`: s is `none`, h is `none`
+        // (achromatic), l computes.
+        eq("hsl(from lab(50 none none) h s l)", "hsl(none none 46.63266093%)")
+        eq("hsl(from lch(20 none 180) h s l)", "hsl(none none 18.93757452%)")
+        eq("hsl(from oklab(0.5 none none) h s l)", "hsl(none none 38.8572859%)")
+        // A polar source whose hue is `none`: h is `none`, s and l compute.
+        eq("hsl(from lch(20 20 none) h s l)", "hsl(none 35.05613281% 21.64776943%)")
+        eq("hsl(from oklch(0.2 0.2 none) h s l)", "hsl(none 250.47260791% 8.44443686%)")
+        // One chroma component `none`, the other present: not achromatic, so h
+        // and s compute; with L present every component computes and the result
+        // serializes as color(srgb ...).
+        eq("hsl(from lab(50 none 10) h s l)", "color(srgb 0.48695869 0.46487838 0.39973421)")
+        eq("hsl(from lab(50 10 none) h s l)", "color(srgb 0.53211144 0.44322485 0.46796893)")
+        eq("hsl(from oklab(0.5 none 0.1) h s l)", "color(srgb 0.4759136 0.37572819 0.02451529)")
+        // L `none` with one chroma component present: h and s compute, l is
+        // `none`.
+        eq("hsl(from lab(none none 10) h s l)", "hsl(221.36868606 238.90028442% none)")
+        eq("hsl(from lch(none 20 none) h s l)", "hsl(none 266.58541811% none)")
+    }
+
     // A color() source stores its components in [0, 1] even when they are
     // out of gamut, so the r/g/b keywords resolve to the source's own
     // values: the range detection must not read 1.7 as a 0-255 number.
