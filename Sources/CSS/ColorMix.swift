@@ -17,11 +17,12 @@ let cmGrayChromaEpsilon = 1e-4
 /// The lab and oklab families sit on different chroma scales, and the
 /// color-computed-powerless fixtures pin the boundary for each: an lch result
 /// is gray while its converted chroma is under about 0.0015, an oklch result
-/// while under about 0.000004.
+/// while under about 0.0000044. The oklch boundary is the lch one carried onto
+/// the oklch chroma scale, which is what the lch-to-oklch fixtures pin.
 func cmLabFamilyGrayChroma(_ space: ColorSpace) -> Double {
     switch space {
     case .lch: return 0.001505
-    case .oklch: return 0.00000405
+    case .oklch: return 0.0000044423
     default: return cmGrayChromaEpsilon
     }
 }
@@ -286,7 +287,7 @@ func cmLabFamilyComponentsInSpace(_ color: CSSColor, _ space: ColorSpace)
     // A converted polar hue is additionally `none` when its computed chroma
     // is gray (the gray-hue rule), since a gray has no hue to carry over.
     let hueNone = targetPolar
-        && (marked[2] || target[1] < cmGrayChromaEpsilon)
+        && (marked[2] || target[1] < cmLabFamilyGrayChroma(space))
     let components: [ColorComponent] = (0..<3).map { i in
         if targetPolar && i == 2 && hueNone { return .none }
         return marked[i] ? .none : .number(target[i])
@@ -389,33 +390,50 @@ func mixLabFamily(_ color1: CSSColor, _ weight1: Double?,
     // converts through sRGB.
     func componentsInMixSpace(_ color: CSSColor)
             -> (components: [ColorComponent], native: Bool)? {
-        if cmIsLabFamily(color.space) {
-            return cmLabFamilyComponentsInSpace(color, space)
-        }
-        // A source that is entirely `none` contributes nothing to the mix:
-        // every component substitutes from the other endpoint (Color 5
-        // §color-mix).
-        if color.components.count == 3,
-           cmNoneMask(color.components).allSatisfy({ $0 }) {
-            return ([.none, .none, .none], false)
-        }
-        // An hsl()/hwb() source carrying a `none` component resolves
-        // per-component into the target's shape (rcLabFamilyTargetNone): each
-        // `none` masks only the target components it feeds, and the present
-        // components convert through sRGB at the float precision the
-        // relative-color path uses (the color-computed-none fixtures pin this
-        // down).
-        if color.space == .hsl || color.space == .hwb,
-           hasNoneComponent(color.components) {
-            var resolved: [ColorComponent] = []
-            for i in 0..<3 {
-                guard let component = rcLabFamilyTargetNone(color, space, i)
-                else { return nil }
-                resolved.append(component)
+        func resolve() -> (components: [ColorComponent], native: Bool)? {
+            if cmIsLabFamily(color.space) {
+                return cmLabFamilyComponentsInSpace(color, space)
             }
-            return (resolved, false)
+            // A source that is entirely `none` contributes nothing to the mix:
+            // every component substitutes from the other endpoint (Color 5
+            // §color-mix).
+            if color.components.count == 3,
+               cmNoneMask(color.components).allSatisfy({ $0 }) {
+                return ([.none, .none, .none], false)
+            }
+            // An hsl()/hwb() source carrying a `none` component resolves
+            // per-component into the target's shape (rcLabFamilyTargetNone): each
+            // `none` masks only the target components it feeds, and the present
+            // components convert through sRGB at the float precision the
+            // relative-color path uses (the color-computed-none fixtures pin this
+            // down).
+            if color.space == .hsl || color.space == .hwb,
+               hasNoneComponent(color.components) {
+                var resolved: [ColorComponent] = []
+                for i in 0..<3 {
+                    guard let component = rcLabFamilyTargetNone(color, space, i)
+                    else { return nil }
+                    resolved.append(component)
+                }
+                return (resolved, false)
+            }
+            return cmComponentsInSpace(color, space)
         }
-        return cmComponentsInSpace(color, space)
+        guard let t = resolve() else { return nil }
+        // A converted color whose chroma is a known gray carries no hue: chroma
+        // 0 and hue `none`, since a gray has no hue to carry over (the same
+        // gray-out the single-color path applies; the color-computed-powerless
+        // fixtures pin this down). A native color keeps its authored components.
+        if !t.native, space == .lch || space == .oklch,
+           t.components.count == 3,
+           case .number(let c) = t.components[1],
+           c < cmLabFamilyGrayChroma(space) {
+            var components = t.components
+            components[1] = .number(0)
+            components[2] = .none
+            return (components, t.native)
+        }
+        return t
     }
     guard let c1 = componentsInMixSpace(color1),
           let c2 = componentsInMixSpace(color2) else { return nil }
@@ -533,11 +551,11 @@ func mixLabFamily(_ color1: CSSColor, _ weight1: Double?,
         let hue1None = c1.native
             ? cmIsNoneComponent(c1.components[2])
             : cmIsNoneComponent(c1.components[2])
-                || (chroma1.map { $0 < cmGrayChromaEpsilon } ?? false)
+                || (chroma1.map { $0 < cmLabFamilyGrayChroma(space) } ?? false)
         let hue2None = c2.native
             ? cmIsNoneComponent(c2.components[2])
             : cmIsNoneComponent(c2.components[2])
-                || (chroma2.map { $0 < cmGrayChromaEpsilon } ?? false)
+                || (chroma2.map { $0 < cmLabFamilyGrayChroma(space) } ?? false)
         var h1: Double?
         var h2: Double?
         if hue1None && !hue2None {
