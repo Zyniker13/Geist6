@@ -1,11 +1,11 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-18: number-serialization double-sign fix: numberText prefixed an explicit sign onto an already-negative value while serializing calc()/min() arguments, producing '--0.4' and making the evaluator drop the expression, so four opacity value_computed cases — calc(-50% - 50%), calc(-0.5 - 0.5), min(-40%, 50%), and min(-0.4, 0.5) — failed with 'the evaluator does not handle ... yet'; the sign is now emitted only for non-negative values (a negative value already carries its own '-'); EF 381 → 377 (4 fixed, 0 regressions); WPT 10494 → 10498/10875.
+- **Last done:** 2026-12-18: alpha-clamp fix: the hsl and hwb parsers passed the alpha component straight through to CSSColor, so an out-of-range alpha such as hsl(-300, 100%, 37.5%, 12) serialized as rgba(191, 191, 0, 12) instead of the opaque rgb(191, 191, 0) that CSS Color 4 requires; CSSColor.init now clamps alpha, closing the bug class at the single point every color is built (the rgb, color(), relative-color, and color-mix paths already clamped); added testHSLAndHWBClampAlpha; EF 377 → 375 (2 color-computed-hsl alpha cases fixed, 0 regressions); WPT 10498 → 10500/10875.
 - **Next step:** color-computed-powerless (120): the single-CIE-Lab-chroma-threshold hypothesis in `docs/FAILURES.md` is refuted — the probe shows the achromatic lch boundary (Lab chroma 0.0015) exceeds the chromatic hsl boundary (0.00112), so no single threshold separates the classes and the browser's achromatic snap is per-space. The lch/oklch tolerances exist (`cmLabFamilyGrayChroma`), but the relative-color gray-out path has not been extended to them and the hsl/hwb tolerances are not yet derived — derive those from the WPT boundary cases, then extend the relative-color and color-mix gray-out — the 69 color-mix failures are the same achromatic snap, not a separate mix-math bug (the browser zeroes an achromatic endpoint's chroma and treats its hue as `none`, so hue interpolation takes the other endpoint). Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 377)
+## Remaining failures (EF 375)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-18: alpha-clamp fix: the hsl and hwb parsers passed the alpha component straight through to CSSColor, so an out-of-range alpha such as hsl(-300, 100%, 37.5%, 12) serialized as rgba(191, 191, 0, 12) instead of the opaque rgb(191, 191, 0) that CSS Color 4 requires; CSSColor.init now clamps alpha (the rgb, color(), relative-color, and color-mix paths already clamped), and testHSLAndHWBClampAlpha covers hsl and hwb alpha above one, below zero, and in percentage form; EF 377 → 375 (2 color-computed-hsl alpha cases fixed, 0 regressions); WPT 10498 → 10500/10875. check.sh green.
 
 - 2026-12-18: numberText double-sign fix: numberText prefixed an explicit sign onto an already-negative value while serializing calc()/min() arguments ('--0.4'), corrupting the argument text so the evaluator returned nil and four opacity value_computed cases failed; the sign is now emitted only for non-negative values; added testNumberTextDoesNotDoubleSign to ValueMathTests; EF 381 → 377 (4 opacity calc/min cases fixed, 0 regressions); WPT 10494 → 10498/10875. check.sh green.
 
