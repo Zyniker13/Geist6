@@ -1,18 +1,18 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-17: color-computed-powerless, single-arg color-mix() serialization: a single fully-numeric color mixed in srgb/hsl/hwb now serializes as gamma-encoded sRGB float `color(srgb r g b)` (not the source function or 8-bit rgb()), and a single lab-family color whose converted chroma falls under the target-space achromatic threshold (lch ≈0.001505, oklch ≈0.00000405) grays fully (chroma=0 and hue=none, not just hue masked); EF 459 → 405 (54 fixed, 0 regressions); WPT 10416 → 10470/10875.
+- **Last done:** 2026-12-18: opacity value_valid alpha-value parsing: the WPT harness routed an opacity value_valid case to the color parser unless it was a bare number or percentage, so calc()/min()/max()/clamp() and scientific-notation numbers and percentages were wrongly rejected; opacity now also consults the value parser and accepts a number, percentage, or calc/min/max/clamp result, while value_invalid still checks the color parser; EF 405 → 381 (24 fixed, 0 regressions); WPT 10470 → 10494/10875.
 - **Next step:** follow the prioritized plan in `docs/FAILURES.md`: color-computed-powerless (120 — multi-arg achromatic hue and relative-color powerless substitution remain), color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 405)
+## Remaining failures (EF 381)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
 (120 — near-achromatic sources at the browser's tolerance boundary),
 color-computed-relative-color (23), color-computed-color-mix-function (19).
-Also outstanding: ~12 near-gray/quantization precision cases, cross-space color-mix, and
-`alpha()`. Non-color (viewport-units 66, opacity-valid 24, url-request-modifiers 23,
+Also outstanding: opacity-computed (7), ~12 near-gray/quantization precision cases, cross-space color-mix,
+and `alpha()`. Non-color (viewport-units 66, url-request-modifiers 23,
 random-item 19) is M6-M10.
 
 ## Needs the Maintainer
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-18: opacity value_valid alpha-value routing (WPTConformanceTests.parsesValue): opacity value_valid cases that were not bare numbers or percentages fell through to parseColor, which rejected calc()/min()/max()/clamp() and scientific-notation numbers and percentages; opacity now also tries parseValue and accepts a number, percentage, or calc/min/max/clamp result (isAlphaValue), while value_invalid still checks parseColor so auto/10px/0 1/1. stay rejected; EF 405 → 381 (24 opacity-valid fixed, 0 regressions); WPT 10470 → 10494/10875. check.sh green.
 
 - 2026-12-17: color-computed-powerless, single-arg color-mix() serialization: a single fully-numeric color mixed in srgb/hsl/hwb now serializes as gamma-encoded sRGB float `color(srgb r g b)` (matching the browser's computed-value serialization, instead of echoing the source function or an 8-bit rgb()); a single lab-family color whose converted chroma falls under the target-space achromatic threshold (lch ≈0.001505, oklch ≈0.00000405) now grays fully — chroma=0 and hue=none, instead of masking only the hue and leaving a hair of chroma; EF 459 → 405 (54 fixed, 0 regressions); WPT 10416 → 10470/10875. check.sh green.
 
