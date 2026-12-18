@@ -202,10 +202,6 @@
 {"file": "css\/css-color\/parsing\/opacity-computed.html", "input": "1", "kind": "value_computed", "property": "opacity"}	no expected value
 {"file": "css\/css-color\/parsing\/opacity-computed.html", "input": "0.5", "kind": "value_computed", "property": "opacity"}	no expected value
 {"file": "css\/css-color\/parsing\/opacity-computed.html", "input": "0", "kind": "value_computed", "property": "opacity"}	no expected value
-{"expected": "0", "file": "css\/css-color\/parsing\/opacity-computed.html", "input": "calc(-50% - 50%)", "kind": "value_computed", "property": "opacity"}	the evaluator does not handle calc(-50% - 50%) yet
-{"expected": "0", "file": "css\/css-color\/parsing\/opacity-computed.html", "input": "calc(-0.5 - 0.5)", "kind": "value_computed", "property": "opacity"}	the evaluator does not handle calc(-0.5 - 0.5) yet
-{"expected": "0", "file": "css\/css-color\/parsing\/opacity-computed.html", "input": "min(-40%, 50%)", "kind": "value_computed", "property": "opacity"}	the evaluator does not handle min(-40%, 50%) yet
-{"expected": "0", "file": "css\/css-color\/parsing\/opacity-computed.html", "input": "min(-0.4, 0.5)", "kind": "value_computed", "property": "opacity"}	the evaluator does not handle min(-0.4, 0.5) yet
 {"expected": "color(srgb 0 1 0)", "file": "css\/css-color\/relative-currentcolor-visited-getcomputedstyle.html", "input": "rgb(from currentcolor r g b)", "kind": "value_computed", "property": "background-color"}	expected color(srgb 0 1 0), got color(srgb 0 0 0)
 {"expected": "10px", "file": "css\/css-values\/attr-serialization.html", "input": "attr(data-foo type(<length>))", "kind": "value_computed", "property": "width"}	the evaluator does not handle attr(data-foo type(<length>)) yet
 {"expected": "0px", "file": "css\/css-values\/calc-infinity-nan-computed.html", "input": "calc(10.135262721212548pc - 199pt \/ NaN)", "kind": "value_computed", "property": "width"}	the evaluator does not handle calc(10.135262721212548pc - 199pt / NaN) yet

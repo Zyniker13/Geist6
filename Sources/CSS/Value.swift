@@ -727,8 +727,13 @@ func tokenRawText(_ token: Token) -> String {
 
 /// The text of a number with its optional sign.
 func numberText(_ v: Double, sign: Sign?) -> String {
+    // The value already carries its own sign (the tokenizer stores a negative
+    // value for a negative token), so an explicit sign prefix is added only for
+    // non-negative values, where it forces the sign. Prepending a sign to an
+    // already-negative value would double it ("--0.4"), which then re-parses as a
+    // stray "-" delimiter followed by a number.
     var prefix = ""
-    if let sign {
+    if let sign, v >= 0 {
         prefix = sign == .plus ? "+" : "-"
     }
     // An infinite or NaN value has no integer form; serialize it as a decimal

@@ -205,4 +205,21 @@ final class ValueMathTests: XCTestCase {
         // NaN from sqrt(-1) computes to 0; a unitless NaN resolves to px.
         XCTAssertEqual(evaluateCalc("sqrt(-1)"), "0px")
     }
+
+    // MARK: - Number serialization sign
+
+    func testNumberTextDoesNotDoubleSign() {
+        // A negative value already carries its sign (the tokenizer stores a
+        // negative value for a negative token), so numberText must not prepend
+        // another sign prefix. The old code did, producing "--0.4", which then
+        // re-parsed as a stray "-" delimiter followed by a number and broke the
+        // calc()/min() argsText behind the opacity computed-value cases.
+        XCTAssertEqual(numberText(-0.4, sign: .minus), "-0.4")
+        XCTAssertEqual(numberText(-2.0, sign: .minus), "-2")
+        XCTAssertEqual(numberText(-0.4, sign: nil), "-0.4")
+        // A non-negative value still gets the forced sign prefix.
+        XCTAssertEqual(numberText(0.4, sign: .minus), "-0.4")
+        XCTAssertEqual(numberText(0.4, sign: .plus), "+0.4")
+        XCTAssertEqual(numberText(0.4, sign: nil), "0.4")
+    }
 }
