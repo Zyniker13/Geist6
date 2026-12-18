@@ -1,15 +1,15 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-18: alpha-clamp fix: the hsl and hwb parsers passed the alpha component straight through to CSSColor, so an out-of-range alpha such as hsl(-300, 100%, 37.5%, 12) serialized as rgba(191, 191, 0, 12) instead of the opaque rgb(191, 191, 0) that CSS Color 4 requires; CSSColor.init now clamps alpha, closing the bug class at the single point every color is built (the rgb, color(), relative-color, and color-mix paths already clamped); added testHSLAndHWBClampAlpha; EF 377 → 375 (2 color-computed-hsl alpha cases fixed, 0 regressions); WPT 10498 → 10500/10875.
-- **Next step:** color-computed-powerless (120): the single-CIE-Lab-chroma-threshold hypothesis in `docs/FAILURES.md` is refuted — the probe shows the achromatic lch boundary (Lab chroma 0.0015) exceeds the chromatic hsl boundary (0.00112), so no single threshold separates the classes and the browser's achromatic snap is per-space. The lch/oklch tolerances exist (`cmLabFamilyGrayChroma`), but the relative-color gray-out path has not been extended to them and the hsl/hwb tolerances are not yet derived — derive those from the WPT boundary cases, then extend the relative-color and color-mix gray-out — the 69 color-mix failures are the same achromatic snap, not a separate mix-math bug (the browser zeroes an achromatic endpoint's chroma and treats its hue as `none`, so hue interpolation takes the other endpoint). Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
+- **Last done:** 2026-12-18: color-mix() achromatic gray-out: the near-achromatic boundary is per-space, not a single CIE-Lab chroma threshold — the probe refuted the single-threshold hypothesis (the achromatic lch boundary at Lab chroma 0.0015 exceeds the chromatic hsl boundary at 0.00112) — so the gray-out now uses per-space tolerances via `cmLabFamilyGrayChroma` (oklch 0.0000044423; lab/lch family `cmGrayChromaEpsilon` 1e-4), the relative-color gray-out path is extended to lch/oklch, and a converted color with `none` chroma is treated as indeterminate (its hue is no longer masked as a known gray); EF 375 → 368 (7 color-computed-powerless cases fixed, 0 regressions); WPT 10500 → 10507/10875.
+- **Next step:** color-computed-powerless (113): the remaining near-achromatic sources still sit at the browser's per-space tolerance boundary. The lch/oklch and color-mix gray-out are done via `cmLabFamilyGrayChroma`; the hsl/hwb achromatic tolerances are not yet derived — derive them from the WPT boundary cases next, since the hsl/hwb snap is the same per-space mechanism. Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 375)
+## Remaining failures (EF 368)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
-(120 — near-achromatic sources at the browser's tolerance boundary),
+(113 — near-achromatic sources at the browser's tolerance boundary),
 color-computed-relative-color (23), color-computed-color-mix-function (19).
 Also outstanding: opacity-computed (3 — the remaining identity cases that default computed to specified), ~12 near-gray/quantization precision cases, cross-space color-mix,
 and `alpha()`. Non-color (viewport-units 66, url-request-modifiers 23,
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-18: color-mix() achromatic gray-out: the near-achromatic boundary is per-space, not a single CIE-Lab chroma threshold, so the gray-out is derived per space with `cmLabFamilyGrayChroma` (oklch 0.0000044423, lab/lch `cmGrayChromaEpsilon` 1e-4) and the relative-color gray-out path extended to lch/oklch; a converted color with `none` chroma is indeterminate, not a known gray, so its hue is no longer masked; EF 375 → 368 (7 color-computed-powerless cases fixed, 0 regressions); WPT 10500 → 10507/10875.
 
 - 2026-12-18: alpha-clamp fix: the hsl and hwb parsers passed the alpha component straight through to CSSColor, so an out-of-range alpha such as hsl(-300, 100%, 37.5%, 12) serialized as rgba(191, 191, 0, 12) instead of the opaque rgb(191, 191, 0) that CSS Color 4 requires; CSSColor.init now clamps alpha (the rgb, color(), relative-color, and color-mix paths already clamped), and testHSLAndHWBClampAlpha covers hsl and hwb alpha above one, below zero, and in percentage form; EF 377 → 375 (2 color-computed-hsl alpha cases fixed, 0 regressions); WPT 10498 → 10500/10875. check.sh green.
 
