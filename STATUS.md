@@ -2,7 +2,7 @@
 
 - **Current milestone:** M5 (colors)
 - **Last done:** 2026-12-18: opacity value_valid alpha-value parsing: the WPT harness routed an opacity value_valid case to the color parser unless it was a bare number or percentage, so calc()/min()/max()/clamp() and scientific-notation numbers and percentages were wrongly rejected; opacity now also consults the value parser and accepts a number, percentage, or calc/min/max/clamp result, while value_invalid still checks the color parser; EF 405 → 381 (24 fixed, 0 regressions); WPT 10470 → 10494/10875.
-- **Next step:** color-computed-powerless (120): the single-CIE-Lab-chroma-threshold hypothesis in `docs/FAILURES.md` is refuted — the probe shows the achromatic lch boundary (Lab chroma 0.0015) exceeds the chromatic hsl boundary (0.00112), so no single threshold separates the classes and the browser's achromatic snap is per-space. The lch/oklch tolerances exist (`cmLabFamilyGrayChroma`), but the relative-color gray-out path has not been extended to them and the hsl/hwb tolerances are not yet derived — derive those from the WPT boundary cases, then extend the relative-color gray-out. Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
+- **Next step:** color-computed-powerless (120): the single-CIE-Lab-chroma-threshold hypothesis in `docs/FAILURES.md` is refuted — the probe shows the achromatic lch boundary (Lab chroma 0.0015) exceeds the chromatic hsl boundary (0.00112), so no single threshold separates the classes and the browser's achromatic snap is per-space. The lch/oklch tolerances exist (`cmLabFamilyGrayChroma`), but the relative-color gray-out path has not been extended to them and the hsl/hwb tolerances are not yet derived — derive those from the WPT boundary cases, then extend the relative-color and color-mix gray-out — the 69 color-mix failures are the same achromatic snap, not a separate mix-math bug (the browser zeroes an achromatic endpoint's chroma and treats its hue as `none`, so hue interpolation takes the other endpoint). Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Blocked on:** nothing.
 
 ## Remaining failures (EF 381)
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-18: STATUS.md analysis only — broke the 120 powerless failures down by (target, source) space: one root cause, near-achromatic sources snap to chroma/sat 0 + hue none under a per-space tolerance, and hue-none interpolates as "take the other endpoint". The 69 color-mix failures are the same snap, not a separate mix-math bug — `mixLabFamily` snaps the hue for a near-gray source but interpolates chroma as-is, never zeroing an achromatic endpoint. No code or EF change.
 
 - 2026-12-18: STATUS.md planning note only — recorded the powerless single-CIE-Lab-chroma-threshold refutation (probe-verified: the achromatic lch boundary Lab chroma 0.0015 exceeds the chromatic hsl boundary 0.00112, so the classes overlap) and the per-space tolerance plan; no code or EF change.
 
