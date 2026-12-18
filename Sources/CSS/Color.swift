@@ -3254,15 +3254,33 @@ func parseColorMix(args: String) -> CSSColor? {
             }
             if let t = converted {
                 var components = t.components
+                // A gray result (converted chroma under the mix space's gray
+                // threshold) carries no hue: chroma 0 and hue `none`, since a
+                // gray has no hue to carry over (the color-computed-powerless
+                // fixtures pin this down).
                 if (space == .lch || space == .oklch),
                    components.count == 3,
                    case .number(let c) = components[1],
-                   c < cmGrayChromaEpsilon {
+                   c < cmLabFamilyGrayChroma(space) {
+                    components[1] = .number(0)
                     components[2] = .none
                 }
                 return CSSColor(space: space, components: components,
                                 alpha: color.alpha, isColorNotation: false)
             }
+        }
+        // A single fully-numeric color mixed in an sRGB-family space (srgb,
+        // hsl, hwb): the computed value is the color's gamma-encoded sRGB
+        // channels, serialized in the color() notation as color(srgb ...). A
+        // plain sRGB/hsl color computes to its sRGB value (Color 4 §8.4.5),
+        // and the color-computed fixtures pin this down; a result carrying a
+        // `none` keeps the target's function form (handled above).
+        if !cmIsLabFamily(space), color.components.count == 3,
+           !cmNoneMask(color.components).contains(true),
+           let srgb = cmToSRGB(color) {
+            let channels: [ColorComponent] = srgb.map { .number($0) }
+            return CSSColor(space: .sRGB, components: channels,
+                            alpha: color.alpha, isColorFunction: true)
         }
         return color
     }

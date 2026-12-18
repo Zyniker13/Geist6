@@ -12,6 +12,20 @@
 /// Chroma below this is gray, so a color has no hue to interpolate (Color 5).
 let cmGrayChromaEpsilon = 1e-4
 
+/// The chroma below which a converted color counts as gray in the given
+/// lab-family mix space, so its hue serializes as `none` and its chroma as 0.
+/// The lab and oklab families sit on different chroma scales, and the
+/// color-computed-powerless fixtures pin the boundary for each: an lch result
+/// is gray while its converted chroma is under about 0.0015, an oklch result
+/// while under about 0.000004.
+func cmLabFamilyGrayChroma(_ space: ColorSpace) -> Double {
+    switch space {
+    case .lch: return 0.001505
+    case .oklch: return 0.00000405
+    default: return cmGrayChromaEpsilon
+    }
+}
+
 /// Whether `space` is one of the four lab-family spaces that color-mix
 /// interpolates through the ColorConvert matrices.
 func cmIsLabFamily(_ space: ColorSpace) -> Bool {
