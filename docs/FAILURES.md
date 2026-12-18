@@ -1,7 +1,7 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 10119/10875, `expected-failures.txt` = 756 lines (2026-12-16).
-Split: **584 css-color**, **172 non-color**. Nearly all color failures are in
+Snapshot: WPT 10470/10875, `expected-failures.txt` = 405 lines (2026-12-17).
+Split: **233 css-color**, **172 non-color**. Nearly all color failures are in
 `css/css-color/parsing`, so closing M5 is almost entirely a css-color problem. `STATUS.md` carries the current
 milestone; this file is the work plan for draining the list (M10's "done when" is an empty EF).
 
@@ -13,13 +13,13 @@ reading `Sources/CSS/Color.swift`, `ColorMix.swift`, and `ColorConvert.swift` an
 | Cluster (file) | Cases | Root cause | Status |
 |---|---|---|---|
 | color-computed-none | 291 | partially-`none` source collapses to all-`none` | **done (2026-12-17)**: per-component `none` substitution for every target family; 0 cases left |
-| color-computed-powerless | 171 | near-achromatic sources the browser treats as achromatic (tolerance) | partly diagnosed; splits into 124 color-mix + 47 relative-color cases. Boundary pairs pinned by the fixture (css-color-4 §powerless): hsl s 0.001% (1e-5) → achromatic, 0.0011% (1.1e-5) → chromatic; lch c 0.0015 → achromatic, 0.00151 → chromatic; hwb(180 49.999% 50%) (s≈2e-6) → achromatic, 49.998% → chromatic. The threshold is NOT a uniform sRGB channel difference (lch 0.0015 → sRGB Δ≈1.17e-5 yet achromatic, while hsl 0.001% → Δ=1e-5 and also achromatic, display-p3 ΔsRGB≈1.13e-5 → chromatic) — derive the exact space/formula from the fixture pairs before implementing. Leading hypothesis: a single threshold on CIE Lab chroma, t in (0.0015, 0.00151] — the lch pair pins it, and the hsl/display-p3 pairs are consistent with it if the sRGB-delta-to-Lab-chroma ratio at their lightness lands in [136, 151); verify by computing Lab chroma for every boundary case. Out-of-gamut intermediates also appear (lch(0 20 180) mixed in hsl → color(srgb) with negative channels). |
-| color-computed-color-mix-function | 22 | `color-mix` hue interpolation + `none` endpoints | needs diagnosis |
+| color-computed-powerless | 120 | near-achromatic sources the browser treats as achromatic (tolerance) | single-arg color-mix fixed 2026-12-17 (51 cases: an srgb/hsl/hwb single now serializes as gamma-encoded sRGB float `color(srgb …)` instead of echoing the source function, and a lab-family single grays fully — chroma=0 and hue=none — when its converted chroma is under the per-space achromatic threshold, lch ≈0.001505 / oklch ≈0.00000405); remaining splits into ~49 single-arg (display-p3 serialization + tolerance-boundary), 24 multi-arg achromatic-hue, 47 relative-color powerless. Boundary pairs pinned by the fixture (css-color-4 §powerless): hsl s 0.001% (1e-5) → achromatic, 0.0011% (1.1e-5) → chromatic; lch c 0.0015 → achromatic, 0.00151 → chromatic; hwb(180 49.999% 50%) (s≈2e-6) → achromatic, 49.998% → chromatic. The threshold is NOT a uniform sRGB channel difference (lch 0.0015 → sRGB Δ≈1.17e-5 yet achromatic, while hsl 0.001% → Δ=1e-5 and also achromatic, display-p3 ΔsRGB≈1.13e-5 → chromatic) — derive the exact space/formula from the fixture pairs before implementing. Leading hypothesis: a single threshold on CIE Lab chroma, t in (0.0015, 0.00151] — the lch pair pins it, and the hsl/display-p3 pairs are consistent with it if the sRGB-delta-to-Lab-chroma ratio at their lightness lands in [136, 151); verify by computing Lab chroma for every boundary case. Out-of-gamut intermediates also appear (lch(0 20 180) mixed in hsl → color(srgb) with negative channels). |
+| color-computed-color-mix-function | 19 | `color-mix` hue interpolation + `none` endpoints | 3 single-arg srgb cases fixed 2026-12-17; needs diagnosis |
 | color-computed-relative-color | 23 | relative-color resolution (alpha/`/ ` position suspected); achromatic-hue subset fixed 2026-12-16 | needs diagnosis |
 | opacity-valid / opacity-computed | 24 / 7 | `opacity` value parsing/serialization | needs diagnosis |
 | color-computed-lab / -hwb | 8 / 2 | lab/hwb computed serialization | needs diagnosis |
 
-The first four clusters are 216 of the 459 remaining EF cases (counts as of 2026-12-17); everything else is ≤ 33 each.
+The largest color clusters (powerless 120, relative-color 23, color-mix-function 19) are 162 of the 405 remaining EF cases (counts as of 2026-12-17); everything else is ≤ 33 each.
 color-mix-out-of-gamut, relative-color-out-of-gamut, and the color-valid/invalid
 clusters are fully fixed (0 cases left). hwb endpoints now mix from their authored
 components (`c9c6c1d`: 31 cases across these clusters). hsl endpoints now substitute
