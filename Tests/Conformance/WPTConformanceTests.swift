@@ -605,11 +605,22 @@ func parsesValue(_ item: WPTCase) -> Bool {
         || lower == "revert" || lower == "-moz-initial" {
         return true
     }
-    // The opacity property takes a <number> or <percentage>; a bare number or
-    // percentage is a valid opacity value even though it is not a color.
-    if item.property?.lowercased() == "opacity",
-       isBareNumberOrPercentage(item.input) {
-        return true
+    // The opacity property takes an <alpha-value>: a number, a percentage, or a
+    // math function (calc(), min(), max(), clamp()) over those. A bare number or
+    // percentage is valid even though it is not a color. calc()/min()/max()/clamp()
+    // and scientific-notation numbers and percentages are numeric forms the value
+    // parser validates; the color parser would reject them, so they are checked
+    // here instead of falling through to it.
+    if item.property?.lowercased() == "opacity" {
+        if isBareNumberOrPercentage(item.input) {
+            return true
+        }
+        if let value = parseValue(item.input), isAlphaValue(value) {
+            return true
+        }
+        // Anything else falls through to the color parser below, which rejects a
+        // non-color opacity value, preserving the "expected a parse, got a parse
+        // error" failure for genuinely invalid inputs.
     }
     // A css-values case is checked with the value parser; a css-color case (and
     // any other) with the color parser.
@@ -651,6 +662,39 @@ func isBareNumberOrPercentage(_ s: String) -> Bool {
         index = trimmed.index(after: index)
     }
     return index == trimmed.endIndex
+}
+
+/// Whether a parsed value has the shape of a valid `<alpha-value>`: a number or
+/// percentage, or a math function (calc/min/max/clamp) that can produce one. Used
+/// to route opacity's numeric values to the value parser without accepting the
+/// non-numeric forms (a dimension, an ident, a color) the property rejects.
+func isAlphaValue(_ value: CSSValue) -> Bool {
+    switch value {
+    case .number:
+        return true
+    case .calc:
+        return true
+    case .mathFunction(let name, _):
+        return isAlphaMathFunction(name)
+    case .function(let name, _):
+        return isAlphaMathFunction(name)
+    case .list(let items):
+        guard items.count == 1 else { return false }
+        return isAlphaValue(items[0])
+    default:
+        return false
+    }
+}
+
+/// Whether a function name is one of the math functions that can produce an
+/// `<alpha-value>` (a unitless number or percentage).
+func isAlphaMathFunction(_ name: String) -> Bool {
+    switch name.lowercased() {
+    case "calc", "min", "max", "clamp":
+        return true
+    default:
+        return false
+    }
 }
 
 /// Evaluate a css-values value_computed case: parse the input with the value parser,
