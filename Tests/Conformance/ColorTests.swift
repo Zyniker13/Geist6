@@ -272,6 +272,30 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(f?.space, .sRGB)
     }
 
+    // Color 4 §4.4: an alpha outside [0, 1] (or [0%, 100%]) clamps to the
+    // endpoint at parse time. rgb(), color(), and the alpha() function
+    // already clamped; hsl() and hwb() did not, so a raw out-of-range alpha
+    // leaked into serialization (WPT color-computed-hsl:
+    // hsla(-300, 100%, 37.5%, 12) is rgb(191, 191, 0), and the -3 variant
+    // is rgba(191, 191, 0, 0)). The clamp lives in CSSColor.init, so every
+    // notation is covered and a new parser cannot forget it.
+    func testHSLAndHWBClampAlpha() {
+        // Above the maximum clamps to opaque, below the minimum to clear.
+        XCTAssertEqual(parseColor("hsl(180 50% 50% / 2)")?.alpha, .number(1))
+        XCTAssertEqual(parseColor("hsl(180 50% 50% / 200%)")?.alpha, .percentage(100))
+        XCTAssertEqual(parseColor("hsl(180 50% 50% / -1)")?.alpha, .number(0))
+        XCTAssertEqual(parseColor("hwb(180 50% 50% / 2)")?.alpha, .number(1))
+        XCTAssertEqual(parseColor("hwb(180 50% 50% / -1)")?.alpha, .number(0))
+        // Serialization reflects the clamp: opaque drops the alpha, and a
+        // clamped-to-0 alpha is still written.
+        let opaque = serialize(color: parseColor("hsl(180 50% 50% / 2)")!)
+        XCTAssertTrue(opaque.hasPrefix("rgb("), "opaque hsl serializes as rgb()")
+        XCTAssertFalse(opaque.contains("/"), "opaque hsl drops the alpha")
+        let clear = serialize(color: parseColor("hsl(180 50% 50% / -1)")!)
+        XCTAssertTrue(clear.hasPrefix("rgba("), "clear hsl serializes as rgba()")
+        XCTAssertTrue(clear.hasSuffix(", 0)"), "clear hsl keeps the zero alpha")
+    }
+
     // The HWB mix must not double-round: HSL(H, 100%, 50%) has half-integer
     // channels (hsl 90 is rgb(127.5, 255, 0)), and rounding them to 8-bit
     // before the whiteness/blackness mix shifts the result by one (WPT:

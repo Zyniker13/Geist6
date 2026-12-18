@@ -70,7 +70,10 @@ public struct CSSColor: Sendable, Equatable, Hashable {
                 hwbSourceComponents: [ColorComponent]? = nil) {
         self.space = space
         self.components = components
-        self.alpha = alpha
+        // A color's computed alpha is clamped to [0, 1] (or [0%, 100%]) in
+        // every space (Color 4). Enforce it here, the one point every CSSColor
+        // is built through, so no color function can ship an out-of-range alpha.
+        self.alpha = clampAlpha(alpha)
         self.isColorFunction = isColorFunction
         self.isColorNotation = isColorNotation
         self.systemColorName = systemColorName
