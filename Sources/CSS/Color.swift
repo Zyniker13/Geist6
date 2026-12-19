@@ -2346,6 +2346,61 @@ func rcSRGBKeyword(_ source: CSSColor, index: Int,
             break
         }
     }
+    if target == .displayP3Linear, source.space != .displayP3Linear {
+        switch source.space {
+        case .sRGB:
+            // An sRGB source in any notation: normalize the components to
+            // [0, 1] (a `none` computes as 0 inside the conversion, but a
+            // `none` at the resolved position stays `none`), then sRGB ->
+            // display-p3-linear.
+            guard index < source.components.count else { return .none }
+            if case .none = source.components[index] { return .none }
+            var channels: [Double] = []
+            for i in 0..<source.components.count {
+                switch sourceComponent(source, index: i) {
+                case .number(let v): channels.append(v)
+                case .percentage(let v): channels.append(v / 100.0)
+                case .none: channels.append(0)
+                }
+            }
+            let p3lin = ccSrgbToP3Linear(channels)
+            guard index < p3lin.count else { return .none }
+            return .number(p3lin[index])
+        case .displayP3:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccP3ToSrgb,
+                                            then: ccSrgbToP3Linear)
+        case .sRGBLinear:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccLinearToSrgb,
+                                            then: ccSrgbToP3Linear)
+        case .rec2020:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccRec2020ToSrgb,
+                                            then: ccSrgbToP3Linear)
+        case .a98RGB:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccA98ToSrgb,
+                                            then: ccSrgbToP3Linear)
+        case .proPhotoRGB:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccProPhotoToSrgb,
+                                            then: ccSrgbToP3Linear)
+        case .XYZ, .XYZD65:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD65ToSrgb,
+                                            then: ccSrgbToP3Linear)
+        case .XYZD50:
+            return rcWideGamutSRGBComponent(source, index: index,
+                                            convert: ccXyzD50ToSrgb,
+                                            then: ccSrgbToP3Linear)
+        case .lab, .lch, .oklab, .oklch:
+            return rcLabFamilySRGBComponent(source, index: index,
+                                            then: ccSrgbToP3Linear)
+        default:
+            break
+        }
+    }
     return sourceComponent(source, index: index)
 }
 

@@ -54,7 +54,8 @@ func cmNumericTriple(_ color: CSSColor) -> [Double]? {
 
 /// Any color as gamma-encoded sRGB channels in [0, 1], or nil when it cannot be
 /// expressed that way. Named colors and hex parse to sRGB, so the sRGB case
-/// covers them; the lab-family cases convert through ColorConvert.
+/// covers them; the lab-family, linear-space, and wide-gamut RGB cases convert
+/// through ColorConvert.
 func cmToSRGB(_ color: CSSColor) -> [Double]? {
     switch color.space {
     case .sRGB, .hsl:
@@ -85,6 +86,18 @@ func cmToSRGB(_ color: CSSColor) -> [Double]? {
     case .rec2020:
         guard let c = cmNumericTriple(color) else { return nil }
         return ccRec2020ToSrgb(c)
+    case .sRGBLinear:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccLinearToSrgb(c)
+    case .displayP3Linear:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccP3LinearToSrgb(c)
+    case .a98RGB:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccA98ToSrgb(c)
+    case .proPhotoRGB:
+        guard let c = cmNumericTriple(color) else { return nil }
+        return ccProPhotoToSrgb(c)
     default:
         return nil
     }

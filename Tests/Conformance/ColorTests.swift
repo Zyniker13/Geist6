@@ -958,6 +958,75 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(numericComponent(c, 2), 1)
     }
 
+    // Relative colors over linear-space and wide-gamut sources convert
+    // through sRGB (cmToSRGB), and the color-mix() sRGB fallback converts
+    // the same way. The color-computed-relative-color fixtures pin the
+    // identity round-trips down: a color-mix over identical sources reads
+    // back as the original components, and a nested xyz round trip through
+    // a linear space returns the original xyz values.
+    func testRelativeColorLinearSpaceRoundTrips() throws {
+        // A color-mix(in xyz, X, X) over identical linear-space sources:
+        // the mix converts each source to sRGB and interpolates there, and
+        // the r/g/b keywords convert back, so the identity round trip holds.
+        let mixCases: [(String, ColorSpace, Double, Double, Double)] = [
+            ("color(from color-mix(in xyz, color(srgb-linear 0.7 0.5 0.3), "
+                + "color(srgb-linear 0.7 0.5 0.3)) srgb-linear r g b / alpha)",
+             .sRGBLinear, 0.7, 0.5, 0.3),
+            ("color(from color-mix(in xyz, color(a98-rgb 0.7 0.5 0.3), "
+                + "color(a98-rgb 0.7 0.5 0.3)) a98-rgb r g b / alpha)",
+             .a98RGB, 0.7, 0.5, 0.3),
+            ("color(from color-mix(in xyz, color(prophoto-rgb 0.7 0.5 0.3), "
+                + "color(prophoto-rgb 0.7 0.5 0.3)) prophoto-rgb r g b "
+                + "/ alpha)",
+             .proPhotoRGB, 0.7, 0.5, 0.3),
+            ("color(from color-mix(in xyz, "
+                + "color(display-p3-linear 0.7 0.5 0.3), "
+                + "color(display-p3-linear 0.7 0.5 0.3)) display-p3-linear "
+                + "r g b / alpha)",
+             .displayP3Linear, 0.7, 0.5, 0.3),
+        ]
+        for (input, space, r, g, b) in mixCases {
+            let c = try XCTUnwrap(parseColor(input), input)
+            XCTAssertEqual(c.space, space, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 0)), r,
+                           accuracy: 1e-6, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 1)), g,
+                           accuracy: 1e-6, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 2)), b,
+                           accuracy: 1e-6, input)
+            // The sources are opaque, so / alpha is 1.
+            XCTAssertEqual(alphaValue(c.alpha), 1, input)
+        }
+
+        // A nested xyz round trip through a linear space: the inner color
+        // converts xyz -> sRGB -> the linear space, and the outer x/y/z
+        // keywords convert back through sRGB to xyz, so the identity holds.
+        let roundTripCases: [(String, ColorSpace)] = [
+            ("color(from color(from color(xyz-d50 0.99 0.88 0.77) "
+                + "srgb-linear r g b) xyz-d50 x y z)", .XYZD50),
+            ("color(from color(from color(xyz-d50 0.99 0.88 0.77) "
+                + "a98-rgb r g b) xyz-d50 x y z)", .XYZD50),
+            ("color(from color(from color(xyz-d50 0.99 0.88 0.77) "
+                + "prophoto-rgb r g b) xyz-d50 x y z)", .XYZD50),
+            ("color(from color(from color(xyz-d65 0.99 0.88 0.77) "
+                + "srgb-linear r g b) xyz-d65 x y z)", .XYZD65),
+            ("color(from color(from color(xyz-d65 0.99 0.88 0.77) "
+                + "a98-rgb r g b) xyz-d65 x y z)", .XYZD65),
+            ("color(from color(from color(xyz-d65 0.99 0.88 0.77) "
+                + "prophoto-rgb r g b) xyz-d65 x y z)", .XYZD65),
+        ]
+        for (input, space) in roundTripCases {
+            let c = try XCTUnwrap(parseColor(input), input)
+            XCTAssertEqual(c.space, space, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 0)), 0.99,
+                           accuracy: 1e-6, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 1)), 0.88,
+                           accuracy: 1e-6, input)
+            XCTAssertEqual(try XCTUnwrap(numericComponent(c, 2)), 0.77,
+                           accuracy: 1e-6, input)
+        }
+    }
+
     // A relative-color r/g/b keyword over a lab-family source (lab/lch/oklab/
     // oklch) converts through sRGB first, because r/g/b name the target's
     // channels (Color 4 §relative-color). The expected values are the

@@ -281,6 +281,14 @@ func ccP3LinearToSrgb(_ p3: [Double]) -> [Double] {
     ccMultiply(ccLinP3ToLinSrgb, p3).map(ccEncodeSrgb)
 }
 
+/// Gamma-encoded sRGB channels to linear display-p3 (display-p3-linear)
+/// channels: the inverse of ccP3LinearToSrgb — the sRGB transfer is removed
+/// per channel, then the linear sRGB -> linear P3 matrix applies (Color 4
+/// §11.1).
+func ccSrgbToP3Linear(_ srgb: [Double]) -> [Double] {
+    ccMultiply(ccLinSrgbToLinP3, srgb.map(ccLinearizeSrgb))
+}
+
 // MARK: - rec2020 <-> sRGB (CSS Color 4)
 //
 // rec2020 uses the BT.1886 gamma 2.4 transfer: no linear segment, and unclamped,
