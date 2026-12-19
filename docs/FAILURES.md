@@ -8,6 +8,100 @@ milestone; this file is the work plan for draining the list (M10's "done when" i
 Cluster sizes come from grouping EF lines on their `"file"` value; root causes were confirmed by
 reading `Sources/CSS/Color.swift`, `ColorMix.swift`, and `ColorConvert.swift` and sampling inputs.
 
+## powerless: boundary table
+
+Read this heading (not the fixture) after any compaction. It records the color-computed-powerless
+boundary cases, the test's comparison semantics, and the per-family threshold rule, so the analysis
+is not re-derived every session.
+
+### How WPT compares these (color-testcommon.js, fuzzy_test_computed_color)
+
+- `set_up_fuzzy_color_test(epsilon = 0.01)` returns a comparer that splits the computed string and
+  the expected string on `/( |\(|,)/`, parses every numeric token, and asserts the two number lists
+  are pairwise approximately equal with `assert_array_approx_equals(input, expected, epsilon)`,
+  epsilon = 0.01 by default.
+- It then strips every `[0-9.]` from both strings and asserts the remainders are exactly equal with
+  `assert_equals`. So the serialization skeleton — function name (`lch` / `oklch` / `hsl` / `hwb` /
+  `color(srgb)` / `color(display-p3)`), the `none` keyword, the color-space name, and the separators —
+  must match exactly. Only numeric channels get 0.01 tolerance.
+- Consequence: correct numbers in the wrong form still fail (e.g. emitting `color(srgb …)` where the
+  browser emits `lch(… 0 none)`), and a numeric hue where the browser emits `none` fails the skeleton
+  check even when the numbers are close.
+
+### The achromatic snap
+
+A near-achromatic resolved color is snapped by the browser: chroma → `0`, hue → `none`. Whether a
+given case snaps depends on the source family and the target family together — there is no single
+global epsilon, and the effective boundary moves with the conversion scale between the two spaces.
+
+### Rule 1 — same family: no snap (pass-through)
+
+When the source and target are the same color family, the relative color passes through unchanged:
+the hue is kept (even at chroma 0) and tiny chroma is kept (even below the family's own threshold):
+
+| source | target | expected | snaps? |
+|---|---|---|---|
+| oklch(0.2 0 180) | oklch | oklch(0.2 0 180) | no — hue 180 kept at chroma 0 |
+| oklch(0 0 180) | oklch | oklch(0 0 180) | no |
+| oklch(0.2 0.000004 180) | oklch | oklch(0.2 0.000004 180) | no — 4e-6 kept (below the 4.4423e-6 threshold, yet not snapped) |
+| oklch(0.2 0.0000041 180) | oklch | oklch(0.2 0.0000041 180) | no |
+| oklch(0 0.2 180) | oklch | oklch(0 0.2 180) | no |
+| lch(20 0.0015 180) | lch | lch(20 0.0015 180) | no — 0.0015 kept |
+| lch(20 0.00151 180) | lch | lch(20 0.00151 180) | no |
+
+### Rule 2 — cross family: snap when the converted chroma is under the target threshold
+
+When source family ≠ target family, the source is converted into the target space; if the converted
+chroma-like quantity falls under that target's achromatic threshold, the result snaps to chroma/sat
+`0` + hue `none`. Otherwise it keeps the tiny chroma and the converted hue.
+
+Target oklch (threshold ≈ 4.4423e-6 on oklch chroma):
+
+| source | expected | snaps? |
+|---|---|---|
+| lch(20 0 180) | oklch(0.31034483 0 none) | yes |
+| lch(20 0.0015 180) | oklch(0.31034483 0 none) | yes (converted oklch chroma near the threshold — inferred) |
+| lch(20 0.01 180) | oklch(0.31034162 0.00002954 179.50905119) | no (converted 2.954e-5, above) |
+| hsl(0 0 50%) | oklch(0.59818073 0 none) | yes (gray) |
+| hsl(180 0.001% 50%) | oklch(0.59818073 0 none) | yes |
+| hsl(180 0.0011% 50%) | oklch(0.59818306 0 none) | yes |
+| hwb(180 99.999% 0%) | oklch(0.99999242 0 none) | yes |
+| hwb(180 99.96% 0%) | oklch(0.9999228 0.00010809 197.15662501) | no (1.08e-4, above) |
+| rgb(0 0 0), display-p3(0 0 0), lab(0 0 0), oklab(0 0 0) | oklch(0 0 none) | yes (zero) |
+
+Target lch:
+
+| source | expected | snaps? |
+|---|---|---|
+| hsl(180 0.001% 50%) | lch(53.38896474 0 none) | yes |
+| hwb(180 49.999% 50%) | lch(53.38796454 0 none) | yes |
+| hwb(180 49.9% 50%) | lch(53.36673188 0.10515489 199.68771363) | no |
+| oklch(0.2 0.000004 180) | lch(7.22637037 0 none) | yes (converted lch chroma under 0.001505 — inferred) |
+| oklch(0.2 0.0000041 180) | lch(7.22641849 0 none) | yes |
+
+### Serialization form by target (observed; hsl/hwb mechanism not fully pinned)
+
+- lch / oklch targets: always polar form, `lch(L C H)` / `oklch(L C H)`, chromatic or not.
+- hsl / hwb targets: a powerless result serializes in polar form with `none` — `hsl(none 0% L%)` /
+  `hwb(none W% B%)`; a fully determined (chromatic) result serializes as gamma-encoded sRGB floats,
+  `color(srgb r g b)`. Examples: hsl(from hwb(180 100% 25%) h s l) → hsl(none 0% 80%) but
+  hsl(from hsl(0 50% 50%) h s l) → color(srgb 0.75 0.25 0.25); hsl(from hwb(180 49.998% 50%) h s l)
+  → color(srgb 0.49998 0.5 0.5) [chromatic] vs hsl(from hwb(180 49.999% 50%) h s l) → hsl(none 0%
+  49.999%) [powerless].
+- display-p3 target: `color(display-p3 r g b)` (e.g. color(from lch(20 0 180) display-p3 r g b) →
+  color(display-p3 0.18937575 0.18937575 0.18937575)).
+
+### Where the code diverges (candidate root causes, confirm before editing)
+
+- The relative-color gray check at Color.swift ~L1526 uses a flat `cmGrayChromaEpsilon` (1e-4), while
+  the color-mix path (ColorMix.swift) and Color.swift ~L3267 use the per-space `cmLabFamilyGrayChroma`
+  (lch 0.001505, oklch 0.0000044423). The flat epsilon is ~25× too large for oklch and wrong for
+  cross-family cases.
+- Same-family pass-through (Rule 1) must not apply any snap; confirm the relative-color path skips the
+  gray check when source family == target family.
+- The snap threshold is applied to the chroma converted into the target space, not the source's own
+  chroma; confirm the comparison converts first.
+
 ## Color clusters (css-color, 584 cases)
 
 | Cluster (file) | Cases | Root cause | Status |
