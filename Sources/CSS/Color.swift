@@ -1285,10 +1285,18 @@ func rcSpaceComponent(_ source: CSSColor, _ space: ColorSpace,
     // oklch(0.31034483 0 none)). A same-space source keeps its stored
     // components even at zero chroma (lch(from lch(20 0 180) l c h) is
     // lch(20 0 180)).
+    //
+    // "Achromatic" here is the target's per-space gray threshold applied to the
+    // chroma converted into the target space, not an exact zero in the source's
+    // own space: a near-achromatic source such as hsl(180 0.001% 50%) has a
+    // nonzero saturation, yet its converted chroma is under the target's
+    // threshold, so the browser snaps it (the color-computed-powerless fixtures
+    // pin this down). The mask applies to the converted source before the
+    // component reads, so l calc(c * 1000) h reads c = 0 and stays 0.
     if source.space != space,
        (space == .lch || space == .oklch),
        (index == 1 || index == 2),
-       isAchromaticSource(source) {
+       rcSourceIsGrayForTarget(source, space) {
         return index == 1 ? ColorComponent.number(0) : ColorComponent.none
     }
     guard let (components, _) = cmComponentsInSpace(source, space),
@@ -1646,6 +1654,22 @@ func isAchromaticSource(_ source: CSSColor) -> Bool {
     default:
         return false
     }
+}
+
+/// Whether a cross-space source is gray (has no chroma or hue to read) for a
+/// polar lch/oklch target: either achromatic in its own space (an exact zero),
+/// or its chroma converted into the target space falls under that target's gray
+/// threshold. The threshold is applied to the converted chroma, not the source's
+/// own chroma, so a near-achromatic source such as hsl(180 0.001% 50%) snaps
+/// even though its saturation is not exactly 0 (the color-computed-powerless
+/// fixtures pin this down). A same-space source never reaches here.
+func rcSourceIsGrayForTarget(_ source: CSSColor, _ space: ColorSpace) -> Bool {
+    if isAchromaticSource(source) { return true }
+    guard space == .lch || space == .oklch,
+          let (components, _) = cmComponentsInSpace(source, space),
+          components.count > 1,
+          case .number(let chroma) = components[1] else { return false }
+    return chroma < cmLabFamilyGrayChroma(space)
 }
 
 /// The hue of `source` for an hwb target (Color 4 §hwb): the source's hue in

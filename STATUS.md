@@ -1,15 +1,15 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-18: color-mix() achromatic gray-out: the near-achromatic boundary is per-space, not a single CIE-Lab chroma threshold — the probe refuted the single-threshold hypothesis (the achromatic lch boundary at Lab chroma 0.0015 exceeds the chromatic hsl boundary at 0.00112) — so the gray-out now uses per-space tolerances via `cmLabFamilyGrayChroma` (oklch 0.0000044423; lab/lch family `cmGrayChromaEpsilon` 1e-4), the relative-color gray-out path is extended to lch/oklch, and a converted color with `none` chroma is treated as indeterminate (its hue is no longer masked as a known gray); EF 375 → 368 (7 color-computed-powerless cases fixed, 0 regressions); WPT 10500 → 10507/10875.
-- **Next step:** color-computed-powerless (113): work from docs/FAILURES.md § "powerless: boundary table" — after any compaction read that heading instead of re-reading the fixture. It records the boundary cases, the fuzzy-compare semantics (epsilon 0.01 on numbers, exact on the serialization skeleton), and the rule that the achromatic threshold depends on the source and target families (same family = pass-through, no snap; cross family = snap when the converted chroma is under the target threshold). The remaining near-achromatic sources still sit at the browser's per-space tolerance boundary. The lch/oklch and color-mix gray-out are done via `cmLabFamilyGrayChroma`; the hsl/hwb achromatic tolerances are not yet derived — derive them from the WPT boundary cases next, since the hsl/hwb snap is the same per-space mechanism. Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
+- **Last done:** 2026-12-18: color-computed-powerless lch/oklch cross-family achromatic snap: `rcSpaceComponent`'s gray gate used `isAchromaticSource` (an exact zero in the source's own space), so a near-achromatic cross-family source whose chroma converts under the target's threshold kept a hair of chroma instead of snapping; the gate now uses `rcSourceIsGrayForTarget` (exact zero, or converted chroma under the target's per-space `cmLabFamilyGrayChroma`), so hsl(180 0.001% 50%), oklch(0.2 0.000004 180), lch(20 0.0015 180), and a near-gray display-p3 source read as lch/oklch snap to chroma 0 + hue none — including the `calc(c * 1000)` keyword reads, which see the masked c = 0 — while same-space pass-through is untouched; EF 368 → 353 (15 color-computed-powerless cases fixed, 0 regressions); WPT 10507 → 10522/10875.
+- **Next step:** color-computed-powerless (98 remaining): the lch/oklch cross-family snap is done and committed. Next group: the hsl/hwb achromatic targets (the hwb(none)/hsl(none) clusters) — docs/FAILURES.md § "powerless: boundary table" marks that mechanism "not fully pinned", so derive the hsl/hwb achromatic tolerances from the WPT boundary cases before implementing. Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 368)
+## Remaining failures (EF 353)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
-(113 — near-achromatic sources at the browser's tolerance boundary),
+(98 — the lch/oklch cross-family snap is fixed; the rest are hsl/hwb achromatic tolerances and precision cases),
 color-computed-relative-color (23), color-computed-color-mix-function (19).
 Also outstanding: opacity-computed (3 — the remaining identity cases that default computed to specified), ~12 near-gray/quantization precision cases, cross-space color-mix,
 and `alpha()`. Non-color (viewport-units 66, url-request-modifiers 23,
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-18: color-computed-powerless lch/oklch cross-family achromatic snap: rcSpaceComponent's gray gate used isAchromaticSource (an exact zero in the source's own space), so a near-achromatic cross-family source whose chroma converts under the target's threshold kept a hair of chroma instead of snapping; the gate now uses rcSourceIsGrayForTarget (exact zero, or converted chroma under the target's per-space cmLabFamilyGrayChroma), so hsl(180 0.001% 50%), oklch(0.2 0.000004 180), lch(20 0.0015 180), and a near-gray display-p3 source read as lch/oklch snap to chroma 0 + hue none (the calc(c * 1000) reads see the masked c = 0); same-space pass-through is untouched; EF 368 → 353 (15 color-computed-powerless cases fixed, 0 regressions); WPT 10507 → 10522/10875. check.sh green.
 
 - 2026-12-18: color-mix() achromatic gray-out: the near-achromatic boundary is per-space, not a single CIE-Lab chroma threshold, so the gray-out is derived per space with `cmLabFamilyGrayChroma` (oklch 0.0000044423, lab/lch `cmGrayChromaEpsilon` 1e-4) and the relative-color gray-out path extended to lch/oklch; a converted color with `none` chroma is indeterminate, not a known gray, so its hue is no longer masked; EF 375 → 368 (7 color-computed-powerless cases fixed, 0 regressions); WPT 10500 → 10507/10875.
 

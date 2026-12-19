@@ -93,6 +93,13 @@ Target lch:
 
 ### Where the code diverges (candidate root causes, confirm before editing)
 
+> **Implemented 2026-12-18 (lch/oklch cross-family snap):** `rcSpaceComponent`'s gray gate now calls
+> `rcSourceIsGrayForTarget`, which returns true on an exact zero in the source's own space OR on a
+> chroma converted into the target space under the target's per-space `cmLabFamilyGrayChroma` (lch
+> 0.001505, oklch 0.0000044423); same-family pass-through is untouched. That fixed the 15
+> cross-family lch/oklch powerless cases (EF 368 → 353, WPT 10507 → 10522). The hsl/hwb-target
+> achromatic tolerances are still not fully pinned and stay open.
+
 - The relative-color gray check at Color.swift ~L1526 uses a flat `cmGrayChromaEpsilon` (1e-4), while
   the color-mix path (ColorMix.swift) and Color.swift ~L3267 use the per-space `cmLabFamilyGrayChroma`
   (lch 0.001505, oklch 0.0000044423). The flat epsilon is ~25× too large for oklch and wrong for
