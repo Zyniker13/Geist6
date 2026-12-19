@@ -1,11 +1,11 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-19: cmToSRGB/displayP3Linear fix committed (743b755) — cmToSRGB gained the srgb-linear, display-p3-linear, a98-rgb, and prophoto-rgb source cases, ccSrgbToP3Linear was added, and rcSRGBKeyword gained a display-p3-linear target block; the 10 nested-function relative-color identity cases pass, EF 290 → 280 (0 regressions); WPT 10585 → 10595/10875. The "regression" on the two calc(s * 1000) powerless cases was a misdiagnosis: the committed reasons were stale from an earlier code state — the fresh HEAD dump matches the fix dump exactly on them. check.sh green.
-- **Next step:** push 743b755 and check CI. Then continue M5: the remaining color-computed-powerless near-achromatic hsl/hwb tolerance cases (two `sourceHSL` attempts failed; root cause not yet identified) and the longer-hue color-mix cases; then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
+- **Last done:** 2026-12-19: color-mix() near-achromatic hueless detection for polar (hsl/hwb) mixing — the two-color hsl-mix hueless1/hueless2 and the single-color achromatic snap now detect a near-achromatic source per space (cmIsHuelessForPolarMix / rcSourceIsNearAchromaticForPolarTarget, the cmLabFamilyGrayChroma thresholds) instead of requiring exact saturation==0, so a near-achromatic lch/oklch source borrows the other endpoint's hue in color-mix(); EF 280 → 269 (11 fixed, 0 regressions; the two pre-existing lch/oklch(100% 0 0)+blue mixes changed output but still fail and stay listed); WPT 10595 → 10606/10875.
+- **Next step:** run `scripts/check.sh` (the gate) and push this commit; check CI on main. Then continue M5: the remaining color-computed-powerless near-achromatic hsl/hwb tolerance cases and the longer-hue color-mix cases (the two `color-mix(in hsl, lch/oklch(100% 0 0), blue)` cases still fail with out-of-gamut output — a good next target); then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 280)
+## Remaining failures (EF 269)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-19: color-mix() near-achromatic hueless detection for polar (hsl/hwb) mixing: the two-color hsl/hwb mix and the single-color achromatic snap gated "borrow the other endpoint's hue" on an exact `saturation == 0` (or an exact zero chroma in the source's own space), so a near-achromatic lch/oklch source whose chroma sits just under the target's gray threshold kept its own (usually noise) hue instead of borrowing; added `cmIsHuelessForPolarMix` and `rcSourceIsNearAchromaticForPolarTarget` (per-space near-achromatic detection via the same `cmLabFamilyGrayChroma` thresholds used for the gray-out) and wired them into the two-color hsl-mix `hueless1`/`hueless2`, the single-color achromatic snap, and the relative-color hsl/hwb target paths; EF 280 → 269 (11 color-computed-powerless/color-mix cases fixed, 0 regressions — the two pre-existing `color-mix(in hsl, lch/oklch(100% 0 0), blue)` cases changed output but still fail and stay listed); WPT 10595 → 10606/10875.
 
 - 2026-12-19: cmToSRGB/displayP3Linear fix: cmToSRGB (the color-mix sRGB fallback and the relative-color conversion path) returned nil for srgb-linear, display-p3-linear, a98-rgb, and prophoto-rgb sources, so the nested-function relative-color identity cases (color-mix in xyz over linear-space and wide-gamut sources; the nested xyz-d50/d65 round trips) failed to parse; the four source cases, ccSrgbToP3Linear, and the rcSRGBKeyword display-p3-linear target block landed; EF 290 → 280 (10 color-computed-relative-color cases fixed, 0 regressions — the stale committed reasons on the two calc(s * 1000) powerless cases had looked like a regression); WPT 10585 → 10595/10875. check.sh green.
 

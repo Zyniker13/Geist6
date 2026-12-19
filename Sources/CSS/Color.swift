@@ -1714,6 +1714,24 @@ func rcSourceIsNearAchromaticForPolarTarget(_ source: CSSColor) -> Bool {
     }
 }
 
+/// Whether a color-mix endpoint is hueless in a polar mix space (hsl/hwb): it
+/// has no hue of its own to interpolate, so it borrows the other endpoint's
+/// hue (Color 4 §13.2). An hsl() color always carries the hue it was given
+/// (Color 4 §12.5), so it is never hueless. A color that is achromatic in its
+/// own space is hueless: an sRGB gray (equal channels), or a lab-family color
+/// whose chroma — or an hwb washed toward gray — falls under the
+/// near-achromatic tolerance. The tolerance is checked in the source's own
+/// space before any sRGB round trip, because the round trip of an exact gray
+/// leaves a tiny-but-nonzero saturation that an exact `== 0` test misses (the
+/// color-computed-powerless fixtures pin this down: lch(20 0.0015 180) mixes
+/// as a gray). `convertedSaturation` is the endpoint's saturation after the
+/// sRGB round trip (a percentage), the exact-achromatic fallback.
+func cmIsHuelessForPolarMix(_ color: CSSColor, convertedSaturation: Double) -> Bool {
+    if color.space == .hsl { return false }
+    if rcSourceIsNearAchromaticForPolarTarget(color) { return true }
+    return convertedSaturation == 0
+}
+
 /// The hue of `source` for an hwb target (Color 4 §hwb): the source's hue in
 /// degrees, or `none` when the source is achromatic (no hue) or has no
 /// resolvable components. An hsl/hwb source keeps its own stored hue.
@@ -3409,19 +3427,20 @@ func parseColorMix(args: String) -> CSSColor? {
         if !cmIsLabFamily(space), color.components.count == 3,
            !cmNoneMask(color.components).contains(true),
            let srgb = cmToSRGB(color) {
-            // A powerless (exactly-achromatic) cross-space source mixed in an
-            // hsl/hwb space serializes in polar form with hue `none` (the
-            // color-computed-powerless fixtures pin this down):
-            // hsl(none 0% L%) / hwb(none W% B%). A gray's three sRGB channels
-            // are equal, so their mean is the gray value; the hsl lightness is
-            // that value and the hwb whiteness is that value with blackness
-            // 1 - it. A chromatic result, or a same-space source (Rule 1
-            // pass-through), keeps the color(srgb ...) form below. Only exact
-            // achromatic sources snap here — the hsl/hwb near-achromatic
-            // tolerances are not pinned (docs/FAILURES.md "powerless: boundary
-            // table"), so near-gray sources stay on the color(srgb) path.
+            // A powerless (achromatic) cross-space source mixed in an hsl/hwb
+            // space serializes in polar form with hue `none` (the
+            // color-computed-powerless fixtures pin this down): hsl(none 0% L%)
+            // / hwb(none W% B%). A gray's three sRGB channels are equal, so
+            // their mean is the gray value; the hsl lightness is that value and
+            // the hwb whiteness is that value with blackness 1 - it. A chromatic
+            // result, or a same-space source (Rule 1 pass-through), keeps the
+            // color(srgb ...) form below. Exact and near-achromatic sources both
+            // snap — a lab-family chroma is checked against the near-achromatic
+            // tolerance in its own space, because an exact gray's sRGB round trip
+            // can leave a tiny non-zero saturation.
             if (space == .hsl || space == .hwb), color.space != space,
-               isAchromaticSource(color),
+                (isAchromaticSource(color)
+                 || rcSourceIsNearAchromaticForPolarTarget(color)),
                // An all-numeric hwb() computes to sRGB (its serialization is
                // rgb()) yet was authored as hwb, so color.space reads sRGB even
                // for a same-space hwb source. Mixing an hwb-authored color in the
@@ -3802,12 +3821,13 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
 
         // Interpolate the hue, and s and l with premultiplied alpha. A color
         // that is achromatic and has no hue of its own — an sRGB gray (white,
-        // transparent, a named gray), or an hwb color washed out to gray —
-        // borrows the other color's hue in color-mix() (Color 4 §13.2). An
-        // hsl() color, by contrast, carries the hue it was given even at zero
-        // saturation, so it always interpolates its own hue (Color 4 §12.5).
-        let hueless1 = hsl1[1] == 0 && c1.space != .hsl
-        let hueless2 = hsl2[1] == 0 && c2.space != .hsl
+        // transparent, a named gray), a lab-family color near-achromatic in
+        // its own space, or an hwb color washed out to gray — borrows the other
+        // color's hue in color-mix() (Color 4 §13.2). An hsl() color, by
+        // contrast, carries the hue it was given even at zero saturation, so it
+        // always interpolates its own hue (Color 4 §12.5).
+        let hueless1 = cmIsHuelessForPolarMix(c1, convertedSaturation: hsl1[1])
+        let hueless2 = cmIsHuelessForPolarMix(c2, convertedSaturation: hsl2[1])
         let h: Double
         if hueless1 && hueless2 {
             h = hsl1[0]
