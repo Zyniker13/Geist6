@@ -1,11 +1,11 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-19: Removed 4 now-passing hwb float-precision cases from expected-failures.txt (EF 294 → 290). Attempted a `sourceHSL` guard for near-achromatic hwb sources but it didn't fix the cases (reverted). The near-achromatic hsl/hwb tolerances remain open.
-- **Next step:** color-computed-powerless (39 remaining): the lch/oklch and hsl/hwb exact-achromatic cross-space snaps and the hwb float-precision cases are done and committed. The near-achromatic hsl/hwb tolerances remain open — two attempts to fix the `sourceHSL` path (adding a near-achromatic check for hwb sources) did not resolve the cases; the root cause is not yet identified. Similarly, the "longer hue" interpolation for color-mix() is implemented but not working correctly (the `interpolateHue` function handles the diff == 0 case, but the tests still fail). These clusters need deeper investigation into the color-mix and relative-color evaluation paths. Then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
+- **Last done:** 2026-12-19: cmToSRGB/displayP3Linear fix committed (743b755) — cmToSRGB gained the srgb-linear, display-p3-linear, a98-rgb, and prophoto-rgb source cases, ccSrgbToP3Linear was added, and rcSRGBKeyword gained a display-p3-linear target block; the 10 nested-function relative-color identity cases pass, EF 290 → 280 (0 regressions); WPT 10585 → 10595/10875. The "regression" on the two calc(s * 1000) powerless cases was a misdiagnosis: the committed reasons were stale from an earlier code state — the fresh HEAD dump matches the fix dump exactly on them. check.sh green.
+- **Next step:** push 743b755 and check CI. Then continue M5: the remaining color-computed-powerless near-achromatic hsl/hwb tolerance cases (two `sourceHSL` attempts failed; root cause not yet identified) and the longer-hue color-mix cases; then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 290)
+## Remaining failures (EF 280)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-19: cmToSRGB/displayP3Linear fix: cmToSRGB (the color-mix sRGB fallback and the relative-color conversion path) returned nil for srgb-linear, display-p3-linear, a98-rgb, and prophoto-rgb sources, so the nested-function relative-color identity cases (color-mix in xyz over linear-space and wide-gamut sources; the nested xyz-d50/d65 round trips) failed to parse; the four source cases, ccSrgbToP3Linear, and the rcSRGBKeyword display-p3-linear target block landed; EF 290 → 280 (10 color-computed-relative-color cases fixed, 0 regressions — the stale committed reasons on the two calc(s * 1000) powerless cases had looked like a regression); WPT 10585 → 10595/10875. check.sh green.
 
 - 2026-12-19: color-computed-powerless hsl/hwb exact-achromatic cross-space snap: a cross-space color-mix() with an exactly achromatic source targeting hsl/hwb snaps to polar form with hue none (hsl(none 0% L%) / hwb(none W% B%)); an all-numeric hwb() computes to sRGB while hwbSourceComponents records the hwb origin, so a same-space hwb source read `in hwb` has color.space == sRGB and would look cross-space — the snap is guarded by `space != .hwb || color.hwbSourceComponents == nil` to keep Rule-1 pass-through for hwb-authored sources; hsl sources keep space: .hsl (parseHSLish) so an `in hsl` same-space source needs no guard. EF 353 → 317 (36 color-computed-powerless cases fixed, 0 regressions); WPT 10522 → 10558/10875. check.sh green.
 
