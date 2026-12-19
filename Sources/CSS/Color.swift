@@ -1675,6 +1675,45 @@ func rcSourceIsGrayForTarget(_ source: CSSColor, _ space: ColorSpace) -> Bool {
     return chroma < cmLabFamilyGrayChroma(space)
 }
 
+/// Whether `source` is near-achromatic for an hsl/hwb target: the source's
+/// own chroma-like quantity falls under a per-space tolerance, so the browser
+/// reads the result as hueless and serializes the polar form with `none`
+/// (hsl(none 0% L%) / hwb(none W% B%)). The tolerances are pinned by the
+/// color-computed-powerless boundary pairs: lch C 0.0015 snaps and 0.00151
+/// does not; oklch C 4e-6 snaps and 4.1e-6 does not; hsl s 0.001% snaps and
+/// 0.0011% does not; hwb 1-w-b 1e-5 snaps and 2e-5 does not. Only polar
+/// sources carry an explicit chroma-like component; an sRGB-family source
+/// near-gray in its own space is already exact-achromatic when its channels
+/// are equal, and the converted-chroma paths handle the rest.
+func rcSourceIsNearAchromaticForPolarTarget(_ source: CSSColor) -> Bool {
+    func numeric(_ component: ColorComponent) -> Double? {
+        switch component {
+        case .number(let v): return v
+        case .percentage(let v): return v / 100.0
+        case .none: return nil
+        }
+    }
+    guard source.components.count >= 2 else { return false }
+    switch source.space {
+    case .lch:
+        guard let chroma = numeric(source.components[1]) else { return false }
+        return chroma < 0.001505
+    case .oklch:
+        guard let chroma = numeric(source.components[1]) else { return false }
+        return chroma < 0.00000405
+    case .hsl:
+        guard let saturation = numeric(source.components[1]) else { return false }
+        return saturation < 0.0000105
+    case .hwb:
+        guard source.components.count >= 3,
+              let whiteness = numeric(source.components[1]),
+              let blackness = numeric(source.components[2]) else { return false }
+        return 1 - whiteness - blackness < 0.000015
+    default:
+        return false
+    }
+}
+
 /// The hue of `source` for an hwb target (Color 4 §hwb): the source's hue in
 /// degrees, or `none` when the source is achromatic (no hue) or has no
 /// resolvable components. An hsl/hwb source keeps its own stored hue.
@@ -1689,8 +1728,12 @@ func rcHue(_ source: CSSColor) -> ColorComponent? {
        source.components.count == 3 {
         // An achromatic hsl() source has no hue to read; the authored hue
         // survives only in an hsl() target, which reads components directly
-        // (WPT: hwb(from hsl(180 0 50%) h w b) is hwb(none 50% 50%)).
-        if source.space == .hsl, isAchromaticSource(source) {
+        // (WPT: hwb(from hsl(180 0 50%) h w b) is hwb(none 50% 50%)). A
+        // near-achromatic hsl() source (saturation under the per-space
+        // tolerance) is also hueless for a polar target.
+        if source.space == .hsl,
+           isAchromaticSource(source)
+               || rcSourceIsNearAchromaticForPolarTarget(source) {
             return ColorComponent.none
         }
         return source.components[0]
@@ -1699,7 +1742,8 @@ func rcHue(_ source: CSSColor) -> ColorComponent? {
     // its sRGB round-trip is only nearly gray, so the exact-zero check has
     // to happen in the source space, before the conversion (WPT:
     // hwb(from lch(20 0 180) h w b) is hwb(none 18.93757452% 81.06242548%)).
-    if isAchromaticSource(source) {
+    // Near-achromatic sources snap to hueless as well.
+    if isAchromaticSource(source) || rcSourceIsNearAchromaticForPolarTarget(source) {
         return ColorComponent.none
     }
     guard let rgb = cmToSRGB(source) else { return ColorComponent.none }
@@ -2438,8 +2482,10 @@ func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
     // its sRGB round-trip is only nearly gray, so the exact-zero check has
     // to happen in the source space. Hue becomes none and saturation 0;
     // lightness still converts (WPT: hsl(from lch(20 0 180) h s l) is
-    // hsl(none 0% 18.93757452%)).
-    if isAchromaticSource(source) {
+    // hsl(none 0% 18.93757452%)). Near-achromatic sources (chroma under the
+    // per-space tolerance) also snap to hueless (WPT:
+    // hsl(from lch(20 0.0015 180) h s l) is hsl(none 0% 18.93757452%)).
+    if isAchromaticSource(source) || rcSourceIsNearAchromaticForPolarTarget(source) {
         return [ColorComponent.none, .percentage(0), .percentage(round10(l))]
     }
     let hue: ColorComponent = s == 0 ? ColorComponent.none : .number(round10(h))
