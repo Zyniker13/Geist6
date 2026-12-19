@@ -1,7 +1,7 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 10494/10875, `expected-failures.txt` = 381 lines (2026-12-18).
-Split: **209 css-color**, **172 non-color**. Nearly all color failures are in
+Snapshot: WPT 10581/10875, `expected-failures.txt` = 294 lines (2026-12-19).
+Split: **122 css-color**, **172 non-color**. Nearly all color failures are in
 `css/css-color/parsing`, so closing M5 is almost entirely a css-color problem. `STATUS.md` carries the current
 milestone; this file is the work plan for draining the list (M10's "done when" is an empty EF).
 
@@ -111,6 +111,19 @@ Target lch:
 > same-space source fails the `color.space != space` cross-space check and needs no guard. This pins the
 > exact-achromatic cross-space cases only — the near-achromatic hsl/hwb tolerances above stay open.
 > EF 353 → 317 (36 color-computed-powerless cases fixed, 0 regressions); WPT 10522 → 10558.
+
+> **Implemented 2026-12-19 (hwb float precision — w+b < 1 sources):** `hwbToSRGB` defaulted to
+> `round8: true`, quantizing the sRGB mix of an all-numeric `hwb()` source to 8-bit before the
+> achromatic check ran. A near-white source like `hwb(180 99.96% 0%)` (w = 0.9996, b = 0) mixes to
+> sRGB [254.898, 255, 255]; rounding to [255, 255, 255] made `isAchromaticSource` return true, so the
+> source snapped to chroma 0 + hue none in lch/oklch/hsl/hwb targets — but the browser keeps the float
+> precision (converted chroma 1.08e-4 in oklch / 0.037 in lch, both above the target threshold), so it
+> does NOT snap. The fix flips the `round8` default to `false` (the four color-mix output paths already
+> passed `round8: false`; only the standalone parse path used the default), so the sRGB mix keeps float
+> precision and the snap decision is made by the target's converted-chroma threshold
+> (`rcSourceIsGrayForTarget`), never by source rounding. Only exactly achromatic (chroma == 0) sources
+> snap; near-gray sources stay on the `color(srgb)` / polar path. EF 317 → 294 (23 color-computed-powerless
+> cases fixed, 0 regressions); WPT 10558 → 10581.
 
 - The relative-color gray check at Color.swift ~L1526 uses a flat `cmGrayChromaEpsilon` (1e-4), while
   the color-mix path (ColorMix.swift) and Color.swift ~L3267 use the per-space `cmLabFamilyGrayChroma`

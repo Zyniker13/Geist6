@@ -1,18 +1,18 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-19: color-computed-powerless hsl/hwb exact-achromatic cross-space snap: a cross-space `color-mix()` with an exactly achromatic source targeting hsl/hwb snaps to polar form with hue `none` (`hsl(none 0% L%)` / `hwb(none W% B%)`). An all-numeric `hwb()` computes to sRGB (serialization rgb()) while `hwbSourceComponents` records the hwb origin, so a same-space hwb source read `in hwb` has `color.space == sRGB` and would look cross-space; the snap is guarded by `space != .hwb || color.hwbSourceComponents == nil` so hwb-authored sources stay on the Rule-1 `color(srgb …)` pass-through. hsl sources keep `space: .hsl` (parseHSLish), so an `in hsl` same-space source needs no guard. EF 353 → 317 (36 color-computed-powerless cases fixed, 0 regressions); WPT 10522 → 10558/10875.
-- **Next step:** color-computed-powerless (62 remaining): the lch/oklch and hsl/hwb exact-achromatic cross-space snaps are done and committed. Next group: the near-achromatic hsl/hwb tolerances (the hwb(none)/hsl(none) clusters that are not exactly zero) — docs/FAILURES.md § "powerless: boundary table" marks those tolerances "not fully pinned", so derive them from the WPT boundary cases before implementing. Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
+- **Last done:** 2026-12-19: color-computed-powerless hwb float-precision fix: `hwbToSRGB` defaulted to `round8: true`, quantizing an all-numeric `hwb()` source's sRGB mix to 8-bit before the achromatic check, so a near-white source like `hwb(180 99.96% 0%)` (w+b < 1) snapped to chroma 0 instead of keeping float precision (the browser's converted chroma 1.08e-4 is above the target threshold, so it does not snap). Flipping the `round8` default to `false` (the color-mix output paths already passed `round8: false`) lets the sRGB mix keep float precision and the snap decision is made by the target's converted-chroma threshold (`rcSourceIsGrayForTarget`), not source rounding; only exactly achromatic (chroma == 0) sources snap. EF 317 → 294 (23 color-computed-powerless cases fixed, 0 regressions); WPT 10558 → 10581/10875.
+- **Next step:** color-computed-powerless (39 remaining): the lch/oklch and hsl/hwb exact-achromatic cross-space snaps and the hwb float-precision cases are done and committed. Next group: the near-achromatic hsl/hwb tolerances (the clusters that are not exactly zero and not covered by the float-precision fix) — docs/FAILURES.md § "powerless: boundary table" marks those tolerances "not fully pinned", so derive them from the WPT boundary cases before implementing. Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 317)
+## Remaining failures (EF 294)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
-(62 — the lch/oklch cross-family snap and the hsl/hwb exact-achromatic cross-space snap are fixed; the rest are hsl/hwb near-achromatic tolerances and precision cases),
+(39 — the lch/oklch cross-family snap, the hsl/hwb exact-achromatic cross-space snap, and the hwb float-precision cases are fixed; the rest are hsl/hwb near-achromatic tolerances),
 color-computed-relative-color (23), color-computed-color-mix-function (19).
 Also outstanding: opacity-computed (3 — the remaining identity cases that default computed to specified), ~12 near-gray/quantization precision cases, cross-space color-mix,
-and `alpha()`. Non-color (viewport-units 66, url-request-modifiers 23,
+and `alpha()`. Non-color (viewport-units 69, url-request-modifiers 23,
 random-item 19) is M6-M10.
 
 ## Needs the Maintainer
