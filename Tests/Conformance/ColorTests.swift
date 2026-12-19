@@ -432,6 +432,34 @@ final class ColorTests: XCTestCase {
                        "rgb(128, 128, 128)")
     }
 
+    // A near-white-but-not-white hwb() source keeps its float precision. The
+    // w+b < 1 mix used to round its channels to 8 bits, collapsing
+    // hwb(180 99.96% 0%) (sRGB [0.9996, 1, 1]) to pure white, so a relative
+    // color read an achromatic source and snapped: lch(from hwb(180 99.96% 0%)
+    // l c h) computed to lch(100 0 none). The converted chroma (0.037 in lch,
+    // 1.08e-4 in oklch) is above both targets' gray thresholds, so the source
+    // is not achromatic and must resolve to its real near-white color (WPT
+    // color-computed-powerless). The w+b >= 1 gray path already kept float
+    // precision; this makes the mix path consistent with it.
+    func testRelativeColorNearWhiteHWBKeepsFloatPrecision() {
+        func eq(_ input: String, _ expected: String) {
+            let got = serialize(color: parseColor(input)!)
+            XCTAssertTrue(wptFuzzyColorEqual(got, expected),
+                          input + " => " + got + ", expected " + expected)
+        }
+        // lch target: chroma 0.037 is above the lch gray threshold, no snap.
+        eq("lch(from hwb(180 99.96% 0%) l c h)",
+           "lch(99.99217316 0.03700168 199.69671723)")
+        eq("lch(from hwb(180 99.96% 0%) l calc(c * 1000) h)",
+           "lch(99.99217316 37.00167721 199.69671723)")
+        // oklch target: chroma 1.08e-4 is above the oklch gray threshold, no
+        // snap.
+        eq("oklch(from hwb(180 99.96% 0%) l c h)",
+           "oklch(0.9999228 0.00010809 197.15662501)")
+        eq("oklch(from hwb(180 99.96% 0%) l calc(c * 1000) h)",
+           "oklch(0.9999228 0.10809394 197.15662501)")
+    }
+
     // A lab-family source with a `none` component converts to HSL per
     // component (Color 4): the `none` components read as their neutral 0
     // inside the conversion, and each output component is `none` by the

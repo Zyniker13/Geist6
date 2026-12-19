@@ -687,19 +687,22 @@ func parseHWBComponent(_ token: String, isHue: Bool) -> ColorComponent? {
     return nil
 }
 
-/// Convert HWB to sRGB components in [0, 255] (Color 4 §8.4.9). The w+b < 1
-/// mix rounds its channels to 8-bit: a near-white hwb (e.g. hwb(180 99.999%
-/// 0%)) must collapse to a true gray so relative-color and color-mix() see
-/// chroma 0 and carry the other endpoint's hue, matching the reference
-/// browsers. The w+b >= 1 gray path keeps float precision (hwb(180 100% 100%)
-/// is gray 127.5, so a relative color reads L 50% exactly); rgb() serialization
-/// rounds it to 8 bits. `round8` rounds the non-gray channels to 8 bits (the
-/// standalone parse path, whose serialization rounds again for rgb()); the
-/// color-mix path passes false, because a color() serialization keeps the
-/// float precision (WPT color-computed-powerless expects 0.71195538, not
-/// 182/255).
+/// Convert HWB to sRGB components in [0, 255] (Color 4 §8.4.9), keeping float
+/// precision on every path. The w+b < 1 mix must NOT round its channels to
+/// 8-bit: a near-white hwb such as hwb(180 99.96% 0%) carries a real (if tiny)
+/// chroma (lch 0.037, oklch 1.08e-4) that the relative-color and color-mix()
+/// paths must see. Whether a source is achromatic is decided by the target's
+/// converted-chroma gray threshold (rcSourceIsGrayForTarget), not by collapsing
+/// the source to gray here: rounding would make lch(from hwb(180 99.96% 0%) l c
+/// h) snap to lch(100 0 none) instead of the WPT-pinned lch(99.99217316
+/// 0.03700168 199.69671723). The w+b >= 1 gray path is float too (hwb(180 100%
+/// 100%) is gray 127.5, so a relative color reads L 50% exactly). rgb()
+/// serialization rounds the float channels to 8 bits on its own, so a
+/// standalone hwb() still prints rgb(255, 255, 255). `round8` defaults to false
+/// (every caller wants float precision) and exists only to let a caller ask for
+/// the old 8-bit channels.
 func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent,
-               round8: Bool = true) -> [ColorComponent]? {
+               round8: Bool = false) -> [ColorComponent]? {
     guard case .percentage(let whP) = wh,
           case .percentage(let blP) = bl else { return nil }
     let h = ((hue.truncatingRemainder(dividingBy: 360)) + 360)
