@@ -1,15 +1,15 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-18: color-computed-powerless lch/oklch cross-family achromatic snap: `rcSpaceComponent`'s gray gate used `isAchromaticSource` (an exact zero in the source's own space), so a near-achromatic cross-family source whose chroma converts under the target's threshold kept a hair of chroma instead of snapping; the gate now uses `rcSourceIsGrayForTarget` (exact zero, or converted chroma under the target's per-space `cmLabFamilyGrayChroma`), so hsl(180 0.001% 50%), oklch(0.2 0.000004 180), lch(20 0.0015 180), and a near-gray display-p3 source read as lch/oklch snap to chroma 0 + hue none — including the `calc(c * 1000)` keyword reads, which see the masked c = 0 — while same-space pass-through is untouched; EF 368 → 353 (15 color-computed-powerless cases fixed, 0 regressions); WPT 10507 → 10522/10875.
-- **Next step:** color-computed-powerless (98 remaining): the lch/oklch cross-family snap is done and committed. Next group: the hsl/hwb achromatic targets (the hwb(none)/hsl(none) clusters) — docs/FAILURES.md § "powerless: boundary table" marks that mechanism "not fully pinned", so derive the hsl/hwb achromatic tolerances from the WPT boundary cases before implementing. Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
+- **Last done:** 2026-12-19: color-computed-powerless hsl/hwb exact-achromatic cross-space snap: a cross-space `color-mix()` with an exactly achromatic source targeting hsl/hwb snaps to polar form with hue `none` (`hsl(none 0% L%)` / `hwb(none W% B%)`). An all-numeric `hwb()` computes to sRGB (serialization rgb()) while `hwbSourceComponents` records the hwb origin, so a same-space hwb source read `in hwb` has `color.space == sRGB` and would look cross-space; the snap is guarded by `space != .hwb || color.hwbSourceComponents == nil` so hwb-authored sources stay on the Rule-1 `color(srgb …)` pass-through. hsl sources keep `space: .hsl` (parseHSLish), so an `in hsl` same-space source needs no guard. EF 353 → 317 (36 color-computed-powerless cases fixed, 0 regressions); WPT 10522 → 10558/10875.
+- **Next step:** color-computed-powerless (62 remaining): the lch/oklch and hsl/hwb exact-achromatic cross-space snaps are done and committed. Next group: the near-achromatic hsl/hwb tolerances (the hwb(none)/hsl(none) clusters that are not exactly zero) — docs/FAILURES.md § "powerless: boundary table" marks those tolerances "not fully pinned", so derive them from the WPT boundary cases before implementing. Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 353)
+## Remaining failures (EF 317)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
-(98 — the lch/oklch cross-family snap is fixed; the rest are hsl/hwb achromatic tolerances and precision cases),
+(62 — the lch/oklch cross-family snap and the hsl/hwb exact-achromatic cross-space snap are fixed; the rest are hsl/hwb near-achromatic tolerances and precision cases),
 color-computed-relative-color (23), color-computed-color-mix-function (19).
 Also outstanding: opacity-computed (3 — the remaining identity cases that default computed to specified), ~12 near-gray/quantization precision cases, cross-space color-mix,
 and `alpha()`. Non-color (viewport-units 66, url-request-modifiers 23,
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-19: color-computed-powerless hsl/hwb exact-achromatic cross-space snap: a cross-space color-mix() with an exactly achromatic source targeting hsl/hwb snaps to polar form with hue none (hsl(none 0% L%) / hwb(none W% B%)); an all-numeric hwb() computes to sRGB while hwbSourceComponents records the hwb origin, so a same-space hwb source read `in hwb` has color.space == sRGB and would look cross-space — the snap is guarded by `space != .hwb || color.hwbSourceComponents == nil` to keep Rule-1 pass-through for hwb-authored sources; hsl sources keep space: .hsl (parseHSLish) so an `in hsl` same-space source needs no guard. EF 353 → 317 (36 color-computed-powerless cases fixed, 0 regressions); WPT 10522 → 10558/10875. check.sh green.
 
 - 2026-12-18: color-computed-powerless lch/oklch cross-family achromatic snap: rcSpaceComponent's gray gate used isAchromaticSource (an exact zero in the source's own space), so a near-achromatic cross-family source whose chroma converts under the target's threshold kept a hair of chroma instead of snapping; the gate now uses rcSourceIsGrayForTarget (exact zero, or converted chroma under the target's per-space cmLabFamilyGrayChroma), so hsl(180 0.001% 50%), oklch(0.2 0.000004 180), lch(20 0.0015 180), and a near-gray display-p3 source read as lch/oklch snap to chroma 0 + hue none (the calc(c * 1000) reads see the masked c = 0); same-space pass-through is untouched; EF 368 → 353 (15 color-computed-powerless cases fixed, 0 regressions); WPT 10507 → 10522/10875. check.sh green.
 

@@ -100,6 +100,18 @@ Target lch:
 > cross-family lch/oklch powerless cases (EF 368 → 353, WPT 10507 → 10522). The hsl/hwb-target
 > achromatic tolerances are still not fully pinned and stay open.
 
+> **Implemented 2026-12-19 (hsl/hwb exact-achromatic cross-space snap + hwb same-space guard):** a
+> cross-space `color-mix()` whose source is exactly achromatic and targets hsl/hwb now snaps to polar
+> form with hue `none` (`hsl(none 0% L%)` / `hwb(none W% B%)`), matching the browser. The subtlety: an
+> all-numeric `hwb()` computes to sRGB (its serialization is rgb()) while `hwbSourceComponents` records
+> the hwb origin, so a same-space hwb source read `in hwb` has `color.space == sRGB` and would look
+> cross-space. The snap is guarded by `space != .hwb || color.hwbSourceComponents == nil`, keeping an
+> hwb-authored source on the Rule-1 `color(srgb …)` pass-through while a genuinely cross-space source
+> still snaps. hsl sources keep `space: .hsl` (parseHSLish, Color.swift L470/L482), so an `in hsl`
+> same-space source fails the `color.space != space` cross-space check and needs no guard. This pins the
+> exact-achromatic cross-space cases only — the near-achromatic hsl/hwb tolerances above stay open.
+> EF 353 → 317 (36 color-computed-powerless cases fixed, 0 regressions); WPT 10522 → 10558.
+
 - The relative-color gray check at Color.swift ~L1526 uses a flat `cmGrayChromaEpsilon` (1e-4), while
   the color-mix path (ColorMix.swift) and Color.swift ~L3267 use the per-space `cmLabFamilyGrayChroma`
   (lch 0.001505, oklch 0.0000044423). The flat epsilon is ~25× too large for oklch and wrong for

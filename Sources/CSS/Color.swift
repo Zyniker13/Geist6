@@ -3305,6 +3305,38 @@ func parseColorMix(args: String) -> CSSColor? {
         if !cmIsLabFamily(space), color.components.count == 3,
            !cmNoneMask(color.components).contains(true),
            let srgb = cmToSRGB(color) {
+            // A powerless (exactly-achromatic) cross-space source mixed in an
+            // hsl/hwb space serializes in polar form with hue `none` (the
+            // color-computed-powerless fixtures pin this down):
+            // hsl(none 0% L%) / hwb(none W% B%). A gray's three sRGB channels
+            // are equal, so their mean is the gray value; the hsl lightness is
+            // that value and the hwb whiteness is that value with blackness
+            // 1 - it. A chromatic result, or a same-space source (Rule 1
+            // pass-through), keeps the color(srgb ...) form below. Only exact
+            // achromatic sources snap here — the hsl/hwb near-achromatic
+            // tolerances are not pinned (docs/FAILURES.md "powerless: boundary
+            // table"), so near-gray sources stay on the color(srgb) path.
+            if (space == .hsl || space == .hwb), color.space != space,
+               isAchromaticSource(color),
+               // An all-numeric hwb() computes to sRGB (its serialization is
+               // rgb()) yet was authored as hwb, so color.space reads sRGB even
+               // for a same-space hwb source. Mixing an hwb-authored color in the
+               // hwb space is Rule 1 pass-through and keeps the color(srgb ...)
+               // form below; only a genuinely cross-space source (no hwb origin)
+               // snaps to polar here.
+               space != .hwb || color.hwbSourceComponents == nil {
+                let gray = (srgb[0] + srgb[1] + srgb[2]) / 3.0
+                if space == .hsl {
+                    return CSSColor(space: .hsl,
+                                    components: [.none, .percentage(0),
+                                                 .percentage(gray * 100.0)],
+                                    alpha: color.alpha, isColorFunction: false)
+                }
+                return CSSColor(space: .hwb,
+                                components: [.none, .percentage(gray * 100.0),
+                                             .percentage((1.0 - gray) * 100.0)],
+                                alpha: color.alpha, isColorFunction: false)
+            }
             let channels: [ColorComponent] = srgb.map { .number($0) }
             return CSSColor(space: .sRGB, components: channels,
                             alpha: color.alpha, isColorFunction: true)
