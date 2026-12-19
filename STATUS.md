@@ -1,11 +1,11 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-19: color-computed-powerless hwb float-precision fix: `hwbToSRGB` defaulted to `round8: true`, quantizing an all-numeric `hwb()` source's sRGB mix to 8-bit before the achromatic check, so a near-white source like `hwb(180 99.96% 0%)` (w+b < 1) snapped to chroma 0 instead of keeping float precision (the browser's converted chroma 1.08e-4 is above the target threshold, so it does not snap). Flipping the `round8` default to `false` (the color-mix output paths already passed `round8: false`) lets the sRGB mix keep float precision and the snap decision is made by the target's converted-chroma threshold (`rcSourceIsGrayForTarget`), not source rounding; only exactly achromatic (chroma == 0) sources snap. EF 317 → 294 (23 color-computed-powerless cases fixed, 0 regressions); WPT 10558 → 10581/10875.
+- **Last done:** 2026-12-19: Removed 4 now-passing hwb float-precision cases from expected-failures.txt (EF 294 → 290). Attempted a `sourceHSL` guard for near-achromatic hwb sources but it didn't fix the cases (reverted). The near-achromatic hsl/hwb tolerances remain open.
 - **Next step:** color-computed-powerless (39 remaining): the lch/oklch and hsl/hwb exact-achromatic cross-space snaps and the hwb float-precision cases are done and committed. Next group: the near-achromatic hsl/hwb tolerances (the clusters that are not exactly zero and not covered by the float-precision fix) — docs/FAILURES.md § "powerless: boundary table" marks those tolerances "not fully pinned", so derive them from the WPT boundary cases before implementing. Then color-computed-relative-color (23), color-computed-color-mix-function (19). Then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases, and cmToSRGB (xyz-target path) lacks a98/prophoto cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 294)
+## Remaining failures (EF 290)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
