@@ -3837,9 +3837,13 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         if hueless1 && hueless2 {
             h = hsl1[0]
         } else if hueless1 {
-            h = hsl2[0]
+            // An achromatic endpoint borrows the other's hue; interpolating
+            // that hue to itself still applies the hue method, so "longer
+            // hue" sends two equal hues the long way around to the opposite
+            // hue (WPT color-computed-color-mix-function).
+            h = interpolateHue(hsl2[0], hsl2[0], t: nw2, method: hueMethod)
         } else if hueless2 {
-            h = hsl1[0]
+            h = interpolateHue(hsl1[0], hsl1[0], t: nw2, method: hueMethod)
         } else {
             h = interpolateHue(hsl1[0], hsl2[0], t: nw2, method: hueMethod)
         }
@@ -3917,9 +3921,12 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         if gray1 && gray2 {
             h = hwb1[0]
         } else if gray1 {
-            h = hwb2[0]
+            // A gray endpoint borrows the other's hue; interpolating that hue
+            // to itself still applies the hue method, so "longer hue" sends two
+            // equal hues the long way around to the opposite hue.
+            h = interpolateHue(hwb2[0], hwb2[0], t: nw2, method: hueMethod)
         } else if gray2 {
-            h = hwb1[0]
+            h = interpolateHue(hwb1[0], hwb1[0], t: nw2, method: hueMethod)
         } else {
             h = interpolateHue(hwb1[0], hwb2[0], t: nw2,
                                method: hueMethod)
