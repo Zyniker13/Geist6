@@ -1,16 +1,16 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-19: rgbToHSL near-achromatic saturation guard — the two remaining out-of-gamut color-mix(in hsl, lch/oklch(100% 0 0), blue) cases were dividing by a near-zero denominator when converting achromatic lab-family colors to sRGB (floating-point spread d ≈ 4e-8); added a tolerance check (d < 1e-6 → saturation 0) so these convert cleanly; EF 269 → 267 (2 fixed, 0 regressions); WPT 10606 → 10608/10875.
-- **Next step:** run `scripts/check.sh` (the gate) and push this commit; check CI on main. Then continue M5: the remaining color-computed-powerless near-achromatic hsl/hwb tolerance cases and the longer-hue color-mix cases; then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
+- **Last done:** 2026-12-19: color-mix() `longer hue` with an achromatic endpoint — when one endpoint of a polar (hsl/hwb) color-mix using `longer hue` is achromatic, the mix borrowed the other endpoint's hue and assigned it directly, skipping interpolateHue, so the `longer` method never applied; the hsl and hwb achromatic branches now run the borrowed hue through interpolateHue with the target's hue method; EF 267 → 261 (6 color-computed-color-mix-function longer-hue cases fixed, 0 regressions); WPT 10608 → 10614/10875.
+- **Next step:** check CI on main for this push, then continue M5: the remaining color-computed-powerless near-achromatic hsl/hwb tolerance cases and the remaining color-computed-color-mix-function cases; then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 269)
+## Remaining failures (EF 261)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
-(39 — the lch/oklch cross-family snap, the hsl/hwb exact-achromatic cross-space snap, and the hwb float-precision cases are fixed; the rest are hsl/hwb near-achromatic tolerances),
-color-computed-relative-color (23), color-computed-color-mix-function (19).
+(25 — the lch/oklch cross-family snap, the hsl/hwb exact-achromatic cross-space snap, and the hwb float-precision cases are fixed; the rest are hsl/hwb near-achromatic tolerances),
+color-computed-relative-color (13), color-computed-color-mix-function (10).
 Also outstanding: opacity-computed (3 — the remaining identity cases that default computed to specified), ~12 near-gray/quantization precision cases, cross-space color-mix,
 and `alpha()`. Non-color (viewport-units 69, url-request-modifiers 23,
 random-item 19) is M6-M10.
@@ -21,6 +21,7 @@ random-item 19) is M6-M10.
 
 ## Log
 
+- 2026-12-19: color-mix() `longer hue` with an achromatic endpoint: when one endpoint of color-mix(in hsl/hwb longer hue, …) is achromatic (no hue), the mix borrowed the other endpoint's hue and assigned it straight to the result, bypassing interpolateHue, so the `longer` hue-interpolation method never applied and the result took the short-way hue; the hsl and hwb single-achromatic-endpoint branches now run the borrowed hue through interpolateHue with the target's hue method, so `longer` applies; EF 267 → 261 (6 color-computed-color-mix-function longer-hue cases fixed, 0 regressions); WPT 10608 → 10614/10875. check.sh green.
 - 2026-12-19: rgbToHSL near-achromatic saturation guard: the two remaining out-of-gamut color-mix(in hsl, lch/oklch(100% 0 0), blue) cases were failing because the sRGB conversion of these achromatic lab-family colors produced a floating-point spread of d ≈ 4e-8 (max ≈ 1.00000003, min ≈ 0.99999999), and the saturation formula d/(2-max-min) divided by a near-zero or negative denominator, giving huge negative saturation values that corrupted the mix; added a tolerance check in rgbToHSL (if d < 1e-6, return saturation 0) so these convert cleanly to achromatic HSL; EF 269 → 267 (2 fixed, 0 regressions); WPT 10606 → 10608/10875.
 - 2026-12-19: color-mix() near-achromatic hueless detection for polar (hsl/hwb) mixing: the two-color hsl/hwb mix and the single-color achromatic snap gated "borrow the other endpoint's hue" on an exact `saturation == 0` (or an exact zero chroma in the source's own space), so a near-achromatic lch/oklch source whose chroma sits just under the target's gray threshold kept its own (usually noise) hue instead of borrowing; added `cmIsHuelessForPolarMix` and `rcSourceIsNearAchromaticForPolarTarget` (per-space near-achromatic detection via the same `cmLabFamilyGrayChroma` thresholds used for the gray-out) and wired them into the two-color hsl-mix `hueless1`/`hueless2`, the single-color achromatic snap, and the relative-color hsl/hwb target paths; EF 280 → 269 (11 color-computed-powerless/color-mix cases fixed, 0 regressions — the two pre-existing `color-mix(in hsl, lch/oklch(100% 0 0), blue)` cases changed output but still fail and stay listed); WPT 10595 → 10606/10875.
 
