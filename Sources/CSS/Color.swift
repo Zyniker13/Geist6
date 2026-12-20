@@ -3256,9 +3256,12 @@ func parseColorMix(args: String) -> CSSColor? {
     var colors: [CSSColor] = []
     var weights: [Double?] = []
     for part in colorParts {
-        guard let (color, weight) = parseColorMixColor(part) else { return nil }
-        // A weight is a percentage in [0, 100]; outside that range it is invalid.
-        if let w = weight, w < 0 || w > 100 { return nil }
+        guard let (color, weight, weightIsCalc) = parseColorMixColor(part) else { return nil }
+        // A literal percentage weight is a syntax error outside [0, 100]. A
+        // calc() weight is a <number-percentage> and is not range-checked: it
+        // may evaluate outside the range, and the zero-sum fold rule handles
+        // it (Color 5 §color-mix).
+        if let w = weight, !weightIsCalc, w < 0 || w > 100 { return nil }
         colors.append(color)
         weights.append(weight)
     }
@@ -3491,8 +3494,11 @@ func parseColorMix(args: String) -> CSSColor? {
         if total > 0 {
             normalized = specified.map { $0 / total }
         } else {
-            // All zero: an even split.
-            normalized = weights.map { _ in 1.0 / Double(weights.count) }
+            // All weights given but summing to zero or less (e.g. all `0%`, or
+            // a negative calc()). Keep them as given: the fold's "combined <= 0
+            // -> progress 0.5" rule turns this into the fold of midpoints
+            // (Color 5 §color-mix), not an even split.
+            normalized = specified
         }
     } else if specified.isEmpty {
         // No weights: an even split.
@@ -3610,38 +3616,33 @@ func mixManyColors(_ colors: [CSSColor], _ weights: [Double],
         alpha += a * p
     }
     alpha = min(max(alpha, 0), 1)
-    // Interpolate each component as the weighted sum in the space's components.
-    // For the srgb space, interpolate the sRGB channels directly.
-    switch space {
-    case .sRGB:
-        var result: [ColorComponent] = [.number(0), .number(0), .number(0)]
-        for i in 0..<3 {
-            var sum = 0.0
-            for (j, color) in colors.enumerated() {
-                guard let rgb = srgbComponents(color) else { return nil }
-                sum += rgb[i] * weights[j]
-            }
-            result[i] = .number(sum)
-        }
-        return CSSColor(space: .sRGB, components: result,
-                        alpha: alpha == 1 ? nil : .number(alpha),
-                        isColorFunction: true)
-    default:
-        // For the non-srgb spaces, fall back to interpolating in sRGB until the
-        // conversion matrices land.
-        var result: [ColorComponent] = [.number(0), .number(0), .number(0)]
-        for i in 0..<3 {
-            var sum = 0.0
-            for (j, color) in colors.enumerated() {
-                guard let rgb = srgbComponents(color) else { return nil }
-                sum += rgb[i] * weights[j]
-            }
-            result[i] = .number(sum)
-        }
-        return CSSColor(space: .sRGB, components: result,
-                        alpha: alpha == 1 ? nil : .number(alpha),
-                        isColorFunction: true)
+    // Component interpolation (Color 5 §color-mix, "Fold and normalize"):
+    // repeatedly combine the first two items with
+    // progress = b.pct / (a.pct + b.pct) when the combined percentage is
+    // positive, else 0.5 (the zero-sum midpoint rule). For positive weights
+    // this telescopes to the weighted average; when every weight is zero it is
+    // the fold of midpoints. The channels interpolate in sRGB until the
+    // conversion matrices for the other spaces land (M5 scope).
+    var items: [(rgb: [Double], pct: Double)] = []
+    for (i, color) in colors.enumerated() {
+        guard let rgb = srgbComponents(color) else { return nil }
+        items.append((rgb: rgb, pct: weights[i]))
     }
+    while items.count >= 2 {
+        let a = items.removeFirst()
+        let b = items.removeFirst()
+        let combined = a.pct + b.pct
+        let progress = combined > 0 ? b.pct / combined : 0.5
+        let rgb = (0..<3).map { i in
+            (1.0 - progress) * a.rgb[i] + progress * b.rgb[i]
+        }
+        items.insert((rgb: rgb, pct: combined), at: 0)
+    }
+    let result = items.first?.rgb ?? [0, 0, 0]
+    let channels: [ColorComponent] = result.map { .number($0) }
+    return CSSColor(space: .sRGB, components: channels,
+                    alpha: alpha == 1 ? nil : .number(alpha),
+                    isColorFunction: true)
 }
 
 /// Evaluate a calc() token to a percentage value (the weight of a color-mix
@@ -3684,13 +3685,16 @@ func splitTopLevelCommas(_ s: String) -> [String] {
 
 /// Parse one color-mix argument: a color optionally followed by a percentage
 /// weight. Returns the color and the weight (nil when no percentage is given).
-func parseColorMixColor(_ s: String) -> (CSSColor, Double?)? {
+func parseColorMixColor(_ s: String) -> (CSSColor, Double?, Bool)? {
     // splitColorTokens keeps a calc() (and any balanced parentheses) intact, so
     // a calc weight with spaces inside it (calc(50% + (sign(...) * 10%))) stays
     // one token.
     let tokens = splitColorTokens(s)
     guard !tokens.isEmpty else { return nil }
     var weight: Double? = nil
+    // True when the weight came from a calc() rather than a literal percentage;
+    // only literal weights are range-checked (Color 5 §color-mix).
+    var weightIsCalc = false
     var colorTokens = tokens
     // A leading percentage is the weight ("25% oklab(...)"); a leading calc()
     // that evaluates to a percentage is also a weight.
@@ -3703,6 +3707,7 @@ func parseColorMixColor(_ s: String) -> (CSSColor, Double?)? {
               first.hasSuffix(")"),
               let v = evaluateCalcPercentage(first) {
         weight = v
+        weightIsCalc = true
         colorTokens = Array(tokens.dropFirst())
     }
     // A trailing percentage is the weight ("oklab(...) 25%"); a trailing calc()
@@ -3717,12 +3722,13 @@ func parseColorMixColor(_ s: String) -> (CSSColor, Double?)? {
                   last.lowercased().hasPrefix("calc("), last.hasSuffix(")"),
                   let v = evaluateCalcPercentage(last) {
             weight = v
+            weightIsCalc = true
             colorTokens = Array(colorTokens.dropLast())
         }
     }
     let colorString = colorTokens.joined(separator: " ")
     guard let color = parseColor(colorString) else { return nil }
-    return (color, weight)
+    return (color, weight, weightIsCalc)
 }
 
 /// Interpolate two colors in the given space and convert to sRGB. For M5, the
