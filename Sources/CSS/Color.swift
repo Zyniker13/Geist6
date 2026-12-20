@@ -3788,7 +3788,7 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
             }
         }
         return CSSColor(space: .sRGB, components: result,
-                        alpha: alpha == 1 ? nil : .number(alpha),
+                        alpha: resultAlpha,
                         isColorFunction: true)
     case .hsl:
         guard let e1opt = hslComponentsForMix(c1), let e2opt = hslComponentsForMix(c2)
@@ -3895,6 +3895,16 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         } else {
             s = nw1 * hsl1[1] + nw2 * hsl2[1]
             l = nw1 * hsl1[2] + nw2 * hsl2[2]
+        }
+        // When both endpoint alphas are `none` the result alpha is `none`,
+        // which an sRGB color() value cannot carry: keep the mix in the hsl()
+        // form, which serializes the missing alpha (WPT
+        // color-computed-color-mix-function).
+        if bothAlphaNone {
+            return CSSColor(space: .hsl,
+                            components: [.number(h), .percentage(s),
+                                         .percentage(l)],
+                            alpha: resultAlpha)
         }
         guard let rgb = hslToSRGB(hue: h, s: .percentage(s),
                                   l: .percentage(l)) else {
@@ -4012,6 +4022,16 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
             w = nw1 * hwb1[1] + nw2 * hwb2[1]
             b = nw1 * hwb1[2] + nw2 * hwb2[2]
         }
+        // When both endpoint alphas are `none` the result alpha is `none`,
+        // which an sRGB color() value cannot carry: keep the mix in the hwb()
+        // form, which serializes the missing alpha (WPT
+        // color-computed-color-mix-function).
+        if bothAlphaNone {
+            return CSSColor(space: .hwb,
+                            components: [.number(h), .percentage(w * 100),
+                                         .percentage(b * 100)],
+                            alpha: resultAlpha)
+        }
         // The mix output is a color() serialization, which keeps float
         // precision (WPT color-computed-powerless), so do not round the
         // channels to 8 bits here.
@@ -4039,7 +4059,7 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
             result.append(.number(v))
         }
         return CSSColor(space: .sRGB, components: result,
-                        alpha: alpha == 1 ? nil : .number(alpha),
+                        alpha: resultAlpha,
                         isColorFunction: true)
     }
 }

@@ -1165,6 +1165,55 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(c?.components[2], ColorComponent.none)
     }
 
+    // When both endpoint alphas are `none` the result alpha is `none`, which
+    // an sRGB color() value cannot carry: the hsl()/hwb() mixes keep the polar
+    // form, and the sRGB path keeps the `none` in color() form (WPT
+    // color-computed-color-mix-function).
+    // 50%/50% endpoints: their sRGB form (0.25, 0.75, 0.25) round-trips
+    // through rgbToHSL exactly, so the mix pins to an exact string. (The WPT
+    // fixture's 40% values carry that round trip's float noise and compare
+    // fuzzily there.)
+    func testColorMixBothNoneAlphaKeepsHslForm() {
+        let c = parseColor("color-mix(in hsl, hsl(120deg 50% 50% / none), "
+                           + "hsl(0deg 50% 50% / none))")
+        XCTAssertEqual(serialize(color: c!), "hsl(60 50% 50% / none)")
+    }
+
+    func testColorMixBothNoneAlphaKeepsHwbForm() {
+        let c = parseColor("color-mix(in hwb, hwb(120deg 25% 12.5% / none), "
+                           + "hwb(30deg 37.5% 25% / none))")
+        XCTAssertEqual(serialize(color: c!), "hwb(75 31.25% 18.75% / none)")
+    }
+
+    // Controls: a single `none` alpha yields a number result alpha, and the
+    // hsl() mix still computes to its sRGB value (the same fixture pins both).
+    func testColorMixSingleNoneAlphaStillComputesToSRGB() {
+        let c = parseColor("color-mix(in hsl, hsl(120deg 40% 40% / none), "
+                           + "hsl(0deg 40% 40%))")
+        XCTAssertEqual(serialize(color: c!), "color(srgb 0.56 0.56 0.24)")
+        let d = parseColor("color-mix(in hsl, hsl(120deg 40% 40% / none), "
+                           + "hsl(0deg 40% 40% / 0.5))")
+        XCTAssertEqual(serialize(color: d!),
+                       "color(srgb 0.56 0.56 0.24 / 0.5)")
+    }
+
+    func testColorMixBothNoneAlphaSrgbKeepsNone() {
+        let c = parseColor("color-mix(in srgb, color(srgb .25 .5 .75 / none), "
+                           + "color(srgb .75 .25 .25 / none))")
+        XCTAssertEqual(serialize(color: c!), "color(srgb 0.5 0.375 0.5 / none)")
+    }
+
+    // A space that falls back to sRGB interpolation keeps the `none` alpha too.
+    func testColorMixBothNoneAlphaFallbackSpaceKeepsNone() {
+        let c = parseColor("color-mix(in display-p3, "
+                           + "color(display-p3 .25 .5 .75 / none), "
+                           + "color(display-p3 .75 .25 .25 / none))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.alpha, ColorComponent.none)
+        let s = serialize(color: c!)
+        XCTAssertTrue(s.hasSuffix(" / none)"), s)
+    }
+
     // An hsl()/lab() source with any `none` leaves every channel
     // indeterminate (the hue drives all three channels; lightness/a/b shift
     // all three), so it is fully substituted from the other endpoint.
