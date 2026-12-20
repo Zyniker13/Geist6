@@ -2646,10 +2646,15 @@ func rgbToHSL(r: Double, g: Double, b: Double) -> (Double, Double, Double) {
     let maxV = max(rf, gf, bf)
     let minV = min(rf, gf, bf)
     let l = (maxV + minV) / 2
-    if maxV == minV {
+    let d = maxV - minV
+    // Near-achromatic check: floating-point errors from out-of-gamut conversions
+    // (e.g., lch(100% 0 0) → sRGB) can produce tiny spreads where maxV != minV
+    // but d is negligibly small. Without this guard, the saturation formula
+    // d/(2-max-min) divides by a near-zero or negative denominator, producing
+    // huge saturation values. We treat these as achromatic (saturation 0).
+    if maxV == minV || d < 1e-6 {
         return (0, 0, l * 100)
     }
-    let d = maxV - minV
     let s = l > 0.5 ? d / (2 - maxV - minV) : d / (maxV + minV)
     let h: Double
     if maxV == rf {
