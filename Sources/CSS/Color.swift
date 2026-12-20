@@ -1756,6 +1756,14 @@ func rcHue(_ source: CSSColor) -> ColorComponent? {
         }
         return source.components[0]
     }
+    // An all-numeric hwb() source reads its hue as written, the same way rcHWB
+    // reads whiteness and blackness: the source is stored in sRGB (an overflow
+    // w + b becomes a gray, 8-bit rounding flattens near-grays), which loses
+    // the authored hue, so it must come from hwbSourceComponents. Only an
+    // hwb()-authored color carries those.
+    if let authored = source.hwbSourceComponents, authored.count == 3 {
+        return authored[0]
+    }
     // A lab-family source with zero chroma (or zero a and b) is achromatic:
     // its sRGB round-trip is only nearly gray, so the exact-zero check has
     // to happen in the source space, before the conversion (WPT:
