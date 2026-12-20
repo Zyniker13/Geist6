@@ -3995,8 +3995,14 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         // hwb1/hwb2 are [hue (degrees), whiteness (fraction), blackness
         // (fraction)]. Interpolate the hue (with the method and the gray-hue
         // rule) and whiteness/blackness with premultiplied alpha (Color 4 §13.2).
-        let gray1 = hwb1[1] + hwb1[2] >= 1 - 1e-6
-        let gray2 = hwb2[1] + hwb2[2] >= 1 - 1e-6
+        // A same-space hwb source carries its authored hue forward even when
+        // w+b >= 100%: the hue is meaningful, not a conversion artifact. Only a
+        // converted gray (hue lost or derived during the conversion) borrows the
+        // other endpoint's hue.
+        let hwbAuthored1 = c1.space == .hwb || c1.hwbSourceComponents != nil
+        let hwbAuthored2 = c2.space == .hwb || c2.hwbSourceComponents != nil
+        let gray1 = hwb1[1] + hwb1[2] >= 1 - 1e-6 && !hwbAuthored1
+        let gray2 = hwb2[1] + hwb2[2] >= 1 - 1e-6 && !hwbAuthored2
         let h: Double
         if gray1 && gray2 {
             h = hwb1[0]
