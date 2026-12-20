@@ -3810,6 +3810,36 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
             return CSSColor(space: .hsl, components: [.none, .none, .none],
                             alpha: c1.alpha)
         }
+        // The hue is `none` on both endpoints while saturation and lightness
+        // resolve: the result keeps the hue none and serializes in the hsl()
+        // form, because an sRGB color() value cannot carry a missing hue (WPT
+        // color-computed-color-mix-function). s and l interpolate with the
+        // same premultiplied-alpha rule as the concrete-hue path below.
+        if e1[0] == nil, e2[0] == nil,
+           let s1 = e1[1], let l1 = e1[2],
+           let s2 = e2[1], let l2 = e2[2] {
+            let sumW = w1 + w2
+            let s: Double
+            let l: Double
+            if sumW > 0 {
+                let nw1 = w1 / sumW
+                let nw2 = w2 / sumW
+                let premultDenom = nw1 * a1 + nw2 * a2
+                if premultDenom != 0 {
+                    s = (nw1 * a1 * s1 + nw2 * a2 * s2) / premultDenom
+                    l = (nw1 * a1 * l1 + nw2 * a2 * l2) / premultDenom
+                } else {
+                    s = nw1 * s1 + nw2 * s2
+                    l = nw1 * l1 + nw2 * l2
+                }
+            } else {
+                s = s1
+                l = l1
+            }
+            return CSSColor(space: .hsl,
+                            components: [.none, .percentage(s), .percentage(l)],
+                            alpha: resultAlpha)
+        }
         // Interpolation needs concrete numbers for the components it mixes; a
         // component that is none on both endpoints stays none (see above).
         guard let h1 = e1[0], let h2 = e2[0],
@@ -3900,6 +3930,38 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         if e1.allSatisfy({ $0 == nil }), e2.allSatisfy({ $0 == nil }) {
             return CSSColor(space: .hwb, components: [.none, .none, .none],
                             alpha: c1.alpha)
+        }
+        // The hue is `none` on both endpoints while whiteness and blackness
+        // resolve: the result keeps the hue none and serializes in the hwb()
+        // form, because an sRGB color() value cannot carry a missing hue (WPT
+        // color-computed-color-mix-function). Whiteness and blackness are
+        // fractions here and interpolate with the same premultiplied-alpha
+        // rule as the concrete-hue path below.
+        if e1[0] == nil, e2[0] == nil,
+           let w1f = e1[1], let b1f = e1[2],
+           let w2f = e2[1], let b2f = e2[2] {
+            let sumW = w1 + w2
+            let w: Double
+            let b: Double
+            if sumW > 0 {
+                let nw1 = w1 / sumW
+                let nw2 = w2 / sumW
+                let premultDenom = nw1 * a1 + nw2 * a2
+                if premultDenom != 0 {
+                    w = (nw1 * a1 * w1f + nw2 * a2 * w2f) / premultDenom
+                    b = (nw1 * a1 * b1f + nw2 * a2 * b2f) / premultDenom
+                } else {
+                    w = nw1 * w1f + nw2 * w2f
+                    b = nw1 * b1f + nw2 * b2f
+                }
+            } else {
+                w = w1f
+                b = b1f
+            }
+            return CSSColor(space: .hwb,
+                            components: [.none, .percentage(w * 100),
+                                         .percentage(b * 100)],
+                            alpha: resultAlpha)
         }
         guard let h1 = e1[0], let h2 = e2[0],
               let w1f = e1[1], let b1f = e1[2],
