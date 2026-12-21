@@ -1,15 +1,15 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-20: near-achromatic hwb-authored sources snap to hueless in hsl targets: an all-numeric hwb() is stored in sRGB (its serialization is rgb()) yet was authored as hwb, carrying its components in hwbSourceComponents, so rcSourceIsNearAchromaticForPolarTarget's .hwb branch never saw it; the near-achromatic tolerance is now read from the authored whiteness/blackness for an hsl target (sourceHSL) and the single-color color-mix path, whose space guard already keeps a same-space hwb mix as Rule 1 pass-through; EF 245 → 243 (2 color-computed-powerless cases fixed — hsl(from hwb(180 49.999% 50%) h s l) and color-mix(in hsl, hwb(180 49.999% 50%)); 0 regressions); WPT 10630 → 10632/10875.
-- **Next step:** check CI on main for this push, then continue M5: the 17 remaining color-computed-powerless cases (the calc(s * 1000) saturation-unit case, the cross-family color-mix hue-leak cases in hsl and hwb, the hsl-source-to-hwb-target serialization cases, and the nested hwb(none) cases); then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
+- **Last done:** 2026-12-21: calc-derived numbers in hsl/hwb percentage slots serialize with a percent sign: resolveKeywordNative substitutes s/l/w/b into a calc() as bare 0-100 numbers, so calc(s * 1000) evaluates to a .number, and serializePolar printed a .number without a percent sign in any position, so an hsl() that keeps its function form (a none component) printed its saturation slot as 0 instead of 0%; serializePolar now renders the components after the hue with a percent sign when they are numbers (the hue and the alpha are unchanged); EF 243 → 240 (3 color-computed-powerless calc(s * 1000) cases fixed, 0 regressions); WPT 10632 → 10635/10875.
+- **Next step:** check CI on main for this push, then continue M5: the 14 remaining color-computed-powerless cases (the cross-family color-mix hue-leak cases in hsl and hwb, the hsl-source-to-hwb-target serialization cases, and the nested hwb(none) cases); then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 243)
+## Remaining failures (EF 240)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
-(17 — the lch/oklch cross-family snap, the hsl/hwb exact-achromatic cross-space snap, the hwb float-precision cases, the hwb-from-hwb relative-color hue cases, and the hsl-target hwb-authored near-achromatic snap are fixed; the rest are calc(s * 1000) saturation units, cross-family color-mix hue leaks, hsl-to-hwb serialization, and nested hwb(none) cases),
+(14 — the lch/oklch cross-family snap, the hsl/hwb exact-achromatic cross-space snap, the hwb float-precision cases, the hwb-from-hwb relative-color hue cases, the hsl-target hwb-authored near-achromatic snap, and the calc(s * 1000) saturation units are fixed; the rest are cross-family color-mix hue leaks, hsl-to-hwb serialization, and nested hwb(none) cases),
 color-computed-relative-color (13), color-computed-color-mix-function (0 — the negative calc weight and all-zero-weights perceptual midpoint cases are fixed).
 Also outstanding: opacity-computed (3 — the remaining identity cases that default computed to specified), ~12 near-gray/quantization precision cases, cross-space color-mix,
 and `alpha()`. Non-color (viewport-units 69, url-request-modifiers 23,
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-21: calc-derived numbers in hsl/hwb percentage slots serialize with a percent sign: resolveKeywordNative substitutes s/l/w/b into a calc() as bare 0-100 numbers, so calc(s * 1000) evaluates to a .number, and serializePolar printed a .number without a percent sign in any position, so an hsl() that keeps its function form (a none component) printed its saturation slot as 0 instead of 0%; serializePolar now renders the components after the hue with a percent sign when they are numbers (the hue and the alpha are unchanged); the three calc(s * 1000) cases (hsl from an hwb/lch/oklch source) now pass; EF 243 → 240 (3 color-computed-powerless cases fixed, 0 regressions); WPT 10632 → 10635/10875. check.sh green.
 
 - 2026-12-20: near-achromatic hwb-authored sources snap to hueless in hsl targets: an all-numeric hwb() is stored in sRGB (serialization rgb()) yet authored as hwb, carrying hue/whiteness/blackness in hwbSourceComponents, so rcSourceIsNearAchromaticForPolarTarget's .hwb branch never saw it; added rcHwbAuthoredSourceIsNearAchromatic (reads 1 - whiteness - blackness under the hwb bound) and wired it into sourceHSL (hsl target) and the single-color color-mix path, whose `space != .hwb || hwbSourceComponents == nil` guard already keeps a same-space hwb mix as Rule 1 pass-through, so hwb targets and hwb mixes are untouched; hsl(from hwb(180 49.999% 50%) h s l) and color-mix(in hsl, hwb(180 49.999% 50%)) now pass; the calc(s * 1000) variant snaps but still fails because the calc-derived saturation serializes as a bare number instead of a percentage; EF 245 → 243 (2 fixed, 0 regressions); WPT 10630 → 10632/10875. check.sh green.
 
