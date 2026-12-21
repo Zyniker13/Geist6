@@ -3,6 +3,12 @@
  "cases": [
   {
    "kind": "value_valid",
+   "input": "calc-mix(1 100%)",
+   "property": "scale",
+   "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
    "input": "calc-mix(1 50%, 3 50%)",
    "property": "scale",
    "expected": "calc(2)"

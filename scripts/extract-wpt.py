@@ -286,6 +286,25 @@ def inside(spans, pos):
     return any(a <= pos < b for a, b in spans)
 
 
+def function_def_end(t, m):
+    """End offset (just past the closing `}`) of the function definition
+    whose header match is m. Mirrors find_function_body's brace walk but
+    returns the position after the body instead of the body text."""
+    depth = 1
+    i = m.end()
+    while i < len(t) and depth:
+        c = t[i]
+        if c in "\"'`":
+            i = skip_string(t, i)
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        i += 1
+    return i
+
+
 class Dynamic(Exception):
     """An expression this extractor cannot evaluate statically."""
 
@@ -786,6 +805,13 @@ class Interpreter:
                 self.col.skip("interpreter", "statement budget exhausted")
                 return
             if inside(getattr(self, "func_spans", []), start):
+                # A statement starting inside a function span is body code
+                # (run when the function is called) — unless it starts with
+                # the `function` keyword, which means a definition shares
+                # its statement with the code that follows it (split
+                # statements only splits on top-level `;`). Run the rest.
+                if text.lstrip().startswith("function"):
+                    self.statements_after_function_def(text, env)
                 continue
             self.statement(text, env)
 
@@ -804,7 +830,12 @@ class Interpreter:
             self.if_statement(t, ifm, env)
             return
         if t.startswith(("while", "do ", "try", "class ", "return", "switch",
-                         "catch", "else", "function")):
+                         "catch", "else")):
+            return
+        if t.startswith("function"):
+            # A definition may share its statement with the code after it;
+            # run whatever follows the closing `}` (usually nothing).
+            self.statements_after_function_def(t, env)
             return
         # Variable declaration.
         vm = re.match(r"(?:let|const|var)\s+([\w$]+)\s*=\s*(.*)", t, re.S)
@@ -827,6 +858,19 @@ class Interpreter:
         if cm:
             self.call_statement(t, cm, env)
             return
+
+    def statements_after_function_def(self, text, env):
+        """Run the statements that share one statement with a leading
+        function definition. split_statements only splits on top-level
+        `;`, so `function f() {...} f();` is a single statement; the
+        definition itself is registered in run(), and whatever follows
+        the closing `}` is page-level code that must still run."""
+        fm = re.match(r"\s*function\s+[\w$]*\s*\([^)]*\)\s*\{", text)
+        if not fm:
+            return
+        rest = text[function_def_end(text, fm):]
+        for text2, _ in split_statements(rest):
+            self.statement(text2, env)
 
     def if_statement(self, t, ifm, env):
         """Interpret `if (<cond>) <body>` and `if (<cond>) <body> else

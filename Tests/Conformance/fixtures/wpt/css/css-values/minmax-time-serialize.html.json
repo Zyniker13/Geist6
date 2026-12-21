@@ -3,6 +3,12 @@
  "cases": [
   {
    "kind": "value_valid",
+   "input": "min(1ms)",
+   "property": "transition-delay",
+   "expected": "calc(0.001s)"
+  },
+  {
+   "kind": "value_valid",
    "input": "min(1s)",
    "property": "transition-delay",
    "expected": "calc(1s)"

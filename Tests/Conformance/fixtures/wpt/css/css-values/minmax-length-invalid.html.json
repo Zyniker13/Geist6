@@ -3,6 +3,11 @@
  "cases": [
   {
    "kind": "value_invalid",
+   "input": "min()",
+   "property": "border-left-width"
+  },
+  {
+   "kind": "value_invalid",
    "input": "min( )",
    "property": "border-left-width"
   },

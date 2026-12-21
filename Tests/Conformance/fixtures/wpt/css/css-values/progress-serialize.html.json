@@ -3,6 +3,12 @@
  "cases": [
   {
    "kind": "value_valid",
+   "input": "progress(100px, 0px, 100px)",
+   "property": "opacity",
+   "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
    "input": "progress(10em, 0px, 10em)",
    "property": "opacity",
    "expected": "progress(10em, 0px, 10em)"

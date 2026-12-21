@@ -3,6 +3,12 @@
  "cases": [
   {
    "kind": "value_valid",
+   "input": "pow(1,1)",
+   "property": "opacity",
+   "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
    "input": "hypot(1)",
    "property": "opacity",
    "expected": "calc(1)"

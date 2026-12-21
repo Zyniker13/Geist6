@@ -165,6 +165,13 @@
   },
   {
    "kind": "value_computed",
+   "input": "alpha(from currentcolor / 0.5)",
+   "property": "background-color",
+   "expected": "color(srgb 1 0 0 / 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
    "input": "alpha(from currentcolor / alpha)",
    "property": "background-color",
    "expected": "color(srgb 1 0 0 / 0.8)",

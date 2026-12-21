@@ -3,6 +3,11 @@
  "cases": [
   {
    "kind": "preprocess",
+   "input": "foo\u0000",
+   "expected": "foo�"
+  },
+  {
+   "kind": "preprocess",
    "input": "f\u0000oo",
    "expected": "f�oo"
   },

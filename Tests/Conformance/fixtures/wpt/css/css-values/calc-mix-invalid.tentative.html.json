@@ -3,6 +3,11 @@
  "cases": [
   {
    "kind": "value_invalid",
+   "input": "calc-mix()",
+   "property": "scale"
+  },
+  {
+   "kind": "value_invalid",
    "input": "calc-mix( )",
    "property": "scale"
   },

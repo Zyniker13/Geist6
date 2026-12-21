@@ -3,6 +3,11 @@
  "cases": [
   {
    "kind": "value_invalid",
+   "input": "hypot()",
+   "property": "opacity"
+  },
+  {
+   "kind": "value_invalid",
    "input": "hypot( )",
    "property": "opacity"
   },

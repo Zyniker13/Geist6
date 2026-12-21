@@ -3,6 +3,13 @@
  "cases": [
   {
    "kind": "value_computed",
+   "input": "rgb(from rebeccapurple r g b)",
+   "property": "color",
+   "expected": "color(srgb 0.4 0.2 0.6)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
    "input": "rgb(from rebeccapurple r g b / alpha)",
    "property": "color",
    "expected": "color(srgb 0.4 0.2 0.6)",

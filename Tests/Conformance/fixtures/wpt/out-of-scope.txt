@@ -902,6 +902,7 @@ css/css-syntax/invalid-shape-block-balancing.html	file	asserts through computed 
 css/css-syntax/missing-semicolon-ref.html	file	no inline script, not a test
 css/css-syntax/missing-semicolon.html	file	no inline script, not a test
 css/css-syntax/non-ascii-codepoints.html	file	no statically extractable assertion calls
+css/css-syntax/non-ascii-codepoints.html	testValidRanges	dynamic arguments
 css/css-syntax/parse-invalid-input.html	file	no statically extractable assertion calls
 css/css-syntax/serialize-consecutive-tokens.html	file	asserts through computed style or layout
 css/css-syntax/serialize-escape-identifiers.html	file	no statically extractable assertion calls
@@ -967,18 +968,13 @@ css/css-values/attr-pseudo-element-placeholder.html	file	asserts through compute
 css/css-values/attr-revert-rule.html	file	asserts through computed style or layout
 css/css-values/attr-security-animation.html	file	asserts through computed style or layout
 css/css-values/attr-security-if.html	file	asserts through computed style or layout
-css/css-values/attr-security-if.html	test_attr	dynamic arguments
 css/css-values/attr-security-image-set.html	file	asserts through computed style or layout
-css/css-values/attr-security-image-set.html	test_attr	dynamic arguments
-css/css-values/attr-security-image-set.html	test_attr_shorthand	dynamic arguments
 css/css-values/attr-security-transition-2.html	file	asserts through computed style or layout
 css/css-values/attr-security-transition-discrete.html	file	asserts through computed style or layout
 css/css-values/attr-security-transition-interpolated.html	file	asserts through computed style or layout
 css/css-values/attr-security-transition-retarget-taint.html	file	asserts through computed style or layout
 css/css-values/attr-security-transition.html	file	asserts through computed style or layout
 css/css-values/attr-security.html	file	asserts through computed style or layout
-css/css-values/attr-security.html	test_attr	dynamic arguments
-css/css-values/attr-security.html	test_attr_shorthand	dynamic arguments
 css/css-values/attr-style-sharing-1-ref.html	file	no inline script, not a test
 css/css-values/attr-style-sharing-1.html	file	no inline script, not a test
 css/css-values/attr-style-sharing-2-ref.html	file	no inline script, not a test
@@ -1279,10 +1275,6 @@ css/css-values/q-unit-case-insensitivity-001.html	file	no inline script, not a t
 css/css-values/q-unit-case-insensitivity-002.html	file	no inline script, not a test
 css/css-values/random-alias-property.tentative.html	file	asserts through computed style or layout
 css/css-values/random-computed.tentative.html	file	asserts through computed style or layout
-css/css-values/random-computed.tentative.html	test_pseudo_element_random_computed_value_in_range	dynamic arguments
-css/css-values/random-computed.tentative.html	test_random_computed_value	dynamic arguments
-css/css-values/random-computed.tentative.html	test_random_computed_value_greater_or_lower_than	dynamic arguments
-css/css-values/random-computed.tentative.html	test_random_computed_value_in_range	dynamic arguments
 css/css-values/random-in-animations.tentative.html	file	asserts through computed style or layout
 css/css-values/random-in-container-query.tentative.html	file	asserts through computed style or layout
 css/css-values/random-in-custom-function.tentative.html	file	asserts through computed style or layout
@@ -1920,7 +1912,6 @@ css/selectors/invalidation/focus-pseudo-classes-when-ancestor-changes.html	file	
 css/selectors/invalidation/fullscreen-pseudo-class-in-has.html	file	asserts through computed style or layout
 css/selectors/invalidation/has-append-first-node.html	file	contains no test() calls
 css/selectors/invalidation/has-complexity.html	file	asserts through computed style or layout
-css/selectors/invalidation/has-complexity.html	testColor	dynamic arguments
 css/selectors/invalidation/has-css-nesting-shared.html	file	asserts through computed style or layout
 css/selectors/invalidation/has-css-nesting-shared.html	testClassChange	dynamic arguments
 css/selectors/invalidation/has-in-adjacent-position.html	file	asserts through computed style or layout

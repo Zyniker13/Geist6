@@ -3,6 +3,11 @@
  "cases": [
   {
    "kind": "value_invalid",
+   "input": "abs()",
+   "property": "font-weight"
+  },
+  {
+   "kind": "value_invalid",
    "input": "abs( )",
    "property": "font-weight"
   },

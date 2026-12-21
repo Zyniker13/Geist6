@@ -3,6 +3,11 @@
  "cases": [
   {
    "kind": "anb",
+   "input": "1",
+   "expected": "1"
+  },
+  {
+   "kind": "anb",
    "input": "+1",
    "expected": "1"
   },

@@ -3,6 +3,12 @@
  "cases": [
   {
    "kind": "value_valid",
+   "input": "clamp(none, 2px, 3em)",
+   "property": "margin-top",
+   "expected": "min(2px, 3em)"
+  },
+  {
+   "kind": "value_valid",
    "input": "clamp(1em, 2px, none)",
    "property": "margin-top",
    "expected": "max(1em, 2px)"

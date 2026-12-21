@@ -3,6 +3,11 @@
  "cases": [
   {
    "kind": "value_invalid",
+   "input": "min()",
+   "property": "transition-delay"
+  },
+  {
+   "kind": "value_invalid",
    "input": "min( )",
    "property": "transition-delay"
   },

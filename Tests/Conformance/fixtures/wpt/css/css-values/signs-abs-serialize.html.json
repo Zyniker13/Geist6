@@ -3,6 +3,12 @@
  "cases": [
   {
    "kind": "value_valid",
+   "input": "scale(abs(1))",
+   "property": "transform",
+   "expected": "scale(calc(1))"
+  },
+  {
+   "kind": "value_valid",
    "input": "scale(sign(.1))",
    "property": "transform",
    "expected": "scale(calc(1))"

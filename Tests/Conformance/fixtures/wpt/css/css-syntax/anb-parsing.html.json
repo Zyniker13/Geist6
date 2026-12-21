@@ -3,6 +3,11 @@
  "cases": [
   {
    "kind": "anb",
+   "input": "odd",
+   "expected": "2n+1"
+  },
+  {
+   "kind": "anb",
    "input": "even",
    "expected": "2n"
   },
