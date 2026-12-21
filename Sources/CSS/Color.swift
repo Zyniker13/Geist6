@@ -2595,6 +2595,13 @@ func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
     // hsl(from hwb(180 none 25%) h s l) is color(srgb 0 0.75 0.75)).
     if source.space == .hwb, source.components.count == 3,
        let hsl = cmHWBToHSLComponents(source) {
+        // A near-achromatic hwb() source (1 - w - b under the tolerance, with
+        // `none` treated as 0) is a gray to the browser and has no hue (WPT
+        // color-computed-powerless: hsl(from hwb(180 99.999% none) h s l) is
+        // hueless). The lightness still converts.
+        if rcSourceIsNearAchromaticForPolarTarget(source) {
+            return [.none, .percentage(0), hsl[2]]
+        }
         return hsl
     }
     // A lab-family source with a `none` component (Color 4): the none-unaware
