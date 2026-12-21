@@ -1725,9 +1725,20 @@ func rcSourceIsNearAchromaticForPolarTarget(_ source: CSSColor) -> Bool {
         guard let saturation = numeric(source.components[1]) else { return false }
         return saturation < 0.0000105
     case .hwb:
-        guard source.components.count >= 3,
-              let whiteness = numeric(source.components[1]),
-              let blackness = numeric(source.components[2]) else { return false }
+        // A `none` whiteness or blackness resolves to its default (0), so an
+        // hwb() source carrying `none` is still near-achromatic when the
+        // numeric components leave 1 - w - b under the tolerance (WPT
+        // color-computed-powerless: hwb(180 99.999% none) is hueless).
+        guard source.components.count >= 3 else { return false }
+        func numOrZero(_ component: ColorComponent) -> Double {
+            switch component {
+            case .number(let v): return v
+            case .percentage(let v): return v / 100.0
+            case .none: return 0
+            }
+        }
+        let whiteness = numOrZero(source.components[1])
+        let blackness = numOrZero(source.components[2])
         return 1 - whiteness - blackness < 0.000015
     default:
         return false
@@ -4061,8 +4072,16 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
         // other endpoint's hue.
         let hwbAuthored1 = c1.space == .hwb || c1.hwbSourceComponents != nil
         let hwbAuthored2 = c2.space == .hwb || c2.hwbSourceComponents != nil
-        let gray1 = hwb1[1] + hwb1[2] >= 1 - 1e-6 && !hwbAuthored1
-        let gray2 = hwb2[1] + hwb2[2] >= 1 - 1e-6 && !hwbAuthored2
+        // A converted near-achromatic source (lch/oklch chroma or hsl
+        // saturation under the per-space tolerance) is a gray to the browser
+        // and borrows the other endpoint's hue, even though its hwb
+        // whiteness + blackness fall just short of 100% after the round trip
+        // (WPT color-computed-powerless). Hwb-authored endpoints are exempt:
+        // they carry their authored hue forward (Color 4 §13.2).
+        let nearAchromatic1 = rcSourceIsNearAchromaticForPolarTarget(c1)
+        let nearAchromatic2 = rcSourceIsNearAchromaticForPolarTarget(c2)
+        let gray1 = (hwb1[1] + hwb1[2] >= 1 - 1e-6 || nearAchromatic1) && !hwbAuthored1
+        let gray2 = (hwb2[1] + hwb2[2] >= 1 - 1e-6 || nearAchromatic2) && !hwbAuthored2
         let h: Double
         if gray1 && gray2 {
             h = hwb1[0]
