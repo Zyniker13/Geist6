@@ -4646,19 +4646,24 @@ func serializeLabLike(_ color: CSSColor) -> String {
 /// the hue is a number (degrees), and the other components are percentages. A
 /// component that is none serializes as none.
 func serializePolar(fnName: String, _ color: CSSColor) -> String {
-    func component(_ c: ColorComponent) -> String {
+    // The hue (the first component) is a plain number; the other components
+    // are percentage slots (hsl saturation/lightness, hwb whiteness/blackness).
+    // A number that lands in a percentage slot — e.g. a calc() that resolves
+    // s/l/w/b to a bare number — still serializes with a "%" (Color 4 §8.4.5,
+    // §8.4.9): the browser always prints these slots as percentages, so a
+    // computed hsl(none calc(s * 1000) l) is hsl(none 0% …), not hsl(none 0 …).
+    func component(_ c: ColorComponent, percentSlot: Bool) -> String {
         switch c {
         case .number(let v):
-            // The hue is a plain number; the other components are percentages.
-            return serializeNumber(v)
+            return percentSlot ? serializeNumber(v) + "%" : serializeNumber(v)
         case .percentage(let v):
             return serializeNumber(v) + "%"
         case .none: return "none"
         }
     }
     var parts: [String] = []
-    for c in color.components {
-        parts.append(component(c))
+    for (index, c) in color.components.enumerated() {
+        parts.append(component(c, percentSlot: index > 0))
     }
     var result = fnName + "(" + parts.joined(separator: " ")
     if let alpha = color.alpha {
@@ -4669,7 +4674,7 @@ func serializePolar(fnName: String, _ color: CSSColor) -> String {
         case .none: isOpaque = false
         }
         if !isOpaque {
-            result += " / " + component(alpha)
+            result += " / " + component(alpha, percentSlot: false)
         }
     }
     result += ")"
