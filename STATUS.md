@@ -1,11 +1,11 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-21: near-achromatic hwb() source with none components resolves hue to none in sourceHSL: the .hwb branch of sourceHSL (for hwb() sources with none components) converted to HSL without checking for near-achromatic; added the check using rcSourceIsNearAchromaticForPolarTarget (1 - w - b < 0.000015 with none treated as 0); EF 234 → 228 (6 color-computed-powerless cases fixed: 4 nested hwb-from-hsl-from-hwb cases X5/X6/X13/X14, 2 hwb-mix cases with hsl-from-hwb sources Y8/Y9; 0 regressions); WPT 10641 → 10647/10875.
+- **Last done:** 2026-12-21: color-mix in srgb with lch/oklch sources: cmToSRGBNoneAware (the none-aware sRGB conversion behind the color-mix sRGB path and the single-color path) had no .lch/.oklch case, so the mix fell through to default: return nil and the whole value was "the evaluator does not handle"; added .lch/.oklch cases converting polar→cartesian→sRGB (ccLchToLab/ccOklchToOklab then ccLabToSrgb/ccOklabToSrgb) with a fully-determined none mask, so the sRGB mix interpolates each channel normally; EF 228 → 227 (1 color-mix-missing-components case fixed: color-mix(in srgb, oklch(0 none none), white) → color(srgb 0.5 0.5 0.5); 0 regressions); WPT 10647 → 10648/10875. Commit f8b43f2, check.sh green, pushed, CI green.
 - **Next step:** continue M5: the 2 remaining color-computed-powerless cases (hsl-mix with lch/oklch sources Z2/Z3); then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 228)
+## Remaining failures (EF 227)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-21: **M5 color-mix-missing-components 227:** fixed color-mix(in srgb, oklch(0 none none), white) → color(srgb 0.5 0.5 0.5). cmToSRGBNoneAware (the none-aware sRGB conversion used by the color-mix sRGB path and the single-color path) had no .lch/.oklch case, so it fell through to default: return nil and the whole mix was "the evaluator does not handle"; added .lch/.oklch cases converting polar→cartesian→sRGB (ccLchToLab/ccOklchToOklab then ccLabToSrgb/ccOklabToSrgb) and returning a fully-determined none mask [false, false, false] — a positional mask would substitute the wrong channels, because a polar source's none chroma/hue does not map 1:1 onto srgb channels and L=0 already determines black; the only srgb-space lch/oklch mix in the fixture set is this case (the color-computed-none lch/oklch cases mix in hsl space, via hslComponentsForMix, untouched). WPT: 10648/10875 (was 10647); EF: 227 (was 228). Commit f8b43f2, check.sh green, pushed, CI green.
 
 - 2026-12-21: **M5 powerless 228:** fixed 6 color-computed-powerless cases (`hwb(from hsl(from hwb(180 99.999% none) h s l) h w b)`, `hwb(from hsl(from hwb(180 none 99.999%) h s l) h w b)`, `color-mix(in hwb, hsl(from hwb(180 99.999% none) h s l))`, `color-mix(in hwb, hsl(from hwb(180 none 99.999%) h s l))`, `color-mix(in hwb, hsl(from hwb(180 none 99.999%) h s l), hwb(11 33 44))`, `color-mix(in hwb, hsl(from hwb(180 99.999% none) h s l), hwb(11 33 44))`). The `.hwb` branch of `sourceHSL` (for hwb() sources with none components) converted to HSL without checking for near-achromatic; added the check using `rcSourceIsNearAchromaticForPolarTarget` (1 - w - b < 0.000015 with none treated as 0); the lightness still converts. WPT: 10647/10875 (was 10641); EF: 228 (was 234). Commit `94953ec`, check.sh green, pushed. Remaining powerless: 2 (sub-cluster Z: 2 hsl-mix with lch/oklch sources).
 
