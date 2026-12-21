@@ -22,6 +22,6 @@ are now out of scope, not failures.
 
 ## Log
 
-- 2026-12-21: **color-mix out-of-gamut HSL, EF 148:** commit b78faf5. color-mix in hsl converts each endpoint with rgbToHSL, which returns a negative saturation for out-of-gamut colors (negative sRGB max+min); interpolating that lands on the wrong sRGB. Folded the sign into the hue ((h, -s) == (h + 180, s)) via a new hslCanonicalize helper extracted from sourceHSLLabFamilyNone (which already did it). Fixed color-mix(in hsl, lch(0 20 180), hsl(11 33 44)) and the oklch source (WPT color-computed-powerless). EF 150 -> 148, WPT 10656 -> 10658. Unit test testColorMixOutOfGamutLabFamilyCanonicalHSL; check.sh green.
+- 2026-12-21: **color-mix out-of-gamut HSL, EF 148:** commit b78faf5. color-mix in hsl converts each endpoint with rgbToHSL, which returns a negative saturation for out-of-gamut colors (negative sRGB max+min); interpolating that lands on the wrong sRGB. Folded the sign into the hue ((h, -s) == (h + 180, s)) via a new hslCanonicalize helper extracted from sourceHSLLabFamilyNone (which already did it). Fixed color-mix(in hsl, lch(0 20 180), hsl(11 33 44)) and the oklch source (WPT color-computed-powerless). EF 150 -> 148, WPT 10656 -> 10658. Unit test testColorMixOutOfGamutLabFamilyCanonicalHSL; check.sh green; pushed, CI green.
 
 Older entries: docs/LOG.md ("M5 status history").
