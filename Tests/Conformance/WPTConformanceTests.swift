@@ -12,9 +12,14 @@ struct WPTCase: Hashable {
     let fuzzy: Bool
     /// The encoded static tree for a "matching" case (JSON text), or nil.
     let tree: String?
+    /// The WPT's own per-case comparison tolerance for a fuzzy case, or nil
+    /// to use the comparison's default. It is a comparison parameter, not
+    /// part of the case's identity, so it stays out of the key.
+    var epsilon: Double? = nil
 
     /// The identity used by expected-failures.txt: file, kind, and every
-    /// field, so a case that starts passing can be found and removed.
+    /// field that names the case, so a case that starts passing can be found
+    /// and removed. The epsilon is deliberately not part of it.
     var key: String {
         "\(file)\u{0}\(kind)\u{0}\(input)\u{0}\(property ?? "")\u{0}"
             + "\(expected ?? "")\u{0}\(fuzzy)\u{0}\(tree ?? "")"
@@ -195,7 +200,8 @@ enum WPT {
                 expected: raw["expected"] as? String,
                 property: raw["property"] as? String,
                 fuzzy: raw["fuzzy"] as? Bool ?? false,
-                tree: raw["tree"] as? String)
+                tree: raw["tree"] as? String,
+                epsilon: raw["epsilon"] as? Double)
             item.file = file
             cases.append(item)
         }
@@ -500,7 +506,10 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             // A fuzzy case: compare the serializations the way the WPT's
             // fuzzy_compare_colors does — the numbers within epsilon and the
             // format identical — instead of an exact string comparison.
-            guard wptFuzzyColorEqual(serialized, expected) else {
+            // Use the WPT's own per-case tolerance when the test gives one,
+            // and the comparison's default otherwise.
+            guard wptFuzzyColorEqual(serialized, expected,
+                                     epsilon: item.epsilon ?? 0.01) else {
                 return .failure(
                     Failure("expected \(expected), got \(serialized)"))
             }

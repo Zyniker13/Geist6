@@ -655,13 +655,14 @@ class Collector:
         self.skips = []  # (detail, reason)
         self.vars = {}   # custom properties from the file's <style> blocks
 
-    def add(self, kind, input_, expected=None, property=None, fuzzy=False):
+    def add(self, kind, input_, expected=None, property=None, fuzzy=False,
+            epsilon=None):
         if not isinstance(input_, str):
             self.skips.append((kind, f"input is not a string: {input_!r}"))
             return
         if not isinstance(expected, str) and expected is not None:
             expected = json.dumps(expected)
-        key = (kind, input_, expected, property, fuzzy)
+        key = (kind, input_, expected, property, fuzzy, epsilon)
         if key in self.seen:
             self.skips.append((f"{kind} {input_}",
                                "duplicate of an earlier case"))
@@ -674,6 +675,8 @@ class Collector:
             case["expected"] = expected
         if fuzzy:
             case["fuzzy"] = True
+        if epsilon is not None:
+            case["epsilon"] = epsilon
         self.cases.append(case)
 
     def skip(self, detail, reason):
@@ -720,18 +723,31 @@ def call_to_case(helper, values, fuzzy, col):
                     "fuzzy_test_computed_color_property"):
         if not values:
             return col.skip(helper, "no arguments")
+
+        def epsilon_at(index):
+            """The numeric tolerance argument of a fuzzy helper call, or
+            None when absent or not a number: the WPT's own per-case
+            tolerance, which the harness must use in place of its default."""
+            if index < len(values):
+                v = values[index]
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    return v
+            return None
+
         if helper == "fuzzy_test_computed_color_property":
             # (property, specified, computed, epsilon, titleExtra)
             if len(values) < 2 or not isinstance(values[0], str) \
                     or not isinstance(values[1], str):
                 return col.skip(helper, "not enough arguments")
             expected = values[2] if len(values) > 2 else None
-            col.add("value_computed", values[1], expected, values[0], True)
+            col.add("value_computed", values[1], expected, values[0], True,
+                    epsilon_at(3))
             return
         expected = values[1] if len(values) > 1 else None
         if not isinstance(values[0], str):
             return col.skip(helper, "input is not a string")
-        col.add("value_computed", values[0], expected, "color", True)
+        col.add("value_computed", values[0], expected, "color", True,
+                epsilon_at(2))
 
 
 # --------------------------------------------------------------------------

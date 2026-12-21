@@ -1357,14 +1357,16 @@
    "input": "color-mix(in lch, white, blue)",
    "property": "color",
    "expected": "lch(64.78 65.6 301.36)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.1
   },
   {
    "kind": "value_computed",
    "input": "color-mix(in lch, white 10%, blue)",
    "property": "color",
    "expected": "lch(36.61 118.08 301.36)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.1
   },
   {
    "kind": "value_computed",
@@ -2561,14 +2563,16 @@
    "input": "color-mix(in lab, white, blue)",
    "property": "color",
    "expected": "lab(64.78 34.14 -56.01)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.1
   },
   {
    "kind": "value_computed",
    "input": "color-mix(in lab, white 10%, blue)",
    "property": "color",
    "expected": "lab(36.61 61.46 -100.83)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.1
   },
   {
    "kind": "value_computed",
@@ -3492,56 +3496,64 @@
    "input": "color-mix(in lch, hsl(0 100% 100%), blue)",
    "property": "color",
    "expected": "lch(64.784 65.6 301.364)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.001
   },
   {
    "kind": "value_computed",
    "input": "color-mix(in lch, hwb(0 50.0 50.0), blue)",
    "property": "color",
    "expected": "lch(41.4786 65.6 301.364)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.001
   },
   {
    "kind": "value_computed",
    "input": "color-mix(in lch, lch(100% 0 0), blue)",
    "property": "color",
    "expected": "lch(64.784 65.6 330.682)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.001
   },
   {
    "kind": "value_computed",
    "input": "color-mix(in lch, oklch(100% 0 0), blue)",
    "property": "color",
    "expected": "lch(64.784 65.6 301.364)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.001
   },
   {
    "kind": "value_computed",
    "input": "color-mix(in oklch, hsl(0 100% 100%), blue)",
    "property": "color",
    "expected": "oklch(0.726 0.1566 264.052)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.001
   },
   {
    "kind": "value_computed",
    "input": "color-mix(in oklch, hwb(0 50.0 50.0), blue)",
    "property": "color",
    "expected": "oklch(0.525 0.1566 264.052)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.001
   },
   {
    "kind": "value_computed",
    "input": "color-mix(in oklch, lch(100% 0 0), blue)",
    "property": "color",
    "expected": "oklch(0.726 0.1566 264.052)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.001
   },
   {
    "kind": "value_computed",
    "input": "color-mix(in oklch, oklch(100% 0 0), blue)",
    "property": "color",
    "expected": "oklch(0.726 0.15661 312.026)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.001
   },
   {
    "kind": "value_computed",
@@ -3555,7 +3567,8 @@
    "input": "color-mix(in lch, color-mix(in lch longer hue, hsl(50deg 0% 50%), hsl(50deg 0% 50%)), lch(50% 100% 180deg))",
    "property": "color",
    "expected": "lch(51.69448237 75 180)",
-   "fuzzy": true
+   "fuzzy": true,
+   "epsilon": 0.001
   },
   {
    "kind": "value_computed",
