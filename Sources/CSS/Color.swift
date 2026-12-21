@@ -401,6 +401,23 @@ func parseRGBish(funcName: String, args: String) -> CSSColor? {
     return CSSColor(space: .sRGB, components: clamped, alpha: clampAlpha(alpha))
 }
 
+/// True when an hsl() saturation component is below the near-achromatic
+/// tolerance (Color 5 §12.5). A near-achromatic hsl() source has a hue that
+/// is meaningless for polar targets (hwb, hsl, lch, oklch), so it should be
+/// preserved in .hsl form so that rcHue can apply the near-achromatic
+/// tolerance and return `.none` for the hue component.
+func isNearAchromaticHSLSaturation(_ component: ColorComponent) -> Bool {
+    func numeric(_ component: ColorComponent) -> Double? {
+        switch component {
+        case .number(let v): return v
+        case .percentage(let v): return v / 100.0
+        case .none: return nil
+        }
+    }
+    guard let saturation = numeric(component) else { return false }
+    return saturation < 0.0000105
+}
+
 /// Parse hsl()/hsla() (Color 4 §8.4.5, §8.4.6). The hue is a number (degrees)
 /// or a keyword; the saturations and lightness are percentages.
 func parseHSLish(funcName: String, args: String) -> CSSColor? {
@@ -478,7 +495,10 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
     // original hue would be lost. Keep such colors in the HSL form so that
     // color-mix() and relative colors interpolate the hue they were given
     // (Color 4 §12.5). They still serialize as rgb()/rgba().
-    if isGrayRGB(rgb) {
+    // Also preserve .hsl form for near-achromatic saturation (below the
+    // tolerance in rcSourceIsNearAchromaticForPolarTarget) so that rcHue can
+    // apply the near-achromatic tolerance and return .none for the hue.
+    if isGrayRGB(rgb) || isNearAchromaticHSLSaturation(components[0]) {
         return CSSColor(space: .hsl,
                         components: [.number(h), components[0], components[1]],
                         alpha: alpha, isColorFunction: false)

@@ -810,11 +810,12 @@ final class ColorTests: XCTestCase {
             serialize(color: parseColor(
                 "hsl(from lch(20 0 180) h s l)")!),
             "hsl(none 0% 18.9375747833%)")
-        // A tiny-but-nonzero saturation is not achromatic: the hue survives
-        // and the all-numeric result collapses to color(srgb), not none.
+        // A tiny-but-nonzero saturation below the near-achromatic tolerance
+        // (Color 5 §12.5) is treated as achromatic: the hue becomes none and
+        // the result keeps the hwb() form.
         let tiny = serialize(color: parseColor(
             "hwb(from hsl(180 0.001% 50%) h w b)")!)
-        XCTAssertTrue(tiny.hasPrefix("color(srgb"), tiny)
+        XCTAssertTrue(tiny.hasPrefix("hwb(none"), tiny)
         // A same-space source keeps its stored components even at zero chroma.
         XCTAssertEqual(
             serialize(color: parseColor(
