@@ -150,6 +150,18 @@ func cmToSRGBNoneAware(_ color: CSSColor) -> (channels: [Double], noneMask: [Boo
     case .oklab:
         guard let t = cmNumericTripleOrZero(color) else { return nil }
         return (ccOklabToSrgb(t), cmNoneMask(color.components))
+    case .lch:
+        // Polar lab-family: convert through the cartesian family. A `none`
+        // chroma or hue leaves the channels determined when the lightness fixes
+        // them (L=0 or L=1 is black/white for any chroma), and the sRGB channels
+        // all depend on every component, so no single-position mask applies; the
+        // color-computed-none and color-mix-missing-components fixtures pin the
+        // interpolated result.
+        guard let t = cmNumericTripleOrZero(color) else { return nil }
+        return (ccLabToSrgb(ccLchToLab(t)), [false, false, false])
+    case .oklch:
+        guard let t = cmNumericTripleOrZero(color) else { return nil }
+        return (ccOklabToSrgb(ccOklchToOklab(t)), [false, false, false])
     default:
         return nil
     }
