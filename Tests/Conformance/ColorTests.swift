@@ -1422,6 +1422,40 @@ final class ColorTests: XCTestCase {
         XCTAssertEqual(b, 47.39513153, accuracy: 1e-6)
     }
 
+    // An out-of-gamut lab-family source mixed in hsl must convert through the
+    // canonical HSL form: rgbToHSL yields a negative saturation when the sRGB
+    // max+min is negative, and interpolating that representation lands on the
+    // wrong sRGB. Folding the sign into the hue ((h, -s) == (h + 180, s)) is
+    // what the browsers do (WPT color-computed-powerless):
+    // color-mix(in hsl, lch(0 20 180), hsl(11 33 44)) computes to
+    // color(srgb 0.50491258 -0.10064731 -0.05423751), and the oklch source to
+    // color(srgb 0.45902161 -0.02810385 -0.01451808).
+    func testColorMixOutOfGamutLabFamilyCanonicalHSL() {
+        let c = parseColor("color-mix(in hsl, lch(0 20 180), hsl(11 33 44))")
+        XCTAssertNotNil(c)
+        XCTAssertEqual(c?.space, .sRGB)
+        guard let r = numericComponent(c, 0),
+              let g = numericComponent(c, 1),
+              let b = numericComponent(c, 2) else {
+            return XCTFail("srgb components should be numbers")
+        }
+        XCTAssertEqual(r, 0.50491258, accuracy: 1e-6)
+        XCTAssertEqual(g, -0.10064731, accuracy: 1e-6)
+        XCTAssertEqual(b, -0.05423751, accuracy: 1e-6)
+
+        let d = parseColor("color-mix(in hsl, oklch(0 0.2 180), hsl(11 33 44))")
+        XCTAssertNotNil(d)
+        XCTAssertEqual(d?.space, .sRGB)
+        guard let r2 = numericComponent(d, 0),
+              let g2 = numericComponent(d, 1),
+              let b2 = numericComponent(d, 2) else {
+            return XCTFail("srgb components should be numbers")
+        }
+        XCTAssertEqual(r2, 0.45902161, accuracy: 1e-6)
+        XCTAssertEqual(g2, -0.02810385, accuracy: 1e-6)
+        XCTAssertEqual(b2, -0.01451808, accuracy: 1e-6)
+    }
+
     // Parse + serialize helper that fails the test instead of trapping when
     // the input does not parse (a force-unwrap crash would take the whole
     // test run down).

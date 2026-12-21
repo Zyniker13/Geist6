@@ -2687,23 +2687,9 @@ func sourceHSLLabFamilyNone(_ source: CSSColor) -> [ColorComponent]? {
     let zeroSource = CSSColor(space: source.space, components: zeroed,
                               alpha: source.alpha)
     guard let srgb = cmToSRGB(zeroSource), srgb.count == 3 else { return nil }
-    let (hRaw, sRaw, l) = rgbToHSL(r: srgb[0] * 255, g: srgb[1] * 255,
-                                   b: srgb[2] * 255)
-    // rgbToHSL yields a negative saturation for out-of-gamut colors whose
-    // sRGB max+min is negative (the d/(max+min) denominator goes negative).
-    // The canonical HSL form keeps saturation non-negative and folds the sign
-    // into the hue: (h, -s) denotes the same color as (h + 180, s), and
-    // hslToSRGB is invariant under that swap, so the color(srgb) round-trip
-    // is unaffected.
-    let h: Double
-    let s: Double
-    if sRaw < 0 {
-        h = (hRaw + 180).truncatingRemainder(dividingBy: 360)
-        s = -sRaw
-    } else {
-        h = hRaw
-        s = sRaw
-    }
+    let (hRaw, sRaw, lRaw) = rgbToHSL(r: srgb[0] * 255, g: srgb[1] * 255,
+                                      b: srgb[2] * 255)
+    let (h, s, l) = hslCanonicalize(hRaw, sRaw, lRaw)
     func round10(_ v: Double) -> Double { (v * 1e10).rounded() / 1e10 }
     let outL: ColorComponent =
         lNone ? ColorComponent.none : .percentage(round10(l))
@@ -2717,6 +2703,22 @@ func sourceHSLLabFamilyNone(_ source: CSSColor) -> [ColorComponent]? {
     let outH: ColorComponent =
         (hueNone || s == 0) ? ColorComponent.none : .number(round10(h))
     return [outH, .percentage(round10(s)), outL]
+}
+
+/// The canonical (hue, saturation, lightness) form of an `rgbToHSL` result.
+/// `rgbToHSL` yields a negative saturation for out-of-gamut colors whose sRGB
+/// max+min is negative (the d/(max+min) denominator goes negative). The
+/// canonical HSL form keeps saturation non-negative and folds the sign into
+/// the hue: (h, -s) denotes the same color as (h + 180, s), and hslToSRGB is
+/// invariant under that swap, so the color(srgb) round-trip is unaffected.
+/// color-mix interpolates in HSL, so its endpoints must use this same
+/// representation the browsers do (WPT color-computed-powerless).
+func hslCanonicalize(_ hRaw: Double, _ sRaw: Double,
+                     _ l: Double) -> (Double, Double, Double) {
+    if sRaw < 0 {
+        return ((hRaw + 180).truncatingRemainder(dividingBy: 360), -sRaw, l)
+    }
+    return (hRaw, sRaw, l)
 }
 
 /// Convert sRGB 0-255 to HSL (hue in degrees, saturation and lightness in %).
@@ -4284,7 +4286,14 @@ func hslComponentsForMix(_ color: CSSColor) -> [Double?]? {
         return result
     }
     guard let rgb = srgbComponents(color) else { return nil }
-    let (h, s, l) = rgbToHSL(r: rgb[0] * 255, g: rgb[1] * 255, b: rgb[2] * 255)
+    let (hRaw, sRaw, lRaw) = rgbToHSL(r: rgb[0] * 255, g: rgb[1] * 255,
+                                      b: rgb[2] * 255)
+    // Canonical HSL form: an out-of-gamut source (negative sRGB max+min) gets
+    // a negative saturation from rgbToHSL; fold the sign into the hue so the
+    // mix interpolates the representation the browsers use (WPT
+    // color-computed-powerless). hslToSRGB is invariant under the swap, so a
+    // single-color mix round-trips the same either way.
+    let (h, s, l) = hslCanonicalize(hRaw, sRaw, lRaw)
     return [h, s, l]
 }
 
