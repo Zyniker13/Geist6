@@ -1714,4 +1714,103 @@ final class ColorTests: XCTestCase {
         XCTAssertNotNil(blue)
         XCTAssertEqual(serialize(color: blue!), "color(srgb 0.4 0.2 0.6)")
     }
+
+    // color-layers() (CSS Color 6): the layer stack parses onto a placeholder
+    // color, serializes in the color-layers() form with the default `normal`
+    // blend mode omitted, and is rejected where components are needed.
+    func testColorLayersParsingAndSerialization() throws {
+        // One layer, no blend mode.
+        let one = try XCTUnwrap(parseColor("color-layers(red)"))
+        XCTAssertEqual(one.colorLayers?.blendMode, nil)
+        XCTAssertEqual(one.colorLayers?.layers.count, 1)
+        XCTAssertEqual(serialize(color: one), "color-layers(rgb(255, 0, 0))")
+        // The default blend mode is kept in the payload but omitted on output.
+        let normal = try XCTUnwrap(parseColor("color-layers(normal, red)"))
+        XCTAssertEqual(normal.colorLayers?.blendMode, "normal")
+        XCTAssertEqual(serialize(color: normal), "color-layers(rgb(255, 0, 0))")
+        // A non-default blend mode serializes before the layers.
+        let multi = try XCTUnwrap(
+            parseColor("color-layers(multiply, red, blue, green)"))
+        XCTAssertEqual(multi.colorLayers?.blendMode, "multiply")
+        XCTAssertEqual(multi.colorLayers?.layers.count, 3)
+        XCTAssertEqual(serialize(color: multi),
+                       "color-layers(multiply, rgb(255, 0, 0), "
+                       + "rgb(0, 0, 255), rgb(0, 128, 0))")
+        // "color" is a blend-mode keyword, not a named color, so the first
+        // item is the blend mode even when it looks like a color word.
+        let colorMode = try XCTUnwrap(parseColor("color-layers(color, red)"))
+        XCTAssertEqual(colorMode.colorLayers?.blendMode, "color")
+        XCTAssertEqual(colorMode.colorLayers?.layers.count, 1)
+        // A nested color-layers() is a layer like any other.
+        let nested = try XCTUnwrap(
+            parseColor("color-layers(color-layers(red, blue), green)"))
+        XCTAssertEqual(nested.colorLayers?.layers.count, 2)
+        XCTAssertNotNil(nested.colorLayers?.layers[0].colorLayers)
+        XCTAssertEqual(serialize(color: nested),
+                       "color-layers(color-layers(rgb(255, 0, 0), "
+                       + "rgb(0, 0, 255)), rgb(0, 128, 0))")
+        // Complex layers keep their computed forms, and commas inside a layer
+        // function stay inside the layer.
+        let complex = try XCTUnwrap(parseColor(
+            "color-layers(rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))"))
+        XCTAssertEqual(complex.colorLayers?.layers.count, 2)
+        XCTAssertEqual(serialize(color: complex),
+                       "color-layers(rgba(0, 0, 0, 0.5), "
+                       + "color(display-p3 1 0.5 0))")
+        // Round-trip stability: serializing a parsed value and parsing the
+        // result gives an equal color.
+        for input in ["color-layers(red)", "color-layers(multiply, red, blue)",
+                      "color-layers(color-layers(red, blue), green)"] {
+            let first = try XCTUnwrap(parseColor(input))
+            let second = try XCTUnwrap(parseColor(serialize(color: first)))
+            XCTAssertEqual(first, second, input)
+        }
+        // Equality covers the payload: the same stack twice is equal, a
+        // different blend mode or layer list is not.
+        XCTAssertEqual(parseColor("color-layers(multiply, red, blue)"),
+                       parseColor("color-layers(multiply, red, blue)"))
+        XCTAssertNotEqual(parseColor("color-layers(multiply, red, blue)"),
+                          parseColor("color-layers(screen, red, blue)"))
+        XCTAssertNotEqual(parseColor("color-layers(multiply, red, blue)"),
+                          parseColor("color-layers(multiply, red)"))
+    }
+
+    func testColorLayersInvalidShapes() {
+        // The WPT color-invalid-color-layers-function shapes: no layers, a
+        // lone blend mode, space-separated layers, empty items, unknown blend
+        // modes, a repeated blend-mode keyword, and layers that are not
+        // colors.
+        let invalid = [
+            "color-layers()", "color-layers(normal)", "color-layers(multiply)",
+            "color-layers(red blue)", "color-layers(red, blue, )",
+            "color-layers(, red, blue)", "color-layers(plus-lighter, red, blue)",
+            "color-layers(foo-bar, red)", "color-layers(custom-ident, red)",
+            "color-layers(calc(12px + 100%), red, blue)",
+            "color-layers(50%, red, blue)", "color-layers(in srgb, red, blue)",
+            "color-layers(display-p3, red, blue)",
+            "color-layers(multiply, multiply, red, blue)",
+            "color-layers(normal, normal, red, blue)",
+            "color-layers(not-a-color)", "color-layers(rgb(1, 2))",
+            "color-layers(red, blue, )",
+        ]
+        for input in invalid {
+            XCTAssertNil(parseColor(input), input)
+        }
+    }
+
+    func testColorLayersRejectedWhereComponentsAreNeeded() throws {
+        // An unresolved layer stack has no components: color-mix endpoints and
+        // relative-color sources reject it.
+        XCTAssertNil(parseColor("color-mix(in srgb, color-layers(red, blue), red)"))
+        XCTAssertNil(parseColor("color-mix(in srgb, red, color-layers(red))"))
+        XCTAssertNil(parseColor("lch(from color-layers(red, blue) l c h)"))
+        XCTAssertNil(parseColor(
+            "color(from color-layers(red, blue) srgb l c h)"))
+        // light-dark selects one of two colors without reading components, so
+        // the payload passes through.
+        let chosen = try XCTUnwrap(
+            parseColor("light-dark(color-layers(red, blue), green)"))
+        XCTAssertEqual(serialize(color: chosen),
+                       "color-layers(rgb(255, 0, 0), rgb(0, 0, 255))")
+    }
 }

@@ -34,6 +34,19 @@ public enum ColorComponent: Sendable, Equatable, Hashable {
     case none
 }
 
+/// The payload of color-layers() (CSS Color 6): an optional blend mode and
+/// the stack of layers. The blend mode is kept as written (nil when omitted);
+/// serialization omits the default `normal`. The layers are parsed colors.
+public struct ColorLayers: Sendable, Equatable, Hashable {
+    public var blendMode: String?
+    public var layers: [CSSColor]
+
+    public init(blendMode: String?, layers: [CSSColor]) {
+        self.blendMode = blendMode
+        self.layers = layers
+    }
+}
+
 /// A color: a space, its components, and an optional alpha (Color 4).
 public struct CSSColor: Sendable, Equatable, Hashable {
     public var space: ColorSpace
@@ -61,13 +74,19 @@ public struct CSSColor: Sendable, Equatable, Hashable {
     /// becomes a gray, and 8-bit rounding destroys near-gray precision). nil
     /// for every other color.
     public var hwbSourceComponents: [ColorComponent]?
+    /// The color-layers() payload (CSS Color 6), or nil for an ordinary
+    /// color. A color-layers() color carries its layer stack instead of
+    /// resolved components — like a system color, its own space/components are
+    /// an sRGB placeholder — and serializes in the color-layers() form.
+    public var colorLayers: ColorLayers?
 
     public init(space: ColorSpace, components: [ColorComponent],
                 alpha: ColorComponent? = nil,
                 isColorFunction: Bool = false,
                 isColorNotation: Bool = false,
                 systemColorName: String? = nil,
-                hwbSourceComponents: [ColorComponent]? = nil) {
+                hwbSourceComponents: [ColorComponent]? = nil,
+                colorLayers: ColorLayers? = nil) {
         self.space = space
         self.components = components
         // A color's computed alpha is clamped to [0, 1] (or [0%, 100%]) in
@@ -78,6 +97,7 @@ public struct CSSColor: Sendable, Equatable, Hashable {
         self.isColorNotation = isColorNotation
         self.systemColorName = systemColorName
         self.hwbSourceComponents = hwbSourceComponents
+        self.colorLayers = colorLayers
     }
 }
 
@@ -192,6 +212,8 @@ public func parseColor(_ input: String) -> CSSColor? {
             return parseContrastColor(args: args)
         case "light-dark":
             return parseLightDark(args: args)
+        case "color-layers":
+            return parseColorLayers(args: args)
         case "alpha":
             return parseAlphaFunction(args: args)
         default:
@@ -907,6 +929,9 @@ func parseRelativeColorFunction(tokens: [String]) -> CSSColor? {
     guard let source = parseColor(sourceString) else {
         return nil
     }
+    // A color-layers() source has an unresolved layer stack — no components to
+    // read — so it is not a valid relative-color source.
+    guard source.colorLayers == nil else { return nil }
     // The remaining tokens are the components and alpha.
     var components: [ColorComponent] = []
     var alpha: ColorComponent? = nil
@@ -2835,6 +2860,9 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
     guard foundSource else { return nil }
     let sourceString = String(rest[rest.startIndex..<sourceEnd])
     guard let source = parseColor(sourceString) else { return nil }
+    // A color-layers() source has an unresolved layer stack — no components to
+    // read — so it is not a valid relative-color source.
+    guard source.colorLayers == nil else { return nil }
     // The remaining tokens are the components and alpha. splitColorTokens keeps
     // a calc() (and any balanced parentheses) intact, so a calc component with
     // spaces inside it (calc(g * 2)) stays one token.
@@ -3262,6 +3290,50 @@ func parseLightDark(args: String) -> CSSColor? {
     // The result is the light color (the light-scheme default).
     _ = dark  // validated but not used in the light scheme
     return light
+}
+
+/// The 16 blend-mode keywords of color-layers() (CSS Compositing 1).
+let colorLayersBlendModes: Set<String> = [
+    "normal", "multiply", "screen", "overlay", "darken", "lighten",
+    "color-dodge", "color-burn", "hard-light", "soft-light", "difference",
+    "exclusion", "hue", "saturation", "color", "luminosity",
+]
+
+/// Parse color-layers() (CSS Color 6): color-layers( [ <blend-mode>, ]?
+/// <color>#+ ). With two or more items and a first item that is one of the
+/// blend-mode keywords, that item is the blend mode; every remaining item must
+/// parse as a color, and at least one color is required. The result carries the
+/// layer stack on a placeholder sRGB color (like a system color), since the
+/// stack resolves by compositing against a backdrop at render time.
+///
+/// This rejects color-layers(multiply) (a lone blend mode is not a color),
+/// leading or trailing empty items, unknown blend modes (plus-lighter,
+/// foo-bar, calc(), 50%, "in srgb", display-p3), a repeated blend-mode
+/// keyword among the layers, and space-separated layers — the shapes the WPT
+/// color-invalid-color-layers-function cases pin.
+func parseColorLayers(args: String) -> CSSColor? {
+    let items = splitTopLevelCommas(args)
+    // An empty argument list, or any empty item (a leading or trailing comma),
+    // is invalid: every item must be a blend mode or a color.
+    guard !items.isEmpty, !items.contains(where: { $0.isEmpty }) else {
+        return nil
+    }
+    var blendMode: String? = nil
+    var colorItems = items
+    if items.count >= 2, colorLayersBlendModes.contains(items[0].lowercased()) {
+        blendMode = items[0].lowercased()
+        colorItems = Array(items.dropFirst())
+    }
+    guard !colorItems.isEmpty else { return nil }
+    var layers: [CSSColor] = []
+    for item in colorItems {
+        guard let layer = parseColor(item) else { return nil }
+        layers.append(layer)
+    }
+    return CSSColor(space: .sRGB,
+                    components: [.number(0), .number(0), .number(0)],
+                    colorLayers: ColorLayers(blendMode: blendMode,
+                                             layers: layers))
 }
 
 /// The hue-interpolation method for color-mix in a polar space (Color 4
@@ -3802,6 +3874,10 @@ func parseColorMixColor(_ s: String) -> (CSSColor, Double?, Bool)? {
     }
     let colorString = colorTokens.joined(separator: " ")
     guard let color = parseColor(colorString) else { return nil }
+    // A color-layers() endpoint has an unresolved layer stack — no components
+    // to interpolate — so it is not a valid color-mix endpoint (mixing the
+    // placeholder would silently treat it as black).
+    guard color.colorLayers == nil else { return nil }
     return (color, weight, weightIsCalc)
 }
 
@@ -4525,6 +4601,22 @@ func angleToDegrees(_ v: Double, _ unit: String) -> Double {
 /// Serialize a color to its computed sRGB form (Color 4 §8.5). For the M5
 /// spaces (sRGB), the computed value is rgb() or rgba().
 public func serialize(color: CSSColor) -> String {
+    // A color-layers() color serializes in the color-layers() form, keeping
+    // its layer stack (CSS Color 6): color-layers([<blendMode>, ]<layer>, …).
+    // The default blend mode `normal` is omitted, so color-layers(normal, red)
+    // serializes as color-layers(red). Each layer serializes in its computed
+    // form.
+    if let layers = color.colorLayers {
+        let prefix: String
+        if let mode = layers.blendMode, mode != "normal" {
+            prefix = mode + ", "
+        } else {
+            prefix = ""
+        }
+        let serializedLayers = layers.layers.map { serialize(color: $0) }
+            .joined(separator: ", ")
+        return "color-layers(\(prefix)\(serializedLayers))"
+    }
     // A system color serializes as its name (its value depends on the user
     // agent).
     if let name = color.systemColorName {
