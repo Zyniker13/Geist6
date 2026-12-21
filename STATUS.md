@@ -1,20 +1,21 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-21: color-mix out-of-gamut HSL, commit b78faf5: `hslComponentsForMix` now canonicalizes each endpoint's HSL through the new `hslCanonicalize` helper ((h,-s) == (h+180,s)) — the normalization `sourceHSLLabFamilyNone` already did, extracted for sharing. Out-of-gamut sources (negative sRGB max+min) got a negative saturation from `rgbToHSL` and interpolated to the wrong sRGB. Fixed the 2 color-computed-powerless cases; unit test `testColorMixOutOfGamutLabFamilyCanonicalHSL`. EF 150 -> 148; WPT 10658/10806. check.sh green.
-- **Next step:** continue M5 color clusters: color-computed-relative-color 13 — 12 need `var(--…)` source resolution (harness must substitute the custom property; evaluator reports "does not handle var(…)"), 1 is `lch(from peru calc(l*0.8) c h)` off by ~0.012 chroma; then color-computed-lab 8, alpha-color 8, color-computed-rgb 4, then singles; then M6-M10. Re-baseline `docs/FAILURES.md` (header stale at 294/10581). Latent follow-up (no fixtures yet): rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
+- **Last done:** 2026-12-21: var() resolution in the WPT harness, commit 5841316: the extractor now collects custom-property declarations from each test's style blocks into a `vars` map on the fixture, and the harness substitutes var() references into each case input at load time — recursively, with a 64-pass budget to break cycles, and honoring fallbacks. 11 var() cases now evaluate (9 color-computed-relative-color, 2 color-computed-rgb). EF 148 -> 137; WPT 10658 -> 10669/10806. check.sh green; pushed, CI green.
+- **Next step:** continue M5 color clusters: color-computed-lab 8 (need container-query context for sign(2cqw - 10px)), alpha-color 8 (4 computed need the element's color for currentcolor; 4 parsing-valid need symbolic alpha so the parser accepts var()/sibling-index()), relative-color 4 (lab-from-orchid x2 and lch-from-peru look like serialization precision — check our fuzzy epsilon against WPT's; 1 is sibling-index()), then the 2-case pairs (rgb, hsl, hwb, named-color, color-function, and contrast-color-calc-container) and the 3 currentcolor singles; then M6-M10. Re-baseline docs/FAILURES.md (stale header). Latent follow-up (no fixtures yet): rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 148)
+## Remaining failures (EF 137)
 
 Cluster breakdown, root causes, and the fix plan are in `docs/FAILURES.md`
-(its header is stale — re-baseline it). Color (M5): color-computed-relative-color
-13, color-computed-lab 8, alpha-color 8 (4 computed + 4 parsing-valid),
-color-computed-rgb 4, ~12 scattered single color cases. Non-color (M6-M10):
-url-request-modifiers 23 (the url() host template), random-item 19,
-parse-state 12, parse-slotted 10, using-font-relative-units 9, parse-part 6,
-calc-infinity-nan 4, ~25 more singles. The 3 viewport-units files (69 cases)
-are now out of scope, not failures.
+(its header is stale — re-baseline it). Color (M5), 35: color-computed-lab 8,
+color-computed-relative-color 4, alpha-color-computed 4,
+alpha-color-parsing-valid 4, color-computed-rgb/hsl/hwb/named-color/
+color-function 2 each, contrast-color-function-calc-container 2, and 3
+currentcolor singles. Non-color (M6-M10), 102: url-request-modifiers 23 (the
+url() host template), random-item 19, parse-state 12, parse-slotted 10,
+using-font-relative-units 9, parse-part 6, calc-infinity-nan 4, and ~20 more
+singles. The 3 viewport-units files (69 cases) are out of scope, not failures.
 
 ## Needs the Maintainer
 
@@ -22,6 +23,6 @@ are now out of scope, not failures.
 
 ## Log
 
-- 2026-12-21: **color-mix out-of-gamut HSL, EF 148:** commit b78faf5. color-mix in hsl converts each endpoint with rgbToHSL, which returns a negative saturation for out-of-gamut colors (negative sRGB max+min); interpolating that lands on the wrong sRGB. Folded the sign into the hue ((h, -s) == (h + 180, s)) via a new hslCanonicalize helper extracted from sourceHSLLabFamilyNone (which already did it). Fixed color-mix(in hsl, lch(0 20 180), hsl(11 33 44)) and the oklch source (WPT color-computed-powerless). EF 150 -> 148, WPT 10656 -> 10658. Unit test testColorMixOutOfGamutLabFamilyCanonicalHSL; check.sh green; pushed, CI green.
+- 2026-12-21: **var() resolution in the WPT harness, EF 137:** commit 5841316. The extractor collects custom-property declarations from each test's style blocks into a vars map on the fixture; the harness substitutes var() references into each case input at load time (recursive, 64-pass cycle budget, fallbacks honored). 11 var() cases now evaluate (9 color-computed-relative-color, 2 color-computed-rgb); the 3 remaining relative-color var cases need sibling-index() or hit serialization precision. EF 148 -> 137, WPT 10658 -> 10669. Unit test testSubstituteVars; check.sh green; pushed, CI green.
 
 Older entries: docs/LOG.md ("M5 status history").
