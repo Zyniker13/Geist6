@@ -388,7 +388,17 @@
   },
   {
    "kind": "value_invalid",
+   "input": "calc(round(0px))",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
    "input": "round(0px, 0s)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(round(0px, 0s))",
    "property": "height"
   },
   {
@@ -398,7 +408,17 @@
   },
   {
    "kind": "value_invalid",
+   "input": "calc(round(0px, 0deg))",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
    "input": "round(0px, 0Hz)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(round(0px, 0Hz))",
    "property": "height"
   },
   {
@@ -408,7 +428,17 @@
   },
   {
    "kind": "value_invalid",
+   "input": "calc(round(0px, 0dpi))",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
    "input": "round(0px, 0fr)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(round(0px, 0fr))",
    "property": "height"
   },
   {
@@ -418,7 +448,17 @@
   },
   {
    "kind": "value_invalid",
+   "input": "calc(mod(0px, 0s))",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
    "input": "mod(0px, 0deg)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(mod(0px, 0deg))",
    "property": "height"
   },
   {
@@ -428,7 +468,17 @@
   },
   {
    "kind": "value_invalid",
+   "input": "calc(mod(0px, 0Hz))",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
    "input": "mod(0px, 0dpi)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(mod(0px, 0dpi))",
    "property": "height"
   },
   {
@@ -438,7 +488,17 @@
   },
   {
    "kind": "value_invalid",
+   "input": "calc(mod(0px, 0fr))",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
    "input": "rem(0px, 0s)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(rem(0px, 0s))",
    "property": "height"
   },
   {
@@ -448,7 +508,17 @@
   },
   {
    "kind": "value_invalid",
+   "input": "calc(rem(0px, 0deg))",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
    "input": "rem(0px, 0Hz)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(rem(0px, 0Hz))",
    "property": "height"
   },
   {
@@ -458,7 +528,17 @@
   },
   {
    "kind": "value_invalid",
+   "input": "calc(rem(0px, 0dpi))",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
    "input": "rem(0px, 0fr)",
+   "property": "height"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "calc(rem(0px, 0fr))",
    "property": "height"
   }
  ]

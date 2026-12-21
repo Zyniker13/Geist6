@@ -258,6 +258,11 @@
   },
   {
    "kind": "value_invalid",
+   "input": "calc(1px * sign(10px + 5rad))",
+   "property": "tab-size"
+  },
+  {
+   "kind": "value_invalid",
    "input": "calc(100% + abs(1vmin * 10%))",
    "property": "tab-size"
   }

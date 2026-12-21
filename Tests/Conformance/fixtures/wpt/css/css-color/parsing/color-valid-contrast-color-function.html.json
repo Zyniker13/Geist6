@@ -44,7 +44,8 @@
   {
    "kind": "value_valid",
    "input": "contrast-color(currentcolor)",
-   "property": "background-color"
+   "property": "background-color",
+   "currentColor": "pink"
   },
   {
    "kind": "value_valid",

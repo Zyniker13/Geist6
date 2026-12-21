@@ -168,35 +168,40 @@
    "input": "alpha(from currentcolor / 0.5)",
    "property": "background-color",
    "expected": "color(srgb 1 0 0 / 0.5)",
-   "fuzzy": true
+   "fuzzy": true,
+   "currentColor": "red"
   },
   {
    "kind": "value_computed",
    "input": "alpha(from currentcolor / alpha)",
    "property": "background-color",
    "expected": "color(srgb 1 0 0 / 0.8)",
-   "fuzzy": true
+   "fuzzy": true,
+   "currentColor": "rgba(255, 0, 0, 0.8)"
   },
   {
    "kind": "value_computed",
    "input": "alpha(from currentcolor / none)",
    "property": "background-color",
    "expected": "color(srgb 0.4 0.2 0.6 / none)",
-   "fuzzy": true
+   "fuzzy": true,
+   "currentColor": "rebeccapurple"
   },
   {
    "kind": "value_computed",
    "input": "alpha(from currentcolor / 50%)",
    "property": "background-color",
    "expected": "color(srgb 1 0 0 / 0.5)",
-   "fuzzy": true
+   "fuzzy": true,
+   "currentColor": "red"
   },
   {
    "kind": "value_computed",
    "input": "alpha(from currentcolor / calc(alpha * 0.5))",
    "property": "background-color",
    "expected": "color(srgb 1 0 0 / 0.4)",
-   "fuzzy": true
+   "fuzzy": true,
+   "currentColor": "rgba(255, 0, 0, 0.8)"
   }
  ]
 }

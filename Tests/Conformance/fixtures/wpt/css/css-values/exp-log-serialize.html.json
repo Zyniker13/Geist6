@@ -9,9 +9,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(exp(0))",
+   "property": "transform",
+   "expected": "scale(calc(1))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "exp(0)",
+   "property": "opacity",
+   "expected": "1"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(exp(0))",
+   "property": "transform",
+   "expected": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "log(1)",
    "property": "opacity",
    "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(log(1))",
+   "property": "transform",
+   "expected": "scale(calc(0))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "log(1)",
+   "property": "opacity",
+   "expected": "0"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(log(1))",
+   "property": "transform",
+   "expected": "matrix(0, 0, 0, 0, 0, 0)"
   },
   {
    "kind": "value_valid",
@@ -21,9 +57,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(calc(exp(0) + log(1) + log(1)))",
+   "property": "transform",
+   "expected": "scale(calc(1))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(exp(0) + log(1) + log(1))",
+   "property": "opacity",
+   "expected": "1"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(exp(0) + log(1) + log(1)))",
+   "property": "transform",
+   "expected": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "calc(log(1) + 0.5)",
    "property": "opacity",
    "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(log(1) + 0.5))",
+   "property": "transform",
+   "expected": "scale(calc(0.5))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(log(1) + 0.5)",
+   "property": "opacity",
+   "expected": "0.5"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(log(1) + 0.5))",
+   "property": "transform",
+   "expected": "matrix(0.5, 0, 0, 0.5, 0, 0)"
   },
   {
    "kind": "value_valid",

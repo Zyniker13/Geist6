@@ -8,8 +8,246 @@
   },
   {
    "kind": "valid_selector",
+   "input": ":nth-child(n+0)",
+   "expected": ":nth-child(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-child(n)",
+   "expected": ":nth-child(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-child(-n+0)",
+   "expected": ":nth-child(-n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-child(-n)",
+   "expected": ":nth-child(-n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-child(N)",
+   "expected": ":nth-child(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-child(+n+3)",
+   "expected": ":nth-child(n+3)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-child( +n + 7 )",
+   "expected": ":nth-child(n+7)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-child(  N- 123)",
+   "expected": ":nth-child(n-123)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-child(n- 10)",
+   "expected": ":nth-child(n-10)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-child(-n\n- 1)",
+   "expected": ":nth-child(-n-1)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-child( 23n\n\n+\n\n123 )",
+   "expected": ":nth-child(23n+123)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(n- 1 2)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(n-b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(n-+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(n-1n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(-n -b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(-1n- b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(-n-13b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(-n-+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(-n+n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(+ 1n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(  n +12 3)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(  12 n )"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(+12n-0+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(+12N -- 1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(+12 N )"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-child(+ n + 7)"
+  },
+  {
+   "kind": "valid_selector",
    "input": ":nth-last-child(1n+0)",
    "expected": ":nth-last-child(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child(n+0)",
+   "expected": ":nth-last-child(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child(n)",
+   "expected": ":nth-last-child(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child(-n+0)",
+   "expected": ":nth-last-child(-n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child(-n)",
+   "expected": ":nth-last-child(-n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child(N)",
+   "expected": ":nth-last-child(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child(+n+3)",
+   "expected": ":nth-last-child(n+3)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child( +n + 7 )",
+   "expected": ":nth-last-child(n+7)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child(  N- 123)",
+   "expected": ":nth-last-child(n-123)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child(n- 10)",
+   "expected": ":nth-last-child(n-10)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child(-n\n- 1)",
+   "expected": ":nth-last-child(-n-1)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-child( 23n\n\n+\n\n123 )",
+   "expected": ":nth-last-child(23n+123)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(n- 1 2)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(n-b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(n-+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(n-1n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(-n -b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(-1n- b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(-n-13b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(-n-+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(-n+n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(+ 1n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(  n +12 3)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(  12 n )"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(+12n-0+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(+12N -- 1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(+12 N )"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-child(+ n + 7)"
   },
   {
    "kind": "valid_selector",
@@ -18,8 +256,246 @@
   },
   {
    "kind": "valid_selector",
+   "input": ":nth-of-type(n+0)",
+   "expected": ":nth-of-type(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-of-type(n)",
+   "expected": ":nth-of-type(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-of-type(-n+0)",
+   "expected": ":nth-of-type(-n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-of-type(-n)",
+   "expected": ":nth-of-type(-n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-of-type(N)",
+   "expected": ":nth-of-type(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-of-type(+n+3)",
+   "expected": ":nth-of-type(n+3)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-of-type( +n + 7 )",
+   "expected": ":nth-of-type(n+7)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-of-type(  N- 123)",
+   "expected": ":nth-of-type(n-123)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-of-type(n- 10)",
+   "expected": ":nth-of-type(n-10)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-of-type(-n\n- 1)",
+   "expected": ":nth-of-type(-n-1)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-of-type( 23n\n\n+\n\n123 )",
+   "expected": ":nth-of-type(23n+123)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(n- 1 2)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(n-b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(n-+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(n-1n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(-n -b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(-1n- b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(-n-13b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(-n-+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(-n+n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(+ 1n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(  n +12 3)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(  12 n )"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(+12n-0+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(+12N -- 1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(+12 N )"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-of-type(+ n + 7)"
+  },
+  {
+   "kind": "valid_selector",
    "input": ":nth-last-of-type(1n+0)",
    "expected": ":nth-last-of-type(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type(n+0)",
+   "expected": ":nth-last-of-type(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type(n)",
+   "expected": ":nth-last-of-type(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type(-n+0)",
+   "expected": ":nth-last-of-type(-n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type(-n)",
+   "expected": ":nth-last-of-type(-n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type(N)",
+   "expected": ":nth-last-of-type(n)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type(+n+3)",
+   "expected": ":nth-last-of-type(n+3)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type( +n + 7 )",
+   "expected": ":nth-last-of-type(n+7)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type(  N- 123)",
+   "expected": ":nth-last-of-type(n-123)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type(n- 10)",
+   "expected": ":nth-last-of-type(n-10)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type(-n\n- 1)",
+   "expected": ":nth-last-of-type(-n-1)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":nth-last-of-type( 23n\n\n+\n\n123 )",
+   "expected": ":nth-last-of-type(23n+123)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(n- 1 2)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(n-b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(n-+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(n-1n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(-n -b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(-1n- b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(-n-13b1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(-n-+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(-n+n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(+ 1n)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(  n +12 3)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(  12 n )"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(+12n-0+1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(+12N -- 1)"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(+12 N )"
+  },
+  {
+   "kind": "invalid_selector",
+   "input": ":nth-last-of-type(+ n + 7)"
   }
  ]
 }

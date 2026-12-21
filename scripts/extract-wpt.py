@@ -101,6 +101,11 @@ SKIP_DIRS = {
 # beyond any real test file.
 MAX_STATEMENTS = 100000
 
+# The currentcolor keyword as a whole CSS identifier: not part of a longer
+# name (contrast-color, my-currentcolor-x). Used to decide when a case or a
+# style block actually involves currentcolor.
+CURRENTCOLOR_RE = re.compile(r"(?<![\w-])currentcolor(?![\w-])", re.IGNORECASE)
+
 
 # --------------------------------------------------------------------------
 # JavaScript scraping
@@ -142,6 +147,32 @@ def collect_custom_properties(html):
             if value:
                 props[m.group(1)] = value
     return props
+
+
+def currentcolor_from_style(html):
+    """The color currentcolor resolves against in a file that sets it in a
+    <style> block rather than in script, or None when the file does not
+    state it unambiguously. A link's currentcolor is its :link color even
+    when :visited is styled (the browser's visited leak), so an anchor
+    file resolves to its a:link color; otherwise the file must declare
+    exactly one color for the answer to be safe. Cases that stay without a
+    color remain expected failures instead of guessing."""
+    for block in style_blocks(html):
+        block = re.sub(r"/\*.*?\*/", " ", block, flags=re.S)
+        if re.search(r"<a[\s>]", html):
+            m = re.search(r"a:link\s*\{[^}]*?(?<![-\w])color:\s*([^;}]+)",
+                          block, re.DOTALL)
+            if m:
+                return m.group(1).strip()
+    if re.search(r"<a[\s>]", html):
+        return None  # An anchor file without a resolvable a:link color.
+    colors = []
+    for block in style_blocks(html):
+        block = re.sub(r"/\*.*?\*/", " ", block, flags=re.S)
+        colors.extend(re.findall(r"(?<![-\w])color:\s*([^;}]+)", block))
+    if len(colors) == 1:
+        return colors[0].strip()
+    return None
 
 
 def strip_comments(js):
@@ -675,7 +706,7 @@ class Collector:
         self.vars = {}   # custom properties from the file's <style> blocks
 
     def add(self, kind, input_, expected=None, property=None, fuzzy=False,
-            epsilon=None):
+            epsilon=None, current_color=None):
         if not isinstance(input_, str):
             self.skips.append((kind, f"input is not a string: {input_!r}"))
             return
@@ -696,13 +727,19 @@ class Collector:
             case["fuzzy"] = True
         if epsilon is not None:
             case["epsilon"] = epsilon
+        # The element color currentcolor resolves against, when the file
+        # sets one and the input uses the keyword. A resolution input like
+        # epsilon: the fixture keeps the keyword text, the harness
+        # substitutes the color at load.
+        if current_color and CURRENTCOLOR_RE.search(input_):
+            case["currentColor"] = current_color
         self.cases.append(case)
 
     def skip(self, detail, reason):
         self.skips.append((detail, reason))
 
 
-def call_to_case(helper, values, fuzzy, col):
+def call_to_case(helper, values, fuzzy, col, current_color=None):
     """Turn one recognized helper call with evaluated argument values into
     fixture case(s)."""
     kind = DIRECT_KINDS[helper]
@@ -718,7 +755,7 @@ def call_to_case(helper, values, fuzzy, col):
         expected = values[1] if len(values) > 1 else None
         if not isinstance(values[0], str):
             return col.skip(helper, "input is not a string")
-        col.add(kind, values[0], expected)
+        col.add(kind, values[0], expected, current_color=current_color)
     elif helper in ("test_valid_value", "test_invalid_value",
                     "test_computed_value", "test_specified_serialization",
                     "test_computed_serialization"):
@@ -737,7 +774,8 @@ def call_to_case(helper, values, fuzzy, col):
             expected = str(expected)
         if not isinstance(value, str):
             return col.skip(helper, "value is not a string")
-        col.add(kind, value, expected, prop, fuzzy)
+        col.add(kind, value, expected, prop, fuzzy,
+                current_color=current_color)
     elif helper in ("fuzzy_test_computed_color",
                     "fuzzy_test_computed_color_property"):
         if not values:
@@ -760,13 +798,13 @@ def call_to_case(helper, values, fuzzy, col):
                 return col.skip(helper, "not enough arguments")
             expected = values[2] if len(values) > 2 else None
             col.add("value_computed", values[1], expected, values[0], True,
-                    epsilon_at(3))
+                    epsilon_at(3), current_color=current_color)
             return
         expected = values[1] if len(values) > 1 else None
         if not isinstance(values[0], str):
             return col.skip(helper, "input is not a string")
         col.add("value_computed", values[0], expected, "color", True,
-                epsilon_at(2))
+                epsilon_at(2), current_color=current_color)
 
 
 # --------------------------------------------------------------------------
@@ -785,6 +823,10 @@ class Interpreter:
         self.env = {}
         self.funcs = {}  # name -> (params, body)
         self.steps = 0
+        # The element color the last style color assignment set, which
+        # currentcolor resolves against. Persists across calls the way the
+        # element's computed color does; a dynamic assignment clears it.
+        self.current_color = None
 
     def run(self):
         # Register every function definition first (its body is a statement
@@ -796,7 +838,7 @@ class Interpreter:
                                       find_function_body(self.js, m))
         self.execute(self.js)
 
-    def execute(self, js, env=None):
+    def execute(self, js, env=None, in_body=False):
         if env is None:
             env = self.env
         for text, start in split_statements(js):
@@ -804,7 +846,12 @@ class Interpreter:
             if self.steps > MAX_STATEMENTS:
                 self.col.skip("interpreter", "statement budget exhausted")
                 return
-            if inside(getattr(self, "func_spans", []), start):
+            # The span guard keeps function-body code from running at the
+            # top level. It only makes sense for text whose offsets are the
+            # original file's: a nested body (a function call, a for-of
+            # loop) is a fragment whose offsets would be compared against
+            # unrelated spans, so it runs unguarded.
+            if not in_body and inside(getattr(self, "func_spans", []), start):
                 # A statement starting inside a function span is body code
                 # (run when the function is called) — unless it starts with
                 # the `function` keyword, which means a definition shares
@@ -852,6 +899,23 @@ class Interpreter:
                 env[am.group(1)] = eval_expr(am.group(2).rstrip(";"), env)
             except Dynamic:
                 pass
+            return
+        # An element color assignment: remember it as the color currentcolor
+        # resolves against, so a case built while it is set can carry it.
+        # (target.style["color"] = x and target.style.color = x; a
+        # background-color or another property is not a color change.)
+        cm = re.match(r'[\w$]+\.style(?:\[\s*["\']color["\']\s*\]|\.color)'
+                      r'\s*=\s*(.*)', t, re.DOTALL)
+        if cm:
+            rhs = cm.group(1).strip()
+            if rhs.endswith(";"):
+                rhs = rhs[:-1].strip()
+            try:
+                self.current_color = eval_expr(rhs, env)
+            except Dynamic:
+                # The color is unknown now, so anything computed from it is
+                # too; drop an earlier value rather than leak it.
+                self.current_color = None
             return
         # A call statement: helper, local wrapper, or registered function.
         cm = re.match(r"(?<![\w$.])([\w$]+)\s*\(", t)
@@ -963,7 +1027,7 @@ class Interpreter:
         saved = {k: env.get(k) for k in env if k == var}
         for row in iterable:
             env[var] = row
-            self.execute(body, env)
+            self.execute(body, env, in_body=True)
         for k, v in saved.items():
             env[k] = v
 
@@ -1027,7 +1091,8 @@ class Interpreter:
             except Dynamic as e:
                 self.col.skip(name, f"dynamic arguments ({e})")
                 return
-            call_to_case(name, values, "comparisonFunction" in args, self.col)
+            call_to_case(name, values, "comparisonFunction" in args, self.col,
+                         self.current_color)
             return
         if name in LOCAL_KINDS:
             kind, _ = LOCAL_KINDS[name]
@@ -1072,7 +1137,7 @@ class Interpreter:
                 # wrapper's own default (`if (x === undefined) x = y`)
                 # still works.
                 child[pname] = None
-        self.execute(body, child)
+        self.execute(body, child, in_body=True)
 
     def dynamic_reason(self, body):
         """Why a call's arguments could not be evaluated, specific enough
@@ -1322,6 +1387,15 @@ def extract_file(path, relpath):
     expand_match_media(js, col)
     expand_replace_sync(js, col)
     expand_matching(js, html, col)
+    # currentcolor context set in a <style> block rather than in script:
+    # attach it to cases that use the keyword and have no per-case color,
+    # so the harness resolves the keyword the way the browser would.
+    file_cc = currentcolor_from_style(html)
+    if file_cc:
+        for case in col.cases:
+            if "currentColor" not in case \
+                    and CURRENTCOLOR_RE.search(case.get("input", "")):
+                case["currentColor"] = file_cc
     return col
 
 

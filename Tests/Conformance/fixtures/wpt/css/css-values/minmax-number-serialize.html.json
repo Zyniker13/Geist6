@@ -9,9 +9,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(min(.1))",
+   "property": "transform",
+   "expected": "scale(calc(0.1))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "min(.1)",
+   "property": "opacity",
+   "expected": "0.1"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(min(.1))",
+   "property": "transform",
+   "expected": "matrix(0.1, 0, 0, 0.1, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "max(.1)",
    "property": "opacity",
    "expected": "calc(0.1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(max(.1))",
+   "property": "transform",
+   "expected": "scale(calc(0.1))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "max(.1)",
+   "property": "opacity",
+   "expected": "0.1"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(max(.1))",
+   "property": "transform",
+   "expected": "matrix(0.1, 0, 0, 0.1, 0, 0)"
   },
   {
    "kind": "value_valid",
@@ -21,9 +57,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(min(.1, .2, .3))",
+   "property": "transform",
+   "expected": "scale(calc(0.1))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "min(.1, .2, .3)",
+   "property": "opacity",
+   "expected": "0.1"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(min(.1, .2, .3))",
+   "property": "transform",
+   "expected": "matrix(0.1, 0, 0, 0.1, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "max(.1, .2, .3)",
    "property": "opacity",
    "expected": "calc(0.3)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(max(.1, .2, .3))",
+   "property": "transform",
+   "expected": "scale(calc(0.3))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "max(.1, .2, .3)",
+   "property": "opacity",
+   "expected": "0.3"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(max(.1, .2, .3))",
+   "property": "transform",
+   "expected": "matrix(0.3, 0, 0, 0.3, 0, 0)"
   },
   {
    "kind": "value_valid",
@@ -33,9 +105,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(min(.3, .2, .1))",
+   "property": "transform",
+   "expected": "scale(calc(0.1))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "min(.3, .2, .1)",
+   "property": "opacity",
+   "expected": "0.1"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(min(.3, .2, .1))",
+   "property": "transform",
+   "expected": "matrix(0.1, 0, 0, 0.1, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "max(.3, .2, .1)",
    "property": "opacity",
    "expected": "calc(0.3)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(max(.3, .2, .1))",
+   "property": "transform",
+   "expected": "scale(calc(0.3))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "max(.3, .2, .1)",
+   "property": "opacity",
+   "expected": "0.3"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(max(.3, .2, .1))",
+   "property": "transform",
+   "expected": "matrix(0.3, 0, 0, 0.3, 0, 0)"
   },
   {
    "kind": "value_valid",
@@ -45,9 +153,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(calc(min(.1) + min(.2)))",
+   "property": "transform",
+   "expected": "scale(calc(0.3))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(min(.1) + min(.2))",
+   "property": "opacity",
+   "expected": "0.3"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(min(.1) + min(.2)))",
+   "property": "transform",
+   "expected": "matrix(0.3, 0, 0, 0.3, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "calc(max(.1) + max(.2))",
    "property": "opacity",
    "expected": "calc(0.3)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(max(.1) + max(.2)))",
+   "property": "transform",
+   "expected": "scale(calc(0.3))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(max(.1) + max(.2))",
+   "property": "opacity",
+   "expected": "0.3"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(max(.1) + max(.2)))",
+   "property": "transform",
+   "expected": "matrix(0.3, 0, 0, 0.3, 0, 0)"
   },
   {
    "kind": "value_valid",
@@ -57,9 +201,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(calc(.1 + min(.1)))",
+   "property": "transform",
+   "expected": "scale(calc(0.2))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(.1 + min(.1))",
+   "property": "opacity",
+   "expected": "0.2"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(.1 + min(.1)))",
+   "property": "transform",
+   "expected": "matrix(0.2, 0, 0, 0.2, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "calc(max(.1) + .1)",
    "property": "opacity",
    "expected": "calc(0.2)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(max(.1) + .1))",
+   "property": "transform",
+   "expected": "scale(calc(0.2))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(max(.1) + .1)",
+   "property": "opacity",
+   "expected": "0.2"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(max(.1) + .1))",
+   "property": "transform",
+   "expected": "matrix(0.2, 0, 0, 0.2, 0, 0)"
   }
  ]
 }

@@ -5,7 +5,8 @@
    "kind": "value_computed",
    "input": "color-mix(in srgb, currentcolor, white)",
    "property": "background-color",
-   "expected": "color(srgb 1 0.5 0.5)"
+   "expected": "color(srgb 1 0.5 0.5)",
+   "currentColor": "red"
   }
  ]
 }

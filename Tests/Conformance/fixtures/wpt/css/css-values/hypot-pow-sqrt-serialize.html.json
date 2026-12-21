@@ -9,9 +9,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(pow(1,1))",
+   "property": "transform",
+   "expected": "scale(calc(1))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "pow(1,1)",
+   "property": "opacity",
+   "expected": "1"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(pow(1,1))",
+   "property": "transform",
+   "expected": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "hypot(1)",
    "property": "opacity",
    "expected": "calc(1)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(hypot(1))",
+   "property": "transform",
+   "expected": "scale(calc(1))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hypot(1)",
+   "property": "opacity",
+   "expected": "1"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(hypot(1))",
+   "property": "transform",
+   "expected": "matrix(1, 0, 0, 1, 0, 0)"
   },
   {
    "kind": "value_valid",
@@ -21,9 +57,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(sqrt(1))",
+   "property": "transform",
+   "expected": "scale(calc(1))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "sqrt(1)",
+   "property": "opacity",
+   "expected": "1"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(sqrt(1))",
+   "property": "transform",
+   "expected": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "calc(pow(1,1) - 0.5)",
    "property": "opacity",
    "expected": "calc(0.5)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(pow(1,1) - 0.5))",
+   "property": "transform",
+   "expected": "scale(calc(0.5))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(pow(1,1) - 0.5)",
+   "property": "opacity",
+   "expected": "0.5"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(pow(1,1) - 0.5))",
+   "property": "transform",
+   "expected": "matrix(0.5, 0, 0, 0.5, 0, 0)"
   },
   {
    "kind": "value_valid",
@@ -33,9 +105,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(calc(hypot(1) * 0.5))",
+   "property": "transform",
+   "expected": "scale(calc(0.5))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(hypot(1) * 0.5)",
+   "property": "opacity",
+   "expected": "0.5"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(hypot(1) * 0.5))",
+   "property": "transform",
+   "expected": "matrix(0.5, 0, 0, 0.5, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "calc(sqrt(1) - 1)",
    "property": "opacity",
    "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(sqrt(1) - 1))",
+   "property": "transform",
+   "expected": "scale(calc(0))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(sqrt(1) - 1)",
+   "property": "opacity",
+   "expected": "0"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(sqrt(1) - 1))",
+   "property": "transform",
+   "expected": "matrix(0, 0, 0, 0, 0, 0)"
   },
   {
    "kind": "value_valid",

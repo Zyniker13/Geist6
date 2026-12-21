@@ -5,7 +5,8 @@
    "kind": "value_computed",
    "input": "currentcolor",
    "property": "color",
-   "expected": "rgb(255, 0, 0)"
+   "expected": "rgb(255, 0, 0)",
+   "currentColor": "rgb(255, 0, 0)"
   },
   {
    "kind": "value_computed",

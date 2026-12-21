@@ -2,6 +2,136 @@
  "file": "css/selectors/parsing/parse-is-where.html",
  "cases": [
   {
+   "kind": "valid_selector",
+   "input": ":is(div )",
+   "expected": ":is(div)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":where(div )",
+   "expected": ":where(div)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":is(div + bar, div ~ .baz)",
+   "expected": ":is(div + bar, div ~ .baz)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":where(div + bar, div ~ .baz)",
+   "expected": ":where(div + bar, div ~ .baz)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":is(:is(div))",
+   "expected": ":is(:is(div))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":where(:is(div))",
+   "expected": ":where(:is(div))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":is(:where(div))",
+   "expected": ":is(:where(div))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":where(:where(div))",
+   "expected": ":where(:where(div))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":host(:is(div))",
+   "expected": ":host(:is(div))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":host(:where(div))",
+   "expected": ":host(:where(div))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":host(:is(div ))",
+   "expected": ":host(:is(div))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":host(:where(div ))",
+   "expected": ":host(:where(div))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":is(:hover, :active)",
+   "expected": ":is(:hover, :active)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":where(:hover, :active)",
+   "expected": ":where(:hover, :active)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":is(div):hover",
+   "expected": ":is(div):hover"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":where(div):hover",
+   "expected": ":where(div):hover"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":is(div)::before",
+   "expected": ":is(div)::before"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":where(div)::before",
+   "expected": ":where(div)::before"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":is(div) + bar",
+   "expected": ":is(div) + bar"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":where(div) + bar",
+   "expected": ":where(div) + bar"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo):is(:hover)",
+   "expected": "::part(foo):is(:hover)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": "::part(foo):where(:hover)",
+   "expected": "::part(foo):where(:hover)"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:is(div))",
+   "expected": ":not(:is(div))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:where(div))",
+   "expected": ":not(:where(div))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:is(div .foo))",
+   "expected": ":not(:is(div .foo))"
+  },
+  {
+   "kind": "valid_selector",
+   "input": ":not(:where(div .foo))",
+   "expected": ":not(:where(div .foo))"
+  },
+  {
    "kind": "invalid_selector",
    "input": ":is(# C4єанйтж╕/┘ГЁжЮХєа▓┐ЁЭБМєаСеЁЭЖА%=[ямм0)"
   }

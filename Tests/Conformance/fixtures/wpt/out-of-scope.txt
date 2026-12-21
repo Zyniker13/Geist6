@@ -620,7 +620,6 @@ css/css-color/parsing/color-computed-named-color.html	value_computed yellowgreen
 css/css-color/parsing/color-computed-relative-color.html	fuzzy_test_computed_color	dynamic arguments (0.8/255)
 css/css-color/parsing/color-computed-relative-color.html	fuzzy_test_computed_color	dynamic arguments (1/255)
 css/css-color/parsing/color-computed-rgb.html	fuzzy_test_computed_color	dynamic arguments (list index out of range)
-css/css-color/parsing/color-valid-color-layers-function.html	file	contains no test() calls
 css/css-color/parsing/color-valid-color-mix-function.html	file	contains no test() calls
 css/css-color/parsing/color-valid-hsl.html	file	contains no test() calls
 css/css-color/parsing/color-valid-hwb.html	file	contains no test() calls
@@ -1172,6 +1171,7 @@ css/css-values/ch-unit-019.html	file	no inline script, not a test
 css/css-values/chrome-interpolation-crash.html	file	no inline script, not a test
 css/css-values/chrome-typed-arithmetic-crash.html	file	no inline script, not a test
 css/css-values/clamp-length-computed.html	file	asserts through computed style or layout
+css/css-values/clamp-length-computed.html	test_computed_value	dynamic arguments (unknown variable computed)
 css/css-values/clamp-none-whitespace.html	file	no statically extractable assertion calls
 css/css-values/crashtests/calc-with-percent-and-number-in-line-height.html	file	no inline script, not a test
 css/css-values/crashtests/chrome-405422528-crash.html	file	no inline script, not a test
@@ -1257,13 +1257,18 @@ css/css-values/minmax-integer-computed.html	file	contains no test() calls
 css/css-values/minmax-length-computed.html	file	contains no test() calls
 css/css-values/minmax-length-percent-computed.html	file	contains no test() calls
 css/css-values/minmax-length-percent-serialize.html	file	contains no test() calls
+css/css-values/minmax-length-percent-serialize.html	test_computed_serialization	dynamic arguments (unknown variable prop)
 css/css-values/minmax-length-percent-serialize.html	test_specified_serialization	dynamic arguments (unknown variable prop)
+css/css-values/minmax-length-percent-serialize.html	test_used_serialization	dynamic arguments (unknown variable prop)
 css/css-values/minmax-length-serialize.html	file	contains no test() calls
+css/css-values/minmax-length-serialize.html	test_computed_serialization	dynamic arguments (unknown variable prop)
 css/css-values/minmax-length-serialize.html	test_specified_serialization	dynamic arguments (unknown variable prop)
 css/css-values/minmax-number-computed.html	file	contains no test() calls
 css/css-values/minmax-percentage-computed.html	file	contains no test() calls
 css/css-values/minmax-percentage-serialize.html	file	contains no test() calls
+css/css-values/minmax-percentage-serialize.html	test_computed_serialization	dynamic arguments (unknown variable prop)
 css/css-values/minmax-percentage-serialize.html	test_specified_serialization	dynamic arguments (unknown variable prop)
+css/css-values/minmax-percentage-serialize.html	test_used_serialization	dynamic arguments (unknown variable prop)
 css/css-values/minmax-time-computed.html	file	contains no test() calls
 css/css-values/mod-length-degrees-crash.html	file	no inline script, not a test
 css/css-values/negative-calc-to-non-negative-integer-ref.html	file	no inline script, not a test

@@ -493,6 +493,30 @@
   },
   {
    "kind": "value_computed",
+   "input": "rgb(from currentColor r g b)",
+   "property": "background-color",
+   "expected": "color(srgb 0.4 0.2 0.6)",
+   "fuzzy": true,
+   "currentColor": "color(srgb 0.4 0.2 0.6)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from color-mix(in srgb, currentColor, red) r g b / alpha)",
+   "property": "background-color",
+   "expected": "color(srgb 0.7 0.1 0.3)",
+   "fuzzy": true,
+   "currentColor": "rebeccapurple"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rgb(from rgb(from currentColor r g b) r g b)",
+   "property": "background-color",
+   "expected": "color(srgb 0.4 0.2 0.6)",
+   "fuzzy": true,
+   "currentColor": "rebeccapurple"
+  },
+  {
+   "kind": "value_computed",
    "input": "light-dark(rgb(from rebeccapurple r g b), rgb(from rebeccapurple r g b))",
    "property": "color",
    "expected": "color(srgb 0.4 0.2 0.6)",
@@ -976,6 +1000,22 @@
   },
   {
    "kind": "value_computed",
+   "input": "hsl(from currentColor h s l)",
+   "property": "background-color",
+   "expected": "color(srgb 0.4 0.2 0.6)",
+   "fuzzy": true,
+   "currentColor": "color(srgb 0.4 0.2 0.6)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from currentColor calc((h / 360) * 360deg) s l)",
+   "property": "background-color",
+   "expected": "color(srgb 0.2 0.2 0.6)",
+   "fuzzy": true,
+   "currentColor": "color(srgb 0.2 0.2 0.6)"
+  },
+  {
+   "kind": "value_computed",
    "input": "hsl(from color-mix(in srgb, red, red) h s l / alpha)",
    "property": "color",
    "expected": "color(srgb 1 0 0)",
@@ -1403,6 +1443,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "hwb(from currentColor h w b)",
+   "property": "background-color",
+   "expected": "color(srgb 0.4 0.2 0.6)",
+   "fuzzy": true,
+   "currentColor": "color(srgb 0.4 0.2 0.6)"
+  },
+  {
+   "kind": "value_computed",
    "input": "hwb(from color-mix(in srgb, red, red) h w b / alpha)",
    "property": "color",
    "expected": "color(srgb 1 0 0)",
@@ -1760,6 +1808,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "lab(from currentColor l a b)",
+   "property": "background-color",
+   "expected": "lab(25 20 50)",
+   "fuzzy": true,
+   "currentColor": "lab(25 20 50)"
+  },
+  {
+   "kind": "value_computed",
    "input": "lab(from color-mix(in lab, lab(25 20 50), lab(25 20 50)) l a b / alpha)",
    "property": "color",
    "expected": "lab(25 20 50)",
@@ -2114,6 +2170,14 @@
    "property": "color",
    "expected": "oklab(0.25 0.2 0.5)",
    "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "oklab(from currentColor l a b)",
+   "property": "background-color",
+   "expected": "oklab(0.25 0.2 0.5)",
+   "fuzzy": true,
+   "currentColor": "oklab(0.25 0.2 0.5)"
   },
   {
    "kind": "value_computed",
@@ -2534,6 +2598,14 @@
    "property": "color",
    "expected": "lch(0.7 45 30)",
    "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "lch(from currentColor l c h)",
+   "property": "background-color",
+   "expected": "lch(0.7 45 30)",
+   "fuzzy": true,
+   "currentColor": "lch(0.7 45 30)"
   },
   {
    "kind": "value_computed",
@@ -2999,6 +3071,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "oklch(from currentColor l c h)",
+   "property": "background-color",
+   "expected": "oklch(0.7 0.45 30)",
+   "fuzzy": true,
+   "currentColor": "oklch(0.7 0.45 30)"
+  },
+  {
+   "kind": "value_computed",
    "input": "color-mix(in oklch, oklch(from oklch(0.7 0.45 30) l c none), oklch(0.7 0.45 30))",
    "property": "color",
    "expected": "oklch(0.7 0.45 30)",
@@ -3014,6 +3094,13 @@
   {
    "kind": "value_computed",
    "input": "color(from color(srgb 0.7 0.5 0.3) srgb r g b)",
+   "property": "color",
+   "expected": "color(srgb 0.7 0.5 0.3)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "color(from color(srgb 0.7 0.5 0.3) srgb r g b / alpha)",
    "property": "color",
    "expected": "color(srgb 0.7 0.5 0.3)",
    "fuzzy": true
@@ -3517,6 +3604,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "color(from currentColor srgb r g b)",
+   "property": "background-color",
+   "expected": "color(srgb 0.7 0.5 0.3)",
+   "fuzzy": true,
+   "currentColor": "color(srgb 0.7 0.5 0.3)"
+  },
+  {
+   "kind": "value_computed",
    "input": "color(from color-mix(in xyz, color(srgb 0.7 0.5 0.3), color(srgb 0.7 0.5 0.3)) srgb r g b / alpha)",
    "property": "color",
    "expected": "color(srgb 0.7 0.5 0.3)",
@@ -3525,6 +3620,13 @@
   {
    "kind": "value_computed",
    "input": "color(from color(srgb-linear 0.7 0.5 0.3) srgb-linear r g b)",
+   "property": "color",
+   "expected": "color(srgb-linear 0.7 0.5 0.3)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "color(from color(srgb-linear 0.7 0.5 0.3) srgb-linear r g b / alpha)",
    "property": "color",
    "expected": "color(srgb-linear 0.7 0.5 0.3)",
    "fuzzy": true
@@ -4028,6 +4130,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "color(from currentColor srgb-linear r g b)",
+   "property": "background-color",
+   "expected": "color(srgb-linear 0.7 0.5 0.3)",
+   "fuzzy": true,
+   "currentColor": "color(srgb-linear 0.7 0.5 0.3)"
+  },
+  {
+   "kind": "value_computed",
    "input": "color(from color-mix(in xyz, color(srgb-linear 0.7 0.5 0.3), color(srgb-linear 0.7 0.5 0.3)) srgb-linear r g b / alpha)",
    "property": "color",
    "expected": "color(srgb-linear 0.7 0.5 0.3)",
@@ -4036,6 +4146,13 @@
   {
    "kind": "value_computed",
    "input": "color(from color(a98-rgb 0.7 0.5 0.3) a98-rgb r g b)",
+   "property": "color",
+   "expected": "color(a98-rgb 0.7 0.5 0.3)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "color(from color(a98-rgb 0.7 0.5 0.3) a98-rgb r g b / alpha)",
    "property": "color",
    "expected": "color(a98-rgb 0.7 0.5 0.3)",
    "fuzzy": true
@@ -4539,6 +4656,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "color(from currentColor a98-rgb r g b)",
+   "property": "background-color",
+   "expected": "color(a98-rgb 0.7 0.5 0.3)",
+   "fuzzy": true,
+   "currentColor": "color(a98-rgb 0.7 0.5 0.3)"
+  },
+  {
+   "kind": "value_computed",
    "input": "color(from color-mix(in xyz, color(a98-rgb 0.7 0.5 0.3), color(a98-rgb 0.7 0.5 0.3)) a98-rgb r g b / alpha)",
    "property": "color",
    "expected": "color(a98-rgb 0.7 0.5 0.3)",
@@ -4547,6 +4672,13 @@
   {
    "kind": "value_computed",
    "input": "color(from color(rec2020 0.7 0.5 0.3) rec2020 r g b)",
+   "property": "color",
+   "expected": "color(rec2020 0.7 0.5 0.3)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "color(from color(rec2020 0.7 0.5 0.3) rec2020 r g b / alpha)",
    "property": "color",
    "expected": "color(rec2020 0.7 0.5 0.3)",
    "fuzzy": true
@@ -5050,6 +5182,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "color(from currentColor rec2020 r g b)",
+   "property": "background-color",
+   "expected": "color(rec2020 0.7 0.5 0.3)",
+   "fuzzy": true,
+   "currentColor": "color(rec2020 0.7 0.5 0.3)"
+  },
+  {
+   "kind": "value_computed",
    "input": "color(from color-mix(in xyz, color(rec2020 0.7 0.5 0.3), color(rec2020 0.7 0.5 0.3)) rec2020 r g b / alpha)",
    "property": "color",
    "expected": "color(rec2020 0.7 0.5 0.3)",
@@ -5058,6 +5198,13 @@
   {
    "kind": "value_computed",
    "input": "color(from color(prophoto-rgb 0.7 0.5 0.3) prophoto-rgb r g b)",
+   "property": "color",
+   "expected": "color(prophoto-rgb 0.7 0.5 0.3)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "color(from color(prophoto-rgb 0.7 0.5 0.3) prophoto-rgb r g b / alpha)",
    "property": "color",
    "expected": "color(prophoto-rgb 0.7 0.5 0.3)",
    "fuzzy": true
@@ -5561,6 +5708,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "color(from currentColor prophoto-rgb r g b)",
+   "property": "background-color",
+   "expected": "color(prophoto-rgb 0.7 0.5 0.3)",
+   "fuzzy": true,
+   "currentColor": "color(prophoto-rgb 0.7 0.5 0.3)"
+  },
+  {
+   "kind": "value_computed",
    "input": "color(from color-mix(in xyz, color(prophoto-rgb 0.7 0.5 0.3), color(prophoto-rgb 0.7 0.5 0.3)) prophoto-rgb r g b / alpha)",
    "property": "color",
    "expected": "color(prophoto-rgb 0.7 0.5 0.3)",
@@ -5569,6 +5724,13 @@
   {
    "kind": "value_computed",
    "input": "color(from color(display-p3 0.7 0.5 0.3) display-p3 r g b)",
+   "property": "color",
+   "expected": "color(display-p3 0.7 0.5 0.3)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "color(from color(display-p3 0.7 0.5 0.3) display-p3 r g b / alpha)",
    "property": "color",
    "expected": "color(display-p3 0.7 0.5 0.3)",
    "fuzzy": true
@@ -6072,6 +6234,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "color(from currentColor display-p3 r g b)",
+   "property": "background-color",
+   "expected": "color(display-p3 0.7 0.5 0.3)",
+   "fuzzy": true,
+   "currentColor": "color(display-p3 0.7 0.5 0.3)"
+  },
+  {
+   "kind": "value_computed",
    "input": "color(from color-mix(in xyz, color(display-p3 0.7 0.5 0.3), color(display-p3 0.7 0.5 0.3)) display-p3 r g b / alpha)",
    "property": "color",
    "expected": "color(display-p3 0.7 0.5 0.3)",
@@ -6080,6 +6250,13 @@
   {
    "kind": "value_computed",
    "input": "color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g b)",
+   "property": "color",
+   "expected": "color(display-p3-linear 0.7 0.5 0.3)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g b / alpha)",
    "property": "color",
    "expected": "color(display-p3-linear 0.7 0.5 0.3)",
    "fuzzy": true
@@ -6583,6 +6760,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "color(from currentColor display-p3-linear r g b)",
+   "property": "background-color",
+   "expected": "color(display-p3-linear 0.7 0.5 0.3)",
+   "fuzzy": true,
+   "currentColor": "color(display-p3-linear 0.7 0.5 0.3)"
+  },
+  {
+   "kind": "value_computed",
    "input": "color(from color-mix(in xyz, color(display-p3-linear 0.7 0.5 0.3), color(display-p3-linear 0.7 0.5 0.3)) display-p3-linear r g b / alpha)",
    "property": "color",
    "expected": "color(display-p3-linear 0.7 0.5 0.3)",
@@ -6766,6 +6951,14 @@
   },
   {
    "kind": "value_computed",
+   "input": "color(from hsl(from color(xyz-d50 0.99 0.88 0.77) h s l) xyz-d50 x y z)",
+   "property": "color",
+   "expected": "color(xyz-d50 0.99 0.88 0.77)",
+   "fuzzy": true,
+   "epsilon": 0.0001
+  },
+  {
+   "kind": "value_computed",
    "input": "color(from lab(from color(xyz-d50 0.99 0.88 0.77) l a b) xyz-d50 x y z)",
    "property": "color",
    "expected": "color(xyz-d50 0.99 0.88 0.77)",
@@ -6871,6 +7064,14 @@
   {
    "kind": "value_computed",
    "input": "color(from rgb(from color(xyz-d65 0.99 0.88 0.77) r g b) xyz-d65 x y z)",
+   "property": "color",
+   "expected": "color(xyz-d65 0.99 0.88 0.77)",
+   "fuzzy": true,
+   "epsilon": 0.0001
+  },
+  {
+   "kind": "value_computed",
+   "input": "color(from hsl(from color(xyz-d65 0.99 0.88 0.77) h s l) xyz-d65 x y z)",
    "property": "color",
    "expected": "color(xyz-d65 0.99 0.88 0.77)",
    "fuzzy": true,
@@ -7119,6 +7320,14 @@
    "property": "color",
    "expected": "color(srgb 0.173763 0.405446 0.521288)",
    "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(from currentColor h s calc((sin(l) + 2) * 20))",
+   "property": "background-color",
+   "expected": "color(srgb 0.173763 0.405446 0.521288)",
+   "fuzzy": true,
+   "currentColor": "hsl(200 50 50)"
   },
   {
    "kind": "value_computed",

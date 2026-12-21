@@ -81,6 +81,44 @@ enum WPT {
         return "U+" + hex(start) + "-" + hex(end)
     }
 
+    /// Resolve the currentcolor keyword against the element's color, the
+    /// way the computed value would: every occurrence of the keyword as a
+    /// whole identifier, in any case, is replaced by `color`. The fixture
+    /// keeps the original keyword text; only the in-memory case is
+    /// resolved, and expected-failures.txt is keyed the same way.
+    static func substituteCurrentcolor(_ input: String,
+                                       color: String) -> String {
+        guard input.range(of: "currentcolor", options: .caseInsensitive) != nil
+        else { return input }
+        let chars = Array(input)
+        let needle = Array("currentcolor")
+        // CSS identifier boundary: a letter, digit, underscore, or hyphen
+        // on either side means the text is part of a longer name.
+        func partOfName(_ c: Character?) -> Bool {
+            guard let c = c, c.isASCII else { return false }
+            return c.isLetter || c.isNumber || c == "_" || c == "-"
+        }
+        var out: [Character] = []
+        out.reserveCapacity(chars.count)
+        var i = 0
+        while i < chars.count {
+            let end = i + needle.count
+            if end <= chars.count,
+               !partOfName(i > 0 ? chars[i - 1] : nil),
+               !partOfName(end < chars.count ? chars[end] : nil),
+               zip(needle, chars[i..<end]).allSatisfy({ n, c in
+                   n.lowercased() == String(c).lowercased()
+               }) {
+                out.append(contentsOf: color)
+                i = end
+            } else {
+                out.append(chars[i])
+                i += 1
+            }
+        }
+        return String(out)
+    }
+
     /// Resolve the var(…) references in `input` against the custom properties
     /// in `vars`, the way the cascade would before the value parser sees it.
     /// A reference to a defined name is replaced by its value, and the
@@ -194,9 +232,15 @@ enum WPT {
         for raw in rawCases {
             guard let kind = raw["kind"] as? String,
                   let input = raw["input"] as? String else { continue }
+            // var(…) first (the cascade), then currentcolor (computed-value
+            // time), so a var() that resolves to the keyword resolves too.
+            let resolved = vars.isEmpty ? input : substituteVars(input, vars: vars)
+            let currentColor = raw["currentColor"] as? String
             var item = WPTCase(
                 kind: kind,
-                input: vars.isEmpty ? input : substituteVars(input, vars: vars),
+                input: currentColor.map {
+                    substituteCurrentcolor(resolved, color: $0)
+                } ?? resolved,
                 expected: raw["expected"] as? String,
                 property: raw["property"] as? String,
                 fuzzy: raw["fuzzy"] as? Bool ?? false,
@@ -736,6 +780,35 @@ final class WPTConformanceTests: XCTestCase {
         let cyclic = WPT.substituteVars(
             "var(--a)", vars: ["--a": "var(--b)", "--b": "var(--a)"])
         XCTAssertTrue(cyclic.contains("var("), cyclic)
+    }
+
+    func testSubstituteCurrentcolor() {
+        // The keyword resolves in any case, as a whole identifier only.
+        XCTAssertEqual(
+            WPT.substituteCurrentcolor("alpha(from currentcolor / 0.5)",
+                                       color: "red"),
+            "alpha(from red / 0.5)")
+        XCTAssertEqual(WPT.substituteCurrentcolor("currentColor",
+                                                  color: "rgb(255, 0, 0)"),
+                       "rgb(255, 0, 0)")
+        XCTAssertEqual(WPT.substituteCurrentcolor("CURRENTCOLOR",
+                                                  color: "red"), "red")
+        // Part of a longer identifier: left alone.
+        XCTAssertEqual(WPT.substituteCurrentcolor("my-currentcolor-x",
+                                                  color: "red"),
+                       "my-currentcolor-x")
+        XCTAssertEqual(WPT.substituteCurrentcolor("contrast-color(red)",
+                                                  color: "red"),
+                       "contrast-color(red)")
+        // No keyword: unchanged, even with a color to substitute.
+        XCTAssertEqual(WPT.substituteCurrentcolor("rgb(1 2 3)",
+                                                  color: "red"),
+                       "rgb(1 2 3)")
+        // Every occurrence resolves, not just the first.
+        XCTAssertEqual(
+            WPT.substituteCurrentcolor("color-mix(in srgb, currentcolor, "
+                                       + "currentColor)", color: "red"),
+            "color-mix(in srgb, red, red)")
     }
 }
 

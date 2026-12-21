@@ -5,7 +5,8 @@
    "kind": "value_computed",
    "input": "rgb(from currentcolor r g b)",
    "property": "background-color",
-   "expected": "color(srgb 0 1 0)"
+   "expected": "color(srgb 0 1 0)",
+   "currentColor": "lime"
   }
  ]
 }

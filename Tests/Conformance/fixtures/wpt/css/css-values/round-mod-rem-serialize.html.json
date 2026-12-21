@@ -9,9 +9,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(round(1.1,1))",
+   "property": "transform",
+   "expected": "scale(calc(1))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "round(1.1,1)",
+   "property": "opacity",
+   "expected": "1"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(round(1.1,1))",
+   "property": "transform",
+   "expected": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "mod(1,1)",
    "property": "opacity",
    "expected": "calc(0)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(mod(1,1))",
+   "property": "transform",
+   "expected": "scale(calc(0))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "mod(1,1)",
+   "property": "opacity",
+   "expected": "0"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(mod(1,1))",
+   "property": "transform",
+   "expected": "matrix(0, 0, 0, 0, 0, 0)"
   },
   {
    "kind": "value_valid",
@@ -21,9 +57,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(rem(1,1))",
+   "property": "transform",
+   "expected": "scale(calc(0))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "rem(1,1)",
+   "property": "opacity",
+   "expected": "0"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(rem(1,1))",
+   "property": "transform",
+   "expected": "matrix(0, 0, 0, 0, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "calc(round(1,0))",
    "property": "opacity",
    "expected": "calc(NaN)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(round(1,0)))",
+   "property": "transform",
+   "expected": "scale(calc(NaN))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(round(1,0))",
+   "property": "opacity",
+   "expected": "0"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(round(1,0)))",
+   "property": "transform",
+   "expected": "matrix(0, 0, 0, 0, 0, 0)"
   },
   {
    "kind": "value_valid",
@@ -33,9 +105,45 @@
   },
   {
    "kind": "value_valid",
+   "input": "scale(calc(mod(1,0)))",
+   "property": "transform",
+   "expected": "scale(calc(NaN))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(mod(1,0))",
+   "property": "opacity",
+   "expected": "0"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(mod(1,0)))",
+   "property": "transform",
+   "expected": "matrix(0, 0, 0, 0, 0, 0)"
+  },
+  {
+   "kind": "value_valid",
    "input": "calc(rem(1,0))",
    "property": "opacity",
    "expected": "calc(NaN)"
+  },
+  {
+   "kind": "value_valid",
+   "input": "scale(calc(rem(1,0)))",
+   "property": "transform",
+   "expected": "scale(calc(NaN))"
+  },
+  {
+   "kind": "value_computed",
+   "input": "calc(rem(1,0))",
+   "property": "opacity",
+   "expected": "0"
+  },
+  {
+   "kind": "value_computed",
+   "input": "scale(calc(rem(1,0)))",
+   "property": "transform",
+   "expected": "matrix(0, 0, 0, 0, 0, 0)"
   }
  ]
 }

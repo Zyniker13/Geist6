@@ -1,0 +1,855 @@
+{
+ "file": "css/css-color/parsing/color-valid-color-layers-function.html",
+ "cases": [
+  {
+   "kind": "value_valid",
+   "input": "color-layers(red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(normal, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(normal, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(normal, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(normal, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(normal, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(normal, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(normal, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(normal, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(normal, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(normal, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(multiply, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(multiply, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(multiply, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(multiply, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(multiply, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(multiply, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(multiply, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(multiply, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(multiply, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(multiply, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(screen, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(screen, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(screen, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(screen, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(screen, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(screen, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(screen, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(screen, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(screen, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(screen, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(overlay, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(overlay, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(overlay, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(overlay, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(overlay, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(overlay, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(overlay, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(overlay, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(overlay, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(overlay, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(darken, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(darken, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(darken, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(darken, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(darken, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(darken, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(darken, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(darken, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(darken, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(darken, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(lighten, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(lighten, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(lighten, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(lighten, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(lighten, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(lighten, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(lighten, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(lighten, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(lighten, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(lighten, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-dodge, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-dodge, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-dodge, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-dodge, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-dodge, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-dodge, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-dodge, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-dodge, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-dodge, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-dodge, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-burn, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-burn, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-burn, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-burn, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-burn, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-burn, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-burn, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-burn, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-burn, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color-burn, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hard-light, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hard-light, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hard-light, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hard-light, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hard-light, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hard-light, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hard-light, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hard-light, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hard-light, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hard-light, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(soft-light, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(soft-light, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(soft-light, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(soft-light, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(soft-light, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(soft-light, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(soft-light, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(soft-light, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(soft-light, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(soft-light, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(difference, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(difference, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(difference, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(difference, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(difference, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(difference, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(difference, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(difference, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(difference, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(difference, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(exclusion, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(exclusion, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(exclusion, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(exclusion, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(exclusion, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(exclusion, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(exclusion, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(exclusion, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(exclusion, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(exclusion, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hue, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hue, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hue, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hue, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hue, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hue, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hue, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hue, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hue, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(hue, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(saturation, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(saturation, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(saturation, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(saturation, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(saturation, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(saturation, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(saturation, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(saturation, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(saturation, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(saturation, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(color, color-layers(red, blue), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(luminosity, red)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(luminosity, red, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(luminosity, red, blue, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(luminosity, red, blue, green, orange, purple, black)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(luminosity, rgba(0, 0, 0, 0.5), color(display-p3 1 0.5 0))",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(luminosity, currentcolor, blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(luminosity, canvastext, green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(luminosity, rgb(from black r g b / 0.5), green)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(luminosity, color-mix(in srgb, red, blue), blue)",
+   "property": "color"
+  },
+  {
+   "kind": "value_valid",
+   "input": "color-layers(luminosity, color-layers(red, blue), green)",
+   "property": "color"
+  }
+ ]
+}
