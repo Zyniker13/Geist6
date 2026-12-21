@@ -1714,6 +1714,34 @@ func rcSourceIsNearAchromaticForPolarTarget(_ source: CSSColor) -> Bool {
     }
 }
 
+/// Whether an hwb-authored source is near-achromatic. An all-numeric hwb() is
+/// stored in sRGB (its serialization is rgb()) yet was authored as hwb, so
+/// color.space reads sRGB and rcSourceIsNearAchromaticForPolarTarget's .hwb
+/// branch never sees it; the authored hue/whiteness/blackness live in
+/// hwbSourceComponents. The near-achromatic tolerance is read from those
+/// (1 - whiteness - blackness under the hwb bound), because the sRGB round trip
+/// flattens a near-gray to equal channels (the color-computed-powerless
+/// fixtures pin this down: hwb(180 49.999% 50%) is near-achromatic,
+/// hwb(180 49.998% 50%) is not). This is the cross-space check for an hsl
+/// target and the single-color color-mix path; an hwb target or hwb mix is
+/// Rule 1 pass-through and keeps the color(srgb ...) form, so those callers
+/// must not snap an hwb-authored color.
+func rcHwbAuthoredSourceIsNearAchromatic(_ source: CSSColor) -> Bool {
+    func numeric(_ component: ColorComponent) -> Double? {
+        switch component {
+        case .number(let v): return v
+        case .percentage(let v): return v / 100.0
+        case .none: return nil
+        }
+    }
+    guard let authored = source.hwbSourceComponents, authored.count == 3 else {
+        return false
+    }
+    guard let whiteness = numeric(authored[1]),
+          let blackness = numeric(authored[2]) else { return false }
+    return 1 - whiteness - blackness < 0.000015
+}
+
 /// Whether a color-mix endpoint is hueless in a polar mix space (hsl/hwb): it
 /// has no hue of its own to interpolate, so it borrows the other endpoint's
 /// hue (Color 4 §13.2). An hsl() color always carries the hue it was given
@@ -2566,7 +2594,8 @@ func sourceHSL(_ source: CSSColor) -> [ColorComponent] {
     // hsl(none 0% 18.93757452%)). Near-achromatic sources (chroma under the
     // per-space tolerance) also snap to hueless (WPT:
     // hsl(from lch(20 0.0015 180) h s l) is hsl(none 0% 18.93757452%)).
-    if isAchromaticSource(source) || rcSourceIsNearAchromaticForPolarTarget(source) {
+    if isAchromaticSource(source) || rcSourceIsNearAchromaticForPolarTarget(source)
+        || rcHwbAuthoredSourceIsNearAchromatic(source) {
         return [ColorComponent.none, .percentage(0), .percentage(round10(l))]
     }
     let hue: ColorComponent = s == 0 ? ColorComponent.none : .number(round10(h))
@@ -3456,7 +3485,8 @@ func parseColorMix(args: String) -> CSSColor? {
             // can leave a tiny non-zero saturation.
             if (space == .hsl || space == .hwb), color.space != space,
                 (isAchromaticSource(color)
-                 || rcSourceIsNearAchromaticForPolarTarget(color)),
+                 || rcSourceIsNearAchromaticForPolarTarget(color)
+                 || rcHwbAuthoredSourceIsNearAchromatic(color)),
                // An all-numeric hwb() computes to sRGB (its serialization is
                // rgb()) yet was authored as hwb, so color.space reads sRGB even
                // for a same-space hwb source. Mixing an hwb-authored color in the
