@@ -1,15 +1,15 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-21: near-achromatic hsl() saturation detection in relative colors: parseHSLish was collapsing near-achromatic hsl() colors to sRGB before rcHue could apply the near-achromatic tolerance, so hwb(from hsl(180 0.001% 50%) h w b) produced color(srgb ...) instead of hwb(none 50% 50%); the fix preserves .hsl form for hsl() colors with saturation below the tolerance (0.0000105), so rcHue can detect the near-achromatic source and return .none for the hue; EF 240 → 238 (2 color-computed-powerless cases fixed, 0 regressions); WPT 10635 → 10637/10875.
-- **Next step:** continue M5: the 12 remaining color-computed-powerless cases (the nested hwb(none) cases 5, 6, 13, 14, and the cross-family color-mix hue-leak cases in sub-clusters Y and Z); then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
+- **Last done:** 2026-12-21: hwb-mix near-achromatic gray rule: the hwb mix path's gray detection (w+b >= 1-1e-6) missed converted near-achromatic sources (lch/oklch chroma or hsl saturation under the per-space tolerance) whose hwb whiteness+blackness fall just short of 100% after the round trip; extended the gray rule to also check rcSourceIsNearAchromaticForPolarTarget; also treat `none` whiteness/blackness as 0 in the .hwb branch (the spec default); EF 237 → 234 (3 color-computed-powerless cases fixed: Y7, Y10, Y11; 0 regressions); WPT 10638 → 10641/10875.
+- **Next step:** continue M5: the 8 remaining color-computed-powerless cases (4 nested hwb(none) cases X5/X6/X13/X14, 2 hwb-mix with hsl-from-hwb sources Y8/Y9, 2 hsl-mix with lch/oklch sources Z2/Z3); then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 238)
+## Remaining failures (EF 234)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
-(14 — the lch/oklch cross-family snap, the hsl/hwb exact-achromatic cross-space snap, the hwb float-precision cases, the hwb-from-hwb relative-color hue cases, the hsl-target hwb-authored near-achromatic snap, and the calc(s * 1000) saturation units are fixed; the rest are cross-family color-mix hue leaks, hsl-to-hwb serialization, and nested hwb(none) cases),
+(8 — 4 nested hwb-from-hsl-from-hwb cases needing the inner relative color to recognize near-achromatic hwb sources; 2 hwb-mix cases with hsl-from-hwb sources; 2 hsl-mix cases with lch/oklch sources),
 color-computed-relative-color (13), color-computed-color-mix-function (0 — the negative calc weight and all-zero-weights perceptual midpoint cases are fixed).
 Also outstanding: opacity-computed (3 — the remaining identity cases that default computed to specified), ~12 near-gray/quantization precision cases, cross-space color-mix,
 and `alpha()`. Non-color (viewport-units 69, url-request-modifiers 23,
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-21: **M5 powerless 234:** fixed 3 hwb-mix near-achromatic cases (`color-mix(in hwb, hsl(180 0.001% 50%), hwb(11 33 44))`, `color-mix(in hwb, lch(20 0.0015 180), hwb(11 33 44))`, `color-mix(in hwb, oklch(0.8 0.000004 180), hwb(11 33 44))`). The hwb mix path's gray detection (w+b >= 1-1e-6) missed converted near-achromatic sources whose hwb whiteness+blackness fall just short of 100% after the round trip; extended the gray rule to also check rcSourceIsNearAchromaticForPolarTarget; also treat `none` whiteness/blackness as 0 in the .hwb branch (the spec default). WPT: 10641/10875 (was 10638); EF: 234 (was 237). Commit `f4a834e`, check.sh green, pushed. Remaining powerless: 8 (sub-cluster X: 4 nested hwb-from-hsl-from-hwb cases; sub-cluster Y: 2 hwb-mix with hsl-from-hwb sources; sub-cluster Z: 2 hsl-mix with lch/oklch sources).
 
 - 2026-12-21: **M5 powerless 237/238:** fixed 1 cross-family color-mix case (`color-mix(in hsl, hwb(180 49.999% 50%), hsl(11 33 44))`). The `cmIsHuelessForPolarMix` function only checked `rcSourceIsNearAchromaticForPolarTarget`, which looks at `color.space == .hwb`. But all-numeric `hwb()` colors are stored as `.sRGB` (their serialization is `rgb()`), so that branch never sees them. Added a check for `rcHwbAuthoredSourceIsNearAchromatic`, which examines the authored components (`hwbSourceComponents`) instead of the space. WPT: 10638/10875 (was 10637); EF: 237 (was 238). Commit `46b02ef`, check.sh green, pushed. Remaining powerless: 11 (sub-cluster X: 4 nested hwb-from-hsl-from-hwb cases; sub-cluster Y: 5 two-color hwb-mix cases; sub-cluster Z: 2 two-color hsl-mix cases).
 
