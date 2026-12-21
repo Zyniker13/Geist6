@@ -4,12 +4,14 @@
   {
    "kind": "value_computed",
    "input": "numeric-only",
-   "property": "interpolate-size"
+   "property": "interpolate-size",
+   "expected": "numeric-only"
   },
   {
    "kind": "value_computed",
    "input": "allow-keywords",
-   "property": "interpolate-size"
+   "property": "interpolate-size",
+   "expected": "allow-keywords"
   }
  ]
 }

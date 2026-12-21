@@ -675,7 +675,14 @@ def call_to_case(helper, values, fuzzy, col):
         if len(values) < 2:
             return col.skip(helper, "not enough arguments")
         prop, value = values[0], values[1]
-        expected = values[2] if len(values) > 2 else None
+        if len(values) > 2:
+            expected = values[2]
+        elif helper == "test_computed_value":
+            # The WPT helper defaults computed = specified when no computed
+            # is given (computed-testcommon.js: if (!computed) computed = specified).
+            expected = value
+        else:
+            expected = None
         if isinstance(expected, (int, float)):
             expected = str(expected)
         if not isinstance(value, str):
@@ -917,6 +924,15 @@ class Interpreter:
                     break
             j += 1
         args = t[cm.end():j]
+        # A file-local function with the same name as a W3C helper shadows the
+        # imported helper (JS hoisting). viewport-units-*.html defines its own
+        # test_computed_value(value, expected) that builds an iframe and
+        # measures with getComputedStyle; it is not the W3C helper and needs
+        # layout, so these calls are out of scope, not mis-mapped.
+        if name in DIRECT_KINDS and name in self.funcs:
+            self.col.skip(name, "file redefines " + name
+                          + "; the local form needs layout")
+            return
         if name in DIRECT_KINDS:
             try:
                 values = [eval_expr(x, env) for x in split_top(args)]

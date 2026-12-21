@@ -1492,7 +1492,11 @@ css/css-values/viewport-unit-011.html	file	no inline script, not a test
 css/css-values/viewport-units-001-print-ref.html	file	no inline script, not a test
 css/css-values/viewport-units-001-print.html	file	no inline script, not a test
 css/css-values/viewport-units-after-font-load.html	file	asserts through computed style or layout
+css/css-values/viewport-units-compute.html	file	asserts through computed style or layout
+css/css-values/viewport-units-compute.html	test_computed_value	file redefines test_computed_value; the local form needs layout
 css/css-values/viewport-units-css2-001.html	file	asserts through computed style or layout
+css/css-values/viewport-units-extreme-scale.html	file	asserts through computed style or layout
+css/css-values/viewport-units-extreme-scale.html	test_computed_value	file redefines test_computed_value; the local form needs layout
 css/css-values/viewport-units-gutter-001.html	file	asserts through computed style or layout
 css/css-values/viewport-units-gutter-002.html	file	asserts through computed style or layout
 css/css-values/viewport-units-gutter-003.html	file	asserts through computed style or layout
@@ -1509,6 +1513,8 @@ css/css-values/viewport-units-parsing.html	file	contains no test() calls
 css/css-values/viewport-units-scroll-no-cycles-001.tentative.html	file	asserts through computed style or layout
 css/css-values/viewport-units-scrollbars-auto-ltr-001-ref.html	file	no inline script, not a test
 css/css-values/viewport-units-scrollbars-auto-vhw-001.html	file	no inline script, not a test
+css/css-values/viewport-units-scrollbars-compute.html	file	asserts through computed style or layout
+css/css-values/viewport-units-scrollbars-compute.html	test_computed_value	file redefines test_computed_value; the local form needs layout
 css/css-values/viewport-units-scrollbars-crash.html	file	contains no test() calls
 css/css-values/viewport-units-scrollbars-custom-001-ref.html	file	no inline script, not a test
 css/css-values/viewport-units-scrollbars-custom-001.html	file	no inline script, not a test

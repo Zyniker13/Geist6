@@ -16,7 +16,8 @@
   {
    "kind": "value_computed",
    "input": "-20% -30px",
-   "property": "object-position"
+   "property": "object-position",
+   "expected": "-20% -30px"
   },
   {
    "kind": "value_computed",

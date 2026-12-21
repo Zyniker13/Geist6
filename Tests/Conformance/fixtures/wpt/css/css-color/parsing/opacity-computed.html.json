@@ -4,17 +4,20 @@
   {
    "kind": "value_computed",
    "input": "1",
-   "property": "opacity"
+   "property": "opacity",
+   "expected": "1"
   },
   {
    "kind": "value_computed",
    "input": "0.5",
-   "property": "opacity"
+   "property": "opacity",
+   "expected": "0.5"
   },
   {
    "kind": "value_computed",
    "input": "0",
-   "property": "opacity"
+   "property": "opacity",
+   "expected": "0"
   },
   {
    "kind": "value_computed",

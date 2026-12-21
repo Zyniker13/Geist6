@@ -40,7 +40,8 @@
   {
    "kind": "value_computed",
    "input": "rgb(2, 3, 4)",
-   "property": "color"
+   "property": "color",
+   "expected": "rgb(2, 3, 4)"
   },
   {
    "kind": "value_computed",
@@ -51,7 +52,8 @@
   {
    "kind": "value_computed",
    "input": "rgba(2, 3, 4, 0.5)",
-   "property": "color"
+   "property": "color",
+   "expected": "rgba(2, 3, 4, 0.5)"
   },
   {
    "kind": "value_computed",
