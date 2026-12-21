@@ -7057,5 +7057,12 @@
    "expected": "oklch(0.519752 0.176858 142.4953)",
    "fuzzy": true
   }
- ]
+ ],
+ "vars": {
+  "--bg-color": "blue",
+  "--color": "green",
+  "--accent": "lightseagreen",
+  "--mycolor": "orchid",
+  "--mygray": "lch(from var(--mycolor) l 0 h)"
+ }
 }

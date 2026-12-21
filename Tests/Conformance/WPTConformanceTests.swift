@@ -76,6 +76,99 @@ enum WPT {
         return "U+" + hex(start) + "-" + hex(end)
     }
 
+    /// Resolve the var(…) references in `input` against the custom properties
+    /// in `vars`, the way the cascade would before the value parser sees it.
+    /// A reference to a defined name is replaced by its value, and the
+    /// substitution repeats so a value that itself contains var(…) resolves
+    /// too. A reference to an undefined name uses its fallback, and is left
+    /// verbatim when there is none. A pass budget bounds cyclic definitions
+    /// (e.g. --a: var(--b); --b: var(--a)) so the loop always stops.
+    static func substituteVars(_ input: String,
+                               vars: [String: String]) -> String {
+        if vars.isEmpty || !input.contains("var(") { return input }
+        var current = Array(input)
+        var passes = 0
+        while passes < 64 {
+            passes += 1
+            var out: [Character] = []
+            out.reserveCapacity(current.count)
+            var i = 0
+            var changed = false
+            while i < current.count {
+                if isVarFunction(current, i),
+                   let close = matchParen(current, open: i + 3) {
+                    // The argument sits between the "(" at i+3 and the ")" at
+                    // close, so it is current[(i + 4)..<close].
+                    let (name, fallback) = splitVarArgument(
+                        String(current[(i + 4)..<close]))
+                    if let value = vars[name] {
+                        out.append(contentsOf: value)
+                        changed = true
+                    } else if let fb = fallback {
+                        out.append(contentsOf: fb)
+                        changed = true
+                    } else {
+                        // Undefined with no fallback: keep it verbatim.
+                        out.append(contentsOf: current[i...close])
+                    }
+                    i = close + 1
+                } else {
+                    out.append(current[i])
+                    i += 1
+                }
+            }
+            if !changed { break }
+            current = out
+        }
+        return String(current)
+    }
+
+    /// True when chars[i..<i+4] is "var(" and the character before i (when
+    /// there is one) is not an identifier character, so a name like "myvar("
+    /// is not mistaken for the var() function.
+    private static func isVarFunction(_ chars: [Character], _ i: Int) -> Bool {
+        guard i + 3 < chars.count,
+              chars[i] == "v", chars[i + 1] == "a", chars[i + 2] == "r",
+              chars[i + 3] == "(" else { return false }
+        if i > 0 {
+            let prev = chars[i - 1]
+            if prev.isLetter || prev.isNumber || prev == "_" || prev == "-" {
+                return false
+            }
+        }
+        return true
+    }
+
+    /// Given chars[open] == "(", the index of the ")" that matches it, or nil
+    /// when the parentheses are unbalanced.
+    private static func matchParen(_ chars: [Character], open: Int) -> Int? {
+        var depth = 0
+        var i = open
+        while i < chars.count {
+            if chars[i] == "(" {
+                depth += 1
+            } else if chars[i] == ")" {
+                depth -= 1
+                if depth == 0 { return i }
+            }
+            i += 1
+        }
+        return nil
+    }
+
+    /// Split a var() argument into the custom-property name and the optional
+    /// fallback: "--a, red" gives ("--a", "red"), "--a" gives ("--a", nil).
+    private static func splitVarArgument(_ arg: String) -> (String, String?) {
+        if let comma = arg.firstIndex(of: ",") {
+            let name = String(arg[arg.startIndex..<comma])
+                .trimmingCharacters(in: .whitespaces)
+            let fallback = String(arg[arg.index(after: comma)...])
+                .trimmingCharacters(in: .whitespaces)
+            return (name, fallback.isEmpty ? nil : fallback)
+        }
+        return (arg.trimmingCharacters(in: .whitespaces), nil)
+    }
+
     /// Decode one fixture JSON file. Returns nil when the shape is wrong,
     /// so a corrupt fixture fails the test rather than being ignored.
     static func load(_ data: Data) -> WPTFixture? {
@@ -85,13 +178,20 @@ enum WPT {
               let rawCases = dict["cases"] as? [[String: Any]] else {
             return nil
         }
+        // The custom properties the test file declares in its <style> blocks
+        // (collected by scripts/extract-wpt.py). A case that references one
+        // with var(…) gets the reference substituted first, so the value
+        // parser sees the concrete value the cascade would resolve. The
+        // fixture on disk keeps the original var(…) text; only the in-memory
+        // case is resolved, and expected-failures.txt is keyed the same way.
+        let vars = (dict["vars"] as? [String: String]) ?? [:]
         var cases: [WPTCase] = []
         for raw in rawCases {
             guard let kind = raw["kind"] as? String,
                   let input = raw["input"] as? String else { continue }
             var item = WPTCase(
                 kind: kind,
-                input: input,
+                input: vars.isEmpty ? input : substituteVars(input, vars: vars),
                 expected: raw["expected"] as? String,
                 property: raw["property"] as? String,
                 fuzzy: raw["fuzzy"] as? Bool ?? false,
@@ -591,6 +691,42 @@ final class WPTConformanceTests: XCTestCase {
         }
         print("WPT total: \(passed)/\(total) cases passed across "
               + "\(fixtures.count) files")
+    }
+
+    // var() resolution for the harness: a defined name is replaced by its
+    // value, nested references resolve recursively, an undefined name falls
+    // back or stays verbatim, and a cyclic definition terminates.
+    func testSubstituteVars() {
+        // A plain reference resolves to its value.
+        XCTAssertEqual(
+            WPT.substituteVars("rgb(var(--high), 0, 0)",
+                               vars: ["--high": "500"]),
+            "rgb(500, 0, 0)")
+        // A value that itself contains var() resolves recursively.
+        XCTAssertEqual(
+            WPT.substituteVars("var(--mygray)",
+                               vars: ["--mygray": "lch(from var(--mycolor) l 0 h)",
+                                      "--mycolor": "orchid"]),
+            "lch(from orchid l 0 h)")
+        // An undefined name uses its fallback.
+        XCTAssertEqual(
+            WPT.substituteVars("var(--missing, red)", vars: ["--a": "x"]),
+            "red")
+        // An undefined name with no fallback stays verbatim.
+        XCTAssertEqual(
+            WPT.substituteVars("var(--missing)", vars: ["--a": "x"]),
+            "var(--missing)")
+        // An empty vars map is a no-op.
+        XCTAssertEqual(WPT.substituteVars("var(--a)", vars: [:]), "var(--a)")
+        // A name that only looks like var() is not touched.
+        XCTAssertEqual(
+            WPT.substituteVars("myvar(--a)", vars: ["--a": "x"]),
+            "myvar(--a)")
+        // A cyclic definition terminates (the pass budget stops it) instead
+        // of spinning; the result still contains an unresolved var().
+        let cyclic = WPT.substituteVars(
+            "var(--a)", vars: ["--a": "var(--b)", "--b": "var(--a)"])
+        XCTAssertTrue(cyclic.contains("var("), cyclic)
     }
 }
 

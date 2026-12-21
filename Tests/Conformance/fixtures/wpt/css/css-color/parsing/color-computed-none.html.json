@@ -4747,5 +4747,9 @@
    "expected": "lab(none none none)",
    "fuzzy": true
   }
- ]
+ ],
+ "vars": {
+  "--high": "500",
+  "--negative": "-100"
+ }
 }

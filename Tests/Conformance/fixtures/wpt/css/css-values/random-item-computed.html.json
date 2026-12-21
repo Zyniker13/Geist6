@@ -115,5 +115,10 @@
    "property": "color",
    "expected": "[\"rgb(1, 0, 0)\", \"rgb(0, 1, 0)\"]"
   }
- ]
+ ],
+ "vars": {
+  "--a": "10px",
+  "--b": "20px",
+  "--fixed-zero": "fixed 0"
+ }
 }

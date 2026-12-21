@@ -117,6 +117,33 @@ def script_blocks(html):
     return out
 
 
+def style_blocks(html):
+    """Inline <style> bodies, in order."""
+    return [m.group(1)
+            for m in re.finditer(r"<style\b[^>]*>(.*?)</style\s*>",
+                                 html, re.S | re.I)]
+
+
+# A custom property declaration: --name: value. The value runs to the next ;
+# or } (the values in these tests contain no ; or }).
+CUSTOM_PROPERTY_RE = re.compile(r"(--[A-Za-z0-9_-]+)\s*:\s*([^;}]+)")
+
+
+def collect_custom_properties(html):
+    """Custom property declarations (--name: value) from the inline <style>
+    blocks, as {name: value} with whitespace normalized. A later declaration
+    of the same name wins (the cascade). The harness substitutes these into
+    var(--name) references when it loads the fixture."""
+    props = {}
+    for block in style_blocks(html):
+        block = re.sub(r"/\*.*?\*/", " ", block, flags=re.S)
+        for m in CUSTOM_PROPERTY_RE.finditer(block):
+            value = re.sub(r"\s+", " ", m.group(2)).strip()
+            if value:
+                props[m.group(1)] = value
+    return props
+
+
 def strip_comments(js):
     """Remove // and /* */ comments, respecting string literals."""
     out = []
@@ -626,6 +653,7 @@ class Collector:
         self.cases = []
         self.seen = set()
         self.skips = []  # (detail, reason)
+        self.vars = {}   # custom properties from the file's <style> blocks
 
     def add(self, kind, input_, expected=None, property=None, fuzzy=False):
         if not isinstance(input_, str):
@@ -1220,6 +1248,7 @@ def extract_file(path, relpath):
     col = Collector(relpath)
     with open(path, encoding="utf-8", errors="replace") as f:
         html = f.read()
+    col.vars = collect_custom_properties(html)
     ext = os.path.splitext(path)[1].lower()
     if ext in (".xml", ".xht", ".xhtml", ".htm"):
         col.skip("file", "matches against a document tree (M4), "
@@ -1285,6 +1314,8 @@ def main():
                 col = extract_file(p, r)
                 if col.cases:
                     fixtures[r] = {"file": r, "cases": col.cases}
+                    if col.vars:
+                        fixtures[r]["vars"] = col.vars
                 for detail, reason in col.skips:
                     oos.append((r, detail, reason))
                 reason = file_reason(p, bool(col.cases))
