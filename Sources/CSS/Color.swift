@@ -1777,6 +1777,10 @@ func rcHwbAuthoredSourceIsNearAchromatic(_ source: CSSColor) -> Bool {
 func cmIsHuelessForPolarMix(_ color: CSSColor, convertedSaturation: Double) -> Bool {
     if color.space == .hsl { return false }
     if rcSourceIsNearAchromaticForPolarTarget(color) { return true }
+    // An all-numeric hwb() is stored in sRGB (its serialization is rgb()) yet
+    // was authored as hwb, so rcSourceIsNearAchromaticForPolarTarget's .hwb
+    // branch never sees it; check the authored components instead.
+    if rcHwbAuthoredSourceIsNearAchromatic(color) { return true }
     return convertedSaturation == 0
 }
 
