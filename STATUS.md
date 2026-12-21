@@ -1,11 +1,11 @@
 # Status
 
 - **Current milestone:** M5 (colors)
-- **Last done:** 2026-12-21: calc-derived numbers in hsl/hwb percentage slots serialize with a percent sign: resolveKeywordNative substitutes s/l/w/b into a calc() as bare 0-100 numbers, so calc(s * 1000) evaluates to a .number, and serializePolar printed a .number without a percent sign in any position, so an hsl() that keeps its function form (a none component) printed its saturation slot as 0 instead of 0%; serializePolar now renders the components after the hue with a percent sign when they are numbers (the hue and the alpha are unchanged); EF 243 → 240 (3 color-computed-powerless calc(s * 1000) cases fixed, 0 regressions); WPT 10632 → 10635/10875.
-- **Next step:** check CI on main for this push, then continue M5: the 14 remaining color-computed-powerless cases (the cross-family color-mix hue-leak cases in hsl and hwb, the hsl-source-to-hwb-target serialization cases, and the nested hwb(none) cases); then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
+- **Last done:** 2026-12-21: near-achromatic hsl() saturation detection in relative colors: parseHSLish was collapsing near-achromatic hsl() colors to sRGB before rcHue could apply the near-achromatic tolerance, so hwb(from hsl(180 0.001% 50%) h w b) produced color(srgb ...) instead of hwb(none 50% 50%); the fix preserves .hsl form for hsl() colors with saturation below the tolerance (0.0000105), so rcHue can detect the near-achromatic source and return .none for the hue; EF 240 → 238 (2 color-computed-powerless cases fixed, 0 regressions); WPT 10635 → 10637/10875.
+- **Next step:** continue M5: the 12 remaining color-computed-powerless cases (the nested hwb(none) cases 5, 6, 13, 14, and the cross-family color-mix hue-leak cases in sub-clusters Y and Z); then M6-M10. After any compaction read the boundary-table heading instead of re-reading the fixture. Latent follow-up (no fixtures yet): the rec2020/display-p3 target blocks lack prophoto/a98/srgb-linear source cases.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 240)
+## Remaining failures (EF 238)
 
 Full cluster breakdown, root causes, derived `none`-conversion math, and the prioritized fix plan
 are in `docs/FAILURES.md`. Largest color clusters: color-computed-powerless
@@ -20,6 +20,8 @@ random-item 19) is M6-M10.
 - Nothing yet.
 
 ## Log
+
+- 2026-12-21: near-achromatic hsl() saturation detection in relative colors: parseHSLish was collapsing near-achromatic hsl() colors to sRGB before rcHue could apply the near-achromatic tolerance, so hwb(from hsl(180 0.001% 50%) h w b) produced color(srgb ...) instead of hwb(none 50% 50%); the fix preserves .hsl form for hsl() colors with saturation below the tolerance (0.0000105), so rcHue can detect the near-achromatic source and return .none for the hue; the two color-computed-powerless cases (hwb(from hsl(180 0.001% 50%) h w b) and color-mix(in hwb, hsl(180 0.001% 50%))) now pass; EF 240 → 238 (2 fixed, 0 regressions); WPT 10635 → 10637/10875. check.sh green.
 
 - 2026-12-21: calc-derived numbers in hsl/hwb percentage slots serialize with a percent sign: resolveKeywordNative substitutes s/l/w/b into a calc() as bare 0-100 numbers, so calc(s * 1000) evaluates to a .number, and serializePolar printed a .number without a percent sign in any position, so an hsl() that keeps its function form (a none component) printed its saturation slot as 0 instead of 0%; serializePolar now renders the components after the hue with a percent sign when they are numbers (the hue and the alpha are unchanged); the three calc(s * 1000) cases (hsl from an hwb/lch/oklch source) now pass; EF 243 → 240 (3 color-computed-powerless cases fixed, 0 regressions); WPT 10632 → 10635/10875. check.sh green.
 
