@@ -206,6 +206,27 @@ final class ValueMathTests: XCTestCase {
         XCTAssertEqual(evaluateCalc("sqrt(-1)"), "0px")
     }
 
+    func testTopLevelMathFunctionDispatch() {
+        // Math functions evaluated at the top level (not inside calc()) go through
+        // evaluateFunction's math dispatch and reuse applyMathFunction. These are the
+        // shapes the css-values serialize WPT cases use for opacity. Before the
+        // dispatch existed evaluateValue returned nil for each of these.
+        func topLevel(_ input: String) -> String? {
+            guard let value = parseValue(input) else { return nil }
+            return evaluateValue(value)
+        }
+        XCTAssertEqual(topLevel("round(1.1, 1)"), "1")
+        XCTAssertEqual(topLevel("mod(1, 1)"), "0")
+        XCTAssertEqual(topLevel("rem(1, 1)"), "0")
+        XCTAssertEqual(topLevel("sqrt(1)"), "1")
+        XCTAssertEqual(topLevel("pow(1, 1)"), "1")
+        XCTAssertEqual(topLevel("hypot(1)"), "1")
+        XCTAssertEqual(topLevel("exp(0)"), "1")
+        XCTAssertEqual(topLevel("log(1)"), "0")
+        // A zero divisor is still invalid, so the case stays an expected failure.
+        XCTAssertNil(topLevel("mod(1, 0)"))
+    }
+
     // MARK: - Number serialization sign
 
     func testNumberTextDoesNotDoubleSign() {

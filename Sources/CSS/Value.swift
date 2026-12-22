@@ -1125,6 +1125,13 @@ func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
         // color parser below.
     case "attr":
         return evaluateAttr(argsText)
+    case "sign", "abs", "sqrt", "round", "floor", "ceil", "sin", "cos", "tan",
+         "asin", "acos", "atan", "atan2", "pow", "exp", "log", "hypot", "mod", "rem":
+        // Math functions (Values 4 §12.2) evaluated at the top level: the parser
+        // stores them as .function, and applyMathFunction does the arithmetic
+        // exactly as it does for the same functions inside calc(). min(), max(),
+        // and clamp() are dispatched above and never reach this case.
+        return evaluateMathFunctionValue(name.lowercased(), argsText)
     default:
         break
     }
@@ -1260,6 +1267,36 @@ func normalizeNaNUnit(_ unit: String) -> String {
     default:
         return "px"
     }
+}
+
+/// Evaluate a top-level math function call (the sign/abs/sqrt/round/floor/ceil,
+/// trigonometric, and exponential families). The parser stores these as .function;
+/// each argument is split on top-level commas and evaluated to a constant number,
+/// then applyMathFunction does the arithmetic exactly as it does for the same
+/// functions inside calc(). Returns nil when an argument is not a constant or the
+/// call is invalid, so the input stays an expected failure instead of serializing a
+/// wrong value. min(), max(), and clamp() are dispatched separately and never reach
+/// this function.
+func evaluateMathFunctionValue(_ name: String, _ argsText: String) -> String? {
+    let values = parseComponentValueList(argsText)
+    var groups: [[ComponentValue]] = [[]]
+    for parsed in values {
+        switch parsed {
+        case .token(.comma):
+            groups.append([])
+        case .token(.whitespace):
+            continue
+        default:
+            groups[groups.count - 1].append(parsed)
+        }
+    }
+    var args: [(Double, String)] = []
+    for group in groups {
+        guard let number = evaluateConstantNumber(group) else { return nil }
+        args.append(number)
+    }
+    guard !args.isEmpty, let result = applyMathFunction(name, args) else { return nil }
+    return numberText(result.0, sign: nil) + result.1
 }
 
 /// Whether a component value group contains a NaN (a NaN ident, or a calc/math
