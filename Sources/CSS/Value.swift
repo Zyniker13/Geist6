@@ -161,7 +161,10 @@ func validateFunction(_ function: Function) -> Bool {
     case "min", "max", "clamp":
         // min/max take one or more arguments; clamp takes exactly three. Each
         // argument is a numeric expression (a value or a calc); a dangling
-        // operator, juxtaposed values, or a non-math function rejects it.
+        // operator, juxtaposed values, or a non-math function rejects it —
+        // except calc-mix(), which css-values-5 makes a valid argument here
+        // (the WPT calc-mix-serialize cases pin calc(max(calc-mix(...), 1))
+        // as valid).
         if name == "clamp" {
             guard groups.count == 3, noEmptyGroups() else { return false }
         } else {
@@ -176,7 +179,10 @@ func validateFunction(_ function: Function) -> Bool {
             for value in group {
                 if case .function(let nested) = value {
                     let nestedName = nested.name.lowercased()
-                    if nonMathFunctions.contains(nestedName) { return false }
+                    // calc-mix() is the exception css-values-5 makes: it is a
+                    // valid argument of min()/max()/clamp().
+                    if nonMathFunctions.contains(nestedName),
+                       nestedName != "calc-mix" { return false }
                 }
             }
             let groupCategory = valueTypeCategory(group)
@@ -479,6 +485,9 @@ func validateTrigArgument(_ group: [ComponentValue], allowAngle: Bool) -> Bool {
 
 /// The functions that are not valid arguments inside min()/max()/clamp()/round():
 /// layout-, size-, and progress-dependent functions belong outside the math family.
+/// calc-mix() is the exception css-values-5 makes: it is a valid argument of
+/// min()/max()/clamp() (the validator there excludes it by name), but stays
+/// invalid inside a trig argument (containsNonMathFunction).
 let nonMathFunctions: Set<String> = [
     "calc-size", "calc-mix", "random", "random-item", "progress",
     "sibling-index", "sibling-count", "anchor", "anchor-size",
@@ -1119,6 +1128,8 @@ func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
         return evaluateClampMinMax(name.lowercased(), value)
     case "calc":
         return evaluateCalc(argsText)
+    case "calc-mix":
+        return evaluateCalcMix(argsText)
     case "rgb":
         if let serialized = evaluateRGB(argsText) { return serialized }
         // A relative rgb() (Color 5 §relative-color): fall through to the
@@ -1661,6 +1672,12 @@ struct CalcParser {
     /// count and kinds each function needs are checked in applyMathFunction,
     /// which also applies the unit rules.
     mutating func parseMathFunction(_ name: String) -> (Double, String)? {
+        if name.lowercased() == "calc-mix" {
+            // calc-mix() takes items, not plain argument expressions (each
+            // item is a value expression optionally followed by a weight),
+            // so it parses itself instead of going through the argument loop.
+            return parseCalcMix(consumeCloseParen: true)
+        }
         skipWhitespace()
         guard let (firstValue, firstUnit) = parseExpression() else { return nil }
         var args: [(Double, String)] = [(firstValue, firstUnit)]
