@@ -1152,6 +1152,8 @@ func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
         // exactly as it does for the same functions inside calc(). min(), max(),
         // and clamp() are dispatched above and never reach this case.
         return evaluateMathFunctionValue(name.lowercased(), argsText)
+    case "url":
+        return evaluateURL(argsText)
     default:
         break
     }
