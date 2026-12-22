@@ -1,12 +1,12 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11097/11422, `expected-failures.txt` = 325 lines (2026-12-21,
-after the top-level math-function dispatch fixed 8 cases). Split:
-**25 css-color**, **105 selectors**, **195 css-values**. `STATUS.md` carries
+Snapshot: WPT 11161/11422, `expected-failures.txt` = 261 lines (2026-12-22,
+after the An+B selector fix removed 64 cases). Split:
+**25 css-color**, **41 selectors**, **195 css-values**. `STATUS.md` carries
 the current milestone; this file is the work plan for draining the list (M10's
 "done when" is an empty EF).
 
-## Current EF (325) — 2026-12-21
+## Current EF (261) — 2026-12-22
 
 The function-body guard fix (7675e37) restored 583 cases that were silently
 skipped; the expected-failures list now records the real gaps they exposed.
@@ -15,7 +15,6 @@ Cluster sizes (grouped on each EF line's `"file"`):
 | Cluster (file) | Cases | Root cause / fix |
 |---|---|---|
 | calc-mix-serialize.tentative | 65 | `calc-mix()` serialization |
-| parse-anplusb | 64 | `an+B` selector parsing (restored cases) |
 | progress-serialize | 30 | `progress()` serialization |
 | url-request-modifiers-computed | 23 | url() host template (M6) |
 | random-item-computed | 19 | random() (M6) |
