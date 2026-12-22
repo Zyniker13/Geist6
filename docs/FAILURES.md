@@ -1,13 +1,12 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11216/11422, `expected-failures.txt` = 206 lines (2026-12-22,
-after the calc-mix() evaluation removed 39 cases and the progress()
-evaluation removed 16). Split:
-**25 css-color**, **41 selectors**, **140 css-values**. `STATUS.md` carries
+Snapshot: WPT 11161/11422, `expected-failures.txt` = 261 lines (2026-12-22,
+after the An+B selector fix removed 64 cases). Split:
+**25 css-color**, **41 selectors**, **195 css-values**. `STATUS.md` carries
 the current milestone; this file is the work plan for draining the list (M10's
 "done when" is an empty EF).
 
-## Current EF (206) — 2026-12-22
+## Current EF (261) — 2026-12-22
 
 The function-body guard fix (7675e37) restored 583 cases that were silently
 skipped; the expected-failures list now records the real gaps they exposed.
@@ -15,8 +14,8 @@ Cluster sizes (grouped on each EF line's `"file"`):
 
 | Cluster (file) | Cases | Root cause / fix |
 |---|---|---|
-| calc-mix-serialize.tentative | 26 | layout-dependent: em/px cross-unit, width %, sibling-index() element context |
-| progress-serialize | 14 | transform context (needs real layout) |
+| calc-mix-serialize.tentative | 65 | `calc-mix()` serialization |
+| progress-serialize | 30 | `progress()` serialization |
 | url-request-modifiers-computed | 23 | url() host template (M6) |
 | random-item-computed | 19 | random() (M6) |
 | minmax-number-serialize | 12 | `min()`/`max()` serialization |
