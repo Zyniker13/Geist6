@@ -1,12 +1,12 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 10919/11422, `expected-failures.txt` = 503 lines (2026-12-21,
-after the currentcolor + function-body guard fix restored 583 cases). Split:
-**195 css-color**, **105 selectors**, **~203 css-values**. `STATUS.md` carries
+Snapshot: WPT 11097/11422, `expected-failures.txt` = 325 lines (2026-12-21,
+after the top-level math-function dispatch fixed 8 cases). Split:
+**25 css-color**, **105 selectors**, **195 css-values**. `STATUS.md` carries
 the current milestone; this file is the work plan for draining the list (M10's
 "done when" is an empty EF).
 
-## Current EF (503) — 2026-12-21
+## Current EF (325) — 2026-12-21
 
 The function-body guard fix (7675e37) restored 583 cases that were silently
 skipped; the expected-failures list now records the real gaps they exposed.
@@ -14,31 +14,30 @@ Cluster sizes (grouped on each EF line's `"file"`):
 
 | Cluster (file) | Cases | Root cause / fix |
 |---|---|---|
-| color-valid-color-layers-function | 170 | `color-layers()` not parsed (see plan below) |
 | calc-mix-serialize.tentative | 65 | `calc-mix()` serialization |
 | parse-anplusb | 64 | `an+B` selector parsing (restored cases) |
 | progress-serialize | 30 | `progress()` serialization |
 | url-request-modifiers-computed | 23 | url() host template (M6) |
 | random-item-computed | 19 | random() (M6) |
 | minmax-number-serialize | 12 | `min()`/`max()` serialization |
-| round-mod-rem-serialize | 12 | `round`/`mod`/`rem` serialization |
+| round-mod-rem-serialize | 9 | `round`/`mod`/`rem` serialization |
 | parse-state | 12 | `:state()` selector parsing (M4) |
 | parse-slotted | 10 | `:slotted()` selector parsing (M4) |
-| hypot-pow-sqrt-serialize | 9 | `hypot`/`pow`/`sqrt` serialization |
+| hypot-pow-sqrt-serialize | 6 | `hypot`/`pow`/`sqrt` serialization |
 | using-font-relative-units | 9 | font-relative units (M6) |
 | color-computed-lab | 8 | lab computed serialization |
-| exp-log-serialize | 6 | `exp`/`log` serialization |
+| exp-log-serialize | 4 | `exp`/`log` serialization |
 | parse-part | 6 | `::part()` selector parsing (M4) |
 | calc-complex-unresolved-serialize | 5 | calc() serialization |
 | alpha-color-parsing-valid | 4 | symbolic alpha (var()/sibling-index()) |
 | calc-infinity-nan-computed | 4 | calc() infinity/NaN |
 | minmax-time-serialize | 4 | `min()`/`max()` time serialization |
 | parse-is-where | 4 | `:is()`/`:where()` parsing (M4) |
-| (rest) | ~90 | singles across css-color / css-values |
+| (rest) | 27 | singles across css-color / css-values |
 
 The 3 viewport-units files (69 cases) are out of scope, not failures.
 
-### color-layers() plan (biggest cluster, 170 cases)
+### color-layers() (LANDED, commit 5710576 — was the biggest cluster, 170 cases)
 
 CSS Color 6 `color-layers()` (https://drafts.csswg.org/css-color-6/#color-layers).
 Grammar: `color-layers( [ <blend-mode>, ]? <color>#+ )` — an optional blend mode
