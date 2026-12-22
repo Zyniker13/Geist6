@@ -6,8 +6,6 @@ import XCTest
 /// suite pins the fuzzy end-to-end behavior. `evaluateCalc` takes the
 /// contents of a calc() expression (without the calc() wrapper).
 final class ValueMathTests: XCTestCase {
-    /// The nearest double to e, the same literal the parser's `e` constant uses.
-    private let eLiteral = 2.718281828459045
 
     // MARK: - Trigonometric functions
 
@@ -69,7 +67,7 @@ final class ValueMathTests: XCTestCase {
 
     func testExpAndLog() {
         XCTAssertEqual(evaluateCalc("exp(0)"), "1")
-        XCTAssertEqual(evaluateCalc("exp(1)"), String(eLiteral))
+        XCTAssertEqual(evaluateCalc("exp(1)"), "2.71828182845905")
         // log(x) is the natural logarithm; log(x, base) is the value first.
         XCTAssertEqual(evaluateCalc("log(1)"), "0")
         XCTAssertEqual(evaluateCalc("log(100, 10)"), "2")
@@ -187,10 +185,13 @@ final class ValueMathTests: XCTestCase {
     // MARK: - Constants and basics
 
     func testConstants() {
-        XCTAssertEqual(evaluateCalc("pi"), String(Double.pi))
-        XCTAssertEqual(evaluateCalc("e"), String(eLiteral))
+        // Computed numbers serialize at 15 significant digits (see
+        // testComputedNumbersSerializeTo15SignificantDigits); pi and e round
+        // there, and no WPT case expects more than 11 significant digits.
+        XCTAssertEqual(evaluateCalc("pi"), "3.14159265358979")
+        XCTAssertEqual(evaluateCalc("e"), "2.71828182845905")
         XCTAssertEqual(evaluateCalc("pi * 0"), "0")
-        XCTAssertEqual(evaluateCalc("2 * pi"), String(2 * Double.pi))
+        XCTAssertEqual(evaluateCalc("2 * pi"), "6.28318530717959")
     }
 
     func testPreExistingFunctionsStillWork() {
@@ -242,5 +243,46 @@ final class ValueMathTests: XCTestCase {
         XCTAssertEqual(numberText(0.4, sign: .minus), "-0.4")
         XCTAssertEqual(numberText(0.4, sign: .plus), "+0.4")
         XCTAssertEqual(numberText(0.4, sign: nil), "0.4")
+    }
+
+    // MARK: - Computed number serialization precision
+
+    func testComputedNumbersSerializeTo15SignificantDigits() {
+        // Browsers do not surface the full round-trip precision of binary
+        // arithmetic in computed values: the WPT's minmax-number-serialize
+        // cases expect calc(min(.1) + min(.2)) to serialize as "0.3", not
+        // "0.30000000000000004".
+        XCTAssertEqual(evaluateCalc("min(.1) + min(.2)"), "0.3")
+        XCTAssertEqual(evaluateCalc("max(.1) + max(.2)"), "0.3")
+        XCTAssertEqual(numberText(0.1 + 0.2, sign: nil), "0.3")
+        // Values already exact within 15 significant digits are unchanged,
+        // and rounding may promote a value to a whole number.
+        XCTAssertEqual(numberText(0.1, sign: nil), "0.1")
+        XCTAssertEqual(numberText(0.3, sign: nil), "0.3")
+        XCTAssertEqual(numberText(9.999999999999999, sign: nil), "10")
+        // Color components keep full round-trip precision (pinned by
+        // ColorTests.testTinyComponentsSerializeAsPlainDecimal; the WPT
+        // compares them fuzzily), so the color serializer is untouched.
+        XCTAssertEqual(serializeNumber(0.00006794727041170567),
+                       "0.00006794727041170567")
+    }
+
+    // The color-internal calc evaluation (exact: true) keeps full round-trip
+    // precision: its result is an intermediate value re-parsed as a
+    // ColorComponent and re-serialized by the color serializer, so rounding
+    // here would drop the last digits of a component (pinned by
+    // ColorTests.testRelativeColorTargetSpaceKeywordsInMathFunctions). The
+    // default (computed-value serialization) still rounds to 15 significant
+    // digits.
+    func testExactCalcKeepsFullPrecision() {
+        XCTAssertEqual(evaluateCalc("0.1 + 0.2"), "0.3")
+        XCTAssertEqual(evaluateCalc("0.1 + 0.2", exact: true),
+                       "0.30000000000000004")
+        // Integer results keep the same shape in both modes.
+        XCTAssertEqual(evaluateCalc("pow(2, 3)", exact: true), "8")
+        // The NaN funnel (NaN computes to 0, unitless resolves to px) runs
+        // before the precision choice, so it is identical in both modes.
+        XCTAssertEqual(evaluateCalc("0 / 0"), "0px")
+        XCTAssertEqual(evaluateCalc("0 / 0", exact: true), "0px")
     }
 }

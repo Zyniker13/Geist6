@@ -1937,7 +1937,9 @@ func resolveCalcComponent(_ token: String, source: CSSColor, space: ColorSpace,
         }
         inner = result
     }
-    guard let evaluated = evaluateCalc(inner) else { return nil }
+    // Full round-trip precision: the result is an intermediate component,
+    // re-serialized by the color serializer (not a computed-value rounding).
+    guard let evaluated = evaluateCalc(inner, exact: true) else { return nil }
     // The evaluated result is a number, percentage, or angle; convert it to a
     // component. An angle (calc(pi * 1rad)) becomes degrees, the same way a plain
     // angle token is handled in resolveComponent.
@@ -3250,7 +3252,8 @@ func evaluateAlphaCalc(_ token: String, sourceAlpha: ColorComponent?)
         i = inner.index(after: i)
     }
     inner = result
-    guard let evaluated = evaluateCalc(inner) else { return nil }
+    // Full round-trip precision: an intermediate component, not a serialization.
+    guard let evaluated = evaluateCalc(inner, exact: true) else { return nil }
     if evaluated.hasSuffix("%") {
         guard let v = Double(evaluated.dropLast()) else { return nil }
         return .percentage(v)
@@ -3798,7 +3801,9 @@ func evaluateCalcPercentage(_ token: String) -> Double? {
         return nil
     }
     let inner = String(token.dropFirst(5).dropLast())
-    guard let result = evaluateCalc(inner) else { return nil }
+    // Full round-trip precision: the weight is an intermediate value, not a
+    // serialization.
+    guard let result = evaluateCalc(inner, exact: true) else { return nil }
     // The result is a percentage (e.g. "10%") or a number.
     if result.hasSuffix("%") {
         return Double(result.dropLast())
@@ -4519,7 +4524,8 @@ func evaluateCalcComponent(_ token: String) -> ColorComponent? {
     // The token is "calc(...)". Extract the inner expression.
     guard token.hasPrefix("calc("), token.hasSuffix(")") else { return nil }
     let inner = String(token.dropFirst(5).dropLast())
-    guard let result = evaluateCalc(inner) else { return nil }
+    // Full round-trip precision: an intermediate component, not a serialization.
+    guard let result = evaluateCalc(inner, exact: true) else { return nil }
     // The result is a number or percentage (e.g. "1.5" or "50%"). A color
     // component is unitless, so strip a length unit the calc evaluator added
     // (calc(NaN) => "0px" for a color component is 0).

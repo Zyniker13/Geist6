@@ -741,6 +741,25 @@ func tokenRawText(_ token: Token) -> String {
     }
 }
 
+/// Round a computed number to at most 15 significant digits for serialization.
+/// Browsers do not surface the full round-trip precision of binary arithmetic
+/// in computed values: the WPT's minmax-number-serialize cases expect
+/// 0.1 + 0.2 to serialize as "0.3", not "0.30000000000000004", and no WPT
+/// expected value in the corpus needs more than 11 significant digits. A
+/// value already exact within 15 significant digits rounds to itself, so
+/// parsed literals are unchanged. Color components keep full round-trip
+/// precision instead (Color 4 serializes them exactly and the WPT compares
+/// them fuzzily), so this applies only to the value-number path.
+func roundForSerialization(_ v: Double) -> Double {
+    guard v.isFinite, v != 0 else { return v }
+    let magnitude = floor(log10(abs(v)))
+    // A magnitude this far from 1 has no representable digits between it and
+    // the 15-digit boundary; leave the value alone.
+    guard magnitude < 15, magnitude > -15 else { return v }
+    let factor = pow(10.0, 14.0 - magnitude)
+    return (v * factor).rounded() / factor
+}
+
 /// The text of a number with its optional sign.
 func numberText(_ v: Double, sign: Sign?) -> String {
     // The value already carries its own sign (the tokenizer stores a negative
@@ -757,10 +776,27 @@ func numberText(_ v: Double, sign: Sign?) -> String {
     if v.isInfinite || v.isNaN {
         return prefix + String(v)
     }
-    if v == v.rounded() {
-        return prefix + String(Int(v))
+    let value = roundForSerialization(v)
+    if value == value.rounded() {
+        return prefix + String(Int(value))
     }
-    return prefix + String(v)
+    return prefix + String(value)
+}
+
+/// The text of a number at full round-trip precision, for the color-internal
+/// calc evaluations (Color.swift): their results are intermediate values
+/// re-parsed as ColorComponents and re-serialized by the color serializer, so
+/// numberText's 15-significant-digit rounding would drop the last digits of a
+/// component. Integer results keep the same shape numberText produces, so
+/// every downstream parser sees an identical format for them.
+func exactNumberText(_ v: Double) -> String {
+    if v.isInfinite || v.isNaN {
+        return String(v)
+    }
+    if v == v.rounded(), abs(v) < 1e18 {
+        return String(Int(v))
+    }
+    return String(v)
 }
 
 /// Serialize a CSSValue to its canonical form (Values 4 §10.3, §11).
@@ -1449,8 +1485,11 @@ func evaluateConstantNumber(_ group: [ComponentValue]) -> (Double, String)? {
 
 /// Evaluate a calc() expression with constant operands. The M6 evaluator handles the
 /// special values (NaN, infinity) and constant arithmetic; a non-constant operand
-/// returns nil.
-func evaluateCalc(_ inner: String) -> String? {
+/// returns nil. With `exact`, the result keeps full round-trip precision instead of
+/// the 15-significant-digit computed-value rounding (the color-internal path in
+/// Color.swift uses it: its results are intermediate components, not
+/// serializations).
+func evaluateCalc(_ inner: String, exact: Bool = false) -> String? {
     // Re-tokenize the calc contents and flatten the component values into a token
     // stream: a .function component value becomes a .function Token ("name(")
     // followed by its contents' tokens and a .closeParen Token, so the parser can
@@ -1458,7 +1497,7 @@ func evaluateCalc(_ inner: String) -> String? {
     let values = parseComponentValueList(inner)
     var tokens: [Token] = []
     flattenComponentValues(values, into: &tokens)
-    return evaluateCalcTokens(tokens)
+    return evaluateCalcTokens(tokens, exact: exact)
 }
 
 /// Flatten component values into a token stream, expanding a .function component
@@ -1495,7 +1534,7 @@ func flattenComponentValues(_ values: [ComponentValue], into tokens: inout [Toke
 /// math function family (trigonometric, pow, exp, log, hypot, mod, rem, min, max,
 /// clamp) plus sign, abs, sqrt, round, floor, and ceil, the pi and e constants, and
 /// em/rem -> px resolution (1em = 1rem = 16px, the default font size).
-func evaluateCalcTokens(_ tokens: [Token]) -> String? {
+func evaluateCalcTokens(_ tokens: [Token], exact: Bool = false) -> String? {
     var parser = CalcParser(tokens: tokens)
     guard let (value, unit) = parser.parseExpression(), parser.isAtEnd else {
         return nil
@@ -1504,6 +1543,9 @@ func evaluateCalcTokens(_ tokens: [Token]) -> String? {
         // NaN computes to 0. A length (including a percentage) resolves to px in the
         // computed value; a time keeps its unit; an angle keeps deg.
         return "0" + normalizeNaNUnit(unit)
+    }
+    if exact {
+        return exactNumberText(value) + unit
     }
     return numberText(value, sign: nil) + unit
 }
