@@ -385,9 +385,13 @@ struct SelectorParser {
                                         "has-slotted"]
         var argument: SelectorArgument? = nil
         var forgiving = false
-        // :heading() and :state() validate their argument strictly: an invalid
-        // argument invalidates the whole pseudo-class.
-        let strictArgument = name.lowercased() == "heading"
+        // :heading() and the nth-* family validate their argument strictly:
+        // an invalid argument invalidates the whole pseudo-class. The nth-*
+        // family takes only an An+B, so an unparseable argument must not
+        // fall through to a bare (argument-less) pseudo-class.
+        let nthStrict: Set<String> = ["nth-child", "nth-last-child",
+                                      "nth-of-type", "nth-last-of-type"]
+        let strictArgument = lower == "heading" || nthStrict.contains(lower)
         if isFunction {
             if let arg = parsePseudoArgument(name: name) {
                 argument = arg
@@ -542,9 +546,11 @@ struct SelectorParser {
             if let anb = parseANPlusB(tokenizeAll(argumentString)) {
                 return .anPlusB(anb)
             }
-            // "odd" and "even" are handled by parseANPlusB; an
-            // unparseable argument is kept as raw values.
-            return .values(argumentTokens.map { .token($0) })
+            // "odd" and "even" are handled by parseANPlusB. An argument
+            // that is not a valid An+B makes the whole pseudo-class
+            // invalid: :nth-child() and its friends take only an An+B
+            // (Selectors 4), so there is no forgiving raw-values fallback.
+            return nil
         }
         let selectorPseudos: Set<String> = ["is", "where", "not", "has",
                                             "matches", "matches-selector",
