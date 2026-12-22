@@ -1154,6 +1154,10 @@ func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
         return evaluateMathFunctionValue(name.lowercased(), argsText)
     case "url":
         return evaluateURL(argsText)
+    case "random-item":
+        // random-item() (Values 5): a fixed key selects deterministically,
+        // the other keys are non-deterministic and the WPT accepts any item.
+        return evaluateRandomItem(argsText)
     default:
         break
     }

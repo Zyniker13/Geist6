@@ -938,6 +938,18 @@ func evaluateComputedValue(_ item: WPTCase) -> Result<Void, Failure> {
        let clamped = clampOpacity(computed) {
         computed = clamped
     }
+    // A list expected (JSON array of acceptable serializations, as the WPT's
+    // random-item() cases use for their non-deterministic keys): the computed
+    // value must match one element. This mirrors the css-color branch above.
+    if expected.hasPrefix("["), expected.hasSuffix("]") {
+        if let data = expected.data(using: .utf8),
+           let arr = try? JSONSerialization.jsonObject(with: data),
+           let list = arr as? [String], list.contains(computed) {
+            return .success(())
+        }
+        return .failure(
+            Failure("expected one of \(expected), got \(computed)"))
+    }
     guard computed == expected else {
         return .failure(Failure("expected \(expected), got \(computed)"))
     }
