@@ -256,6 +256,13 @@ func validateFunction(_ function: Function) -> Bool {
         // block is invalid.
         guard groups.count == 1 else { return false }
         return validateCalcContents(function.value)
+    case "progress":
+        // progress() takes exactly three arguments — optionally the first
+        // prefixed by the no-clamp keyword — that must all resolve to the same
+        // type family: a number, an angle, or a length/percentage
+        // (css-values-5, the progress-function).
+        guard groups.count == 3, noEmptyGroups() else { return false }
+        return validateProgress(groups: groups)
     default:
         // An unknown function: accept it (its arguments were validated).
         return true
@@ -1130,6 +1137,8 @@ func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
         return evaluateCalc(argsText)
     case "calc-mix":
         return evaluateCalcMix(argsText)
+    case "progress":
+        return evaluateProgress(argsText)
     case "rgb":
         if let serialized = evaluateRGB(argsText) { return serialized }
         // A relative rgb() (Color 5 §relative-color): fall through to the
@@ -1514,7 +1523,9 @@ struct CalcParser {
         return true
     }
 
-    private func peek() -> Token? {
+    // peek, advance, and skipWhitespace are internal (not private) so the
+    // progress() parser in Progress.swift can drive the same token stream.
+    func peek() -> Token? {
         var i = index
         while i < tokens.count {
             if case .whitespace = tokens[i] { i += 1; continue }
@@ -1523,11 +1534,11 @@ struct CalcParser {
         return nil
     }
 
-    private mutating func advance() {
+    mutating func advance() {
         index += 1
     }
 
-    private mutating func skipWhitespace() {
+    mutating func skipWhitespace() {
         while index < tokens.count, case .whitespace = tokens[index] {
             index += 1
         }
@@ -1677,6 +1688,12 @@ struct CalcParser {
             // item is a value expression optionally followed by a weight),
             // so it parses itself instead of going through the argument loop.
             return parseCalcMix(consumeCloseParen: true)
+        }
+        if name.lowercased() == "progress" {
+            // progress() takes an optional no-clamp keyword and three
+            // arguments that must share one type family, so it parses itself
+            // instead of going through the argument loop.
+            return parseProgress(consumeCloseParen: true)
         }
         skipWhitespace()
         guard let (firstValue, firstUnit) = parseExpression() else { return nil }
