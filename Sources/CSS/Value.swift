@@ -1298,10 +1298,13 @@ func evaluateClampMinMax(_ name: String, _ value: CSSValue) -> String? {
     guard !numbers.isEmpty else { return nil }
     let result: (Double, String)
     switch name {
-    case "min":
-        result = numbers.min { $0.0 < $1.0 }!
-    case "max":
-        result = numbers.max { $0.0 < $1.0 }!
+    case "min", "max":
+        // The same selection the calc() path uses: NaN propagates and times
+        // compare in seconds (selectClampMinMax).
+        guard let selected = selectClampMinMax(numbers, pickMin: name == "min") else {
+            return nil
+        }
+        result = selected
     case "clamp":
         guard numbers.count == 3 else { return nil }
         let (lo, val, hi) = (numbers[0], numbers[1], numbers[2])
@@ -1631,8 +1634,16 @@ struct CalcParser {
             // unitless, the same unit, or two angles, which convert to a
             // common unit and serialize in degrees.
             if unit != rhsUnit {
-                if let lhsDeg = calcAngleToDegrees(value, unit),
-                   let rhsDeg = calcAngleToDegrees(rhs, rhsUnit) {
+                if value.isNaN || rhs.isNaN || value.isInfinite || rhs.isInfinite {
+                    // NaN and +/-infinity propagate through arithmetic per IEEE
+                    // 754 and bypass the unit-compatibility check: the WPT
+                    // calc-infinity-nan-computed cases pin calc(10pc - 199pt /
+                    // NaN) and calc(infinity * 1px - infinity * 1%) as NaN
+                    // rather than invalid. The result keeps the left operand's
+                    // unit; the NaN funnel normalizes it at serialization.
+                    value = c == "+" ? value + rhs : value - rhs
+                } else if let lhsDeg = calcAngleToDegrees(value, unit),
+                          let rhsDeg = calcAngleToDegrees(rhs, rhsUnit) {
                     value = c == "+" ? lhsDeg + rhsDeg : lhsDeg - rhsDeg
                     unit = "deg"
                 } else {
@@ -1952,15 +1963,34 @@ func applyMathFunction(_ name: String, _ args: [(Double, String)]) -> (Double, S
     }
 }
 
+/// Select min or max among parsed (value, unit) arguments. A NaN argument
+/// makes the result NaN, with the unit following the first non-NaN argument
+/// (IEEE 754 propagation; the WPT calc-infinity-nan-computed cases pin
+/// calc(min(50%, NaN * 1px) + 10px) as NaN). Times compare in a common unit:
+/// s and ms arguments convert to seconds, so min(900ms, 1s) is 0.9s and the
+/// result serializes in seconds (the WPT minmax-time-serialize cases).
+func selectClampMinMax(_ args: [(Double, String)],
+                       pickMin: Bool) -> (Double, String)? {
+    if args.contains(where: { $0.0.isNaN }) {
+        let unit = args.first(where: { !$0.0.isNaN })?.1 ?? ""
+        return (Double.nan, unit)
+    }
+    guard !args.isEmpty else { return nil }
+    let allTime = args.allSatisfy { $0.1 == "s" || $0.1 == "ms" }
+    let converted: [(Double, String)] = allTime
+        ? args.map { ($0.1 == "ms" ? $0.0 / 1000 : $0.0, "s") }
+        : args
+    return pickMin ? converted.min(by: { $0.0 < $1.0 })
+                   : converted.max(by: { $0.0 < $1.0 })
+}
+
 /// min(), max(), and clamp() select among their arguments. min and max take any
 /// number of arguments; clamp takes three (minimum, value, maximum). The result
 /// keeps the selected argument's unit.
 func applyClampingFunction(_ name: String, _ args: [(Double, String)]) -> (Double, String)? {
     switch name {
-    case "min":
-        return args.min(by: { $0.0 < $1.0 })
-    case "max":
-        return args.max(by: { $0.0 < $1.0 })
+    case "min", "max":
+        return selectClampMinMax(args, pickMin: name == "min")
     case "clamp":
         // clamp(min, val, max) = max(min, min(val, max)). A none bound is
         // unbounded (Values 4; WPT clamp-color-computed), the same way the

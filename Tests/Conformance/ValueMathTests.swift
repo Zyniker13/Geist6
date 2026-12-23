@@ -309,4 +309,48 @@ final class ValueMathTests: XCTestCase {
         XCTAssertEqual(evaluateCalc("mod(1,0)"), "0px")
         XCTAssertEqual(evaluateCalc("rem(1,0)"), "0px")
     }
+
+    // MARK: - NaN, infinity, and times in min()/max()
+
+    // NaN and +/-infinity propagate through calc arithmetic per IEEE 754 and
+    // bypass the unit-compatibility check: the WPT calc-infinity-nan-computed
+    // cases pin calc(10pc - 199pt / NaN) and calc(infinity * 1px - infinity *
+    // 1%) as NaN (computed as 0px) rather than invalid. A NaN argument also
+    // makes min()/max() NaN, with the unit following the first non-NaN
+    // argument.
+    func testNaNAndInfinityBypassUnitChecks() {
+        XCTAssertEqual(evaluateCalc("10.135262721212548pc - 199pt / NaN"), "0px")
+        XCTAssertEqual(evaluateCalc("min(50%, NaN * 1px) + 10px"), "0px")
+        XCTAssertEqual(evaluateCalc("infinity * 1px - infinity * 1%"), "0px")
+        XCTAssertEqual(evaluateCalc("infinity * 1px - max(infinity * 1%, 0%)"), "0px")
+        // Inside applyClampingFunction, a NaN argument yields NaN with the
+        // first non-NaN argument's unit.
+        let minResult = applyClampingFunction("min", [(50, "%"), (Double.nan, "px")])
+        XCTAssertTrue(minResult?.0.isNaN == true)
+        XCTAssertEqual(minResult?.1, "%")
+        let maxResult = applyClampingFunction("max", [(Double.nan, "s"), (1, "s")])
+        XCTAssertTrue(maxResult?.0.isNaN == true)
+        XCTAssertEqual(maxResult?.1, "s")
+    }
+
+    // min()/max() compare times in a common unit and serialize in seconds: the
+    // WPT minmax-time-serialize cases pin min(1ms) as 0.001s and min(900ms, 1s)
+    // as 0.9s (900ms is less than 1s once converted). Seconds-only inputs are
+    // unchanged.
+    func testMinMaxConvertsTimesToSeconds() {
+        func topLevel(_ input: String) -> String? {
+            guard let value = parseValue(input) else { return nil }
+            return evaluateValue(value)
+        }
+        XCTAssertEqual(topLevel("min(1ms)"), "0.001s")
+        XCTAssertEqual(topLevel("max(1ms)"), "0.001s")
+        XCTAssertEqual(topLevel("min(900ms, 1s)"), "0.9s")
+        XCTAssertEqual(topLevel("max(1100ms, 1s)"), "1.1s")
+        XCTAssertEqual(topLevel("min(1s)"), "1s")
+        XCTAssertEqual(topLevel("min(1s, 2s, 3s)"), "1s")
+        XCTAssertEqual(topLevel("max(3s, 2s, 1s)"), "3s")
+        // The same rule applies inside calc().
+        XCTAssertEqual(evaluateCalc("min(1ms)"), "0.001s")
+        XCTAssertEqual(evaluateCalc("min(900ms, 1s)"), "0.9s")
+    }
 }
