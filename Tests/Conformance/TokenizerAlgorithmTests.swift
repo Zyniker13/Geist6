@@ -65,6 +65,31 @@ final class TokenizerAlgorithmTests: XCTestCase {
         XCTAssertEqual(t4.nextToken(), .eof)
     }
 
+    // §4.3.9/§4.3.10 in the HYPHEN-MINUS step: the ident and number
+    // checks see the current code point (the HYPHEN-MINUS) plus the next
+    // two, so "--" and "--0" start ident sequences and are idents, while
+    // "-0" and "-.5" are still numbers. The WPT parse-part fixture
+    // requires ::part(--) and ::part(--0) to parse.
+    func testDashedIdentsVersusNumbers() {
+        XCTAssertEqual(tokenizeAll("--"), [.ident("--")])
+        XCTAssertEqual(tokenizeAll("--0"), [.ident("--0")])
+        XCTAssertEqual(tokenizeAll("--foo"), [.ident("--foo")])
+        XCTAssertEqual(tokenizeAll("--:x"), [.ident("--"), .colon, .ident("x")])
+        XCTAssertEqual(tokenizeAll("--.5"),
+                       [.ident("--"), .number(".5", 0.5, .number, nil)])
+        // A valid escape after the HYPHEN-MINUS still starts an ident.
+        XCTAssertEqual(tokenizeAll("-\\0041"), [.ident("-A")])
+        // Single-sign numbers are unaffected.
+        XCTAssertEqual(tokenizeAll("-0"), [.number("-0", -0.0, .integer, .minus)])
+        XCTAssertEqual(tokenizeAll("-.5"), [.number("-.5", -0.5, .number, .minus)])
+        XCTAssertEqual(tokenizeAll("+5"), [.number("+5", 5, .integer, .plus)])
+        XCTAssertEqual(tokenizeAll(".5"), [.number(".5", 0.5, .number, nil)])
+        // A lone sign or full stop is a delim.
+        XCTAssertEqual(tokenizeAll("-"), [.delim("-")])
+        XCTAssertEqual(tokenizeAll("+"), [.delim("+")])
+        XCTAssertEqual(tokenizeAll("."), [.delim(".")])
+    }
+
     // §4.3.2 Consume comments.
     func testConsumeComments() {
         XCTAssertEqual(tokenizeAll("/* x */a"), [.ident("a")])
@@ -164,18 +189,51 @@ final class TokenizerAlgorithmTests: XCTestCase {
         XCTAssertFalse(t5.wouldStartAnIdentifier())
     }
 
-    // §4.3.10 Check if three code points would start a number.
+    // §4.3.10 Check if three code points would start a number. Called on
+    // the input stream, the three code points are the current (already
+    // consumed) code point plus the next two, so the check is made after
+    // consuming the sign or full stop, as the HYPHEN-MINUS/PLUS/FULL STOP
+    // step of §4.3.1 does.
     func testCheckIfThreeCodePointsWouldStartANumber() {
         var tokenizer = Tokenizer("1")
+        _ = tokenizer.consume()
         XCTAssertTrue(tokenizer.startsWithANumber())
         var t2 = Tokenizer(".5")
+        _ = t2.consume()
         XCTAssertTrue(t2.startsWithANumber())
         var t3 = Tokenizer("+.5")
+        _ = t3.consume()
         XCTAssertTrue(t3.startsWithANumber())
         var t4 = Tokenizer("-a")
+        _ = t4.consume()
         XCTAssertFalse(t4.startsWithANumber())
         var t5 = Tokenizer(".")
+        _ = t5.consume()
         XCTAssertFalse(t5.startsWithANumber())
+        // "--0" does not start a number: the second code point is neither
+        // an ASCII digit nor a full stop, so §4.3.9 routes it to an ident.
+        var t6 = Tokenizer("--0")
+        _ = t6.consume()
+        XCTAssertFalse(t6.startsWithANumber())
+    }
+
+    // §4.3.9 on the input stream in the HYPHEN-MINUS step: the current
+    // (already consumed) HYPHEN-MINUS plus the next two.
+    func testCurrentWouldStartAnIdentifierHyphenStep() {
+        var t1 = Tokenizer("--0")
+        _ = t1.consume()
+        XCTAssertTrue(t1.currentWouldStartAnIdentifier())
+        var t2 = Tokenizer("-0")
+        _ = t2.consume()
+        XCTAssertFalse(t2.currentWouldStartAnIdentifier())  // a number
+        var t3 = Tokenizer("-")
+        _ = t3.consume()
+        XCTAssertFalse(t3.currentWouldStartAnIdentifier())  // EOF
+        var t4 = Tokenizer("-\\0041")
+        _ = t4.consume()
+        XCTAssertTrue(t4.currentWouldStartAnIdentifier())  // valid escape
+        var t5 = Tokenizer("-")
+        XCTAssertFalse(t5.currentWouldStartAnIdentifier())  // not consumed
     }
 
     // §4.3.11 Check if three code points would start a unicode-range.

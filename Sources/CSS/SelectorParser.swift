@@ -161,6 +161,19 @@ struct SelectorParser {
             }
             compounds.append(compound)
         }
+        // At most one part-family pseudo-element per selector:
+        // ::part(foo) + ::part(bar) and ::slotted(foo) + ::slotted(bar)
+        // are invalid (CSS Shadow 1 and the parsing fixtures).
+        var partFamilyCount = 0
+        for compound in compounds {
+            for simple in compound.simples {
+                if let pe = simple.pseudoElement {
+                    let name = pe.name.lowercased()
+                    if name == "part" || name == "slotted" { partFamilyCount += 1 }
+                }
+            }
+        }
+        if partFamilyCount > 1 { return nil }
         return .sequence(compounds, combinators)
     }
 
@@ -168,16 +181,126 @@ struct SelectorParser {
     /// combinator between them.
     mutating func parseCompoundSelector() -> CompoundSelector? {
         var simples: [SimpleSelector] = []
+        // Ordering constraints on pseudo-elements (Selectors 4
+        // #pseudo-element-states, CSS Shadow 1, and the parsing
+        // fixtures): track the last pseudo-element in this compound and
+        // validate each pseudo that follows it.
+        var lastPseudoElement: String? = nil
         while !atEOF {
             if isToken(.whitespace) || isToken(.comma) { break }
             // A combinator delim ends the compound; the caller handles it.
             if isToken(.delim(">")) || isToken(.delim("+"))
                 || isToken(.delim("~")) { break }
             guard let simple = parseSimpleSelector() else { return nil }
+            if lastPseudoElement != nil
+                && simple.pseudoElement == nil
+                && simple.pseudoClasses.isEmpty {
+                // Only pseudo-classes and pseudo-elements may follow a
+                // pseudo-element within the same compound.
+                return nil
+            }
+            // Validate this simple selector's pseudos against the last
+            // pseudo-element from before it, not against its own: a
+            // pseudo-class that precedes the simple selector's own
+            // pseudo-element (as in :state(foo)::before) is not "after"
+            // a pseudo-element at all. The parseSimpleSelector loop
+            // already validates each pseudo in token order against the
+            // last pseudo-element seen so far within the simple selector.
+            let precedingPseudoElement = lastPseudoElement
+            if let pe = simple.pseudoElement {
+                if !isPseudoElementValidAfterPseudoElement(
+                        pe.name, after: precedingPseudoElement) {
+                    return nil
+                }
+                lastPseudoElement = pe.name.lowercased()
+            }
+            for pc in simple.pseudoClasses {
+                if !isPseudoClassValidAfterPseudoElement(
+                        pc.name, after: precedingPseudoElement) {
+                    return nil
+                }
+            }
             simples.append(simple)
         }
         guard !simples.isEmpty else { return nil }
         return CompoundSelector(simples: simples)
+    }
+
+    /// The user action pseudo-classes (Selectors 4 #user-action), which
+    /// may follow any pseudo-element (Selectors 4 #pseudo-element-states).
+    static let userActionPseudoClasses: Set<String> = [
+        "hover", "active", "focus", "focus-visible", "focus-within",
+    ]
+
+    /// The logical combination pseudo-classes (Selectors 4), which may
+    /// follow any pseudo-element. (:has() is a logical combination but
+    /// never follows a pseudo-element; the parsing fixtures mark
+    /// ::part(foo):has(li) invalid.)
+    static let logicalCombinationPseudoClasses: Set<String> = [
+        "is", "where", "not",
+    ]
+
+    /// The tree-structural pseudo-classes, which describe an element's
+    /// position in the tree and may not follow ::part().
+    static let treeStructuralPseudoClasses: Set<String> = [
+        "first-child", "last-child", "only-child", "nth-child",
+        "nth-last-child", "first-of-type", "last-of-type",
+        "only-of-type", "nth-of-type", "nth-last-of-type", "root",
+    ]
+
+    /// The pseudo-elements that represent an element in the outer tree
+    /// and may therefore follow ::slotted() (CSS Shadow 1: "The ::slotted()
+    /// pseudo-element can be followed by a tree-abiding pseudo-element").
+    static let treeAbidingPseudoElements: Set<String> = [
+        "before", "after", "marker", "backdrop", "picker", "picker-icon",
+        "details-content", "file-selector-button", "placeholder",
+    ]
+
+    /// Whether a pseudo-class named `name` may follow a pseudo-element
+    /// named `preceding` within the same compound selector. `preceding`
+    /// is nil when no pseudo-element precedes it. (Selectors 4
+    /// #pseudo-element-states, CSS Shadow 1, and the parsing fixtures.)
+    func isPseudoClassValidAfterPseudoElement(_ name: String,
+                                              after preceding: String?) -> Bool {
+        guard let preceding = preceding?.lowercased() else { return true }
+        let lower = name.lowercased()
+        // A :has() never follows a pseudo-element.
+        if lower == "has" { return false }
+        // The logical combinations may follow any pseudo-element.
+        if Self.logicalCombinationPseudoClasses.contains(lower) { return true }
+        // ::slotted() may only be followed by tree-abiding pseudo-elements.
+        if preceding == "slotted" { return false }
+        // ::part() may be followed by any pseudo-class but the
+        // tree-structural ones (the parsing fixtures: ::part(foo):lang(en),
+        // :dir(ltr), :disabled, :checked, and :state(bar) are valid).
+        if preceding == "part" {
+            return !Self.treeStructuralPseudoClasses.contains(lower)
+        }
+        // After a standard pseudo-element, only the user action
+        // pseudo-classes may follow (Selectors 4 #pseudo-element-states).
+        return Self.userActionPseudoClasses.contains(lower)
+    }
+
+    /// Whether a pseudo-element named `name` may follow a pseudo-element
+    /// named `preceding` within the same compound selector.
+    func isPseudoElementValidAfterPseudoElement(_ name: String,
+                                                after preceding: String?) -> Bool {
+        guard let preceding = preceding?.lowercased() else { return true }
+        let lower = name.lowercased()
+        switch preceding {
+        case "part":
+            // Any pseudo-element but ::part() itself (at most one
+            // part-family pseudo-element per selector is enforced
+            // separately).
+            return lower != "part"
+        case "slotted":
+            // Only the tree-abiding pseudo-elements (CSS Shadow 1).
+            return Self.treeAbidingPseudoElements.contains(lower)
+        default:
+            // Nothing may follow a standard pseudo-element with another
+            // pseudo-element.
+            return false
+        }
     }
 
     /// Parse one simple selector: a type or universal selector with an
@@ -280,24 +403,47 @@ struct SelectorParser {
         } else {
             return nil  // not a simple selector
         }
-        // Continue with classes, IDs, attributes, pseudos.
+        // Continue with classes, IDs, attributes, pseudos. Track the
+        // last pseudo-element in this simple selector and validate each
+        // pseudo that follows it (Selectors 4 #pseudo-element-states,
+        // CSS Shadow 1, and the parsing fixtures).
+        var lastPseudoElement: String? = nil
         while !atEOF {
             if isToken(.delim(".")) {
+                if lastPseudoElement != nil { return nil }
                 guard let s = parseClassSelector() else { return nil }
                 simple.classes.append(contentsOf: s.classes)
             } else if case .hash = current {
+                if lastPseudoElement != nil { return nil }
                 guard let s = parseIDSelector() else { return nil }
                 simple.ids.append(contentsOf: s.ids)
             } else if isToken(.openBracket) {
+                if lastPseudoElement != nil { return nil }
                 guard let s = parseAttributeSelector() else { return nil }
                 simple.attributes.append(contentsOf: s.attributes)
             } else if isToken(.colon) {
                 guard let s = parsePseudo() else { return nil }
-                simple.pseudoClasses.append(contentsOf: s.pseudoClasses)
                 if let pe = s.pseudoElement {
+                    if !isPseudoElementValidAfterPseudoElement(
+                            pe.name, after: lastPseudoElement) {
+                        return nil
+                    }
+                    // A simple selector carries at most one
+                    // pseudo-element; a second one makes the selector
+                    // invalid here (the compound level accepts the
+                    // equivalent form without a type selector, like
+                    // ::part(foo)::before).
                     if simple.pseudoElement != nil { return nil }
                     simple.pseudoElement = pe
+                    lastPseudoElement = pe.name.lowercased()
                 }
+                for pc in s.pseudoClasses {
+                    if !isPseudoClassValidAfterPseudoElement(
+                            pc.name, after: lastPseudoElement) {
+                        return nil
+                    }
+                }
+                simple.pseudoClasses.append(contentsOf: s.pseudoClasses)
             } else {
                 break
             }
@@ -360,6 +506,37 @@ struct SelectorParser {
         if isElement {
             // ::has-slotted is not a pseudo-element; it is invalid.
             if name.lowercased() == "has-slotted" { return nil }
+            // ::part() and ::slotted() are functional pseudo-elements with
+            // a specified grammar (CSS Shadow 1): ::part(<ident>+) and
+            // ::slotted(<compound-selector>). They require an argument,
+            // and an argument that does not match the grammar invalidates
+            // the selector.
+            let lowerName = name.lowercased()
+            if lowerName == "part" || lowerName == "slotted" {
+                guard isFunction || isToken(.openParen) else { return nil }
+                if isToken(.openParen) { _ = consume() }
+                var depth = 1
+                var argTokens: [Token] = []
+                while !atEOF, depth > 0 {
+                    guard let token = current else { break }
+                    if token == .openParen { depth += 1 }
+                    if case .function = token { depth += 1 }
+                    if token == .closeParen {
+                        depth -= 1
+                        if depth == 0 { break }
+                    }
+                    argTokens.append(token)
+                    _ = consume()
+                }
+                guard isToken(.closeParen) else { return nil }
+                _ = consume()
+                if lowerName == "part" {
+                    guard isValidPartArgument(argTokens) else { return nil }
+                } else {
+                    guard isValidSlottedArgument(argTokens) else { return nil }
+                }
+                return SimpleSelector(pseudoElement: PseudoElement(name: name))
+            }
             // A pseudo-element may be functional (::part(foo)). Consume
             // the argument and keep the name; the argument is not parsed
             // further in M3.
@@ -380,18 +557,24 @@ struct SelectorParser {
         // .function token the open paren is already consumed by the
         // tokenizer; for an .ident followed by an open paren, consume it.
         let lower = name.lowercased()
+        // part and slotted are pseudo-element names only; as pseudo-classes
+        // (:part(...), :slotted(...)) they are invalid (CSS Shadow 1).
+        if lower == "part" || lower == "slotted" { return nil }
         let listPseudos: Set<String> = ["is", "where", "not", "has",
                                         "matches", "matches-selector",
                                         "has-slotted"]
         var argument: SelectorArgument? = nil
         var forgiving = false
-        // :heading() and the nth-* family validate their argument strictly:
-        // an invalid argument invalidates the whole pseudo-class. The nth-*
-        // family takes only an An+B, so an unparseable argument must not
-        // fall through to a bare (argument-less) pseudo-class.
+        // :heading(), :state(), and :has-slotted() validate their argument
+        // strictly: an invalid argument invalidates the whole pseudo-class.
+        // The nth-* family takes only an An+B, so an unparseable argument
+        // must not fall through to a bare (argument-less) pseudo-class.
+        // :has-slotted() is strict in its functional form; the bare
+        // :has-slotted (no parentheses) stays valid.
         let nthStrict: Set<String> = ["nth-child", "nth-last-child",
                                       "nth-of-type", "nth-last-of-type"]
-        let strictArgument = lower == "heading" || nthStrict.contains(lower)
+        let strictArgument = lower == "heading" || lower == "state"
+            || lower == "has-slotted" || nthStrict.contains(lower)
         if isFunction {
             if let arg = parsePseudoArgument(name: name) {
                 argument = arg
@@ -420,6 +603,10 @@ struct SelectorParser {
                selectors.isEmpty {
                 return nil
             }
+        }
+        // :state() requires an argument; a bare :state is invalid.
+        if lower == "state" {
+            guard argument != nil else { return nil }
         }
         return SimpleSelector(pseudoClasses: [
             PseudoClass(name: name, argument: argument, forgiving: forgiving),
@@ -454,6 +641,19 @@ struct SelectorParser {
         }
     }
 
+
+    /// Whether a selector uses a child combinator at the top level of the
+    /// selector (directly in its combinator list, not nested inside a
+    /// functional pseudo-class's argument). Used to validate the
+    /// :has-slotted() argument.
+    func containsTopLevelChildCombinator(_ selector: Selector) -> Bool {
+        switch selector {
+        case .list(let selectors):
+            return selectors.contains { containsTopLevelChildCombinator($0) }
+        case .sequence(_, let combinators):
+            return combinators.contains(.child)
+        }
+    }
 
     /// The Selectors 4 pseudo-classes that :not() may contain (no layout
     /// or user state beyond what the parser models). An unknown pseudo-
@@ -582,6 +782,17 @@ struct SelectorParser {
                 if lower == "not", containsUnknownPseudoClass(list) {
                     return nil
                 }
+                // :has-slotted() rejects a top-level child combinator: the
+                // WPT parse-has-slotted fixture marks
+                // :has-slotted(div > span) invalid while
+                // :has-slotted(div + div) is valid. A child combinator
+                // nested inside a functional pseudo-class (as in
+                // :has-slotted(div:has(> span))) is not top-level and is
+                // fine.
+                if lower == "has-slotted",
+                   containsTopLevelChildCombinator(list) {
+                    return nil
+                }
                 let forgiving = lower == "has" || lower == "not"
                     || lower == "has-slotted"
                 return .selectorList([list], forgiving: forgiving)
@@ -597,7 +808,49 @@ struct SelectorParser {
         if lower == "heading" {
             return validateHeadingArgument(argumentTokens)
         }
+        if lower == "state" {
+            return validateStateArgument(argumentTokens)
+        }
         return .values(argumentTokens.map { .token($0) })
+    }
+
+    /// Validate a :state() argument: exactly one ident (a custom-state
+    /// name; a dashed-ident counts as one ident). An empty argument, a
+    /// number, a function, or anything else is invalid.
+    func validateStateArgument(_ tokens: [Token]) -> SelectorArgument? {
+        let meaningful = tokens.filter {
+            if case .whitespace = $0 { return false }
+            return true
+        }
+        guard meaningful.count == 1, case .ident = meaningful[0] else { return nil }
+        return .values(meaningful.map { .token($0) })
+    }
+
+    /// Validate a ::part() argument: one or more idents (a dashed-ident
+    /// counts as one ident) separated by whitespace (CSS Shadow 1:
+    /// ::part(<ident>+)). Commas, functions, numbers, and anything else
+    /// are invalid.
+    func isValidPartArgument(_ tokens: [Token]) -> Bool {
+        var sawIdent = false
+        for token in tokens {
+            if case .whitespace = token { continue }
+            guard case .ident = token else { return false }
+            sawIdent = true
+        }
+        return sawIdent
+    }
+
+    /// Validate a ::slotted() argument: a single compound selector
+    /// (CSS Shadow 1: ::slotted(<compound-selector>)). The tokens are
+    /// serialized and re-parsed as a compound selector; anything else
+    /// (an empty argument, a combinator, a non-selector) is invalid.
+    func isValidSlottedArgument(_ tokens: [Token]) -> Bool {
+        let argumentString = serializeTokens(tokens)
+        var subParser = SelectorParser(argumentString)
+        while subParser.isToken(.whitespace) { _ = subParser.consume() }
+        guard let compound = subParser.parseCompoundSelector() else { return false }
+        while subParser.isToken(.whitespace) { _ = subParser.consume() }
+        return subParser.atEOF && !compound.simples.isEmpty
     }
 
     /// Validate a :heading() argument: a non-empty, comma-separated list of

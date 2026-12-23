@@ -55,39 +55,8 @@
 {"file": "css\/selectors\/parsing\/parse-has-class-prefix.tentative.html", "input": ":has(.foo*)", "kind": "invalid_selector"}	expected a parse error, got a parse
 {"file": "css\/selectors\/parsing\/parse-has-class-prefix.tentative.html", "input": ":has(.foo-*, .bar*)", "kind": "invalid_selector"}	expected a parse error, got a parse
 {"file": "css\/selectors\/parsing\/parse-has-disallow-nesting-has-inside-has.html", "input": ".a:has(.b:has(.c))", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-has-slotted.tentative.html", "input": ":has-slotted()", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-has-slotted.tentative.html", "input": ":has-slotted(0)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-has-slotted.tentative.html", "input": ":has-slotted(div > span)", "kind": "invalid_selector"}	expected a parse error, got a parse
 {"expected": ":host(:is(div))", "file": "css\/selectors\/parsing\/parse-is-where.html", "input": ":host(:is(div ))", "kind": "valid_selector"}	expected :host(:is(div)), got :host(:is(div ))
 {"expected": ":host(:where(div))", "file": "css\/selectors\/parsing\/parse-is-where.html", "input": ":host(:where(div ))", "kind": "valid_selector"}	expected :host(:where(div)), got :host(:where(div ))
 {"expected": "::part(foo):is(:hover)", "file": "css\/selectors\/parsing\/parse-is-where.html", "input": "::part(foo):is(:hover)", "kind": "valid_selector"}	expected ::part(foo):is(:hover), got ::part:is(:hover)
 {"expected": "::part(foo):where(:hover)", "file": "css\/selectors\/parsing\/parse-is-where.html", "input": "::part(foo):where(:hover)", "kind": "valid_selector"}	expected ::part(foo):where(:hover), got ::part:where(:hover)
 {"file": "css\/selectors\/parsing\/parse-not.html", "input": ":host(:not(.a .b))", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-part.html", "input": ":part()", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-part.html", "input": ":part(0)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-part.html", "input": ":part('foo')", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-part.html", "input": ":part([foo])", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-part.html", "input": "::part(foo) + ::part(bar)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-part.html", "input": "::part(foo):has(li)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-slotted.html", "input": "::slotted", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-slotted.html", "input": "::slotted()", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-slotted.html", "input": "::slotted(0)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-slotted.html", "input": ":slotted(foo)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-slotted.html", "input": "::slotted(foo):first-child", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-slotted.html", "input": "::slotted(foo):hover", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-slotted.html", "input": "::slotted(foo):focus", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-slotted.html", "input": "::slotted(foo):lang(en)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-slotted.html", "input": "::slotted(foo):dir(ltr)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-slotted.html", "input": "::slotted(foo) + ::slotted(bar)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": ":state", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": ":state()", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": ":state(0)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": ":state(0rem)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": ":state(url())", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": ":state(foo(1))", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": ":state(:host)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": "my-input::after:state(foo)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": "::part(inner):state(bar)::before:state(foo)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": "::part(inner):state(bar)::after:state(foo)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": "my-input::first-letter:state(foo)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-state.html", "input": "::slotted(foo):state(foo)", "kind": "invalid_selector"}	expected a parse error, got a parse

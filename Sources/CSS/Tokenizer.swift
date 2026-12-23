@@ -306,9 +306,10 @@ public struct Tokenizer {
         return true
     }
 
-    /// Would the next three code points start an ident sequence
     /// Would the next three code points (none consumed yet) start an
-    /// ident sequence (Syntax §4.3.9)? Does not consume.
+    /// ident sequence (Syntax §4.3.9, "the next three input code points"
+    /// form used by the COMMERCIAL AT step of §4.3.1 and the unit step of
+    /// §4.3.3)? Does not consume.
     mutating func wouldStartAnIdentifier() -> Bool {
         guard let a = next else { return false }
         let b = nextNext
@@ -332,30 +333,54 @@ public struct Tokenizer {
         return false
     }
 
+    /// Would the current input code point and the next two start an
+    /// ident sequence (Syntax §4.3.9, called on the input stream in the
+    /// HYPHEN-MINUS step of §4.3.1)? The current code point is the one
+    /// already consumed (the HYPHEN-MINUS), so it is the first of the
+    /// three and the check looks at the next two as the second and
+    /// third. Does not consume.
+    mutating func currentWouldStartAnIdentifier() -> Bool {
+        // The current code point is U+002D HYPHEN-MINUS at this call
+        // site: true when the next code point is an ident-start code
+        // point or a HYPHEN-MINUS (so "--" and "--0" are idents), or
+        // when the next two are a valid escape.
+        guard current == 0x2D else { return false }
+        if let b = next, CodePointClass.isIdentStart(b) || b == 0x2D {
+            return true
+        }
+        return nextTwoAreValidEscape()
+    }
+
     /// The code point two ahead of the next (the third unconsumed), or
     /// nil for EOF.
     mutating func thirdCodePoint() -> UInt32? {
         index + 2 < input.count ? input[index + 2] : nil
     }
 
-    /// Would the next three code points (none consumed yet) start a
-    /// number (Syntax §4.3.10)? Does not consume.
+    /// Would the current input code point and the next two start a
+    /// number (Syntax §4.3.10, called on the input stream)? The current
+    /// code point is the one already consumed (a PLUS SIGN,
+    /// HYPHEN-MINUS, or FULL STOP in the §4.3.1 step), so it is the
+    /// first of the three. Does not consume.
     mutating func startsWithANumber() -> Bool {
-        guard let a = next else { return false }
-        let b = nextNext
-        if a == 0x2B || a == 0x2D {  // + or -
-            if let b, CodePointClass.isDigit(b) { return true }
-            if let b, b == 0x2E, let c = thirdCodePoint(),
-               CodePointClass.isDigit(c) {
+        guard let first = current else { return false }
+        if CodePointClass.isDigit(first) { return true }
+        if first == 0x2B || first == 0x2D {  // PLUS SIGN or HYPHEN-MINUS
+            if let second = next, CodePointClass.isDigit(second) {
+                return true
+            }
+            if let second = next, second == 0x2E,
+               let third = nextNext, CodePointClass.isDigit(third) {
                 return true
             }
             return false
         }
-        if a == 0x2E {  // FULL STOP
-            if let b, CodePointClass.isDigit(b) { return true }
+        if first == 0x2E {  // FULL STOP
+            if let second = next, CodePointClass.isDigit(second) {
+                return true
+            }
             return false
         }
-        if CodePointClass.isDigit(a) { return true }
         return false
     }
 
@@ -456,7 +481,7 @@ public struct Tokenizer {
                     consumeDiscard()
                     return .cdc
                 }
-                if wouldStartAnIdentifier() {
+                if currentWouldStartAnIdentifier() {
                     reconsume()
                     return consumeIdentLikeToken()
                 }

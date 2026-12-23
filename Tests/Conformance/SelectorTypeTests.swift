@@ -30,6 +30,13 @@ final class SelectorTypeTests: XCTestCase {
                      file: file, line: line)
     }
 
+    func assertValid(_ input: String,
+                     file: StaticString = #filePath,
+                     line: UInt = #line) {
+        XCTAssertNotNil(parseSelector(input), "expected \(input) to parse",
+                      file: file, line: line)
+    }
+
     // MARK: - Type and universal selectors
 
     func testTypeSelector() {
@@ -138,6 +145,64 @@ final class SelectorTypeTests: XCTestCase {
         assertRoundTrip("div::before", "div::before")
         assertRoundTrip("::before", "::before")
         assertRoundTrip("div::first-line", "div::first-line")
+    }
+
+    /// Pseudo-element ordering (Selectors 4 #pseudo-element-states,
+    /// CSS Shadow 1, and the parse-part/parse-slotted/parse-state
+    /// fixtures): what may follow a pseudo-element in the same compound.
+    func testPseudoElementOrdering() {
+        // After a standard pseudo-element, the user action pseudo-classes
+        // may follow (Selectors 4 allows any combination of them).
+        assertValid("div::before:hover")
+        assertValid("::before:focus")
+        assertValid("::first-line:hover:focus")
+        // The logical combinations may follow any pseudo-element.
+        assertValid("::before:is(.foo)")
+        assertValid("::slotted(foo):is(.foo)")
+        // ::part() may be followed by any pseudo-element but ::part()
+        // and by any pseudo-class but the tree-structural ones.
+        assertValid("::part(foo)::before")
+        assertValid("::part(foo):focus")
+        assertValid("::part(foo):lang(en)")
+        assertValid("::part(foo):state(bar)")
+        assertValid("div::part(foo):hover")
+        // ::slotted() may be followed by tree-abiding pseudo-elements
+        // (CSS Shadow 1) but no pseudo-class.
+        assertValid("::slotted(foo)::before")
+        // Nothing may follow a standard pseudo-element with another
+        // pseudo-element, a class, an ID, or an attribute.
+        assertInvalid("::before::after")
+        assertInvalid("::before.foo")
+        assertInvalid("div::before.foo")
+        assertInvalid("div::before#foo")
+        assertInvalid("div::before[foo]")
+        // A :has() never follows a pseudo-element.
+        assertInvalid("::part(foo):has(li)")
+        assertInvalid("::before:has(li)")
+        // Tree-structural pseudo-classes do not follow ::part().
+        assertInvalid("::part(foo):first-child")
+        // ::slotted() takes no pseudo-class, not even a user action one.
+        assertInvalid("::slotted(foo):hover")
+        assertInvalid("::slotted(foo):first-child")
+        assertInvalid("::slotted(foo):lang(en)")
+        // :state() follows the same rules as the other pseudo-classes
+        // (the parse-state fixture).
+        assertInvalid("my-input::after:state(foo)")
+        assertInvalid("::before:state(foo)")
+        assertValid("::part(inner):state(bar)::before")
+        // A pseudo-class that precedes the pseudo-element in the same
+        // simple selector is not validated against it (the parse-state
+        // fixture: my-input[type="foo"]:state(--0)::before is valid, and
+        // the dashed ident --0 is one ident argument).
+        assertValid("my-input[type=\"foo\"]:state(--0)::before")
+        assertValid(":state(foo)::before")
+        // At most one ::part() (and one part-family pseudo-element) per
+        // selector (the parse-part fixture).
+        assertInvalid("::part(foo)::part(bar)")
+        assertInvalid("::part(foo) + ::part(bar)")
+        // A simple selector carries at most one pseudo-element; the
+        // equivalent form without a type selector is the valid one.
+        assertInvalid("div::part(foo)::before")
     }
 
     // MARK: - Selector lists
