@@ -1,33 +1,35 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11311/11422, `expected-failures.txt` = 111 lines (2026-12-22,
-after the NaN/infinity + min/max-time fix removed 8 cases). Split: **25 css-color**,
-**41 selectors**, **45 css-values**; by kind: 61 value_computed, 37
+Snapshot: WPT 11326/11422, `expected-failures.txt` = 96 lines (2026-12-22,
+after the font-relative-unit context fix removed 15 cases). Split: **25 css-color**,
+**41 selectors**, **30 css-values**; by kind: 46 value_computed, 37
 invalid_selector, 4 valid_selector, 9 value_valid. `STATUS.md` carries the
 current milestone; this file is the work plan for draining the list (M10's
 "done when" is an empty EF).
 
-## Current EF (111) — 2026-12-22
+## Current EF (96) — 2026-12-22
 
 Cluster sizes (grouped on each EF line's `"file"`):
 
 | Cluster (file) | Cases | Root cause / fix |
 |---|---|---|
-| calc-mix-serialize.tentative | 26 | `calc-mix()` serialization (layout-dependent) |
+| calc-mix-serialize.tentative | 19 | `calc-mix()` serialization (layout-dependent; 7 fixed by the font-context fix) |
 | parse-state | 12 | `:state()` selector parsing (M4) |
 | parse-slotted | 10 | `:slotted()` selector parsing (M4) |
-| using-font-relative-units | 9 | font-relative units need the fixture's font-size context (`calc(1em / 1px)` is 10, not 16) |
 | color-computed-lab | 8 | lab-family computed serialization; inputs carry `sign(2cqw - 10px)` container-query components (layout) |
 | parse-part | 6 | `::part()` selector parsing (M4) |
-| calc-complex-unresolved-serialize | 5 | calc() serialization |
-| parse-is-where | 4 | `:is()`/`:where()` parsing (M4) |
 | alpha-color-parsing-valid | 4 | symbolic alpha (var()/sibling-index()) |
-| (rest) | 27 | parse-has-slotted 3; 2s and singles across selectors / css-values / css-color |
+| parse-is-where | 4 | `:is()`/`:where()` parsing (M4) |
+| calc-complex-unresolved-serialize | 3 | calc() serialization (2 fixed by the font-context fix) |
+| using-font-relative-units | 3 | 2 need quoted string tags in list serialization (`"swsh" 10`), 1 needs `stylistic()` evaluation |
+| parse-has-slotted | 3 | `:has(:slotted())` parsing (M4) |
+| (rest) | 24 | 2s across color-computed / contrast-color / calc-sibling / parse-class-prefix; singles across css-values / css-color / selectors |
 
 The 3 viewport-units files (69 cases) are out of scope, not failures.
 
 ### Fixed clusters (drained)
 
+- **Font-relative-unit context (15 cases, 2026-12-22):** using-font-relative-units 6 (the fixture's `#container { font-size: 10px }` / `#target { font-size: 100px }` give `calc(1em / 1px)` = 10, not the 16px default — the extractor records the context per computed-value case and the harness substitutes em/rem to px at load, font-* against the parent's metrics per webkit.org/b/320744, everything else against the element's own), calc-mix-serialize.tentative 7, calc-complex-unresolved-serialize 2 (the same 20px/10px contexts resolve their `1em` components). Remaining in the font cluster: 2 string-tag serialization cases and 1 `stylistic()` evaluation case.
 - **NaN/infinity bypass in calc() + min/max time conversion (8 cases, 2026-12-22, commit 062564e):** calc-infinity-nan-computed 4 (calc(10pc - 199pt / NaN), min(50%, NaN * 1px) + 10px, infinity * 1px - infinity * 1%, and the max() variant compute to NaN via the funnel's "0px" instead of failing the unit-compatibility check — IEEE 754 propagation), minmax-time-serialize 4 (s/ms arguments convert to seconds before comparing, min(900ms, 1s) is 0.9s; a NaN argument makes min()/max() NaN with the first non-NaN argument's unit). New selectClampMinMax shared by evaluateClampMinMax and applyClampingFunction; the bypass sits in parseExpression's unit-mismatch branch.
 - **scale() transform + round/mod/rem zero-divisor NaN (43 cases, 2026-12-22, commit 01fa5bd):** progress-serialize 14, minmax-number-serialize 10, round-mod-rem-serialize 6, hypot-pow-sqrt-serialize 6, exp-log-serialize 4 (all property "transform" expecting matrix(sx, 0, 0, sy, 0, 0)), plus the 3 round-mod-rem-serialize opacity cases (calc(round(1,0)), calc(mod(1,0)), calc(rem(1,0)) computing to 0 via the NaN funnel). scale() serializes as matrix; round(x, step) rounds to the step's multiple; mod/rem zero divisor is NaN; clampOpacity accepts the funnel's "0px" artifact.
 - Earlier drains (url() modifiers, progress(), calc-mix(), An+B, currentcolor, function-definition merge, top-level math dispatch, random-item(), 15-digit serialization) are recorded in `docs/LOG.md`.
