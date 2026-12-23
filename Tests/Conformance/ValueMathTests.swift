@@ -353,4 +353,43 @@ final class ValueMathTests: XCTestCase {
         XCTAssertEqual(evaluateCalc("min(1ms)"), "0.001s")
         XCTAssertEqual(evaluateCalc("min(900ms, 1s)"), "0.9s")
     }
+
+    // MARK: - String tags and stylistic() in computed values
+
+    func testStringTagsKeepTheirQuotes() {
+        // font-feature-settings and font-variation-settings keep their string
+        // tags quoted in the computed value (the WPT's
+        // using-font-relative-units cases pin "swsh" 10 and "xhgt" 10): a
+        // bare <string> component serializes with quotes, like the token
+        // serializer already does.
+        func topLevel(_ input: String) -> String? {
+            guard let value = parseValue(input) else { return nil }
+            return evaluateValue(value)
+        }
+        XCTAssertEqual(topLevel("\"swsh\" 10"), "\"swsh\" 10")
+        XCTAssertEqual(topLevel("\"xhgt\" 10"), "\"xhgt\" 10")
+        // A list of string tags keeps every tag quoted; the items join with
+        // spaces.
+        XCTAssertEqual(topLevel("\"swsh\" 10 \"ss01\" 0"),
+                       "\"swsh\" 10 \"ss01\" 0")
+        // ident() still strips its quotes: its result is an identifier.
+        XCTAssertEqual(topLevel("ident(\"test-\")"), "test-")
+    }
+
+    func testStylisticEvaluatesItsArguments() {
+        // stylistic() (Fonts 5, font-variant-alternates) evaluates its
+        // ident-like arguments and serializes them inside the function: the
+        // WPT pins stylistic(ident("test-" calc(10px / 1px))) as
+        // stylistic(test-10).
+        func topLevel(_ input: String) -> String? {
+            guard let value = parseValue(input) else { return nil }
+            return evaluateValue(value)
+        }
+        XCTAssertEqual(
+            topLevel("stylistic(ident(\"test-\" calc(10px / 1px)))"),
+            "stylistic(test-10)")
+        XCTAssertEqual(topLevel("stylistic(foo)"), "stylistic(foo)")
+        XCTAssertEqual(topLevel("stylistic(foo, bar)"),
+                       "stylistic(foo, bar)")
+    }
 }

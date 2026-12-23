@@ -1128,7 +1128,10 @@ public func evaluateValue(_ value: CSSValue) -> String? {
             return name
         }
     case .string(let s):
-        return s
+        // A <string> component serializes with quotes: font-feature-settings
+        // and font-variation-settings keep their string tags quoted in the
+        // computed value (the WPT pins "swsh" 10), like the token serializer.
+        return "\"" + serializeString(s) + "\""
     case .number(let text, _, _):
         return text
     case .dimension(let v, let unit):
@@ -1167,6 +1170,8 @@ func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
     switch name.lowercased() {
     case "ident":
         return evaluateIdent(value)
+    case "stylistic":
+        return evaluateStylistic(argsText)
     case "clamp", "min", "max":
         return evaluateClampMinMax(name.lowercased(), value)
     case "calc":
@@ -1259,6 +1264,44 @@ func evaluateIdent(_ value: CSSValue) -> String? {
         result = "\\" + String(codepoint, radix: 16) + " " + result.dropFirst()
     }
     return result
+}
+
+/// Evaluate stylistic() (Fonts 5, font-variant-alternates): each comma-separated
+/// group holds one or more stylistic values — a <custom-ident> or an ident()
+/// call — evaluated to their names; a group serializes its values joined by
+/// spaces and the groups join with commas. An argument that is not an
+/// identifier or an ident() call (a string, a number, a dimension, or another
+/// function) is not a stylistic value and rejects the whole value.
+func evaluateStylistic(_ argsText: String) -> String? {
+    let values = parseComponentValueList(argsText)
+    let groups = splitFunctionArguments(values)
+    guard !groups.isEmpty else { return nil }
+    var serialized: [String] = []
+    for group in groups {
+        var parts: [String] = []
+        for value in group {
+            switch value {
+            case .token(.ident(let name)):
+                parts.append(name)
+            case .token(.whitespace):
+                continue
+            case .function(let function) where function.name.lowercased() == "ident":
+                // evaluateIdent matches the literal name "ident", so pass the
+                // lowercased name with the arguments' raw text.
+                let inner = CSSValue.function(
+                    "ident",
+                    function.value.map { componentRawText($0) }
+                        .joined(separator: " "))
+                guard let evaluated = evaluateIdent(inner) else { return nil }
+                parts.append(evaluated)
+            default:
+                return nil
+            }
+        }
+        guard !parts.isEmpty else { return nil }
+        serialized.append(parts.joined(separator: " "))
+    }
+    return "stylistic(" + serialized.joined(separator: ", ") + ")"
 }
 
 /// Evaluate clamp(min, val, max), min(...), and max(...) with constant numeric arguments.
