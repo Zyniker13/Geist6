@@ -1,40 +1,37 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11161/11422, `expected-failures.txt` = 261 lines (2026-12-22,
-after the An+B selector fix removed 64 cases). Split:
-**25 css-color**, **41 selectors**, **195 css-values**. `STATUS.md` carries
-the current milestone; this file is the work plan for draining the list (M10's
+Snapshot: WPT 11303/11422, `expected-failures.txt` = 119 lines (2026-12-22,
+after the scale()/zero-divisor fix removed 43 cases). Split: **25 css-color**,
+**41 css-selectors**, **53 css-values**; by kind: 69 value_computed, 37
+invalid_selector, 4 valid_selector, 9 value_valid. `STATUS.md` carries the
+current milestone; this file is the work plan for draining the list (M10's
 "done when" is an empty EF).
 
-## Current EF (261) — 2026-12-22
+## Current EF (119) — 2026-12-22
 
-The function-body guard fix (7675e37) restored 583 cases that were silently
-skipped; the expected-failures list now records the real gaps they exposed.
 Cluster sizes (grouped on each EF line's `"file"`):
 
 | Cluster (file) | Cases | Root cause / fix |
 |---|---|---|
-| calc-mix-serialize.tentative | 65 | `calc-mix()` serialization |
-| progress-serialize | 30 | `progress()` serialization |
-| url-request-modifiers-computed | 23 | url() host template (M6) |
-| random-item-computed | 19 | random() (M6) |
-| minmax-number-serialize | 12 | `min()`/`max()` serialization |
-| round-mod-rem-serialize | 9 | `round`/`mod`/`rem` serialization |
+| calc-mix-serialize.tentative | 26 | `calc-mix()` serialization (layout-dependent) |
 | parse-state | 12 | `:state()` selector parsing (M4) |
 | parse-slotted | 10 | `:slotted()` selector parsing (M4) |
-| hypot-pow-sqrt-serialize | 6 | `hypot`/`pow`/`sqrt` serialization |
-| using-font-relative-units | 9 | font-relative units (M6) |
-| color-computed-lab | 8 | lab computed serialization |
-| exp-log-serialize | 4 | `exp`/`log` serialization |
+| using-font-relative-units | 9 | font-relative units need the fixture's font-size context (`calc(1em / 1px)` is 10, not 16) |
+| color-computed-lab | 8 | lab-family computed serialization; inputs carry `sign(2cqw - 10px)` container-query components (layout) |
 | parse-part | 6 | `::part()` selector parsing (M4) |
 | calc-complex-unresolved-serialize | 5 | calc() serialization |
-| alpha-color-parsing-valid | 4 | symbolic alpha (var()/sibling-index()) |
-| calc-infinity-nan-computed | 4 | calc() infinity/NaN |
-| minmax-time-serialize | 4 | `min()`/`max()` time serialization |
 | parse-is-where | 4 | `:is()`/`:where()` parsing (M4) |
-| (rest) | 27 | singles across css-color / css-values |
+| minmax-time-serialize | 4 | `min()`/`max()` compare raw numbers without unit conversion (min(900ms, 1s) must be 0.9s); time serializes in s |
+| calc-infinity-nan-computed | 4 | NaN/infinity literals in calc() (parser tokens + IEEE arithmetic; expected output is the NaN funnel's "0px") |
+| alpha-color-parsing-valid | 4 | symbolic alpha (var()/sibling-index()) |
+| (rest) | 27 | parse-has-slotted 3; 2s and singles across selectors / css-values / css-color |
 
 The 3 viewport-units files (69 cases) are out of scope, not failures.
+
+### Fixed clusters (drained)
+
+- **scale() transform + round/mod/rem zero-divisor NaN (43 cases, 2026-12-22, commit 01fa5bd):** progress-serialize 14, minmax-number-serialize 10, round-mod-rem-serialize 6, hypot-pow-sqrt-serialize 6, exp-log-serialize 4 (all property "transform" expecting matrix(sx, 0, 0, sy, 0, 0)), plus the 3 round-mod-rem-serialize opacity cases (calc(round(1,0)), calc(mod(1,0)), calc(rem(1,0)) computing to 0 via the NaN funnel). scale() serializes as matrix; round(x, step) rounds to the step's multiple; mod/rem zero divisor is NaN; clampOpacity accepts the funnel's "0px" artifact.
+- Earlier drains (url() modifiers, progress(), calc-mix(), An+B, currentcolor, function-definition merge, top-level math dispatch, random-item(), 15-digit serialization) are recorded in `docs/LOG.md`.
 
 ### color-layers() (LANDED, commit 5710576 — was the biggest cluster, 170 cases)
 

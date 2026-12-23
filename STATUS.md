@@ -1,19 +1,18 @@
 # Status
 
 - **Current milestone:** M6 (Values and calc()); M1-M5 done (M5's residual css-color EF is out of scope — needs real layout).
-- **Last done:** 2026-12-22: 15-significant-digit computed-value serialization, EF 164 -> 162: roundForSerialization in numberText (browsers do not surface full binary round-trip precision; WPT pins 0.3 for calc(min(.1) + min(.2))); color-internal calc keeps full round-trip precision (evaluateCalc(exact: true) + exactNumberText) for relative-color components, alpha, the color-mix weight, and calc color components. The 2 minmax-number-serialize cases pass (WPT 11258 -> 11260); 0 regressions; the EF list matches a fresh dump byte-for-byte. check.sh green; pushed, CI green (b09b762).
-- **Next step:** the scale() transform cluster: 40 EF lines (progress-serialize 14, minmax-number-serialize 10, round-mod-rem-serialize 6, hypot-pow-sqrt-serialize 6, exp-log-serialize 4), all property "transform" expecting matrix(sx, 0, 0, sy, 0, 0), plus the round/mod/rem zero-divisor -> NaN gap (calc(round(1,0)), calc(mod(1,0)), calc(rem(1,0))). Then calc-mix-serialize (26, layout-dependent). Then M7-M10.
+- **Last done:** 2026-12-22: scale() transform + zero-divisor math NaN, EF 162 -> 119 (WPT 11260 -> 11303/11422): scale(x[, y]) computes to matrix(x, 0, 0, y, 0, 0) (missing y defaults to x; NaN factors -> 0); round(x, step) rounds to the nearest multiple of the step (zero step -> NaN); mod/rem with a zero divisor are NaN (IEEE 754) instead of unhandled; clampOpacity accepts the calc NaN funnel's zero-with-unit artifact as 0. All 40 scale-transform cases (progress-serialize 14, minmax-number-serialize 10, round-mod-rem-serialize 6, hypot-pow-sqrt-serialize 6, exp-log-serialize 4) plus the 3 calc(NaN) opacity cases pass; 0 regressions. check.sh green; pushed, CI green (01fa5bd).
+- **Next step:** the two small self-contained value clusters: NaN/infinity literals in calc() (calc-infinity-nan-computed, 4 cases — parser tokens + IEEE arithmetic, expected output is the NaN funnel's "0px") and min/max unit conversion with time values serializing in s (minmax-time-serialize, 4 cases — min(900ms, 1s) must compare 0.9s < 1s, not 900 < 1). Then using-font-relative-units (9, needs the fixture's font-size context: calc(1em / 1px) is 10, not 16), calc-mix-serialize (26, layout-dependent), and M7-M10.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 162)
+## Remaining failures (EF 119)
 
-Cluster breakdown and the fix plan are in `docs/FAILURES.md`. Top clusters:
-calc-mix-serialize 26, progress-serialize 14,
-parse-state 12, parse-slotted 10,
-minmax-number-serialize 10, using-font-relative-units 9,
-round-mod-rem-serialize 9, color-computed-lab 8,
-parse-part 6, hypot-pow-sqrt-serialize 6,
-calc-complex-unresolved 5, and the rest singles.
+Cluster breakdown and the fix plan are in `docs/FAILURES.md`. Split: 69 value_computed, 41 selectors (37 invalid_selector + 4 valid_selector), 9 value_valid; 25 css-color, 41 css-selectors, 53 css-values. Top clusters:
+calc-mix-serialize 26, parse-state 12, parse-slotted 10,
+using-font-relative-units 9, color-computed-lab 8,
+parse-part 6, calc-complex-unresolved 5,
+parse-is-where / minmax-time-serialize / calc-infinity-nan-computed / alpha-color-parsing-valid 4 each,
+parse-has-slotted 3, and the rest 2s and singles.
 The 3 viewport-units files (69 cases) are out of scope, not failures.
 
 ## Needs the Maintainer
@@ -22,6 +21,7 @@ The 3 viewport-units files (69 cases) are out of scope, not failures.
 
 ## Log
 
+- 2026-12-22: **scale() transform + zero-divisor math NaN, EF 162 -> 119:** commit 01fa5bd. scale(x)/scale(x, y) compute to matrix(x, 0, 0, y, 0, 0) in evaluateFunction (missing y defaults to x; NaN factors compute to 0; a nonzero dimensioned factor stays an expected failure rather than serializing a wrong matrix); round(x, step) rounds to the nearest multiple of the step with a zero step NaN; mod/rem with a zero divisor are NaN per IEEE 754 instead of unhandled; clampOpacity treats a zero carrying any unit (the calc NaN funnel's "0px" artifact) as 0 — opacity is a <number> property and the WPT pins calc(NaN) as 0. Fixes all 40 scale-transform EF cases across five fixtures plus the 3 calc(NaN) opacity cases (WPT 11260 -> 11303/11422); 0 regressions (EF dump diff: 43 lines removed, 0 added). Tests: TransformTests (new, 4 tests), testRoundModRemZeroDivisorIsNaN, testClampOpacityTreatsZeroDimensionAsZero; testModAndRem and testTopLevelMathFunctionDispatch updated to the WPT-pinned NaN behavior (top-level NaN serializes as "nan", like sqrt(-1) already does). check.sh green; pushed, CI green (01fa5bd).
 - 2026-12-22: **15-significant-digit computed serialization, EF 164 -> 162:** commit b09b762. roundForSerialization in numberText (browsers do not surface full binary round-trip precision in computed values; WPT pins 0.3 for calc(min(.1) + min(.2)), not 0.30000000000000004); color-internal calc evaluations keep full round-trip precision (evaluateCalc(exact: true) + exactNumberText) — relative-color components, alpha, the color-mix weight, and calc color components are intermediate values re-serialized by the color serializer, and the rounding there dropped the last digit of a component. The 2 minmax-number-serialize cases pass (WPT 11258 -> 11260); 0 regressions; the EF list matches a fresh dump byte-for-byte. ValueMathTests: testComputedNumbersSerializeTo15SignificantDigits, testExactCalcKeepsFullPrecision, testConstants and testExpAndLog updated. check.sh green; pushed, CI green (b09b762).
 - 2026-12-22: **random-item() evaluation (Values 5), EF 183 -> 164:** new RandomItem.swift (fixed-key index floor(fixed * count) clamped to the last item, calc() keys, first-item selection for the non-deterministic keys, font-list items serialized as families joined with ", "), Value.swift wiring in evaluateFunction, and list-expected support in the harness's evaluateComputedValue (the shape the WPT uses for non-deterministic keys, already handled in the css-color branch for contrast-color()). All 19 random-item-computed WPT cases pass; 0 regressions. RandomItemTests: 6 unit tests covering the fixed-key indices, single items, calc() keys, font-list serialization, the non-deterministic keys, and invalid arguments. check.sh green; pushed, CI green (55395ef).
 - 2026-12-22: **url() request modifiers (Values 4 §7), EF 206 -> 183:** new URLValue.swift (evaluateURL: modifier validation, canonical cross-origin/integrity/referrer-policy order, repeated-modifier rejection), Value.swift wiring in evaluateFunction. All 23 url-request-modifiers-computed WPT cases pass; 0 regressions. URLValueTests: 5 unit tests covering plain urls, single modifiers, canonical order, all eight referrer-policy keywords, and invalid/repeated modifiers. check.sh green; pushed.
