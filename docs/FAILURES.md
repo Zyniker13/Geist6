@@ -1,13 +1,13 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11303/11422, `expected-failures.txt` = 119 lines (2026-12-22,
-after the scale()/zero-divisor fix removed 43 cases). Split: **25 css-color**,
-**41 css-selectors**, **53 css-values**; by kind: 69 value_computed, 37
+Snapshot: WPT 11311/11422, `expected-failures.txt` = 111 lines (2026-12-22,
+after the NaN/infinity + min/max-time fix removed 8 cases). Split: **25 css-color**,
+**41 selectors**, **45 css-values**; by kind: 61 value_computed, 37
 invalid_selector, 4 valid_selector, 9 value_valid. `STATUS.md` carries the
 current milestone; this file is the work plan for draining the list (M10's
 "done when" is an empty EF).
 
-## Current EF (119) — 2026-12-22
+## Current EF (111) — 2026-12-22
 
 Cluster sizes (grouped on each EF line's `"file"`):
 
@@ -21,8 +21,6 @@ Cluster sizes (grouped on each EF line's `"file"`):
 | parse-part | 6 | `::part()` selector parsing (M4) |
 | calc-complex-unresolved-serialize | 5 | calc() serialization |
 | parse-is-where | 4 | `:is()`/`:where()` parsing (M4) |
-| minmax-time-serialize | 4 | `min()`/`max()` compare raw numbers without unit conversion (min(900ms, 1s) must be 0.9s); time serializes in s |
-| calc-infinity-nan-computed | 4 | NaN/infinity literals in calc() (parser tokens + IEEE arithmetic; expected output is the NaN funnel's "0px") |
 | alpha-color-parsing-valid | 4 | symbolic alpha (var()/sibling-index()) |
 | (rest) | 27 | parse-has-slotted 3; 2s and singles across selectors / css-values / css-color |
 
@@ -30,6 +28,7 @@ The 3 viewport-units files (69 cases) are out of scope, not failures.
 
 ### Fixed clusters (drained)
 
+- **NaN/infinity bypass in calc() + min/max time conversion (8 cases, 2026-12-22, commit 062564e):** calc-infinity-nan-computed 4 (calc(10pc - 199pt / NaN), min(50%, NaN * 1px) + 10px, infinity * 1px - infinity * 1%, and the max() variant compute to NaN via the funnel's "0px" instead of failing the unit-compatibility check — IEEE 754 propagation), minmax-time-serialize 4 (s/ms arguments convert to seconds before comparing, min(900ms, 1s) is 0.9s; a NaN argument makes min()/max() NaN with the first non-NaN argument's unit). New selectClampMinMax shared by evaluateClampMinMax and applyClampingFunction; the bypass sits in parseExpression's unit-mismatch branch.
 - **scale() transform + round/mod/rem zero-divisor NaN (43 cases, 2026-12-22, commit 01fa5bd):** progress-serialize 14, minmax-number-serialize 10, round-mod-rem-serialize 6, hypot-pow-sqrt-serialize 6, exp-log-serialize 4 (all property "transform" expecting matrix(sx, 0, 0, sy, 0, 0)), plus the 3 round-mod-rem-serialize opacity cases (calc(round(1,0)), calc(mod(1,0)), calc(rem(1,0)) computing to 0 via the NaN funnel). scale() serializes as matrix; round(x, step) rounds to the step's multiple; mod/rem zero divisor is NaN; clampOpacity accepts the funnel's "0px" artifact.
 - Earlier drains (url() modifiers, progress(), calc-mix(), An+B, currentcolor, function-definition merge, top-level math dispatch, random-item(), 15-digit serialization) are recorded in `docs/LOG.md`.
 
@@ -285,7 +284,8 @@ fixture before committing.
 
 Lower priority for M5 but needed for M6-M10: viewport-units (66), selectors parsing
 parse-state/slotted/part (28), url-request-modifiers (23), random-item (19),
-using-font-relative-units (9), calc-infinity-nan (4). clamp-color (9) was fixed
+using-font-relative-units (9). calc-infinity-nan (4) and minmax-time (4) were
+fixed 2026-12-22 (commit 062564e); clamp-color (9) was fixed
 2026-12-16 (relative-color math-function components on both evaluation paths).
 These are mostly value parsing/serialization
 gaps, independent of the color work.
