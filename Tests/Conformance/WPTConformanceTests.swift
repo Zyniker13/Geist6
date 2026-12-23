@@ -119,6 +119,118 @@ enum WPT {
         return String(out)
     }
 
+    /// The px rate a case's font-size context gives em/rem, or nil when the
+    /// context is absent or not a plain px length. The extractor records the
+    /// size a fixture's <style> gives the element under test; only a plain
+    /// px value resolves statically (a relative or exotic unit would need
+    /// the cascade to compute), so anything else leaves the cases as they
+    /// are instead of guessing.
+    static func fontSizePx(_ text: String) -> Double? {
+        let lowered = text.lowercased()
+        guard lowered.hasSuffix("px"),
+              let value = Double(String(lowered.dropLast(2))),
+              value.isFinite else { return nil }
+        return value
+    }
+
+    /// Resolve the font-relative dimensions in `input` to px at the case's
+    /// font-size context: 1em (and 1rem) is the font size the element's
+    /// cascade computes, which a fixture states in its <style> block and the
+    /// extractor records per case. The browser resolves em/rem against that
+    /// size; the evaluator only knows px, so the harness rewrites the
+    /// dimensions before parsing, the way it resolves var(…) and currentcolor
+    /// first. Only whole dimensions at identifier boundaries change: a
+    /// dimension inside a string is content, and text that only looks like a
+    /// dimension (test-1em) stays as it is.
+    static func substituteFontRelativeUnits(_ input: String,
+                                            pxPerEm: Double) -> String {
+        guard input.range(of: "em", options: .caseInsensitive) != nil
+        else { return input }
+        let chars = Array(input)
+        // CSS identifier boundary: a letter, digit, underscore, or hyphen
+        // means the text is part of a longer name.
+        func partOfName(_ c: Character?) -> Bool {
+            guard let c, c.isASCII else { return false }
+            return c.isLetter || c.isNumber || c == "_" || c == "-"
+        }
+        func unitLetter(_ c: Character, _ want: String) -> Bool {
+            String(c).lowercased() == want
+        }
+        var out: [Character] = []
+        out.reserveCapacity(chars.count)
+        var i = 0
+        while i < chars.count {
+            let c = chars[i]
+            // Quoted text is copied verbatim: a dimension inside a string
+            // is content, not a value. A backslash escapes the next
+            // character, as in CSS strings.
+            if c == "\"" || c == "'" {
+                out.append(c)
+                var j = i + 1
+                while j < chars.count {
+                    if chars[j] == "\\", j + 1 < chars.count {
+                        out.append(chars[j])
+                        out.append(chars[j + 1])
+                        j += 2
+                        continue
+                    }
+                    out.append(chars[j])
+                    let closed = chars[j] == c
+                    j += 1
+                    if closed { break }
+                }
+                i = j
+                continue
+            }
+            // A dimension: a plain decimal number, with an optional sign
+            // that belongs to the number only when the text before it cannot
+            // be part of a longer token, immediately followed by em or rem.
+            var j = i
+            if chars[j] == "-" || chars[j] == "+" {
+                let before = i > 0 ? chars[i - 1] : nil
+                if !partOfName(before), j + 1 < chars.count,
+                   chars[j + 1].isNumber {
+                    j += 1
+                }
+            }
+            var digits = 0
+            while j < chars.count, chars[j].isNumber { j += 1; digits += 1 }
+            if j < chars.count, chars[j] == "." {
+                j += 1
+                while j < chars.count, chars[j].isNumber { j += 1; digits += 1 }
+            }
+            // The unit: rem or em, case-insensitive. A dot after the unit
+            // also stops a match: url(1em.png) is a URL, not a dimension.
+            var unitLength = 0
+            if j + 2 < chars.count, unitLetter(chars[j], "r"),
+               unitLetter(chars[j + 1], "e"), unitLetter(chars[j + 2], "m") {
+                unitLength = 3
+            } else if j + 1 < chars.count,
+                      unitLetter(chars[j], "e"), unitLetter(chars[j + 1], "m") {
+                unitLength = 2
+            }
+            let afterUnit = j + unitLength < chars.count
+                ? chars[j + unitLength] : nil
+            if digits > 0, unitLength > 0,
+               !partOfName(i > 0 ? chars[i - 1] : nil),
+               afterUnit == nil
+                   || !(partOfName(afterUnit) || afterUnit == ".") {
+                let text = String(chars[i..<j])
+                if let value = Double(text) {
+                    out.append(contentsOf: numberText(value * pxPerEm,
+                                                      sign: nil))
+                    out.append("p")
+                    out.append("x")
+                    i = j + unitLength
+                    continue
+                }
+            }
+            out.append(c)
+            i += 1
+        }
+        return String(out)
+    }
+
     /// Resolve the var(…) references in `input` against the custom properties
     /// in `vars`, the way the cascade would before the value parser sees it.
     /// A reference to a defined name is replaced by its value, and the
@@ -236,11 +348,23 @@ enum WPT {
             // time), so a var() that resolves to the keyword resolves too.
             let resolved = vars.isEmpty ? input : substituteVars(input, vars: vars)
             let currentColor = raw["currentColor"] as? String
+            var resolvedInput = currentColor.map {
+                substituteCurrentcolor(resolved, color: $0)
+            } ?? resolved
+            // Font-relative units resolve against the font size the fixture's
+            // <style> gives the element under test (the extractor records it
+            // per computed-value case): em/rem become the px the cascade
+            // computes. Only a computed-value case expects resolved text; a
+            // serialization round-trip keeps the original units.
+            if kind == "value_computed",
+               let fontSize = raw["fontSize"] as? String,
+               let pxPerEm = fontSizePx(fontSize) {
+                resolvedInput = substituteFontRelativeUnits(resolvedInput,
+                                                            pxPerEm: pxPerEm)
+            }
             var item = WPTCase(
                 kind: kind,
-                input: currentColor.map {
-                    substituteCurrentcolor(resolved, color: $0)
-                } ?? resolved,
+                input: resolvedInput,
                 expected: raw["expected"] as? String,
                 property: raw["property"] as? String,
                 fuzzy: raw["fuzzy"] as? Bool ?? false,
@@ -809,6 +933,53 @@ final class WPTConformanceTests: XCTestCase {
             WPT.substituteCurrentcolor("color-mix(in srgb, currentcolor, "
                                        + "currentColor)", color: "red"),
             "color-mix(in srgb, red, red)")
+    }
+
+    func testSubstituteFontRelativeUnits() {
+        // em/rem resolve to the px the case's font-size context gives them.
+        XCTAssertEqual(
+            WPT.substituteFontRelativeUnits("calc(1em / 1px)", pxPerEm: 10),
+            "calc(10px / 1px)")
+        XCTAssertEqual(
+            WPT.substituteFontRelativeUnits("calc(1rem / 1px)", pxPerEm: 10),
+            "calc(10px / 1px)")
+        // Units are case-insensitive, as in CSS.
+        XCTAssertEqual(WPT.substituteFontRelativeUnits("1EM", pxPerEm: 10),
+                       "10px")
+        XCTAssertEqual(WPT.substituteFontRelativeUnits("1REM", pxPerEm: 10),
+                       "10px")
+        // Fractions and signs carry through the multiplication.
+        XCTAssertEqual(
+            WPT.substituteFontRelativeUnits("calc(2.5em)", pxPerEm: 10),
+            "calc(25px)")
+        XCTAssertEqual(
+            WPT.substituteFontRelativeUnits("calc(-2em)", pxPerEm: 10),
+            "calc(-20px)")
+        // Every occurrence resolves, not just the first.
+        XCTAssertEqual(
+            WPT.substituteFontRelativeUnits("calc(1em + 2em)", pxPerEm: 10),
+            "calc(10px + 20px)")
+        // Part of a longer name: left alone.
+        XCTAssertEqual(WPT.substituteFontRelativeUnits("test-1em",
+                                                       pxPerEm: 10),
+                       "test-1em")
+        XCTAssertEqual(WPT.substituteFontRelativeUnits("1emx", pxPerEm: 10),
+                       "1emx")
+        XCTAssertEqual(WPT.substituteFontRelativeUnits("1ems", pxPerEm: 10),
+                       "1ems")
+        // A dimension inside a string is content, not a value.
+        XCTAssertEqual(WPT.substituteFontRelativeUnits("\"1em\"",
+                                                       pxPerEm: 10),
+                       "\"1em\"")
+        // Other units are not font-relative in this substitution.
+        XCTAssertEqual(WPT.substituteFontRelativeUnits("1ex", pxPerEm: 10),
+                       "1ex")
+        XCTAssertEqual(WPT.substituteFontRelativeUnits("1px", pxPerEm: 10),
+                       "1px")
+        // No dimension: unchanged.
+        XCTAssertEqual(WPT.substituteFontRelativeUnits("rgb(1 2 3)",
+                                                       pxPerEm: 10),
+                       "rgb(1 2 3)")
     }
 
     func testClampOpacityTreatsZeroDimensionAsZero() {

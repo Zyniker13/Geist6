@@ -11,7 +11,8 @@
    "kind": "value_computed",
    "input": "calc(pow(2, sign(1em - 18px)))",
    "property": "orphans",
-   "expected": "2"
+   "expected": "2",
+   "fontSize": "20px"
   },
   {
    "kind": "value_valid",
@@ -23,7 +24,8 @@
    "kind": "value_computed",
    "input": "calc(pow(sign(1em - 18px), 2))",
    "property": "orphans",
-   "expected": "1"
+   "expected": "1",
+   "fontSize": "20px"
   },
   {
    "kind": "value_valid",
@@ -35,7 +37,8 @@
    "kind": "value_computed",
    "input": "calc(pow(sign(1em - 18px), sign(1em - 18px)))",
    "property": "orphans",
-   "expected": "1"
+   "expected": "1",
+   "fontSize": "20px"
   },
   {
    "kind": "value_valid",

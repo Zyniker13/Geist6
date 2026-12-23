@@ -175,6 +175,110 @@ def currentcolor_from_style(html):
     return None
 
 
+# A font-relative dimension (em or rem) as a whole token: the number is not
+# part of a longer name and the unit ends the token. Used to decide when a
+# case actually involves a font-relative unit.
+FONT_RELATIVE_RE = re.compile(
+    r"(?<![-\w])-?\d*\.?\d+(?:rem|em)(?![\w.-])", re.IGNORECASE)
+
+# An HTML start or end tag: the slash, the tag name, and the attributes.
+TAG_RE = re.compile(r"<(/?)([a-zA-Z][\w:-]*)"
+                    r"((?:\"[^\"]*\"|'[^']*'|[^>\"'])*)>")
+
+# The id attribute of a start tag: a whole attribute name, so data-id does
+# not count.
+ID_ATTR_RE = re.compile(r"(?<![-\w])id\s*=\s*"
+                        r"(\"([^\"]*)\"|'([^']*)'|([^\s\">/]+))")
+
+# A font-size declaration inside a rule block.
+FONT_SIZE_RE = re.compile(r"(?<![-\w])font-size\s*:\s*([^;}]+)")
+
+# A plain px length: the only font size that resolves statically (a relative
+# or exotic unit would need the cascade to compute).
+PX_LENGTH_RE = re.compile(r"-?\d*\.?\d+px")
+
+# Elements that never enclose anything.
+VOID_TAGS = frozenset((
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+    "meta", "param", "source", "track", "wbr",
+))
+
+
+def tag_id(attrs):
+    """The id attribute of a start tag, or None when it has none."""
+    m = ID_ATTR_RE.search(attrs)
+    if not m:
+        return None
+    return m.group(2) or m.group(3) or m.group(4) or ""
+
+
+def ancestor_ids(html, target_id):
+    """The id attributes of the elements enclosing the tag whose id is
+    target_id, outermost first, or None when no such tag exists. The scan
+    keeps a stack of open tags, so the chain is the document's real one and
+    not merely the nearest earlier id in the text. Script and style bodies
+    are skipped: markup written inside them is not part of the document."""
+    body = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", " ", html,
+                  flags=re.S | re.I)
+    stack = []
+    for m in TAG_RE.finditer(body):
+        closing, name, attrs = m.group(1), m.group(2).lower(), m.group(3)
+        if closing:
+            # Pop back to the matching open tag; a misnested close ends the
+            # elements it skips, the way error recovery does closely enough
+            # for these files.
+            for i in range(len(stack) - 1, -1, -1):
+                if stack[i][0] == name:
+                    del stack[i:]
+                    break
+            continue
+        found = tag_id(attrs)
+        if found == target_id:
+            return [tid for (_, tid) in stack if tid]
+        if name not in VOID_TAGS:
+            stack.append((name, found))
+    return None
+
+
+def single_id_font_size(html, id_name):
+    """The font-size a rule with exactly the selector #id_name declares, or
+    None when the file does not state it unambiguously: no rule for the id,
+    a rule that declares it twice, another rule that could match the same
+    element, or a value that is not a plain px length. Cases without a
+    resolvable context stay expected failures instead of guessing."""
+    sizes = []
+    for block in style_blocks(html):
+        block = re.sub(r"/\*.*?\*/", " ", block, flags=re.S)
+        for rule in re.finditer(r"([^{}]+)\{([^{}]*)\}", block):
+            selector = ",".join(s.strip() for s in rule.group(1).split(","))
+            if selector != "#" + id_name:
+                continue
+            sizes.extend(FONT_SIZE_RE.findall(rule.group(2)))
+    if len(sizes) != 1:
+        return None
+    value = re.sub(r"\s+", " ", sizes[0]).strip().lower()
+    return value if PX_LENGTH_RE.fullmatch(value) else None
+
+
+def target_font_context(html):
+    """The font sizes font-relative units resolve against in a file testing
+    a #target element (the computed-testcommon.js convention): font-*
+    properties resolve em/rem against the PARENT element's font metrics
+    (webkit.org/b/320744), every other property against the element's own
+    computed size. Returns {"parent": size, "own": size}; each is None when
+    the file does not state it unambiguously in px."""
+    ancestors = ancestor_ids(html, "target")
+    if ancestors is None:
+        return {}
+    inherited = None
+    for ancestor in reversed(ancestors):  # nearest first
+        inherited = single_id_font_size(html, ancestor)
+        if inherited:
+            break
+    own = single_id_font_size(html, "target") or inherited
+    return {"parent": inherited, "own": own}
+
+
 def strip_comments(js):
     """Remove // and /* */ comments, respecting string literals."""
     out = []
@@ -1396,6 +1500,26 @@ def extract_file(path, relpath):
             if "currentColor" not in case \
                     and CURRENTCOLOR_RE.search(case.get("input", "")):
                 case["currentColor"] = file_cc
+    # Font-relative-unit context: a file testing a #target element gives that
+    # element a font size in its <style> block, and em/rem in its cases
+    # resolve against it the way the browser does — font-* properties against
+    # the parent's metrics (webkit.org/b/320744), everything else against the
+    # element's own. Only computed-value cases carry the context: their
+    # expected text is the resolved value, while a serialization round-trip
+    # (value_valid) keeps the original units. Cases with no resolvable
+    # context, or the 16px default, stay as they are.
+    ctx = target_font_context(html)
+    if ctx.get("parent") or ctx.get("own"):
+        for case in col.cases:
+            if case.get("kind") != "value_computed":
+                continue
+            if not FONT_RELATIVE_RE.search(case.get("input", "")):
+                continue
+            prop = case.get("property", "")
+            size = ctx.get("parent") if prop.startswith("font-") \
+                else ctx.get("own")
+            if size and float(size[:-2]) != 16.0:
+                case["fontSize"] = size
     return col
 
 
