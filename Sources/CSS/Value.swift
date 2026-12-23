@@ -1175,6 +1175,8 @@ func evaluateFunction(_ name: String, _ value: CSSValue) -> String? {
         return evaluateCalcMix(argsText)
     case "progress":
         return evaluateProgress(argsText)
+    case "scale":
+        return evaluateScale(argsText)
     case "rgb":
         if let serialized = evaluateRGB(argsText) { return serialized }
         // A relative rgb() (Color 5 §relative-color): fall through to the
@@ -1359,6 +1361,31 @@ func evaluateMathFunctionValue(_ name: String, _ argsText: String) -> String? {
     }
     guard !args.isEmpty, let result = applyMathFunction(name, args) else { return nil }
     return numberText(result.0, sign: nil) + result.1
+}
+
+/// Evaluate scale() (CSS Transforms 1) as its computed matrix: scale(x) and
+/// scale(x, y) compute to matrix(x, 0, 0, y, 0, 0), a missing y factor defaulting
+/// to x. A NaN factor (round(1,0), mod(1,0), rem(1,0), and the calc(NaN) funnel
+/// that carries them) computes to 0, which the WPT pins as matrix(0, 0, 0, 0, 0,
+/// 0). Returns nil when the arguments are not one or two constant numbers: the
+/// input stays an expected failure instead of serializing a wrong matrix.
+func evaluateScale(_ argsText: String) -> String? {
+    let parts = splitArgs(argsText)
+    guard parts.count == 1 || parts.count == 2 else { return nil }
+    var factors: [Double] = []
+    for part in parts {
+        let group = parseComponentValueList(part)
+        guard let (value, unit) = evaluateConstantNumber(group) else { return nil }
+        // A scale factor is a number. The only unit that stands for one here is
+        // the NaN funnel's zero artifact ("0px" for a unitless NaN): a factor
+        // that is zero in any unit is still the number 0.
+        guard unit.isEmpty || value == 0 else { return nil }
+        factors.append(value.isNaN ? 0 : value)
+    }
+    let sx = factors[0]
+    let sy = factors.count == 2 ? factors[1] : sx
+    return "matrix(" + numberText(sx, sign: nil) + ", 0, 0, "
+        + numberText(sy, sign: nil) + ", 0, 0)"
 }
 
 /// Whether a component value group contains a NaN (a NaN ident, or a calc/math
@@ -1826,6 +1853,14 @@ func applyMathFunction(_ name: String, _ args: [(Double, String)]) -> (Double, S
         return (value < 0 ? Double.nan : value.squareRoot(), "")
     case "round":
         guard let (value, unit) = args.first else { return nil }
+        // round(x) rounds to the nearest integer; round(x, step) rounds to the
+        // nearest multiple of the step, and a zero step is NaN (the WPT
+        // round-mod-rem-serialize cases pin calc(round(1,0)) as NaN).
+        if args.count >= 2 {
+            let (step, _) = args[1]
+            guard step != 0 else { return (Double.nan, unit) }
+            return ((value / step).rounded() * step, unit)
+        }
         return (value.rounded(), unit)
     case "floor":
         guard let (value, unit) = args.first else { return nil }
@@ -1895,14 +1930,19 @@ func applyMathFunction(_ name: String, _ args: [(Double, String)]) -> (Double, S
         guard args.count == 2 else { return nil }
         let (dividend, modUnit) = args[0]
         let (divisor, _) = args[1]
-        guard divisor != 0 else { return nil }
+        // A zero divisor is NaN: IEEE 754 makes the quotient infinite and the
+        // product 0 * infinity NaN, so mod(1, 0) is NaN (the WPT
+        // round-mod-rem-serialize cases pin calc(mod(1,0)) as NaN).
+        guard divisor != 0 else { return (Double.nan, modUnit) }
         // CSS mod(a, b) = a - b * floor(a / b): the result takes the sign of b.
         return (dividend - divisor * (dividend / divisor).rounded(.down), modUnit)
     case "rem":
         guard args.count == 2 else { return nil }
         let (dividend, remUnit) = args[0]
         let (divisor, _) = args[1]
-        guard divisor != 0 else { return nil }
+        // rem(1, 0) is NaN, like fmod (IEEE 754; the WPT
+        // round-mod-rem-serialize cases pin calc(rem(1,0)) as NaN).
+        guard divisor != 0 else { return (Double.nan, remUnit) }
         // CSS rem(a, b) is the remainder with the sign of a, like fmod.
         return (dividend.truncatingRemainder(dividingBy: divisor), remUnit)
     case "min", "max", "clamp":

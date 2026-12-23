@@ -810,6 +810,25 @@ final class WPTConformanceTests: XCTestCase {
                                        + "currentColor)", color: "red"),
             "color-mix(in srgb, red, red)")
     }
+
+    func testClampOpacityTreatsZeroDimensionAsZero() {
+        // The calc NaN funnel serializes a unitless NaN as "0px" (px is its
+        // default unit); opacity is a <number> property and the WPT pins
+        // calc(NaN) computed as 0 (round-mod-rem-serialize). A zero carrying
+        // any unit is that artifact and computes to 0; any other dimension is
+        // not a number.
+        XCTAssertEqual(clampOpacity("0px"), "0")
+        XCTAssertEqual(clampOpacity("0deg"), "0")
+        XCTAssertEqual(clampOpacity("0s"), "0")
+        // Existing behavior is unchanged.
+        XCTAssertEqual(clampOpacity("1"), "1")
+        XCTAssertEqual(clampOpacity("0.5"), "0.5")
+        XCTAssertEqual(clampOpacity("2"), "1")
+        XCTAssertEqual(clampOpacity("-1"), "0")
+        XCTAssertEqual(clampOpacity("50%"), "0.5")
+        XCTAssertNil(clampOpacity("5px"))
+        XCTAssertNil(clampOpacity("abc"))
+    }
 }
 
 /// Whether a value_valid/value_invalid case's input parses: a css-values case is
@@ -963,7 +982,17 @@ func clampOpacity(_ serialized: String) -> String? {
     let trimmed = serialized.trimmingCharacters(in: .whitespaces)
     let isPercentage = trimmed.hasSuffix("%")
     let numericText = isPercentage ? String(trimmed.dropLast()) : trimmed
-    guard let v = Double(numericText) else { return nil }
+    guard let v = Double(numericText) else {
+        // The calc NaN funnel serializes a unitless NaN as "0px" (px is its
+        // default unit); opacity is a <number> property and the WPT pins
+        // calc(NaN) computed as 0 (round-mod-rem-serialize). A zero carrying
+        // any unit is that artifact and computes to 0; any other dimension is
+        // not a number.
+        let digits = trimmed.prefix(while: { !$0.isLetter })
+        guard digits.count < trimmed.count, let zero = Double(digits),
+              zero == 0 else { return nil }
+        return clampOpacity("0")
+    }
     // A percentage resolves to a fraction (50% => 0.5); a number is used as-is.
     let fraction = isPercentage ? v / 100.0 : v
     let clamped = min(max(fraction, 0), 1)

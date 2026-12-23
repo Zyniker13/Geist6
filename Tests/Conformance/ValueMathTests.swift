@@ -100,9 +100,10 @@ final class ValueMathTests: XCTestCase {
         // Both keep the dividend's unit.
         XCTAssertEqual(evaluateCalc("mod(10px, 3px)"), "1px")
         XCTAssertEqual(evaluateCalc("rem(10px, 3px)"), "1px")
-        // A zero divisor is invalid.
-        XCTAssertNil(evaluateCalc("mod(1, 0)"))
-        XCTAssertNil(evaluateCalc("rem(1, 0)"))
+        // A zero divisor is NaN (the WPT pins calc(mod(1,0)) and calc(rem(1,0))
+        // as NaN); inside calc() the NaN funnel serializes it as "0px".
+        XCTAssertEqual(evaluateCalc("mod(1, 0)"), "0px")
+        XCTAssertEqual(evaluateCalc("rem(1, 0)"), "0px")
     }
 
     // MARK: - Clamping functions
@@ -224,8 +225,9 @@ final class ValueMathTests: XCTestCase {
         XCTAssertEqual(topLevel("hypot(1)"), "1")
         XCTAssertEqual(topLevel("exp(0)"), "1")
         XCTAssertEqual(topLevel("log(1)"), "0")
-        // A zero divisor is still invalid, so the case stays an expected failure.
-        XCTAssertNil(topLevel("mod(1, 0)"))
+        // A zero divisor is NaN (the WPT pins calc(mod(1,0)) as NaN); at the top
+        // level the NaN serializes as "nan", like sqrt(-1) already does there.
+        XCTAssertEqual(topLevel("mod(1, 0)"), "nan")
     }
 
     // MARK: - Number serialization sign
@@ -284,5 +286,27 @@ final class ValueMathTests: XCTestCase {
         // before the precision choice, so it is identical in both modes.
         XCTAssertEqual(evaluateCalc("0 / 0"), "0px")
         XCTAssertEqual(evaluateCalc("0 / 0", exact: true), "0px")
+    }
+
+    // A zero divisor makes round/mod/rem NaN (the WPT round-mod-rem-serialize
+    // cases pin calc(round(1,0)), calc(mod(1,0)), and calc(rem(1,0)) as NaN,
+    // computed as 0). round() with a nonzero step rounds to the nearest
+    // multiple of the step, not to the nearest integer.
+    func testRoundModRemZeroDivisorIsNaN() {
+        XCTAssertTrue(applyMathFunction("round", [(1, ""), (0, "")])?.0.isNaN
+                          == true)
+        XCTAssertTrue(applyMathFunction("mod", [(1, ""), (0, "")])?.0.isNaN
+                          == true)
+        XCTAssertTrue(applyMathFunction("rem", [(1, ""), (0, "")])?.0.isNaN
+                          == true)
+        // A nonzero step still rounds: to the nearest multiple of the step.
+        XCTAssertEqual(applyMathFunction("round", [(1.1, ""), (1, "")])?.0, 1)
+        XCTAssertEqual(applyMathFunction("round", [(2.5, ""), (2, "")])?.0, 2)
+        XCTAssertEqual(applyMathFunction("round", [(1.5, "")])?.0, 2)
+        // Inside calc(), the NaN funnel serializes the result as "0px" (the
+        // unitless NaN default), the same shape as 0 / 0.
+        XCTAssertEqual(evaluateCalc("round(1,0)"), "0px")
+        XCTAssertEqual(evaluateCalc("mod(1,0)"), "0px")
+        XCTAssertEqual(evaluateCalc("rem(1,0)"), "0px")
     }
 }
