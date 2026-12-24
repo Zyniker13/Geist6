@@ -1,13 +1,13 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11374/11422, `expected-failures.txt` = 48 lines (2026-12-24,
-after the symbolic alpha() fix drained the last parse-only color cases).
-Split: **21 css-color**, **27 css-values**; by kind: 43 value_computed,
-5 value_valid. `STATUS.md` carries the current milestone;
+Snapshot: WPT 11376/11422, `expected-failures.txt` = 46 lines (2026-12-24,
+after the opacity `auto` fix drained the tentative opacity-auto cases).
+Split: **19 css-color**, **27 css-values**; by kind: 42 value_computed,
+4 value_valid. `STATUS.md` carries the current milestone;
 this file is the work plan for draining the list (M10's "done when" is an
 empty EF).
 
-## Current EF (48) — 2026-12-24
+## Current EF (46) — 2026-12-24
 
 Cluster sizes (grouped on each EF line's `"file"`):
 
@@ -19,7 +19,7 @@ Cluster sizes (grouped on each EF line's `"file"`):
 | color-computed-color-function / hsl / hwb / rgb | 2 each | color computed serialization |
 | contrast-color-function-calc-container | 2 | `contrast-color()` with calc() components |
 | calc-sibling-function-parsing | 2 | sibling-index()/sibling-count() parsing |
-| (rest) | 9 | singles: opacity-auto computed/valid, attr-serialization, ident-function-computed, calc-size-parsing, color-computed-relative-color |
+| (rest) | 4 | singles: attr-serialization, ident-function-computed, calc-size-parsing, color-computed-relative-color |
 
 The selector-parsing cluster is fully drained: no selector cases remain in
 the EF.
@@ -27,6 +27,8 @@ the EF.
 The 3 viewport-units files (69 cases) are out of scope, not failures.
 
 ### Fixed clusters (drained)
+
+- **Opacity `auto` (2 cases, 2026-12-24):** opacity-auto-valid 1 + opacity-auto-computed 1 — the tentative opacity-auto keyword `auto` is a valid opacity value and computes to 1. The harness's opacity routing accepts the bare ident `auto` (the multi-value and `calc(auto)` forms still reject: `calc(auto)` fails the value parser's calc-content validation), and `clampOpacity` maps `auto` to `1` on the computed path. Test: testOpacityAutoParsesAndComputesToOne.
 
 - **Symbolic alpha() (4 cases, 2026-12-24):** alpha-color-parsing-valid 4 — `alpha(from green / sibling-index())`, `alpha(from green / sibling-count())`, `alpha(from green / calc(sibling-index() * 0.2))`, and `alpha(from red / var(--alpha))` now parse. The alpha() alpha position accepts a symbolic alpha (Color 5): a bare `sibling-index()`/`sibling-count()`, `var(--…)`, or a math function (calc, min, max, clamp, round) whose contents include one of those. The text resolves at substitution/layout time, so it is kept unresolved on a new `CSSColor.symbolicAlpha` field (alpha nil) and serialized as written in the `/ ` position; resolved alphas are unaffected. Non-symbolic junk (`r`, `l`, `red`, `calc(r * 0.5)`, `alpha alpha`, `0.5 0.5`) still rejects. Tests: AlphaFunctionTests (parse, serialize round-trip, junk rejection).
 

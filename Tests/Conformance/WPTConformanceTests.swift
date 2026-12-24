@@ -1000,6 +1000,28 @@ final class WPTConformanceTests: XCTestCase {
         XCTAssertNil(clampOpacity("5px"))
         XCTAssertNil(clampOpacity("abc"))
     }
+
+    func testOpacityAutoParsesAndComputesToOne() {
+        // The WPT opacity-auto fixtures (tentative): `auto` is a valid
+        // opacity value and its computed value is 1; the multi-value and
+        // calc(auto) forms still reject.
+        let valid = WPTCase(kind: "value_valid", input: "auto", expected: nil,
+                            property: "opacity", fuzzy: false, tree: nil)
+        XCTAssertTrue(parsesValue(valid))
+        let computed = WPTCase(kind: "value_computed", input: "auto",
+                               expected: "1", property: "opacity", fuzzy: false,
+                               tree: nil)
+        if case let .failure(failure) = evaluateComputedValue(computed) {
+            XCTFail("opacity auto should compute to 1: " + failure.description)
+        }
+        for bad in ["auto 0.5", "auto auto", "calc(auto)"] {
+            let invalid = WPTCase(kind: "value_invalid", input: bad,
+                                  expected: nil, property: "opacity",
+                                  fuzzy: false, tree: nil)
+            XCTAssertFalse(parsesValue(invalid),
+                           bad + " should not parse as opacity")
+        }
+    }
 }
 
 /// Whether a value_valid/value_invalid case's input parses: a css-values case is
@@ -1020,6 +1042,11 @@ func parsesValue(_ item: WPTCase) -> Bool {
     // parser validates; the color parser would reject them, so they are checked
     // here instead of falling through to it.
     if item.property?.lowercased() == "opacity" {
+        // The tentative opacity-auto feature: `auto` is a valid opacity
+        // value (the WPT opacity-auto-valid fixtures).
+        if lower == "auto" {
+            return true
+        }
         if isBareNumberOrPercentage(item.input) {
             return true
         }
@@ -1147,10 +1174,16 @@ func evaluateComputedValue(_ item: WPTCase) -> Result<Void, Failure> {
 }
 
 /// Clamp an opacity value to [0, 1]: a percentage resolves (50% => 0.5) and a
-/// bare number clamps directly; the result is serialized as a number. Returns
-/// nil when the value is not a number or percentage.
+/// bare number clamps directly; the result is serialized as a number. The
+/// tentative opacity-auto keyword `auto` computes to 1. Returns nil when the
+/// value is not a number, percentage, or `auto`.
 func clampOpacity(_ serialized: String) -> String? {
     let trimmed = serialized.trimmingCharacters(in: .whitespaces)
+    // The tentative opacity-auto feature: `auto` is a valid opacity value
+    // and its computed value is 1 (the WPT opacity-auto fixtures pin it).
+    if trimmed.lowercased() == "auto" {
+        return "1"
+    }
     let isPercentage = trimmed.hasSuffix("%")
     let numericText = isPercentage ? String(trimmed.dropLast()) : trimmed
     guard let v = Double(numericText) else {
