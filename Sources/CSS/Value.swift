@@ -291,10 +291,18 @@ func validateCalcContents(_ values: [ComponentValue]) -> Bool {
                 return false
             case .ident(let name):
                 // calc() allows the special float keywords infinity, -infinity,
-                // +infinity, and NaN as operands.
+                // +infinity, and NaN, and the calc constants pi and e (Values 4
+                // §10.5, <calc-constant>) as operands. The evaluator resolves
+                // all of them; the validator only gates the parse. Every ident
+                // is checked (an early return here would skip the tokens after
+                // the first ident, accepting inputs like calc(pi r)).
                 let lower = name.lowercased()
-                return lower == "infinity" || lower == "-infinity"
+                if lower == "infinity" || lower == "-infinity"
                     || lower == "+infinity" || lower == "nan"
+                    || lower == "pi" || lower == "e" {
+                    continue
+                }
+                return false
             default:
                 return false
             }
@@ -527,10 +535,11 @@ func validateNumericExpression(_ values: [ComponentValue],
         case .token(.ident(let name)):
             let lower = name.lowercased()
             // calc() and the math functions allow the special float keywords
-            // infinity, -infinity, +infinity, and NaN as operands (Values 4 §10.5,
-            // the IEEE special values).
+            // infinity, -infinity, +infinity, and NaN, and the calc constants
+            // pi and e (Values 4 §10.5, <calc-constant>) as operands.
             if lower == "infinity" || lower == "-infinity"
-                || lower == "+infinity" || lower == "nan" {
+                || lower == "+infinity" || lower == "nan"
+                || lower == "pi" || lower == "e" {
                 return true
             }
             // The relative-color component keywords are operands of the math

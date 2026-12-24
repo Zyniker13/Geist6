@@ -195,6 +195,42 @@ final class ValueMathTests: XCTestCase {
         XCTAssertEqual(evaluateCalc("2 * pi"), "6.28318530717959")
     }
 
+    // MARK: - Calc constants in parsed values
+
+    // CSS Values 4 section 10.5 defines <calc-constant> = pi | e | infinity
+    // | NaN, and these are valid operands inside calc() and the math
+    // functions. The evaluator always accepted them, but the operand
+    // validators (validateCalcContents and validateNumericExpression)
+    // rejected pi and e as unknown idents, so parseValue rejected inputs
+    // like calc(sibling-index() * 2rad * pi) — the WPT tree-counting
+    // calc-sibling-function-parsing value_valid cases. Unknown idents are
+    // still rejected, and the keywords stay case-insensitive like the other
+    // calc keywords.
+    func testCalcConstantsParse() {
+        XCTAssertNotNil(parseValue("calc(pi)"))
+        XCTAssertNotNil(parseValue("calc(2rad * pi)"))
+        XCTAssertNotNil(parseValue("calc(e)"))
+        XCTAssertNotNil(parseValue("calc(pi * 1rad)"))
+        // The two WPT tree-counting cases the validators used to reject.
+        XCTAssertNotNil(parseValue("calc(sibling-index() * 2rad * pi)"))
+        XCTAssertNotNil(parseValue("calc(sibling-count() * 1rad * pi)"))
+        // Math functions accept calc constants as operands too.
+        XCTAssertNotNil(parseValue("min(1, pi)"))
+        XCTAssertNotNil(parseValue("max(e, 1)"))
+        // Case-insensitive, like infinity and NaN.
+        XCTAssertNotNil(parseValue("calc(PI)"))
+        XCTAssertNotNil(parseValue("calc(E)"))
+        // infinity and NaN keep working.
+        XCTAssertNotNil(parseValue("calc(infinity)"))
+        XCTAssertNotNil(parseValue("calc(NaN)"))
+        // Unknown idents are still rejected, in calc() and in math functions
+        // ("r" is not: it is a relative-color component keyword the validator
+        // accepts everywhere and the color parser confines to a relative color).
+        XCTAssertNil(parseValue("calc(r)"))
+        XCTAssertNil(parseValue("calc(pi r)"))
+        XCTAssertNil(parseValue("min(1, z)"))
+    }
+
     func testPreExistingFunctionsStillWork() {
         // The sign/abs/sqrt/round family predates the math expansion and must
         // keep working alongside it.
