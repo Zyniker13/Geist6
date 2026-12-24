@@ -85,6 +85,36 @@ final class SelectorMatcherTests: XCTestCase {
         XCTAssertFalse(matches(parseSelector("#a")!, t.c))
     }
 
+    func testClassPrefixSelector() {
+        // `.foo-*` matches an element with a class name that starts
+        // with the prefix and continues with at least one non-hyphen
+        // character (Selectors 5 draft #class-prefix).
+        let sel = parseSelector(".foo-*")!
+        XCTAssertTrue(matches(sel,
+                              TestElement(typeName: "div",
+                                          classes: ["foo-bar"])))
+        // Exactly the prefix, with no continuation.
+        XCTAssertFalse(matches(sel,
+                               TestElement(typeName: "div",
+                                           classes: ["foo-"])))
+        // A continuation that starts with a hyphen.
+        XCTAssertFalse(matches(sel,
+                               TestElement(typeName: "div",
+                                           classes: ["foo--bar"])))
+        // No hyphen at all.
+        XCTAssertFalse(matches(sel,
+                               TestElement(typeName: "div",
+                                           classes: ["foobar"])))
+        // A multi-hyphen prefix works the same way.
+        let sel2 = parseSelector(".foo---*")!
+        XCTAssertTrue(matches(sel2,
+                              TestElement(typeName: "div",
+                                          classes: ["foo---baz"])))
+        XCTAssertFalse(matches(sel2,
+                               TestElement(typeName: "div",
+                                           classes: ["foo--bar"])))
+    }
+
     func testAttributeSelector() {
         let t = makeTree()
         t.a.attributes["data-x"] = "1"

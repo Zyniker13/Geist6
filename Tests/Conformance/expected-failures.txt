@@ -50,13 +50,3 @@
 {"expected": "none", "file": "css\/css-values\/ident-function-computed.html", "input": "ident(rgb(1, 2, 3))", "kind": "value_computed", "property": "view-transition-name"}	expected none, got rgb(1, 2, 3)
 {"expected": "calc(360deg * sibling-index())", "file": "css\/css-values\/tree-counting\/calc-sibling-function-parsing.html", "input": "calc(sibling-index() * 2rad * pi)", "kind": "value_valid", "property": "rotate"}	expected a parse, got a parse error
 {"expected": "calc(180deg * sibling-count())", "file": "css\/css-values\/tree-counting\/calc-sibling-function-parsing.html", "input": "calc(sibling-count() * 1rad * pi)", "kind": "value_valid", "property": "rotate"}	expected a parse, got a parse error
-{"file": "css\/selectors\/parsing\/parse-class-prefix.tentative.html", "input": ".foo*", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-class-prefix.tentative.html", "input": ".foo-**", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-has-class-prefix.tentative.html", "input": ":has(.foo*)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-has-class-prefix.tentative.html", "input": ":has(.foo-*, .bar*)", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"file": "css\/selectors\/parsing\/parse-has-disallow-nesting-has-inside-has.html", "input": ".a:has(.b:has(.c))", "kind": "invalid_selector"}	expected a parse error, got a parse
-{"expected": ":host(:is(div))", "file": "css\/selectors\/parsing\/parse-is-where.html", "input": ":host(:is(div ))", "kind": "valid_selector"}	expected :host(:is(div)), got :host(:is(div ))
-{"expected": ":host(:where(div))", "file": "css\/selectors\/parsing\/parse-is-where.html", "input": ":host(:where(div ))", "kind": "valid_selector"}	expected :host(:where(div)), got :host(:where(div ))
-{"expected": "::part(foo):is(:hover)", "file": "css\/selectors\/parsing\/parse-is-where.html", "input": "::part(foo):is(:hover)", "kind": "valid_selector"}	expected ::part(foo):is(:hover), got ::part:is(:hover)
-{"expected": "::part(foo):where(:hover)", "file": "css\/selectors\/parsing\/parse-is-where.html", "input": "::part(foo):where(:hover)", "kind": "valid_selector"}	expected ::part(foo):where(:hover), got ::part:where(:hover)
-{"file": "css\/selectors\/parsing\/parse-not.html", "input": ":host(:not(.a .b))", "kind": "invalid_selector"}	expected a parse error, got a parse

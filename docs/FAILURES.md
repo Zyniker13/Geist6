@@ -1,14 +1,13 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11360/11422, `expected-failures.txt` = 62 lines (2026-12-23,
-after the selector pseudo-element ordering fix drained parse-state,
-parse-slotted, parse-part, and parse-has-slotted). Split: **25 css-color**,
-**10 selectors**, **27 css-values**; by kind: 43 value_computed, 9
-value_valid, 6 invalid_selector, 4 valid_selector. `STATUS.md` carries the
-current milestone; this file is the work plan for draining the list (M10's
-"done when" is an empty EF).
+Snapshot: WPT 11370/11422, `expected-failures.txt` = 52 lines (2026-12-23,
+after the class-prefix, `:host()`, and `::part()` argument fixes drained the
+last selector cases). Split: **25 css-color**, **27 css-values**; by kind:
+43 value_computed, 9 value_valid. `STATUS.md` carries the current milestone;
+this file is the work plan for draining the list (M10's "done when" is an
+empty EF).
 
-## Current EF (62) — 2026-12-23
+## Current EF (52) — 2026-12-23
 
 Cluster sizes (grouped on each EF line's `"file"`):
 
@@ -17,22 +16,20 @@ Cluster sizes (grouped on each EF line's `"file"`):
 | calc-mix-serialize.tentative | 19 | `calc-mix()` serialization (layout-dependent; 7 fixed by the font-context fix) |
 | color-computed-lab | 8 | lab-family computed serialization; inputs carry `sign(2cqw - 10px)` container-query components (layout) |
 | alpha-color-parsing-valid | 4 | symbolic alpha (var()/sibling-index()) |
-| parse-is-where | 4 | `:is()`/`:where()` parsing (M4): `:host(:is(div ))`, `::part(foo):is(:hover)` and the `:where` variants are valid |
 | calc-complex-unresolved-serialize | 3 | calc() serialization (2 fixed by the font-context fix) |
 | color-computed-color-function / hsl / hwb / rgb | 2 each | color computed serialization |
 | contrast-color-function-calc-container | 2 | `contrast-color()` with calc() components |
 | calc-sibling-function-parsing | 2 | sibling-index()/sibling-count() parsing |
-| parse-class-prefix.tentative | 2 | `.foo*` / `.foo-**` class-prefix parsing (M4) |
-| parse-has-class-prefix.tentative | 2 | `:has(.foo*)` class-prefix parsing (M4) |
-| (rest) | 11 | singles: parse-has-disallow-nesting-has-inside-has, parse-not (`:host(:not(.a .b))`), color-computed-relative-color, opacity-auto computed/valid, attr-serialization, calc-size-parsing, ident-function-computed |
+| (rest) | 9 | singles: opacity-auto computed/valid, attr-serialization, ident-function-computed, calc-size-parsing, color-computed-relative-color |
 
-The selector-parsing cluster is nearly drained: 10 selector cases remain
-(parse-is-where 4, class-prefix 4, nesting-has 1, not 1).
+The selector-parsing cluster is fully drained: no selector cases remain in
+the EF.
 
 The 3 viewport-units files (69 cases) are out of scope, not failures.
 
 ### Fixed clusters (drained)
 
+- **Class prefixes, `:host()`, and `::part()` arguments (10 cases, 2026-12-23):** parse-class-prefix 2, parse-has-class-prefix 2, parse-is-where 4, parse-has-disallow-nesting-has-inside-has 1, parse-not 1 — the selector cluster is fully drained. `.foo-*` parses as a class-prefix simple selector (a trailing hyphen ident plus `*`, invalid when followed by more delimiters or a combinator inside a compound); `:has()` rejects nested `:has()` and mid-compound class prefixes; `:host()` parses its argument selector and rejects combinators and nested `:has()` inside it; `::part(foo)` keeps its ident argument through serialization. Serializer fix: `needsIdentEscapeFirst` now inspects the whole value — a leading `-` is escaped only when the next character is a digit, so `--foo`, `-foo`, and a lone `-` serialize bare (CSS Syntax §9 round-trip) while `-0foo` stays escaped. Matching: `.foo-*` matches a class name with the prefix plus at least one non-hyphen character ("foo-bar" matches, "foo-" and "foo--bar" do not). Tests: testClassPrefixSelector (parse, serialize, match), testHasNesting, testHostPseudoClass.
 - **Selector pseudo-element ordering (31 cases, 2026-12-23, commit de31709):** parse-state 12, parse-slotted 10, parse-part 6, parse-has-slotted 3. The parser now implements Selectors 4 #pseudo-element-states, CSS Shadow 1, and the WPT parsing fixtures: user-action pseudo-classes may follow any pseudo-element; logical-combination and tree-structural pseudo-classes only after non-tree-abiding pseudo-elements; `::part()`/`::slotted()` take ident-only arguments with at most one part-family pseudo-element per selector; `:state()` takes exactly one ident argument; `:has-slotted()` requires a top-level child combinator. The compound loop validates each simple selector's pseudos against the last pseudo-element from *before* it, so a pseudo-class preceding a pseudo-element in the same simple selector (`:state(foo)::before`) is not rejected. Paired tokenizer fix: `--foo`-style custom ident sequences (`--`, `--0`, `--foo`) tokenized as delimiters/numbers because the CSS Syntax 3 §4.3.9/§4.3.10 checks inspected the code point *after* the consumed sign instead of the sign itself (the spec calls both on the input stream, first code point already consumed); both now inspect `current` first, which keeps `:state(--0)` one ident argument. Tests: testPseudoElementOrdering, testDashedIdentsVersusNumbers, testCurrentWouldStartAnIdentifierHyphenStep; the three-code-point number test updated to the spec convention.
 - **String-tag quoting + stylistic() (3 cases, 2026-12-23, commit 0d2afd4):** using-font-relative-units 3 — `"swsh" calc(10px / 1px)` / `"xhgt" calc(10px / 1px)` keep their string tags quoted in the computed value (a bare `<string>` component in an evaluated value now serializes with quotes; the token serializer already did), and `stylistic(ident("test-" calc(1em / 1px)))` evaluates its ident-like arguments (ident() through the existing evaluateIdent, each comma-separated group serialized inside the function). The font cluster is fully drained.
 - **Font-relative-unit context (15 cases, 2026-12-22):** using-font-relative-units 6 (the fixture's `#container { font-size: 10px }` / `#target { font-size: 100px }` give `calc(1em / 1px)` = 10, not the 16px default — the extractor records the context per computed-value case and the harness substitutes em/rem to px at load, font-* against the parent's metrics per webkit.org/b/320744, everything else against the element's own), calc-mix-serialize.tentative 7, calc-complex-unresolved-serialize 2 (the same 20px/10px contexts resolve their `1em` components). Its 3 remaining cases were fixed by the string-tag quoting + stylistic() entry above.

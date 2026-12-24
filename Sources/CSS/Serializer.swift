@@ -192,10 +192,15 @@ func serialize(prelude: [ComponentValue]) -> String {
 /// string serializes as nothing (the caller handles the empty case).
 func serializeIdent(_ value: String) -> String {
     if value.isEmpty { return "" }
+    let escapeFirst = needsIdentEscapeFirst(value)
     var result = ""
     for (index, character) in value.enumerated() {
-        if index == 0 && needsIdentEscapeFirst(character) {
-            result += escape(character)
+        if index == 0 {
+            if escapeFirst {
+                result += escape(character)
+            } else {
+                result.append(character)
+            }
         } else if needsIdentEscape(character) {
             result += escape(character)
         } else {
@@ -205,14 +210,20 @@ func serializeIdent(_ value: String) -> String {
     return result
 }
 
-/// Whether the first character of an ident needs escaping.
-func needsIdentEscapeFirst(_ c: Character) -> Bool {
-    // A digit, a "-", or a name-start code point can start an ident only
-    // with an escape. For serialization round-trip, escape a leading digit
-    // or a leading "-" followed by a digit.
-    if c.isNumber { return true }
-    if c == "-" { return true }
-    return needsIdentEscape(c)
+/// Whether the first character of an ident needs escaping. A leading
+/// digit needs escaping. A leading "-" needs escaping only when the
+/// second character is a digit: "-foo" and "--foo" re-tokenize as
+/// idents, but "-0foo" would re-tokenize as a dimension, and a lone
+/// "-" is a valid ident (CSS Syntax §9 round-trip).
+func needsIdentEscapeFirst(_ value: String) -> Bool {
+    guard let first = value.first else { return false }
+    if first.isNumber { return true }
+    if first == "-" {
+        guard value.count > 1 else { return false }
+        let second = value[value.index(after: value.startIndex)]
+        return second.isNumber
+    }
+    return needsIdentEscape(first)
 }
 
 /// Whether a character inside an ident needs escaping.

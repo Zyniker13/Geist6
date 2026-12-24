@@ -74,12 +74,17 @@ public indirect enum SelectorArgument: Sendable, Equatable, Hashable {
     case values([ComponentValue])
 }
 
-/// A pseudo-element: a name (kept as a parsed name in M3).
+/// A pseudo-element: a name (kept as a parsed name in M3) and an
+/// optional argument: the raw component values of a functional
+/// pseudo-element's argument (CSS Shadow 1: ::part(<ident>+) and
+/// ::slotted(<compound-selector>)), kept so serialization round-trips.
 public struct PseudoElement: Sendable, Equatable, Hashable {
     public var name: String
+    public var argument: SelectorArgument?
 
-    public init(name: String) {
+    public init(name: String, argument: SelectorArgument? = nil) {
         self.name = name
+        self.argument = argument
     }
 }
 
@@ -94,6 +99,10 @@ public struct SimpleSelector: Sendable, Equatable, Hashable {
     /// distinct from typeName == nil, which also means "no type selector".
     public var isUniversal: Bool
     public var classes: [String]
+    /// Class prefix selectors (Selectors 5 #class-prefix): each entry is
+    /// the dash-terminated identifier of a `.name-*` selector, stored
+    /// with its trailing hyphen.
+    public var classPrefixes: [String]
     public var ids: [String]
     public var attributes: [AttributeSelector]
     public var pseudoClasses: [PseudoClass]
@@ -101,7 +110,8 @@ public struct SimpleSelector: Sendable, Equatable, Hashable {
 
     public init(namespace: Namespace? = nil, typeName: String? = nil,
                 isUniversal: Bool = false,
-                classes: [String] = [], ids: [String] = [],
+                classes: [String] = [], classPrefixes: [String] = [],
+                ids: [String] = [],
                 attributes: [AttributeSelector] = [],
                 pseudoClasses: [PseudoClass] = [],
                 pseudoElement: PseudoElement? = nil) {
@@ -109,6 +119,7 @@ public struct SimpleSelector: Sendable, Equatable, Hashable {
         self.typeName = typeName
         self.isUniversal = isUniversal
         self.classes = classes
+        self.classPrefixes = classPrefixes
         self.ids = ids
         self.attributes = attributes
         self.pseudoClasses = pseudoClasses

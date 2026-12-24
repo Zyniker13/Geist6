@@ -65,6 +65,79 @@ final class SelectorTypeTests: XCTestCase {
     func testClassSelector() {
         assertRoundTrip(".foo", ".foo")
         assertRoundTrip("div.foo.bar", "div.foo.bar")
+        // A trailing hyphen is part of the class name.
+        assertRoundTrip(".foo-", ".foo-")
+    }
+
+    // MARK: - Class prefix selectors (Selectors 5 draft #class-prefix)
+
+    func testClassPrefixSelector() {
+        assertRoundTrip(".foo-*", ".foo-*")
+        assertRoundTrip("div.foo-*", "div.foo-*")
+        assertRoundTrip("p.foo-*.bar-*", "p.foo-*.bar-*")
+        // The universal selector is dropped when a class prefix follows
+        // (a class prefix implies a type, like a class).
+        assertRoundTrip("*.foo-*", ".foo-*")
+        // A bare `*` after a class is not a class prefix: `.foo*` is
+        // invalid (the parse-class-prefix fixture).
+        assertInvalid(".foo*")
+        assertInvalid("div.foo*")
+        // Whitespace before the `*` makes it a descendant combinator,
+        // not a class prefix.
+        assertRoundTrip(".foo- *", ".foo- *")
+        // A class prefix inside :has().
+        assertRoundTrip(":has(.foo-*)", ":has(.foo-*)")
+        assertRoundTrip(":has(.foo-*, .bar-*)", ":has(.foo-*, .bar-*)")
+        // Two class prefixes in one compound.
+        assertValid(".foo-*.bar-")
+    }
+
+    // MARK: - :has() nesting and :host()
+
+    func testHasNesting() {
+        // :has() cannot contain another :has() at the top level of its
+        // relative selector list (Selectors 4 #has-pseudo; the
+        // parse-has-disallow-nesting-has-inside-has fixture).
+        assertInvalid(".a:has(.b:has(.c))")
+        // A :has() wrapped in :is() or :where() is not a top-level
+        // nesting violation; the selector parses but never matches.
+        assertValid(":has(:is(:has(*)))")
+        // :has() is unforgiving: a syntax error inside invalidates the
+        // whole selector.
+        assertInvalid(":has(.foo*)")
+        assertInvalid("div:has(.foo*, .bar)")
+    }
+
+    func testHostPseudoClass() {
+        assertRoundTrip(":host", ":host")
+        assertRoundTrip(":host(.foo)", ":host(.foo)")
+        assertRoundTrip(":host(:is(div))", ":host(:is(div))")
+        assertRoundTrip(":host(:where(div))", ":host(:where(div))")
+        // Trailing whitespace inside the argument is normalized away.
+        assertRoundTrip(":host(:is(div ))", ":host(:is(div))")
+        assertRoundTrip(":host(:where(div ))", ":host(:where(div))")
+        // :host() takes a compound selector: a combinator between
+        // compounds at any depth is invalid (css-scoping; the parse-not
+        // fixture marks :host(:not(.a .b)) invalid).
+        assertInvalid(":host(:not(.a .b))")
+        assertInvalid(":host(.a .b)")
+        assertInvalid(":host(:is(div .foo))")
+        assertInvalid(":host(> .foo)")
+        assertInvalid(":host(,,,)")
+        assertInvalid(":host()")
+    }
+
+    // MARK: - ::part() and ::slotted() arguments
+
+    func testPartAndSlottedArguments() {
+        // ::part() and ::slotted() keep their argument so the selector
+        // serializes back with it (the parse-part and parse-is-where
+        // fixtures: ::part(foo):is(:hover) round-trips).
+        assertRoundTrip("::part(foo)", "::part(foo)")
+        assertRoundTrip("::part(foo bar)", "::part(foo bar)")
+        assertRoundTrip("::part(--foo)", "::part(--foo)")
+        assertRoundTrip("::slotted(div)", "::slotted(div)")
+        assertRoundTrip("::part(foo):is(:hover)", "::part(foo):is(:hover)")
     }
 
     func testIDSelector() {

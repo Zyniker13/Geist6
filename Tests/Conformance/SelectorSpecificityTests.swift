@@ -27,6 +27,12 @@ final class SelectorSpecificityTests: XCTestCase {
         XCTAssertEqual(specificity(".foo"), Specificity(a: 0, b: 1, c: 0))
         XCTAssertEqual(specificity("div.foo"), Specificity(a: 0, b: 1, c: 1))
         XCTAssertEqual(specificity(".foo.bar"), Specificity(a: 0, b: 2, c: 0))
+        // A class prefix counts as one class (Selectors 5 draft
+        // #class-prefix: .foo-* has the specificity of .foo).
+        XCTAssertEqual(specificity(".foo-*"), Specificity(a: 0, b: 1, c: 0))
+        XCTAssertEqual(specificity("div.foo-*"), Specificity(a: 0, b: 1, c: 1))
+        XCTAssertEqual(specificity(".foo-*.bar-*"),
+                       Specificity(a: 0, b: 2, c: 0))
     }
 
     func testIDSelector() {

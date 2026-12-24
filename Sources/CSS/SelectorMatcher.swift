@@ -197,6 +197,19 @@ func matchesSimple(_ simple: SimpleSelector,
     for cls in simple.classes {
         guard element.classNames.contains(cls) else { return false }
     }
+    // Class prefixes (Selectors 5 draft #class-prefix): `.foo-*`
+    // matches an element with a class name that starts with the
+    // prefix and continues with at least one non-hyphen character,
+    // so "foo-bar" matches ".foo-*" but "foo-" and "foo--bar" do
+    // not.
+    for prefix in simple.classPrefixes {
+        let matched = element.classNames.contains { name in
+            guard name.hasPrefix(prefix), name.count > prefix.count
+            else { return false }
+            return name.dropFirst(prefix.count).first != "-"
+        }
+        guard matched else { return false }
+    }
     // IDs.
     for id in simple.ids {
         guard element.identifier == id else { return false }

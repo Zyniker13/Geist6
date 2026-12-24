@@ -191,6 +191,21 @@ struct SelectorParser {
             // A combinator delim ends the compound; the caller handles it.
             if isToken(.delim(">")) || isToken(.delim("+"))
                 || isToken(.delim("~")) { break }
+            // After the first simple selector, a type, universal, or
+            // namespace delimiter is invalid: a compound has at most one
+            // type/universal, at the start (Selectors 4
+            // #compound-selector). This also rejects `.foo*` and
+            // `.foo-**`: an asterisk that does not directly follow a
+            // dash-terminated identifier is a bare universal selector,
+            // not a class prefix (the parse-class-prefix fixture).
+            if !simples.isEmpty, let token = current {
+                switch token {
+                case .ident, .delim("*"), .delim("|"):
+                    return nil
+                default:
+                    break
+                }
+            }
             guard let simple = parseSimpleSelector() else { return nil }
             if lastPseudoElement != nil
                 && simple.pseudoElement == nil
@@ -413,6 +428,7 @@ struct SelectorParser {
                 if lastPseudoElement != nil { return nil }
                 guard let s = parseClassSelector() else { return nil }
                 simple.classes.append(contentsOf: s.classes)
+                simple.classPrefixes.append(contentsOf: s.classPrefixes)
             } else if case .hash = current {
                 if lastPseudoElement != nil { return nil }
                 guard let s = parseIDSelector() else { return nil }
@@ -449,6 +465,7 @@ struct SelectorParser {
             }
         }
         guard sawTypeOrUniversal || !simple.classes.isEmpty
+            || !simple.classPrefixes.isEmpty
             || !simple.ids.isEmpty || !simple.attributes.isEmpty
             || !simple.pseudoClasses.isEmpty || simple.pseudoElement != nil
         else { return nil }
@@ -460,12 +477,23 @@ struct SelectorParser {
         return simple
     }
 
-    /// Parse a class selector (.name).
+    /// Parse a class selector (.name) or a class prefix selector
+    /// (Selectors 5 #class-prefix): a dash-terminated identifier
+    /// immediately followed by an asterisk (.foo-*). The identifier
+    /// keeps its trailing hyphen; the asterisk is consumed here. An
+    /// asterisk that does not directly follow a dash-terminated
+    /// identifier is not part of a class selector; the compound-level
+    /// check rejects it as a bare universal selector (.foo* is
+    /// invalid).
     mutating func parseClassSelector() -> SimpleSelector? {
         guard isToken(.delim(".")) else { return nil }
         _ = consume()
         guard case .ident(let name)? = current else { return nil }
         _ = consume()
+        if name.hasSuffix("-"), isToken(.delim("*")) {
+            _ = consume()
+            return SimpleSelector(typeName: nil, classPrefixes: [name])
+        }
         return SimpleSelector(typeName: nil, classes: [name])
     }
 
@@ -535,7 +563,12 @@ struct SelectorParser {
                 } else {
                     guard isValidSlottedArgument(argTokens) else { return nil }
                 }
-                return SimpleSelector(pseudoElement: PseudoElement(name: name))
+                // Keep the argument so ::part(foo) and ::slotted(div)
+                // serialize back with it (the parse-part-serialization
+                // fixture round-trips them).
+                let argument = SelectorArgument.values(argTokens.map { .token($0) })
+                return SimpleSelector(pseudoElement: PseudoElement(
+                    name: name, argument: argument))
             }
             // A pseudo-element may be functional (::part(foo)). Consume
             // the argument and keep the name; the argument is not parsed
@@ -574,7 +607,8 @@ struct SelectorParser {
         let nthStrict: Set<String> = ["nth-child", "nth-last-child",
                                       "nth-of-type", "nth-last-of-type"]
         let strictArgument = lower == "heading" || lower == "state"
-            || lower == "has-slotted" || nthStrict.contains(lower)
+            || lower == "has-slotted" || lower == "host"
+            || nthStrict.contains(lower)
         if isFunction {
             if let arg = parsePseudoArgument(name: name) {
                 argument = arg
@@ -652,6 +686,63 @@ struct SelectorParser {
             return selectors.contains { containsTopLevelChildCombinator($0) }
         case .sequence(_, let combinators):
             return combinators.contains(.child)
+        }
+    }
+
+    /// Whether a relative selector list contains a `:has()` pseudo-class
+    /// directly in one of its top-level compounds, without descending
+    /// into the arguments of other pseudo-classes. Only the top level
+    /// counts: a `:has()` wrapped in `:is()` or `:where()` is not a
+    /// nesting violation (the parse-has-disallow-nesting-has-inside-has
+    /// fixture marks `.a:has(.b:has(.c))` invalid but accepts
+    /// `:has(:is(:has(*)))`, which parses and never matches).
+    func containsTopLevelHas(_ selector: Selector) -> Bool {
+        switch selector {
+        case .list(let items):
+            return items.contains { containsTopLevelHas($0) }
+        case .sequence(let compounds, _):
+            for compound in compounds {
+                for simple in compound.simples {
+                    for pc in simple.pseudoClasses
+                    where pc.name.lowercased() == "has" {
+                        return true
+                    }
+                }
+            }
+            return false
+        }
+    }
+
+    /// Whether a selector list has a combinator between two compounds at
+    /// any depth, descending into the selector-list arguments of
+    /// pseudo-classes (`:not(.a .b)`, `:is(div .foo)`) but not into a
+    /// relative selector's leading combinator: `:has(> .foo)` is a
+    /// relative selector whose first compound legitimately carries a
+    /// combinator, and the walk only counts combinators between
+    /// compounds, never the leading one. Used for `:host()`, which takes
+    /// a compound selector (css-scoping).
+    func hasCombinatorBetweenCompounds(_ selector: Selector) -> Bool {
+        switch selector {
+        case .list(let selectors):
+            return selectors.contains { hasCombinatorBetweenCompounds($0) }
+        case .sequence(let compounds, let combinators):
+            // A leading combinator (one more combinator than compounds)
+            // is a relative selector's own, not between compounds; the
+            // extra one at the front does not count.
+            let between = combinators.count > compounds.count - 1
+                ? Array(combinators.dropFirst()) : combinators
+            if !between.isEmpty { return true }
+            for compound in compounds {
+                for simple in compound.simples {
+                    for pc in simple.pseudoClasses {
+                        if case .selectorList(let items, _) = pc.argument,
+                           hasCombinatorBetweenCompounds(.list(items)) {
+                            return true
+                        }
+                    }
+                }
+            }
+            return false
         }
     }
 
@@ -754,20 +845,23 @@ struct SelectorParser {
         }
         let selectorPseudos: Set<String> = ["is", "where", "not", "has",
                                             "matches", "matches-selector",
-                                            "has-slotted"]
+                                            "has-slotted", "host"]
         if selectorPseudos.contains(lower) {
             // Parse the tokens as a selector list by re-tokenizing. The
             // list pseudo-classes are forgiving: an unparseable argument
             // does not make the whole pseudo-class invalid; it is kept as
             // raw values so the selector still parses. :has and
             // :has-slotted take a relative selector, so their sub-parser
-            // allows a leading combinator.
+            // allows a leading combinator. :host is strict and takes an
+            // absolute selector list (css-scoping).
             let argumentString = serializeTokens(argumentTokens)
             var subParser = SelectorParser(argumentString)
             let relative = lower == "has" || lower == "has-slotted"
             let list: Selector?
             if relative {
                 list = subParser.parseRelativeSelectorList()
+            } else if lower == "host" {
+                list = subParser.parseSelectorList()
             } else {
                 list = subParser.parseForgivingSelectorList()
             }
@@ -791,6 +885,24 @@ struct SelectorParser {
                 // fine.
                 if lower == "has-slotted",
                    containsTopLevelChildCombinator(list) {
+                    return nil
+                }
+                // :has() cannot contain another :has() at the top level
+                // of its relative selector list (Selectors 4 #has-pseudo;
+                // the parse-has-disallow-nesting-has-inside-has fixture
+                // marks .a:has(.b:has(.c)) invalid). A :has() wrapped in
+                // :is() or :where() is not rejected here: those lists are
+                // forgiving, so the selector parses but never matches.
+                if lower == "has", containsTopLevelHas(list) {
+                    return nil
+                }
+                // :host() takes a compound selector and rejects a
+                // combinator between compounds at any depth
+                // (css-scoping; the parse-not fixture marks
+                // :host(:not(.a .b)) and :host(:is(div .foo)) invalid).
+                // A relative selector's leading combinator inside a
+                // nested :has() argument is not counted.
+                if lower == "host", hasCombinatorBetweenCompounds(list) {
                     return nil
                 }
                 let forgiving = lower == "has" || lower == "not"
@@ -1096,14 +1208,17 @@ func serialize(simple: SimpleSelector) -> String {
         // The universal selector is dropped when a class, ID, attribute,
         // or pseudo-class follows in the same compound (those imply a
         // type); it is kept otherwise (CSSOM serialization).
-        let impliesType = !simple.classes.isEmpty || !simple.ids.isEmpty
+        let impliesType = !simple.classes.isEmpty
+            || !simple.classPrefixes.isEmpty
+            || !simple.ids.isEmpty
             || !simple.attributes.isEmpty || !simple.pseudoClasses.isEmpty
         if !impliesType {
             result += "*"
         }
     }
-    // Classes and IDs.
+    // Classes, class prefixes, and IDs.
     for cls in simple.classes { result += "." + cls }
+    for prefix in simple.classPrefixes { result += "." + prefix + "*" }
     for id in simple.ids { result += "#" + id }
     // Attributes.
     for attr in simple.attributes {
@@ -1131,9 +1246,13 @@ func serialize(simple: SimpleSelector) -> String {
             result += "(" + serialize(argument: argument) + ")"
         }
     }
-    // Pseudo-element.
+    // Pseudo-element, with its argument when present (::part(foo),
+    // ::slotted(div); the parse-part-serialization fixture round-trips).
     if let pseudoElement = simple.pseudoElement {
         result += "::" + pseudoElement.name
+        if let argument = pseudoElement.argument {
+            result += "(" + serialize(argument: argument) + ")"
+        }
     }
     return result
 }
@@ -1191,6 +1310,7 @@ public struct Specificity: Sendable, Equatable, Hashable, Comparable {
                 for simple in compound.simples {
                     a += simple.ids.count
                     b += simple.classes.count
+                    b += simple.classPrefixes.count
                     b += simple.attributes.count
                     b += simple.pseudoClasses.count
                     if simple.typeName != nil { c += 1 }
