@@ -79,6 +79,13 @@ public struct CSSColor: Sendable, Equatable, Hashable {
     /// resolved components — like a system color, its own space/components are
     /// an sRGB placeholder — and serializes in the color-layers() form.
     public var colorLayers: ColorLayers?
+    /// The unresolved alpha text of an alpha() color (Color 5 §12.4): a
+    /// var() substitution, a layout function (sibling-index(),
+    /// sibling-count()), or a math function containing one. It resolves at
+    /// substitution/layout time, so the color carries it as written and
+    /// `alpha` stays nil; serialization keeps the text in the alpha
+    /// position. nil for every other color.
+    public var symbolicAlpha: String?
 
     public init(space: ColorSpace, components: [ColorComponent],
                 alpha: ColorComponent? = nil,
@@ -86,7 +93,8 @@ public struct CSSColor: Sendable, Equatable, Hashable {
                 isColorNotation: Bool = false,
                 systemColorName: String? = nil,
                 hwbSourceComponents: [ColorComponent]? = nil,
-                colorLayers: ColorLayers? = nil) {
+                colorLayers: ColorLayers? = nil,
+                symbolicAlpha: String? = nil) {
         self.space = space
         self.components = components
         // A color's computed alpha is clamped to [0, 1] (or [0%, 100%]) in
@@ -98,6 +106,7 @@ public struct CSSColor: Sendable, Equatable, Hashable {
         self.systemColorName = systemColorName
         self.hwbSourceComponents = hwbSourceComponents
         self.colorLayers = colorLayers
+        self.symbolicAlpha = symbolicAlpha
     }
 }
 
@@ -3170,10 +3179,14 @@ func parseAlphaFunction(args: String) -> CSSColor? {
     guard sourceText.lowercased().hasPrefix("from") else { return nil }
     let colorText = cssTrim(String(sourceText.dropFirst(4)))
     guard let source = parseColor(colorText) else { return nil }
-    // The alpha: a number, percentage, "none", or the "alpha" keyword (the
-    // source's alpha).
+    // The alpha: a number, percentage, "none", the "alpha" keyword (the
+    // source's alpha), or a symbolic value — a var() substitution, a layout
+    // function (sibling-index(), sibling-count()), or a math function
+    // containing one — that resolves at substitution/layout time and is kept
+    // unresolved (Color 5 §12.4).
     let alphaLower = alphaText.lowercased()
     let alpha: ColorComponent?
+    var symbolicAlpha: String? = nil
     if alphaLower == "none" {
         // ColorComponent.none explicitly: a bare `.none` here reads as
         // Optional.none (nil), which would drop the none alpha.
@@ -3182,13 +3195,23 @@ func parseAlphaFunction(args: String) -> CSSColor? {
         alpha = source.alpha ?? .number(1)
     } else if alphaLower.hasPrefix("calc("), alphaText.hasSuffix(")") {
         // A calc() alpha: substitute the "alpha" keyword with the source's alpha
-        // and evaluate the calc.
-        guard let a = evaluateAlphaCalc(alphaText, sourceAlpha: source.alpha)
-        else { return nil }
+        // and evaluate the calc. A calc that cannot resolve — a layout
+        // function or a var() inside — stays symbolic.
+        if let a = evaluateAlphaCalc(alphaText, sourceAlpha: source.alpha) {
+            alpha = a
+        } else if let sym = symbolicAlphaText(alphaText) {
+            alpha = nil
+            symbolicAlpha = sym
+        } else {
+            return nil
+        }
+    } else if let a = parseAlpha(alphaText) {
         alpha = a
+    } else if let sym = symbolicAlphaText(alphaText) {
+        alpha = nil
+        symbolicAlpha = sym
     } else {
-        guard let a = parseAlpha(alphaText) else { return nil }
-        alpha = a
+        return nil
     }
     // The result is the source color with the new alpha, in the color() form.
     // An rgb()/named/hex/hsl/hwb source has 0-255 components; the color() form
@@ -3207,7 +3230,103 @@ func parseAlphaFunction(args: String) -> CSSColor? {
         }
     }
     return CSSColor(space: source.space, components: components,
-                    alpha: clampAlpha(alpha), isColorFunction: true)
+                    alpha: clampAlpha(alpha), isColorFunction: true,
+                    symbolicAlpha: symbolicAlpha)
+}
+
+
+/// Split "name(inner)" when a function call spans the whole text and the
+/// parentheses balance. Returns nil for anything else (no call, trailing
+/// characters, unbalanced parentheses).
+func wholeFunctionCall(_ text: String) -> (name: String, inner: String)? {
+    let chars = Array(text)
+    guard let open = chars.firstIndex(of: "("), open > 0 else { return nil }
+    var depth = 0
+    var i = open
+    while i < chars.count {
+        switch chars[i] {
+        case "(":
+            depth += 1
+        case ")":
+            depth -= 1
+            if depth == 0 {
+                // The call must span the whole text.
+                guard i == chars.count - 1 else { return nil }
+                let name = String(chars[0..<open]).lowercased()
+                let inner = String(chars[(open + 1)..<i])
+                return (name, inner)
+            }
+        default:
+            break
+        }
+        i += 1
+    }
+    return nil
+}
+
+/// True when `text` contains a call to the function `name` as a whole word
+/// (the character before the name is not an ident character), so a function
+/// like myvar() does not match var(.
+func textContainsFunctionCall(_ text: String, _ name: String) -> Bool {
+    let chars = Array(text.lowercased())
+    let nameChars = Array(name)
+    guard nameChars.count <= chars.count else { return false }
+    for start in 0...(chars.count - nameChars.count) {
+        var match = true
+        for (offset, c) in nameChars.enumerated() {
+            if chars[start + offset] != c { match = false; break }
+        }
+        guard match else { continue }
+        // The name must be followed by "(" to be a call.
+        guard start + nameChars.count < chars.count,
+              chars[start + nameChars.count] == "(" else { continue }
+        // Whole-word match: the character before the name is not an ident
+        // character.
+        if start > 0 {
+            let prev = chars[start - 1]
+            if prev.isLetter || prev.isNumber || prev == "_" || prev == "-" {
+                continue
+            }
+        }
+        return true
+    }
+    return false
+}
+
+/// The symbolic alpha text of an alpha() alpha position (Color 5 §12.4): a
+/// var() substitution, a bare layout function (sibling-index(),
+/// sibling-count()), or a math function (calc, min, max, clamp, round)
+/// containing one of those. These resolve at substitution/layout time, so
+/// they parse and are kept unresolved in the computed value. Returns the
+/// text as written, or nil when the text is not a symbolic alpha.
+func symbolicAlphaText(_ text: String) -> String? {
+    let trimmed = cssTrim(text)
+    // A bare layout function: sibling-index() and sibling-count() take no
+    // arguments and resolve to a number at layout time.
+    let lower = trimmed.lowercased()
+    if lower == "sibling-index()" || lower == "sibling-count()" {
+        return trimmed
+    }
+    guard let call = wholeFunctionCall(trimmed) else { return nil }
+    switch call.name {
+    case "var":
+        // var(<custom-property-name> ...): the first token must be a dashed
+        // identifier; a fallback list is allowed and resolves later.
+        let inner = cssTrim(call.inner)
+        guard inner.hasPrefix("--"), inner.count > 2 else { return nil }
+        return trimmed
+    case "calc", "min", "max", "clamp", "round":
+        // A math function resolves only when every operand resolves; a
+        // layout function or a var() inside keeps it unresolved.
+        if textContainsFunctionCall(call.inner, "sibling-index")
+            || textContainsFunctionCall(call.inner, "sibling-count")
+            || textContainsFunctionCall(call.inner, "var") {
+            return trimmed
+        }
+        return nil
+    default:
+        return nil
+    }
 }
 
 
@@ -4716,7 +4835,11 @@ func serializeColorFunction(_ color: CSSColor) -> String {
     for c in color.components {
         result += " " + component(c)
     }
-    if let alpha = color.alpha {
+    if let sym = color.symbolicAlpha {
+        // An unresolved alpha (a var(), a layout function, or a math
+        // function containing one) is kept as written.
+        result += " / " + sym
+    } else if let alpha = color.alpha {
         // An alpha of 1 is fully opaque; drop it.
         let isOpaque: Bool
         switch alpha {
@@ -4775,7 +4898,11 @@ func serializeLabLike(_ color: CSSColor) -> String {
         if i > 0 { result += " " }
         result += component(c, index: i)
     }
-    if let alpha = color.alpha {
+    if let sym = color.symbolicAlpha {
+        // An unresolved alpha (a var(), a layout function, or a math
+        // function containing one) is kept as written.
+        result += " / " + sym
+    } else if let alpha = color.alpha {
         // An alpha of 1 is fully opaque; drop it. An alpha percentage is a
         // [0, 1] fraction, so it is not scaled by the lightness range.
         let isOpaque: Bool
