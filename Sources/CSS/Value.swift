@@ -136,14 +136,22 @@ func validateBlock(_ block: SimpleBlock) -> Bool {
 /// Validate a function's arguments against its name. The math and trig functions
 /// have fixed arity and argument types; an unknown function is accepted (its
 /// arguments are validated recursively).
-func validateFunction(_ function: Function) -> Bool {
+func validateFunction(_ function: Function, allowSize: Bool = false) -> Bool {
+    let name = function.name.lowercased()
+    // calc-size() has dedicated validation (validateCalcSize below): its
+    // calc-sum argument allows the `size` keyword as an operand, and the
+    // generic recursive pre-validation below would reject sign(size), a math
+    // function over `size`, before the switch can dispatch. So calc-size() is
+    // handled here, ahead of that loop.
+    if name == "calc-size" {
+        return validateCalcSize(function)
+    }
     // Validate the arguments recursively first.
     for arg in function.value {
         guard validateComponentValue(arg) else { return false }
     }
     // Split the arguments on top-level commas into the argument groups.
     let groups = splitFunctionArguments(function.value)
-    let name = function.name.lowercased()
     // An empty argument list, or any empty argument group (a missing argument or
     // a trailing comma), is invalid for the arity-checked functions. Whitespace
     // tokens do not count as an argument.
@@ -174,7 +182,8 @@ func validateFunction(_ function: Function) -> Bool {
         // with a number or a time is invalid); "none" is compatible with any.
         var category: String? = nil
         for group in groups {
-            guard validateNumericExpression(group, allowNone: true)
+            guard validateNumericExpression(group, allowNone: true,
+                                            allowSize: allowSize)
             else { return false }
             for value in group {
                 if case .function(let nested) = value {
@@ -205,30 +214,34 @@ func validateFunction(_ function: Function) -> Bool {
                    isRoundingStrategy(group) {
                     continue
                 }
-                guard validateNumericExpression(group) else { return false }
+                guard validateNumericExpression(group, allowSize: allowSize)
+                else { return false }
             }
             return true
         }
         guard groups.count == 2, noEmptyGroups() else { return false }
-        guard validateNumericExpression(groups[0]),
-              validateNumericExpression(groups[1]) else { return false }
+        guard validateNumericExpression(groups[0], allowSize: allowSize),
+              validateNumericExpression(groups[1], allowSize: allowSize)
+        else { return false }
         return true
     case "abs", "sign":
         guard groups.count == 1, noEmptyGroups() else { return false }
-        return validateNumericExpression(groups[0])
+        return validateNumericExpression(groups[0], allowSize: allowSize)
     case "sin", "cos", "tan", "asin", "acos", "atan":
         // A trig function takes one <angle> or <number> argument (not a length or
         // percentage), possibly a calc expression. The non-math functions are not
         // valid inside a trig argument.
         guard groups.count == 1, noEmptyGroups() else { return false }
-        guard validateNumericExpression(function.value) else { return false }
+        guard validateNumericExpression(function.value, allowSize: allowSize)
+        else { return false }
         guard !containsNonMathFunction(function.value) else { return false }
         return validateTrigArgument(groups[0], allowAngle: true)
     case "atan2":
         // atan2 takes two arguments, both <angle> or both <number>.
         guard groups.count == 2, noEmptyGroups() else { return false }
-        guard validateNumericExpression(groups[0]),
-              validateNumericExpression(groups[1]) else { return false }
+        guard validateNumericExpression(groups[0], allowSize: allowSize),
+              validateNumericExpression(groups[1], allowSize: allowSize)
+        else { return false }
         guard !containsNonMathFunction(function.value) else { return false }
         let kind1 = trigArgumentKind(groups[0])
         let kind2 = trigArgumentKind(groups[1])
@@ -238,18 +251,20 @@ func validateFunction(_ function: Function) -> Bool {
         // pow takes two; hypot takes one or more.
         if name == "pow" {
             guard groups.count == 2, noEmptyGroups() else { return false }
-            guard validateNumericExpression(groups[0]),
-                  validateNumericExpression(groups[1]) else { return false }
+            guard validateNumericExpression(groups[0], allowSize: allowSize),
+                  validateNumericExpression(groups[1], allowSize: allowSize)
+            else { return false }
             return true
         }
         guard groups.count >= 1, noEmptyGroups() else { return false }
         for group in groups {
-            guard validateNumericExpression(group) else { return false }
+            guard validateNumericExpression(group, allowSize: allowSize)
+            else { return false }
         }
         return true
     case "sqrt", "exp", "log":
         guard groups.count == 1, noEmptyGroups() else { return false }
-        return validateNumericExpression(groups[0])
+        return validateNumericExpression(groups[0], allowSize: allowSize)
     case "calc":
         // calc takes one expression (no top-level commas), and its operands are
         // numeric: a bare ident (not a function, not an operator) or a bracket
@@ -524,7 +539,8 @@ let relativeColorComponentKeywords: Set<String> = [
 /// number of (operator, operand) pairs. A dangling operator, a juxtaposed operand,
 /// or a non-numeric operand rejects it.
 func validateNumericExpression(_ values: [ComponentValue],
-                               allowNone: Bool = false) -> Bool {
+                               allowNone: Bool = false,
+                               allowSize: Bool = false) -> Bool {
     // An operand is a number, percentage, dimension, or a function/calc block.
     // "none" is an operand only when allowNone (the clamp/min/max bounds).
     func isOperand(_ value: ComponentValue) -> Bool {
@@ -548,6 +564,13 @@ func validateNumericExpression(_ values: [ComponentValue],
             if relativeColorComponentKeywords.contains(lower) {
                 return true
             }
+            // The `size` keyword is an operand only inside calc-size()'s
+            // calc-sum (css-sizing-4, section calc-size), where it refers to
+            // the resolved basis. allowSize scopes it to that context; outside
+            // calc-size() it is not an operand.
+            if allowSize, lower == "size" {
+                return true
+            }
             // "none" is an operand only when allowNone (the clamp/min/max bounds).
             if allowNone {
                 return lower == "none"
@@ -556,7 +579,7 @@ func validateNumericExpression(_ values: [ComponentValue],
         case .block(.paren):
             return true
         case .function(let function):
-            return validateFunction(function)
+            return validateFunction(function, allowSize: allowSize)
         default:
             return false
         }
@@ -605,6 +628,56 @@ func validateNumericExpression(_ values: [ComponentValue],
     }
     // The expression must have at least one operand and end on one.
     return sawOperand && !expectingOperand
+}
+
+/// The basis keywords of calc-size() (css-sizing-4, section calc-size). `any`
+/// is a valid basis; `none` is not usable inside calc-size().
+private let calcSizeBasisKeywords: Set<String> = [
+    "auto", "any", "min-content", "max-content", "fit-content", "content",
+]
+
+/// Validates a calc-size() function (css-sizing-4, section calc-size). It takes
+/// a basis and a calc-sum, separated by a top-level comma. The calc-sum allows
+/// the `size` keyword as an operand (it refers to the resolved basis); the
+/// basis does not.
+func validateCalcSize(_ function: Function) -> Bool {
+    let groups = splitFunctionArguments(function.value)
+    guard groups.count == 2 else { return false }
+    func meaningful(_ group: [ComponentValue]) -> [ComponentValue] {
+        return group.filter { value in
+            if case .token(.whitespace) = value { return false }
+            return true
+        }
+    }
+    let basis = meaningful(groups[0])
+    let calcSum = meaningful(groups[1])
+    guard validateCalcSizeBasis(basis),
+          validateNumericExpression(calcSum, allowSize: true)
+    else { return false }
+    return true
+}
+
+/// Validates the basis of a calc-size(): a size keyword, `any`, a nested
+/// calc-size(), or a calc-sum that does not reference `size`.
+private func validateCalcSizeBasis(_ group: [ComponentValue]) -> Bool {
+    guard !group.isEmpty else { return false }
+    if group.count == 1 {
+        switch group[0] {
+        case .token(.ident(let name)):
+            return calcSizeBasisKeywords.contains(name.lowercased())
+        case .function(let nested):
+            // Only a nested calc-size() is a valid basis here; any other
+            // function is a math-function operand, handled as a calc-sum below.
+            if nested.name.lowercased() == "calc-size" {
+                return validateFunction(nested)
+            }
+        default:
+            break
+        }
+    }
+    // A calc-sum basis: a length/percentage/number expression (possibly with
+    // math functions). It does not allow the `size` keyword.
+    return validateNumericExpression(group, allowSize: false)
 }
 
 func splitFunctionArguments(_ values: [ComponentValue]) -> [[ComponentValue]] {

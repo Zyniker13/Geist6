@@ -1,14 +1,13 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11378/11422, `expected-failures.txt` = 44 lines (2026-12-24,
-after the calc-constants pi/e fix drained the calc-sibling-function-parsing
-cases).
-Split: **19 css-color**, **25 css-values**; by kind: 42 value_computed,
-2 value_valid. `STATUS.md` carries the current milestone;
+Snapshot: WPT 11379/11422, `expected-failures.txt` = 43 lines (2026-12-24,
+after the calc-size sign(size) fix drained the calc-size-parsing case).
+Split: **19 css-color**, **24 css-values**; by kind: 42 value_computed,
+1 value_valid. `STATUS.md` carries the current milestone;
 this file is the work plan for draining the list (M10's "done when" is an
 empty EF).
 
-## Current EF (44) — 2026-12-24
+## Current EF (43) — 2026-12-24
 
 Cluster sizes (grouped on each EF line's `"file"`):
 
@@ -19,7 +18,7 @@ Cluster sizes (grouped on each EF line's `"file"`):
 | calc-complex-unresolved-serialize | 3 | calc() serialization (2 fixed by the font-context fix) |
 | color-computed-color-function / hsl / hwb / rgb | 2 each | color computed serialization |
 | contrast-color-function-calc-container | 2 | `contrast-color()` with calc() components |
-| (rest) | 4 | singles: attr-serialization, ident-function-computed, calc-size-parsing, color-computed-relative-color |
+| (rest) | 3 | singles: attr-serialization, ident-function-computed, color-computed-relative-color |
 
 The selector-parsing cluster is fully drained: no selector cases remain in
 the EF.
