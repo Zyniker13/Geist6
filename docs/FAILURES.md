@@ -1,13 +1,13 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11379/11422, `expected-failures.txt` = 43 lines (2026-12-24,
-after the calc-size sign(size) fix drained the calc-size-parsing case).
-Split: **19 css-color**, **24 css-values**; by kind: 42 value_computed,
+Snapshot: WPT 11380/11422, `expected-failures.txt` = 42 lines (2026-12-25,
+after the ident(rgb(1, 2, 3)) fix drained the ident-function-computed case).
+Split: **19 css-color**, **23 css-values**; by kind: 41 value_computed,
 1 value_valid. `STATUS.md` carries the current milestone;
 this file is the work plan for draining the list (M10's "done when" is an
 empty EF).
 
-## Current EF (43) — 2026-12-24
+## Current EF (42) — 2026-12-25
 
 Cluster sizes (grouped on each EF line's `"file"`):
 
@@ -18,7 +18,7 @@ Cluster sizes (grouped on each EF line's `"file"`):
 | calc-complex-unresolved-serialize | 3 | calc() serialization (2 fixed by the font-context fix) |
 | color-computed-color-function / hsl / hwb / rgb | 2 each | color computed serialization |
 | contrast-color-function-calc-container | 2 | `contrast-color()` with calc() components |
-| (rest) | 3 | singles: attr-serialization, ident-function-computed, color-computed-relative-color |
+| (rest) | 2 | singles: attr-serialization, color-computed-relative-color |
 
 The selector-parsing cluster is fully drained: no selector cases remain in
 the EF.
@@ -26,6 +26,8 @@ the EF.
 The 3 viewport-units files (69 cases) are out of scope, not failures.
 
 ### Fixed clusters (drained)
+
+- **ident() rejecting non-number function arguments (1 case, 2026-12-25):** ident-function-computed 1 — `view-transition-name: ident(rgb(1, 2, 3))` now computes to `none`. `evaluateIdent`'s function-argument case evaluated the argument and concatenated its serialization unconditionally, so a color (or any non-number result) leaked into the ident. It now requires the evaluated result to be a single plain number token (re-parsed with `parseComponentValueList`); a color (`rgb(1, 2, 3)`) or any other non-number result makes the whole `ident()` none, matching the existing dimension/url rejection. Test: testIdentRejectsFunctionArgumentsThatAreNotNumbers.
 
 - **Calc constants pi and e (2 cases, 2026-12-24):** calc-sibling-function-parsing 2 — `calc(sibling-index() * 2rad * pi)` and `calc(sibling-count() * 1rad * pi)` now parse. `CalcParser` resolved `pi` and `e` (Values 4 §10.5, `<calc-constant>`) since M3, but the two operand validators rejected them at parse time: `validateCalcContents` (calc() contents) and `validateNumericExpression` (top-level math functions) allowed only the special float keywords (infinity, NaN). Both now accept `pi` and `e`. The test also exposed and fixed a latent early return in `validateCalcContents`: its ident case `return`ed instead of `continue`d, so validation stopped at the first ident and never checked the tokens after it (`calc(pi r)` was accepted); every ident is now checked. `r` stays accepted everywhere by the context-free validator — it is a relative-color component keyword the color parser confines to a relative color. Test: testCalcConstantsParse.
 

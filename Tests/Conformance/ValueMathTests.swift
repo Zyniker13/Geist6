@@ -428,4 +428,19 @@ final class ValueMathTests: XCTestCase {
         XCTAssertEqual(topLevel("stylistic(foo, bar)"),
                        "stylistic(foo, bar)")
     }
+
+    func testIdentRejectsFunctionArgumentsThatAreNotNumbers() {
+        // ident() (css-ident-4) concatenates its arguments into one identifier.
+        // A function argument is only allowed when it evaluates to a plain
+        // number; a color function evaluates to a color, not a number, so the
+        // whole value is none (the WPT's ident-function-computed
+        // rgb(1, 2, 3) case pins this).
+        func topLevel(_ input: String) -> String? {
+            guard let value = parseValue(input) else { return nil }
+            return evaluateValue(value)
+        }
+        XCTAssertEqual(topLevel("ident(myident)"), "myident")
+        XCTAssertEqual(topLevel("ident(5px)"), "none")
+        XCTAssertEqual(topLevel("ident(rgb(1, 2, 3))"), "none")
+    }
 }

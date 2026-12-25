@@ -1322,14 +1322,24 @@ func evaluateIdent(_ value: CSSValue) -> String? {
             // A leading "-" or "--" (a custom-property prefix) concatenates as "-".
             result += "-"
         case .function(let function):
-            // A function argument: evaluate it (calc(1 + 2) => 3); a function that
-            // does not evaluate to a number makes the result none.
+            // A function argument: evaluate it (calc(1 + 2) => 3). Only a
+            // function that evaluates to a plain number is concatenated; a
+            // color (rgb(1, 2, 3)) or any other non-number result makes the
+            // whole value none.
             guard let evaluated = evaluateFunction(function.name,
                                                   .function(function.name,
                                                             function.value.map {
                                                                 componentRawText($0)
                                                             }.joined(separator: " ")))
             else { return "none" }
+            // The evaluated result must be a single plain number token: a
+            // color (rgb(1, 2, 3)) or a dimension is not a number, so the
+            // whole ident() is none.
+            let reparsed = parseComponentValueList(evaluated)
+            guard reparsed.count == 1,
+                  case .token(.number(_, _, _, _)) = reparsed[0] else {
+                return "none"
+            }
             result += evaluated
         default:
             // A dimension, url, or any other type makes the result none.
