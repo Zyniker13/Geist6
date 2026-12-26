@@ -1,31 +1,34 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11380/11422, `expected-failures.txt` = 42 lines (2026-12-25,
-after the ident(rgb(1, 2, 3)) fix drained the ident-function-computed case).
-Split: **19 css-color**, **23 css-values**; by kind: 41 value_computed,
+Snapshot: WPT 11380/11405, `expected-failures.txt` = 25 lines (2026-12-25,
+after the extractor started skipping computed-value cases that use
+container-query units — those need layout and moved to out-of-scope.txt).
+Split: **2 css-color**, **23 css-values**; by kind: 24 value_computed,
 1 value_valid. `STATUS.md` carries the current milestone;
 this file is the work plan for draining the list (M10's "done when" is an
 empty EF).
 
-## Current EF (42) — 2026-12-25
+## Current EF (25) — 2026-12-25
 
 Cluster sizes (grouped on each EF line's `"file"`):
 
 | Cluster (file) | Cases | Root cause / fix |
 |---|---|---|
-| calc-mix-serialize.tentative | 19 | `calc-mix()` serialization (layout-dependent; 7 fixed by the font-context fix) |
-| color-computed-lab | 8 | lab-family computed serialization; inputs carry `sign(2cqw - 10px)` container-query components (layout) |
-| calc-complex-unresolved-serialize | 3 | calc() serialization (2 fixed by the font-context fix) |
-| color-computed-color-function / hsl / hwb / rgb | 2 each | color computed serialization |
-| contrast-color-function-calc-container | 2 | `contrast-color()` with calc() components |
-| (rest) | 2 | singles: attr-serialization, color-computed-relative-color |
+| calc-mix-serialize.tentative | 19 | evaluator gaps: calc-mix() nested inside calc() is not evaluated ("does not handle … yet"); sibling-index() inside calc-mix arguments not resolved; percentage results serialize as % where the fixture expects px on width (4 of the width cases also need the parent width — layout). The all-zero-weight cases (calc-mix(1% 0%) → 0px etc.) need the zero-weight/first-item rule + unit resolution. |
+| calc-complex-unresolved-serialize | 3 | calc(pow(…, sibling-index())) on orphans: sibling-index() must resolve to the element's index (1 for these fixtures) and pow() must evaluate inside calc(); expected values are 2, 1, 1. |
+| color-computed-relative-color | 1 | LCH(from lightseagreen l c calc(h + 180 * sibling-index())): sibling-index() → 1 makes the hue calc(h + 180); expected lch(65.49 39.45 10.11) fuzzy. |
+| contrast-color-function-calc-container | 1 | value_valid: contrast-color(color(srgb … sign(20cqw - 10px) …)) must parse — cqw unit + sign() inside a color() argument. |
+| attr-serialization | 1 | attr(data-foo type(<length>)) on width: evaluator does not handle attr() yet; expected 10px. |
 
 The selector-parsing cluster is fully drained: no selector cases remain in
 the EF.
 
-The 3 viewport-units files (69 cases) are out of scope, not failures.
+The 3 viewport-units files (69 cases) and the container-query computed-value
+cases (17, skipped 2026-12-25) are out of scope, not failures.
 
 ### Fixed clusters (drained)
+
+- **Container-query computed-value cases skipped (17 cases, 2026-12-25, commit 248b564):** the extractor now skips computed-value cases whose value uses a container-query length unit (cqw, cqh, cqi, cqb, cqmin, cqmax), recorded in out-of-scope.txt. These units resolve against the layout engine's query container, so computing them needs layout, and the ROADMAP extracts computed-value fixtures only where the computation needs no layout. Parsing cases are unaffected. EF 42 → 25.
 
 - **ident() rejecting non-number function arguments (1 case, 2026-12-25):** ident-function-computed 1 — `view-transition-name: ident(rgb(1, 2, 3))` now computes to `none`. `evaluateIdent`'s function-argument case evaluated the argument and concatenated its serialization unconditionally, so a color (or any non-number result) leaked into the ident. It now requires the evaluated result to be a single plain number token (re-parsed with `parseComponentValueList`); a color (`rgb(1, 2, 3)`) or any other non-number result makes the whole `ident()` none, matching the existing dimension/url rejection. Test: testIdentRejectsFunctionArgumentsThatAreNotNumbers.
 
