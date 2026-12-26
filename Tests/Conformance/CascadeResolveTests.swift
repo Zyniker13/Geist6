@@ -49,7 +49,7 @@ final class CascadeResolveTests: XCTestCase {
             """)
         let result = cascadeForElement(rules, element: element)
         // `.target` (a=0,b=1,c=0) beats `div` (a=0,b=0,c=1), so blue wins.
-        XCTAssertEqual(result["color"], "blue")
+        XCTAssertEqual(result["color"], "rgb(0, 0, 255)")
     }
 
     func testNonMatchingSelectorDoesNotContribute() {
@@ -68,7 +68,7 @@ final class CascadeResolveTests: XCTestCase {
             #x { color: blue; }
             """)
         let result = cascadeForElement(rules, element: element)
-        XCTAssertEqual(result["color"], "blue")
+        XCTAssertEqual(result["color"], "rgb(0, 0, 255)")
     }
 
     // MARK: - Inheritance through the tree
@@ -82,11 +82,11 @@ final class CascadeResolveTests: XCTestCase {
         let rules = Parser.parseStyleSheet("div { color: red; }")
         // The parent's computed values.
         let parentValues = cascadeForElement(rules, element: parent)
-        XCTAssertEqual(parentValues["color"], "red")
+        XCTAssertEqual(parentValues["color"], "rgb(255, 0, 0)")
         // The child inherits `color` from the parent (it declares nothing).
         let childValues = cascadeForElement(rules, element: child,
                                             parent: parentValues)
-        XCTAssertEqual(childValues["color"], "red")
+        XCTAssertEqual(childValues["color"], "rgb(255, 0, 0)")
     }
 
     func testNonInheritedPropertyDoesNotInheritFromParentElement() {
@@ -114,6 +114,6 @@ final class CascadeResolveTests: XCTestCase {
             div { color: blue !important; }
             """)
         let result = cascadeForElement(rules, element: element)
-        XCTAssertEqual(result["color"], "blue")
+        XCTAssertEqual(result["color"], "rgb(0, 0, 255)")
     }
 }

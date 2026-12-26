@@ -64,9 +64,24 @@ public func inheritedValues(parent: [String: String],
 /// The computed-value string of a declaration: the serialized value without
 /// the property name, the trailing `;`, or the `!important` flag (the
 /// computed value is the value, not the declaration).
+///
+/// A color is resolved to its computed form (Color 4 §8.9): the computed value
+/// of a `<color>` is the color serialized in its computed notation, so a named
+/// color like `green` computes to `rgb(0, 128, 0)` and `#fff` to
+/// `rgb(255, 255, 255)`. `parseColor` accepts only actual colors (it rejects
+/// `10px`, `50%`, `auto`, `var(--x)`, `calc()`), so resolving a value that
+/// parses as a color is safe for any property; a value that does not parse as a
+/// color serializes unchanged. `currentColor` is kept as the keyword (its
+/// computed value depends on the `color` property, which the caller resolves).
 func computedValueString(_ declaration: Declaration) -> String {
     var value = serialize(componentValues: declaration.value)
         .trimmingCharacters(in: .whitespaces)
+    // Resolve a color to its computed form. The declaration's value is a
+    // single color component (an ident, a hash, or a color function); when it
+    // parses as a color, serialize the resolved color.
+    if let color = parseColor(value) {
+        value = serialize(color: color)
+    }
     // A declaration's value keeps its leading whitespace; trim it so the
     // computed value is the bare value.
     return value

@@ -33,10 +33,41 @@ final class InheritanceWalkTests: XCTestCase {
     func testDeclaredValueIsKept() {
         // A property the element declares keeps its own declared value, even
         // when the property is inherited and the parent has a different value.
+        // The computed value of a color is its computed form (Color 4 §8.9), so
+        // the named color `blue` computes to `rgb(0, 0, 255)`.
         let parent = ["color": "red"]
         let child = [decl("color", "blue")]
         let result = inheritedValues(parent: parent, declarations: child)
-        XCTAssertEqual(result["color"], "blue")
+        XCTAssertEqual(result["color"], "rgb(0, 0, 255)")
+    }
+
+    func testColorResolvesToComputedForm() {
+        // The computed value of a `<color>` is the color serialized in its
+        // computed notation (Color 4 §8.9): a named color, a hex color, and a
+        // color function all compute to their `rgb()`/`rgba()` form. This is
+        // the fix for the named-color serialization failures: `green` computes
+        // to `rgb(0, 128, 0)`, not `green`.
+        let cases: [(String, String)] = [
+            ("green", "rgb(0, 128, 0)"),
+            ("red", "rgb(255, 0, 0)"),
+            ("#fff", "rgb(255, 255, 255)"),
+            ("hsl(0, 100%, 50%)", "rgb(255, 0, 0)"),
+            ("rgb(1, 2, 3)", "rgb(1, 2, 3)"),
+        ]
+        for (input, expected) in cases {
+            let result = inheritedValues(parent: [:],
+                                         declarations: [decl("color", input)])
+            XCTAssertEqual(result["color"], expected,
+                           "color: \(input) should compute to \(expected)")
+        }
+    }
+
+    func testNonColorValueIsNotResolved() {
+        // A value that does not parse as a color serializes unchanged: the
+        // computed-value resolution applies only to colors.
+        let result = inheritedValues(parent: [:],
+                                     declarations: [decl("width", "10px")])
+        XCTAssertEqual(result["width"], "10px")
     }
 
     // MARK: - Inherited properties inherit
@@ -92,13 +123,15 @@ final class InheritanceWalkTests: XCTestCase {
 
     func testCascadeWinnerPerProperty() {
         // When the element declares a property more than once, the cascade
-        // winner's value is the computed value (the !important one wins).
+        // winner's value is the computed value (the !important one wins). The
+        // computed value of a color is its computed form, so `blue` computes
+        // to `rgb(0, 0, 255)`.
         let parent: [String: String] = [:]
         let normal = decl("color", "red")
         let important = decl("color", "blue", important: true)
         let result = inheritedValues(parent: parent,
                                      declarations: [normal, important])
-        XCTAssertEqual(result["color"], "blue")
+        XCTAssertEqual(result["color"], "rgb(0, 0, 255)")
     }
 
     // MARK: - Unknown property
