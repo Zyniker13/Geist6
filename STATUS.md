@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M11 (Close the scope gaps, 0.2.0), added 2026-12-26 after a review of 0.1.0. Read ROADMAP M11 first.
-- **Last done:** 2026-12-26: M11 step 1 — recorded the current counts so the scope-gap change is measurable (below, "M11 baseline counts"). Commit pending; check.sh green.
+- **Last done:** 2026-12-26: M11 step 1 — recorded the current counts so the scope-gap change is measurable (below, "M11 baseline counts"). Commit e0a315e; check.sh green.
 - **Next step:** M11 step 2: a cascade fixture kind — the extractor reads the style sheets (`<style>` elements plus the test's own static style strings such as `layer-basic.html`'s `testCases[].style`), the element markup, the target, the property, and the expected value of each `getComputedStyle` file and writes one case per assertion; a case is in scope when its property's computed value needs no layout (colors, keywords, numbers, custom properties, lengths in absolute units or `em`/`rem` against a known font size). Then step 3: a cascade harness (a test-only markup reader builds a `SelectorElement` tree; the harness runs the library's own Cascade and compares with the expected value).
 
 ## M11 baseline counts (before the scope-gap change)
