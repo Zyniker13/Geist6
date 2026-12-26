@@ -16,6 +16,10 @@ python3 scripts/extract-wpt.py
 echo "== regenerate the property table"
 python3 scripts/generate-property-table.py
 
+echo "== M9 benchmark (quick mode)"
+swift build -c release --product css-bench
+CSS_BENCH_QUICK=1 .build/release/css-bench
+
 echo "== git diff --exit-code (fixtures must be committed)"
 git diff --exit-code -- Tests/Conformance/fixtures Tests/Conformance/expected-failures.txt Sources/CSS/PropertyTable.swift
 

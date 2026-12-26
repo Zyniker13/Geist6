@@ -70,3 +70,4 @@ Scaling numbers recorded by the M4 scaling test.
 - :nth-child(n) on a chain: n=64 0.0001s; n=128 0.0002s; n=256 0.0003s; n=512 0.0007s; 
 - :has() on a chain: n=64 0.0034s; n=128 0.0186s; n=256 0.1155s; n=512 0.8016s; 
 - :nth-child(n) on a chain: n=64 0.0001s; n=128 0.0002s; n=256 0.0003s; n=512 0.0007s; 
+- M9 benchmark: tokenize 1.008s; parse 1.632s; match 78.910s; (50 MB CSS, 100000 elements, 10000 selectors)

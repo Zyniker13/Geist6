@@ -8,13 +8,19 @@ let package = Package(
         .iOS(.v16)
     ],
     products: [
-        .library(name: "CSS", targets: ["CSS"])
+        .library(name: "CSS", targets: ["CSS"]),
+        .executable(name: "css-bench", targets: ["CSSBench"])
     ],
     targets: [
         .target(
             name: "CSS",
             dependencies: [],
             path: "Sources/CSS"
+        ),
+        .executableTarget(
+            name: "CSSBench",
+            dependencies: ["CSS"],
+            path: "Sources/CSSBench"
         ),
         .testTarget(
             name: "CSSConformanceTests",
