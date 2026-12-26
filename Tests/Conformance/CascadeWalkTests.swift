@@ -203,6 +203,25 @@ final class CascadeWalkTests: XCTestCase {
         XCTAssertEqual(result.count, 0)
     }
 
+    func testEmptyLayerBlockGetsDistinctOrderSlot() {
+        // An empty `@layer A { }` block (which establishes the layer but
+        // contributes no declarations) still gives the layer a distinct
+        // first-order slot, so a following sibling layer does not collide with
+        // it (layer-import E1: an empty `@layer A { }` from a network-error
+        // import, then `@layer B { green }`, then `@layer A { red }` — B is
+        // declared after A, so for normal declarations B's green wins).
+        let result = walk("""
+            @layer A {
+            }
+            @layer B { target { color: green; } }
+            @layer A { target { color: red; } }
+            """)
+        let winner = cascadeWinner(result)
+        // B (green) is declared after A (whose order is fixed at the empty
+        // block), so B wins for normal declarations.
+        XCTAssertEqual(lastValueToken(winner!), "green")
+    }
+
     func testLayeredDeclarationCarriesItsLayerName() {
         let result = walk("@layer base { a { color: red; } }")
         XCTAssertEqual(result.count, 1)

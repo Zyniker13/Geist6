@@ -196,11 +196,19 @@ struct CascadeWalker {
             layerPath.append("#anon\(anonLayerCounter)")
             pushed = 1
             recordLayerFirstOrder()
+            // Each layer consumes an order slot, so an empty block (`@layer A {
+            // }`, which establishes the layer but contributes no declarations)
+            // still gives the layer a distinct first-order slot; without this,
+            // a following sibling layer would read the same order and collide
+            // with it in the first-appearance map (layer-import E1: an empty
+            // `@layer A { }` from a network-error import, then `@layer B { … }`).
+            order += 1
         } else {
             for component in layerName!.split(separator: ".", omittingEmptySubsequences: false) {
                 layerPath.append(String(component))
                 pushed += 1
                 recordLayerFirstOrder()
+                order += 1
             }
         }
         var result: [CascadeInputDeclaration] = []
