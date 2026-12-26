@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M10 (Documentation and 0.1.0) COMPLETE — all milestones M1-M10 are done and swift-css is tagged v0.1.0. M6's css-values EF is empty (WPT 11388/11388), M7's media-query evaluation layer is landed with per-feature tests, M8's cascade is landed with per-criterion tests, M9's limits/config API, hostile-input tests, 4x<8x scaling test, benchmark, and 10,000 seeded-input invariants are landed, and M10's README API guide (with verified examples), CHANGELOG.md, and the v0.1.0 tag are landed. M5's residual css-color EF is out of scope — needs real layout.
+- **Current milestone:** M11 (Close the scope gaps, 0.2.0), added 2026-12-26 after a review of 0.1.0. Read ROADMAP M11 first.
 - **Last done:** 2026-12-26: M10 complete — the v0.1.0 tag is pushed on the CI-green commit `f96990d` (both platform jobs green: `check (macos-latest)` and `check (ubuntu-latest)`), `expected-failures.txt` is empty (EF 0), and "Move to BITS-Freeware" is listed under Needs the Maintainer. The M10 "Done when" is met: `expected-failures.txt` is empty, and the tag is pushed on a commit whose CI is green on both platforms. The README API guide (with verified examples, `ReadmeAPITests`) and CHANGELOG.md were landed in the preceding commit (9663f12). The whole suite stays green (WPT 11388/11388, 0 regressions). Commit bc567df; check.sh green.
-- **Next step:** all milestones M1-M10 are complete and swift-css is tagged v0.1.0. The only remaining item is under Needs the Maintainer: "Move to BITS-Freeware" (the project's planned home once it is done). Nothing further is buildable without the maintainer; the project is at a release. Keep the limits API, the pure sort, the walker, the property table, the inheritance walk, the element resolution, and the benchmark as the tested core.
+- **Next step:** M11 step 1: record the current in-scope and out-of-scope counts per directory and per reason.
 - **Blocked on:** nothing.
 
 ## Remaining failures (EF 0)
@@ -11,10 +11,11 @@ The expected-failures list is empty: every in-scope css-values parsing and seria
 
 ## Needs the Maintainer
 
-- Move to BITS-Freeware (the project's planned home once it is done; swift-css
-  is at v0.1.0 and every milestone M1-M10 is complete).
+- Nothing yet. The move to BITS-Freeware waits for v0.2.0 (ROADMAP M11).
 
 ## Log
+
+- 2026-12-26: **review of 0.1.0:** the empty expected-failures list rests on file-level out-of-scope patterns (502 computed-style files, 401 XML files, 21 matchMedia files), so M4, M7, and M8 were never held to their tests. M11 added.
 
 - 2026-12-26: **M8 cascade sort:** commit e55bd98. A new Sources/CSS/CascadeSort.swift adds the cascade sort (Cascade 5 §6.4) as a pure function over a list of CascadeInputDeclaration (a Declaration plus its origin, layer, specificity, and order of appearance): CascadeOrigin (user-agent < user < author < animation < transition < style, then the matching !important origins), cascadeSorted/cascadeWinner, and a sort key (importanceClass, origin, layerRank, specificity, order) compared in the spec's order. Importance crosses origins (an !important declaration beats a normal one from a lower origin); layer order depends on importance (for normal declarations the unlayered bucket is last and an unlayered declaration beats any layered one; for !important declarations the layer order is reversed and a later-declared layer wins) — both pinned by the vendored css-cascade layer-basic A1-A4 and layer-important D1-D3 fixtures, not guessed. CascadeSortTests has one test per criterion (importance, origin, layer order both ways, specificity, order of appearance, the style attribute, the whole sort) — 11 tests. The whole suite stays green (WPT 11388/11388, 0 regressions). check.sh green.
 
