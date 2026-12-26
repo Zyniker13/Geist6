@@ -96,16 +96,18 @@ final class CascadeWalkTests: XCTestCase {
         XCTAssertEqual(result[0].layer, "base")
     }
 
-    func testLaterLayerWinsForImportant() {
-        // For !important declarations the layer order is reversed: a
-        // later-declared layer wins (layer-important D1-D3).
+    func testEarlierLayerWinsForImportant() {
+        // For !important declarations the layer order is reversed: an
+        // EARLIER-declared layer wins (layer-important D4: "@layer A, B;
+        // @layer B {red !important} @layer A {green !important}" — green in
+        // the earlier layer A wins).
         let result = walk("""
             @layer first { a { color: red !important; } }
             @layer second { b { color: blue !important; } }
             """)
-        let winner = cascadeWinner(result)
-        XCTAssertEqual(winner!.layer, "second")
-        XCTAssertEqual(lastValueToken(winner!), "blue")
+        let winner = cascadeWinner(result, layerFirstOrder: ["first": 0, "second": 1])
+        XCTAssertEqual(winner!.layer, "first")
+        XCTAssertEqual(lastValueToken(winner!), "red")
     }
 
     // MARK: - @media

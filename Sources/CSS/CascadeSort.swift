@@ -105,30 +105,38 @@ public struct CascadeInputDeclaration: Sendable {
     }
 }
 
-/// The layer-order key for one declaration within its importance class. For
-/// NORMAL declarations the unlayered bucket is last (rank 1, after every named
-/// layer, which rank by their first appearance); for !important declarations
-/// the order is reversed (unlayered first, later layers win).
+/// The layer-order key for one declaration within its importance class. The
+/// layer order depends on importance (Cascade 5 §6.4, and the WPT layer-basic
+/// and layer-important fixtures):
 ///
-/// `layerOrder` is the layer's first-appearance index (the caller supplies it,
-/// or a negative sentinel for the unlayered bucket). A named layer's rank is
-/// its first-appearance index; the unlayered bucket's rank is 0 for important
-/// (first) and Int.max for normal (last).
+/// - NORMAL declarations: an unlayered declaration beats any layered one, and
+///   a LATER-declared layer beats an earlier one (layer-basic B4: `@layer A`
+///   red then `@layer B` green — green wins; D1: `@layer A` red then an
+///   anonymous layer green — green wins). So the unlayered bucket is last and
+///   a larger first-appearance index sorts later.
+/// - !important declarations: the order is REVERSED — an unlayered declaration
+///   loses to any layered one, and an EARLIER-declared layer beats a later one
+///   (layer-important: unlayered `green !important` first, then `@layer` red
+///   !important — the layered one wins). So the unlayered bucket is first and
+///   a smaller first-appearance index sorts later.
+///
+/// `layerFirstOrder` maps each layer name to its first-appearance index (the
+/// caller supplies it; a layer it does not contain ranks as if declared last).
 func cascadeLayerRank(layer: String?, important: Bool,
                       layerFirstOrder: [String: Int]) -> Int {
     guard let layer = layer else {
-        // The unlayered bucket: first for important, last for normal.
+        // The unlayered bucket: last for normal, first for important.
         return important ? 0 : Int.max
     }
     let firstOrder = layerFirstOrder[layer] ?? Int.max
     if important {
-        // Reversed: a later-declared layer wins, so a larger first-appearance
-        // index sorts later.
-        return firstOrder
+        // Reversed: an earlier-declared layer wins, so a smaller
+        // first-appearance index sorts later (negated).
+        return -firstOrder
     }
-    // Normal: an earlier-declared layer wins, so a smaller first-appearance
-    // index sorts later (negated so a larger rank sorts later).
-    return -firstOrder
+    // Normal: a later-declared layer wins, so a larger first-appearance index
+    // sorts later.
+    return firstOrder
 }
 
 /// The cascade-sort key of one declaration, compared in the order Cascade 5

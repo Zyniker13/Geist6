@@ -99,28 +99,12 @@ final class CascadeSortTests: XCTestCase {
         XCTAssertEqual(sorted.first?.layer, "layered")
     }
 
-    func testLaterLayerWinsForImportant() {
-        // For !important author declarations the layer order is REVERSED: a
-        // later-declared layer beats an earlier one, and the unlayered bucket
-        // is first (loses). This is the WPT layer-important D1-D3 behavior:
-        // "green !important" in the last-declared layer wins.
-        let firstLayer = CascadeInputDeclaration(
-            declaration: decl("color", "first", important: true),
-            origin: .author, layer: "first", specificity: nil, order: 0)
-        let secondLayer = CascadeInputDeclaration(
-            declaration: decl("color", "second", important: true),
-            origin: .author, layer: "second", specificity: nil, order: 1)
-        let sorted = cascadeSorted([firstLayer, secondLayer],
-                                   layerFirstOrder: ["first": 0, "second": 1])
-        // The later-declared layer wins (sorts last) for important.
-        XCTAssertEqual(sorted.last?.layer, "second")
-        XCTAssertEqual(sorted.first?.layer, "first")
-    }
-
-    func testLayerOrderFollowsDeclarationOrder() {
-        // Layer order is by first declaration: the layer declared first is
-        // earlier. For normal declarations the earlier layer wins; the
-        // unlayered bucket still beats both.
+    func testLaterLayerWinsForNormal() {
+        // For NORMAL author declarations a LATER-declared layer beats an
+        // earlier one (Cascade 5 §6.4, and the WPT layer-basic B4 case:
+        // "@layer A {red} @layer B {green}" — green in the later layer B wins;
+        // D1: "@layer A {red} @layer {green}" — green in the later anonymous
+        // layer wins). The unlayered bucket is last, so it beats both.
         let first = CascadeInputDeclaration(
             declaration: decl("color", "first"), origin: .author,
             layer: "first", specificity: nil, order: 0)
@@ -129,10 +113,47 @@ final class CascadeSortTests: XCTestCase {
             layer: "second", specificity: nil, order: 1)
         let sorted = cascadeSorted([second, first],
                                    layerFirstOrder: ["first": 0, "second": 1])
-        // "first" was declared first (order 0), so for normal declarations it
-        // wins (sorts last); "second" sorts first.
+        // "second" was declared later (order 1), so for normal declarations it
+        // wins (sorts last); "first" sorts first.
+        XCTAssertEqual(sorted.last?.layer, "second")
+        XCTAssertEqual(sorted.first?.layer, "first")
+    }
+
+    func testEarlierLayerWinsForImportant() {
+        // For !important author declarations the layer order is REVERSED: an
+        // EARLIER-declared layer beats a later one, and the unlayered bucket
+        // is first (loses). This is the WPT layer-important D4 behavior:
+        // "@layer A, B; @layer B {red !important} @layer A {green !important}"
+        // — green in the earlier layer A wins.
+        let firstLayer = CascadeInputDeclaration(
+            declaration: decl("color", "first", important: true),
+            origin: .author, layer: "first", specificity: nil, order: 0)
+        let secondLayer = CascadeInputDeclaration(
+            declaration: decl("color", "second", important: true),
+            origin: .author, layer: "second", specificity: nil, order: 1)
+        let sorted = cascadeSorted([firstLayer, secondLayer],
+                                   layerFirstOrder: ["first": 0, "second": 1])
+        // The earlier-declared layer wins (sorts last) for important.
         XCTAssertEqual(sorted.last?.layer, "first")
         XCTAssertEqual(sorted.first?.layer, "second")
+    }
+
+    func testUnlayeredLosesForImportant() {
+        // For !important declarations the unlayered bucket is FIRST (loses to
+        // any layered one) — the reverse of normal declarations. This is the
+        // WPT layer-important D1-D3 behavior: an unlayered "red !important"
+        // loses to a layered "green !important".
+        let unlayered = CascadeInputDeclaration(
+            declaration: decl("color", "unlayered", important: true),
+            origin: .author, layer: nil, specificity: nil, order: 0)
+        let layered = CascadeInputDeclaration(
+            declaration: decl("color", "layered", important: true),
+            origin: .author, layer: "layered", specificity: nil, order: 1)
+        let sorted = cascadeSorted([unlayered, layered],
+                                   layerFirstOrder: ["layered": 0])
+        // The layered declaration wins (sorts last) for important.
+        XCTAssertEqual(sorted.last?.layer, "layered")
+        XCTAssertEqual(sorted.first?.layer, nil)
     }
 
     // MARK: - Specificity
