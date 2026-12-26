@@ -935,6 +935,19 @@ def call_to_case(helper, values, fuzzy, col, current_color=None):
         if helper in ("test_computed_value", "test_computed_serialization") \
                 and CONTAINER_QUERY_UNIT_RE.search(value):
             return col.skip(helper, "container query units need layout")
+        # A width computed-value case whose value uses calc-mix() asserts the
+        # USED value: getComputedStyle().width resolves the mixed lengths and
+        # percentages against the container (the WPT's own fixture comment:
+        # "width computed value resolves all the way down to px"). Resolving a
+        # calc-mix() percentage against a known container width needs layout,
+        # so the ROADMAP's no-layout boundary puts these in out-of-scope.txt.
+        # The text-indent twins keep their <length-percentage> computed value
+        # and stay in the fixtures.
+        if helper in ("test_computed_value", "test_computed_serialization") \
+                and prop == "width" and "calc-mix" in value:
+            return col.skip(helper, "width used values resolve calc-mix "
+                                    "percentages against the container; "
+                                    "needs layout")
         col.add(kind, value, expected, prop, fuzzy,
                 current_color=current_color)
     elif helper in ("fuzzy_test_computed_color",

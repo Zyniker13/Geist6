@@ -266,12 +266,6 @@
    "expected": "calc(0px)"
   },
   {
-   "kind": "value_computed",
-   "input": "calc-mix(1px 0%) ",
-   "property": "width",
-   "expected": "0px"
-  },
-  {
    "kind": "value_valid",
    "input": "calc-mix(1px 0%, 3px 0%, 5px 0%)",
    "property": "text-indent",
@@ -288,12 +282,6 @@
    "input": "calc-mix(1px 0%, 3px 0%, 5px 0%) ",
    "property": "width",
    "expected": "calc(0px)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "calc-mix(1px 0%, 3px 0%, 5px 0%) ",
-   "property": "width",
-   "expected": "0px"
   },
   {
    "kind": "value_valid",
@@ -315,13 +303,6 @@
    "expected": "calc(0px)"
   },
   {
-   "kind": "value_computed",
-   "input": "calc-mix(1px 0%, 3px 0%, 5px * sibling-index() 0%) ",
-   "property": "width",
-   "expected": "0px",
-   "siblingIndex": 1
-  },
-  {
    "kind": "value_valid",
    "input": "calc-mix(1% 0%)",
    "property": "text-indent",
@@ -340,12 +321,6 @@
    "expected": "calc(0%)"
   },
   {
-   "kind": "value_computed",
-   "input": "calc-mix(1% 0%) ",
-   "property": "width",
-   "expected": "0px"
-  },
-  {
    "kind": "value_valid",
    "input": "calc-mix(1% 0%, 3% 0%, 5% 0%)",
    "property": "text-indent",
@@ -362,12 +337,6 @@
    "input": "calc-mix(1% 0%, 3% 0%, 5% 0%) ",
    "property": "width",
    "expected": "calc(0%)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "calc-mix(1% 0%, 3% 0%, 5% 0%) ",
-   "property": "width",
-   "expected": "0px"
   },
   {
    "kind": "value_valid",
@@ -389,13 +358,6 @@
    "expected": "calc(0%)"
   },
   {
-   "kind": "value_computed",
-   "input": "calc-mix(1% 0%, 3% 0%, 5% * sibling-index() 0%) ",
-   "property": "width",
-   "expected": "0px",
-   "siblingIndex": 1
-  },
-  {
    "kind": "value_valid",
    "input": "calc-mix(1% 0%, 3px 0%)",
    "property": "text-indent",
@@ -414,12 +376,6 @@
    "expected": "calc(0%)"
   },
   {
-   "kind": "value_computed",
-   "input": "calc-mix(1% 0%, 3px 0%) ",
-   "property": "width",
-   "expected": "0px"
-  },
-  {
    "kind": "value_valid",
    "input": "calc-mix(1px 0%, 3% 0%)",
    "property": "text-indent",
@@ -436,12 +392,6 @@
    "input": "calc-mix(1px 0%, 3% 0%) ",
    "property": "width",
    "expected": "calc(0px)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "calc-mix(1px 0%, 3% 0%) ",
-   "property": "width",
-   "expected": "0px"
   },
   {
    "kind": "value_valid",
@@ -463,13 +413,6 @@
    "expected": "calc(0%)"
   },
   {
-   "kind": "value_computed",
-   "input": "calc-mix(1% * sibling-index() 0%, 3px 0%) ",
-   "property": "width",
-   "expected": "0px",
-   "siblingIndex": 1
-  },
-  {
    "kind": "value_valid",
    "input": "calc-mix(1px * sibling-index() 0%, 3% 0%)",
    "property": "text-indent",
@@ -487,13 +430,6 @@
    "input": "calc-mix(1px * sibling-index() 0%, 3% 0%) ",
    "property": "width",
    "expected": "calc(0px)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "calc-mix(1px * sibling-index() 0%, 3% 0%) ",
-   "property": "width",
-   "expected": "0px",
-   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -514,12 +450,6 @@
    "expected": "calc(0% + 10px)"
   },
   {
-   "kind": "value_computed",
-   "input": "calc(10px + calc-mix(1% 0%, 3px 0%)) ",
-   "property": "width",
-   "expected": "10px"
-  },
-  {
    "kind": "value_valid",
    "input": "calc(10% + calc-mix(1% 0%, 3px 0%))",
    "property": "text-indent",
@@ -536,12 +466,6 @@
    "input": "calc(10% + calc-mix(1% 0%, 3px 0%)) ",
    "property": "width",
    "expected": "calc(10%)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "calc(10% + calc-mix(1% 0%, 3px 0%)) ",
-   "property": "width",
-   "expected": "10px"
   },
   {
    "kind": "value_valid",
@@ -562,12 +486,6 @@
    "expected": "calc(10px)"
   },
   {
-   "kind": "value_computed",
-   "input": "calc(10px + calc-mix(1px 0%, 3% 0%)) ",
-   "property": "width",
-   "expected": "10px"
-  },
-  {
    "kind": "value_valid",
    "input": "calc(10% + calc-mix(1px 0%, 3% 0%))",
    "property": "text-indent",
@@ -584,12 +502,6 @@
    "input": "calc(10% + calc-mix(1px 0%, 3% 0%)) ",
    "property": "width",
    "expected": "calc(10% + 0px)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "calc(10% + calc-mix(1px 0%, 3% 0%)) ",
-   "property": "width",
-   "expected": "10px"
   },
   {
    "kind": "value_valid",
@@ -725,25 +637,12 @@
    "expected": "calc(20% + 10px)"
   },
   {
-   "kind": "value_computed",
-   "input": "calc(10px + calc-mix(10% 50%, 30% 50%)) ",
-   "property": "width",
-   "expected": "30px"
-  },
-  {
    "kind": "value_valid",
    "input": "calc(10px + calc-mix(10% * sibling-index() 50%, 30% 50%)) ",
    "property": "width",
    "expected": "calc(10px + calc-mix(10% * sibling-index() 50%, 30% 50%))"
   },
   {
-   "kind": "value_computed",
-   "input": "calc(10px + calc-mix(10% * sibling-index() 50%, 30% 50%)) ",
-   "property": "width",
-   "expected": "30px",
-   "siblingIndex": 1
-  },
-  {
    "kind": "value_valid",
    "input": "calc-mix(10em 50%, 30px 50%)",
    "property": "text-indent",
@@ -761,13 +660,6 @@
    "input": "calc-mix(10em 50%, 30px 50% )",
    "property": "width",
    "expected": "calc-mix(10em 50%, 30px 50%)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "calc-mix(10em 50%, 30px 50% )",
-   "property": "width",
-   "expected": "65px",
-   "fontSize": "10px"
   },
   {
    "kind": "value_valid",

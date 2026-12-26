@@ -1046,6 +1046,7 @@ css/css-values/calc-min-width-block-1.html	file	no inline script, not a test
 css/css-values/calc-min-width-block-intrinsic-1-ref.html	file	no inline script, not a test
 css/css-values/calc-min-width-block-intrinsic-1.html	file	no inline script, not a test
 css/css-values/calc-mix-computed.tentative.html	file	contains no test() calls
+css/css-values/calc-mix-serialize.tentative.html	test_computed_serialization	width used values resolve calc-mix percentages against the container; needs layout
 css/css-values/calc-nesting-002.html	file	no statically extractable assertion calls
 css/css-values/calc-numbers.html	file	asserts through computed style or layout
 css/css-values/calc-offsets-absolute-bottom-1.html	file	no inline script, not a test
