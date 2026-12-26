@@ -45,9 +45,20 @@ struct CascadeWalker {
     /// The current layer PATH stack. Each entry is the layer name at that
     /// depth, or nil for an anonymous layer at that depth. The stack starts
     /// with one nil (the unlayered bucket); entering an @layer block pushes the
-    /// block's name (or nil for an anonymous block), so the stack depth is the
-    /// current layer's depth and the stack contents are its path.
+    /// block's name (or a unique anonymous marker for an anonymous block), so
+    /// the stack depth is the current layer's depth and the stack contents are
+    /// its path.
+    ///
+    /// An anonymous `@layer { }` block is a DISTINCT layer each time it is
+    /// declared (Cascade 5 §6.4): `@layer { } @layer { }` creates two separate
+    /// anonymous layers, ordered by declaration. To keep them distinct in the
+    /// layer first-appearance map (which is keyed by the joined path), an
+    /// anonymous block pushes a unique marker (`#anon<counter>`) rather than
+    /// nil, so two anonymous blocks at the same depth never collide. The marker
+    /// is excluded from the layer's name list (an anonymous layer has no name).
     var layerPath: [String?] = [nil]
+    /// The counter that gives each anonymous `@layer { }` block a unique marker.
+    var anonLayerCounter = 0
     /// The current media-query gate: nil means no gate (always contribute),
     /// non-nil means the declarations are inside an @media block and must
     /// match the environment. The gate is the query TEXT (the matcher parses
@@ -141,13 +152,48 @@ struct CascadeWalker {
     /// Walk an @layer rule: push the layer name onto the path stack, walk the
     /// block, then pop the stack. The layer's first appearance is recorded
     /// against its full path.
+    ///
+    /// The recorded first order is a composite that ranks a layer by its
+    /// PARENT chain's first-declaration order, so that two layers at the same
+    /// depth are ordered by the order of the layers above them (Cascade 5
+    /// §6.4): a layer re-opened under an already-declared parent keeps that
+    /// parent's order, so a sibling layer under a later-declared parent wins
+    /// (layer-basic B10: `@layer B { @layer A { green } }` beats
+    /// `@layer A { @layer B { red } }` because B is declared after A, even
+    /// though the `A { B }` block is re-opened later). The high bits carry the
+    /// parent's first order and the low bits the layer's own encounter order
+    /// within its parent, so siblings under the same parent keep source order.
     mutating func walkLayerRule(_ a: AtRule) -> [CascadeInputDeclaration] {
         let layerName = layerNameFromPrelude(a.prelude)
-        layerPath.append(layerName)
-        // Record the layer's first appearance against its full path.
+        // An anonymous block is a distinct layer each time it is declared, so
+        // it pushes a unique marker rather than nil (two anonymous blocks at the
+        // same depth must not collide in the first-appearance map).
+        if layerName == nil {
+            anonLayerCounter += 1
+            layerPath.append("#anon\(anonLayerCounter)")
+        } else {
+            layerPath.append(layerName)
+        }
+        // Record the layer's first appearance against its full path. The
+        // composite first order ranks by the parent chain: the parent path's
+        // recorded first order (0 for a top-level layer) in the high bits, and
+        // this layer's own encounter order in the low bits.
         let pathKey = layerPathKey()
         if layerFirstOrder[pathKey] == nil {
-            layerFirstOrder[pathKey] = order
+            let parentKey = layerPath.dropLast().map { $0 ?? "" }.joined(separator: ".")
+            // The parent's recorded first order (0 for a top-level layer, whose
+            // parent is the unlayered root). A layer re-opened under an
+            // already-declared parent reads that parent's recorded order, so
+            // the composite ranks a layer by its parent chain's declaration
+            // order: a sibling layer under a later-declared parent wins.
+            let parentOrder = layerPath.count == 1
+                ? 0
+                : (layerFirstOrder[parentKey] ?? order)
+            // The composite: the parent's first order in the high bits and this
+            // layer's own encounter order in the low bits, so siblings under
+            // the same parent keep source order and a layer under a
+            // later-declared parent outranks one under an earlier parent.
+            layerFirstOrder[pathKey] = parentOrder * Self.orderStride + order
         }
         var result: [CascadeInputDeclaration] = []
         if let block = a.block {
@@ -156,6 +202,14 @@ struct CascadeWalker {
         layerPath.removeLast()
         return result
     }
+
+    /// The stride of the composite first order: the low `orderStride` bits are
+    /// a layer's own encounter order within its parent, and the high bits are
+    /// the parent chain's first-declaration order. A stylesheet with more than
+    /// `orderStride` declarations in one layer would overflow the low bits; the
+    /// WPT fixtures are far smaller, and a caller that needs more raises the
+    /// stride. 1_000_000 is far above any fixture's declaration count.
+    static let orderStride = 1_000_000
 
     /// Walk an @media rule: set the gate to the query text, walk the block,
     /// then clear the gate. A query list is comma-separated; any match
@@ -208,14 +262,20 @@ struct CascadeWalker {
         // are anonymous (an `@layer { }` block with no name is a real layer,
         // not the unlayered bucket — Cascade 5 §6.4).
         guard layerPath.count > 1 else { return nil }
-        let names = layerPath.compactMap { $0 }
+        // The layer's name list excludes the anonymous markers (an anonymous
+        // layer has no name); the initial root nil is not a name either.
+        let names = layerPath.dropFirst().compactMap { component -> String? in
+            guard let component else { return nil }
+            return component.hasPrefix("#anon") ? nil : component
+        }
         let depth = layerPath.count - 1  // the initial nil is the root
         let firstOrder = layerFirstOrder[layerPathKey()] ?? order
         return CascadeLayer(names: names, depth: depth, firstOrder: firstOrder)
     }
 
-    /// The current layer path as a joined key (an anonymous component is ""),
-    /// so two distinct layers never collide.
+    /// The current layer path as a joined key. An anonymous component carries
+    /// its unique marker (`#anon<counter>`), so two anonymous layers at the same
+    /// depth never collide; a real name is used as-is.
     func layerPathKey() -> String {
         return layerPath.map { $0 ?? "" }.joined(separator: ".")
     }

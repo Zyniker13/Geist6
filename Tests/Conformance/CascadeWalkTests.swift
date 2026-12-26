@@ -117,6 +117,41 @@ final class CascadeWalkTests: XCTestCase {
         XCTAssertEqual(result[0].layer?.names, [])
     }
 
+    func testTwoAnonymousLayersAreDistinct() {
+        // Two anonymous `@layer { }` blocks at the same depth are DISTINCT
+        // layers, ordered by declaration (layer-important D1): for !important
+        // declarations the earlier-declared one wins, so the first anonymous
+        // layer's green beats the second's red.
+        let result = walk("""
+            @layer { target { color: green !important; } }
+            @layer { target { color: red !important; } }
+            """)
+        XCTAssertEqual(result.count, 2)
+        // The two anonymous layers carry distinct first orders (they do not
+        // collide in the first-appearance map).
+        XCTAssertNotEqual(result[0].layer?.firstOrder, result[1].layer?.firstOrder)
+        let winner = cascadeWinner(result)
+        // For !important, the earlier-declared anonymous layer wins (green).
+        XCTAssertEqual(lastValueToken(winner!), "green")
+    }
+
+    func testSiblingLayerUnderLaterParentWinsForNormal() {
+        // A layer under a later-declared parent wins over a layer under an
+        // earlier parent for normal declarations (layer-basic B10):
+        // `@layer B { @layer A { green } }` beats `@layer A { @layer B { red } }`
+        // because B is declared after A, even though the `A { B }` block is
+        // re-opened later.
+        let result = walk("""
+            @layer A { @layer A { target { color: red; } } }
+            @layer B { @layer A { target.first { color: green; } } }
+            @layer A { @layer B { target.first { color: red; } } }
+            """)
+        let winner = cascadeWinner(result)
+        // The `.first` target: B.A (green) beats A.B (red) because B is declared
+        // after A.
+        XCTAssertEqual(lastValueToken(winner!), "green")
+    }
+
     func testLayeredDeclarationCarriesItsLayerName() {
         let result = walk("@layer base { a { color: red; } }")
         XCTAssertEqual(result.count, 1)
