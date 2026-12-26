@@ -7,7 +7,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-green.css);\n            @layer {\n                target { color: red; }\n            }\n        ",
+   "style": "\n            \n        target { color: green; }\n    \n            @layer {\n                target { color: red; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -19,7 +19,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(layer-red.css);\n            target { color: green; }\n        ",
+   "style": "\n            \n        @layer {\n            target { color: red; }\n        }\n    \n            target { color: green; }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -31,7 +31,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-green.css);\n            @import url(layer-red.css);\n        ",
+   "style": "\n            \n        target { color: green; }\n    \n            \n        @layer {\n            target { color: red; }\n        }\n    \n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -43,7 +43,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(layer-A-red.css);\n            @layer B {\n                target { color: green; }\n            }\n            @layer A {\n                target { color: red; }\n            }\n        ",
+   "style": "\n            \n        @layer A {\n            target { color: red; }\n        }\n    \n            @layer B {\n                target { color: green; }\n            }\n            @layer A {\n                target { color: red; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -55,7 +55,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-red.css) layer;\n            target { color: green; }\n        ",
+   "style": "\n            \n        target { color: red; }\n    \n            target { color: green; }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -67,7 +67,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n           @import url(basic-red.css) layer;\n           @import url(basic-green.css) layer;\n        ",
+   "style": "\n           \n        target { color: red; }\n    \n           \n        target { color: green; }\n    \n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -79,7 +79,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-red.css) layer;\n            @layer {\n                target { color: green; }\n            }\n        ",
+   "style": "\n            \n        target { color: red; }\n    \n            @layer {\n                target { color: green; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -91,7 +91,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(layer-red.css);\n            @import url(basic-green.css) layer;\n        ",
+   "style": "\n            \n        @layer {\n            target { color: red; }\n        }\n    \n            \n        target { color: green; }\n    \n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -103,7 +103,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-red.css) layer(A);\n            target { color: green; }\n        ",
+   "style": "\n            @layer A {\n\n        target { color: red; }\n    \n}\n            target { color: green; }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -115,7 +115,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-red.css) layer(A);\n            @import url(basic-green.css) layer(A);\n        ",
+   "style": "\n            @layer A {\n\n        target { color: red; }\n    \n}\n            @layer A {\n\n        target { color: green; }\n    \n}\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -127,7 +127,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-red.css) layer(A);\n            @layer A {\n                target { color: green; }\n            }\n        ",
+   "style": "\n            @layer A {\n\n        target { color: red; }\n    \n}\n            @layer A {\n                target { color: green; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -139,7 +139,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(layer-red.css) layer(A);\n            @layer A {\n                target { color: green; }\n            }\n        ",
+   "style": "\n            @layer A {\n\n        @layer {\n            target { color: red; }\n        }\n    \n}\n            @layer A {\n                target { color: green; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -151,7 +151,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(layer-A-red.css) layer(A);\n            @layer A.A {\n                target { color: green; }\n            }\n        ",
+   "style": "\n            @layer A {\n\n        @layer A {\n            target { color: red; }\n        }\n    \n}\n            @layer A.A {\n                target { color: green; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -163,7 +163,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(layer-A-red.css) layer(A);\n            @layer B {\n                target { color: green; }\n            }\n            @layer A.B {\n                target { color: red; }\n            }\n        ",
+   "style": "\n            @layer A {\n\n        @layer A {\n            target { color: red; }\n        }\n    \n}\n            @layer B {\n                target { color: green; }\n            }\n            @layer A.B {\n                target { color: red; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -175,7 +175,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-green.css) layer(A);\n            @import url(basic-red.css) layer(B);\n            @import url(basic-green.css) layer(C);\n        ",
+   "style": "\n            @layer A {\n\n        target { color: green; }\n    \n}\n            @layer B {\n\n        target { color: red; }\n    \n}\n            @layer C {\n\n        target { color: green; }\n    \n}\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -187,7 +187,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-red.css) layer(A);\n            @import url(basic-green.css) layer(B);\n            @import url(basic-red.css) layer(A);\n        ",
+   "style": "\n            @layer A {\n\n        target { color: red; }\n    \n}\n            @layer B {\n\n        target { color: green; }\n    \n}\n            @layer A {\n\n        target { color: red; }\n    \n}\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -199,7 +199,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-red.css) layer(A);\n            @import url(basic-red.css) layer(B.A);\n            @import url(basic-green.css) layer(B);\n        ",
+   "style": "\n            @layer A {\n\n        target { color: red; }\n    \n}\n            @layer B {\n@layer A {\n\n        target { color: red; }\n    \n}\n}\n            @layer B {\n\n        target { color: green; }\n    \n}\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -211,7 +211,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import url(basic-red.css) layer(A);\n            @import url(basic-green.css) layer(B);\n            @layer B, A;\n        ",
+   "style": "\n            @layer A {\n\n        target { color: red; }\n    \n}\n            @layer B {\n\n        target { color: green; }\n    \n}\n            @layer B, A;\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -223,7 +223,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @layer B;\n            @import url(basic-green.css) layer(A);\n            @layer B {\n                target { color: red; }\n            }\n        ",
+   "style": "\n            @layer B;\n            @layer A {\n\n        target { color: green; }\n    \n}\n            @layer B {\n                target { color: red; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -235,7 +235,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @layer B;\n            @import url(basic-green.css) layer(A);\n            @import url(basic-red.css) layer(B);\n        ",
+   "style": "\n            @layer B;\n            @layer A {\n\n        target { color: green; }\n    \n}\n            @layer B {\n\n        target { color: red; }\n    \n}\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -247,7 +247,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @layer C, B, A;\n            @import url(basic-green.css) layer(A);\n            @import url(basic-red.css) layer(B);\n            @layer C {\n                target { color: red; }\n            }\n        ",
+   "style": "\n            @layer C, B, A;\n            @layer A {\n\n        target { color: green; }\n    \n}\n            @layer B {\n\n        target { color: red; }\n    \n}\n            @layer C {\n                target { color: red; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -259,7 +259,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @layer A.B, A.A;\n            @import url(basic-green.css) layer(A.A);\n            @import url(layer-B-red.css) layer(A);\n        ",
+   "style": "\n            @layer A.B, A.A;\n            @layer A {\n@layer A {\n\n        target { color: green; }\n    \n}\n}\n            @layer A {\n\n        @layer B {\n            target { color: red; }\n        }\n    \n}\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -271,7 +271,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @layer B, A;\n            @import url(layer-A-red.css) layer(A);\n            @import url(layer-A-red.css) layer(B);\n            @layer A.B {\n                target { color: green; }\n            }\n        ",
+   "style": "\n            @layer B, A;\n            @layer A {\n\n        @layer A {\n            target { color: red; }\n        }\n    \n}\n            @layer B {\n\n        @layer A {\n            target { color: red; }\n        }\n    \n}\n            @layer A.B {\n                target { color: green; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"
@@ -283,7 +283,7 @@
    "property": "color",
    "expected": "rgb(0, 128, 0)",
    "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
-   "style": "\n            @import \"nonexist.css\" layer(A);\n            @layer B {\n                target { color: green; }\n            }\n            @layer A {\n                target { color: red; }\n            }\n        ",
+   "style": "\n            @layer A {\n\n}\n            @layer B {\n                target { color: green; }\n            }\n            @layer A {\n                target { color: red; }\n            }\n        ",
    "targetSelector": "target",
    "targetClasses": [
     "first"

@@ -1869,7 +1869,13 @@ def expand_cascade(js, html, col, relpath=""):
     # The file's static <style> blocks (layer-basic has none; its styles come
     # from the testCases), prepended to each testCase's style.
     static_styles = "\n".join(style_blocks(html))
+    # A cascade file that imports other files (layer-import) declares an
+    # `imports` map and references it with `@import url(filename)`; resolve each
+    # test case's imports against that map, the way the WPT harness inlines the
+    # imported content as a data URI.
+    imports = cascade_imports(js)
     for title, style in test_cases:
+        style = resolve_cascade_imports(style, imports)
         sheet = (static_styles + "\n" + style) if static_styles else style
         for prop, expected in assertions:
             # In scope only when the property's computed value needs no
@@ -1898,6 +1904,91 @@ def expand_cascade(js, html, col, relpath=""):
                     "targetSelector": target_selector,
                     "targetClasses": target_classes,
                 })
+
+
+def cascade_imports(js):
+    """The `imports` object of a cascade file: a dict mapping a CSS filename
+    to the CSS content it imports, as {filename: css}. The file declares
+    `const imports = { "basic-green.css": `...`, ... }`; the test cases
+    reference those files with `@import url(filename)`. Returns None when the
+    file does not declare an `imports` object statically."""
+    vm = re.search(r"(?:let|const|var)\s+imports\s*=\s*", js)
+    if not vm:
+        return None
+    lb = js.find("{", vm.end())
+    if lb < 0:
+        return None
+    obj = balanced_literal(js, lb)
+    if obj is None:
+        return None
+    try:
+        val = eval_literal(obj)
+    except Dynamic:
+        return None
+    if not isinstance(val, dict):
+        return None
+    out = {}
+    for k, v in val.items():
+        if isinstance(k, str) and isinstance(v, str):
+            out[k] = v
+    return out
+
+
+def resolve_cascade_imports(style, imports):
+    """Resolve the `@import` rules of a cascade test case's style against the
+    file's `imports` map, the way the WPT harness does: it replaces
+    `url(filename)` with the imported file's content as a data URI, which the
+    browser parses as an import of that content.
+
+    `@import url(f)` imports f's content unlayered; `@import url(f) layer`
+    imports it into an anonymous layer; `@import url(f) layer(A)` and
+    `layer(A.B)` import it into the named (possibly nested) layer. Each import
+    is replaced by the imported content, wrapped in the matching `@layer` block
+    when a layer modifier is present. An `@import` whose file is not in the
+    imports map (a network error, e.g. `nonexist.css`) contributes nothing —
+    the WPT expects such an import to establish the layer but contribute no
+    rules — so it is replaced by an empty `@layer` block (or nothing when
+    unlayered)."""
+    if not imports:
+        return style
+
+    def wrap(content, layer):
+        # Wrap the imported content in the layer block(s) the modifier names.
+        # `layer` is None (unlayered), "" (anonymous), or "A" / "A.B" (named,
+        # possibly nested).
+        if layer is None:
+            return content
+        parts = [p for p in layer.split(".") if p] if layer else []
+        result = content
+        for name in reversed(parts):
+            result = f"@layer {name} {{\n{result}\n}}"
+        if not parts:
+            result = f"@layer {{\n{result}\n}}"
+        return result
+
+    # `@import <url|string> [layer[(...)]] ;` — the url/string is the filename,
+    # the optional `layer` modifier names the layer(s) to import into.
+    pattern = re.compile(
+        r"@import\s+(?:url\(\s*['\"]?([^'\")]+)['\"]?\s*\)|['\"]([^'\"]+)['\"])"
+        r"(\s*layer(?:\s*\(([^)]*)\))?)?\s*;")
+
+    def substitute(m):
+        filename = m.group(1) or m.group(2)
+        layer_mod = m.group(3)
+        layer_arg = m.group(4)
+        content = imports.get(filename)
+        if content is None:
+            # An import whose file is not in the map (a network error) establishes
+            # the layer but contributes no rules: an empty layer block, or nothing
+            # when unlayered.
+            if layer_mod:
+                return wrap("", layer_arg) if layer_arg else "@layer {\n}"
+            return ""
+        if layer_mod:
+            return wrap(content, layer_arg)
+        return content
+
+    return pattern.sub(substitute, style)
 
 
 def cascade_const_vars(js):
