@@ -33,3 +33,24 @@ licenses, at fixed upstream commits. Nothing else is copied in.
 
 To update either suite, re-vendor at a new upstream commit, keep the
 license files verbatim, and note the new commit in this file.
+
+## Tests/Conformance/webref
+
+- Upstream: https://github.com/w3c/webref (the @webref/css package, the
+  canonical machine-readable CSS property index).
+- Version: @webref/css 8.8.4 (fetched from the npm package; the upstream
+  commit is the webref `main` tree at the 8.8.4 release).
+- License: MIT, "Copyright (c) 2020 World Wide Web Consortium" (the full
+  text is at webref/LICENSE, copied verbatim from the upstream repository).
+- What is here: `css.json` (the @webref/css property index: 842 properties
+  with their `inherited`, `initial`, `syntax`, and other fields) and
+  `package.json` (the package manifest, for provenance).
+- How it is used: `scripts/generate-property-table.py` reads `css.json` and
+  writes `Sources/CSS/PropertyTable.swift` (the property-inheritance table,
+  only the properties with a definite `yes`/`no` `inherited` value).
+  `scripts/check.sh` regenerates the table and fails on any difference. The
+  JSON itself is never read by the library at runtime.
+
+To update, re-vendor `css.json` and `package.json` at a new @webref/css
+version, keep the license file verbatim, and note the new version in this
+file.

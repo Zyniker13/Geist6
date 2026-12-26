@@ -13,7 +13,10 @@ python3 scripts/run-bounded.py "${TEST_TIMEOUT:-600}" swift test
 echo "== regenerate fixtures"
 python3 scripts/extract-wpt.py
 
+echo "== regenerate the property table"
+python3 scripts/generate-property-table.py
+
 echo "== git diff --exit-code (fixtures must be committed)"
-git diff --exit-code -- Tests/Conformance/fixtures Tests/Conformance/expected-failures.txt
+git diff --exit-code -- Tests/Conformance/fixtures Tests/Conformance/expected-failures.txt Sources/CSS/PropertyTable.swift
 
 echo "check.sh: ok"
