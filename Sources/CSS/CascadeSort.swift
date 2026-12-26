@@ -148,17 +148,49 @@ public struct CascadeInputDeclaration: Sendable {
     /// selector against the element (Selectors 4 §3); the pure sort does not
     /// need it, so it is optional and defaults to nil.
     public var selector: Selector?
+    /// The identity of the rule that carried the declaration, so the cascade
+    /// can group the declarations of one rule together for the `revert-rule`
+    /// rollback (Cascade 5 §6.4): declarations from the same qualified rule
+    /// share a rule id, and a `revert-rule` declaration rolls back the
+    /// declarations before it in the same rule. nil when the declaration has
+    /// no rule (the style attribute or a bare declaration list).
+    public var ruleID: Int?
 
     public init(declaration: Declaration, origin: CascadeOrigin,
                 layer: CascadeLayer?, specificity: Specificity?, order: Int,
-                selector: Selector? = nil) {
+                selector: Selector? = nil, ruleID: Int? = nil) {
         self.declaration = declaration
         self.origin = origin
         self.layer = layer
         self.specificity = specificity
         self.order = order
         self.selector = selector
+        self.ruleID = ruleID
     }
+}
+
+/// The revert keyword a declaration's value is, or nil when the value is not
+/// exactly `revert-rule` or `revert-layer` (Cascade 5 §6.4). A declaration
+/// whose value is one of these keywords rolls the cascade back: `revert-rule`
+/// rolls back to the previous rule (discarding the declarations before it in
+/// the same rule), and `revert-layer` rolls back to the previous layer. The
+/// value must be exactly the keyword — a value that contains it (e.g.
+/// `calc(revert-rule)`) is not a revert declaration.
+public func declarationRevertKeyword(_ declaration: Declaration) -> String? {
+    // A declaration's value keeps its leading and trailing whitespace, so skip
+    // the whitespace tokens and look at the single significant component.
+    let significant = declaration.value.filter { component in
+        if case .token(let token) = component, case .whitespace = token {
+            return false
+        }
+        return true
+    }
+    // A revert declaration's value is a single ident token; anything else (a
+    // function, a list, a dimension) is not a revert keyword.
+    guard significant.count == 1, case .token(let token) = significant[0],
+          case .ident(let name) = token else { return nil }
+    let lower = name.lowercased()
+    return (lower == "revert-rule" || lower == "revert-layer") ? lower : nil
 }
 
 /// The layer-order key for one declaration within its importance class. The

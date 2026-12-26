@@ -52,6 +52,38 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertEqual(result["color"], "rgb(0, 0, 255)")
     }
 
+    func testRevertRuleRollsBackToPreviousRule() {
+        // The revert-rule keyword rolls the cascade back to the previous rule
+        // (Cascade 5 §6.4, revert-rule-basic): `#test1 { color: green; }
+        // #test1 { color: red; color: revert-rule; }` — the revert-rule
+        // discards the red and itself, so the previous rule's green wins.
+        let element = TestElement(typeName: "div", identifier: "test1")
+        let rules = Parser.parseStyleSheet("""
+            #test1 { color: green; }
+            #test1 { color: red; color: revert-rule; }
+            """)
+        let result = cascadeForElement(rules, element: element)
+        XCTAssertEqual(result["color"], "rgb(0, 128, 0)")
+    }
+
+    func testRevertRuleChainWorks() {
+        // A chain of revert-rule works (revert-rule-basic test4): each
+        // revert-rule rolls back to the previous rule, so the value comes from
+        // the rule before the chain (z-index: 2).
+        let element = TestElement(typeName: "div", identifier: "test4")
+        let rules = Parser.parseStyleSheet("""
+            #test4 { z-index: 1; }
+            #test4 { z-index: 2; }
+            #test4 { z-index: -1; z-index: revert-rule; }
+            #test4 { z-index: -1; z-index: revert-rule; }
+            #test4 { z-index: -1; z-index: revert-rule; }
+            """)
+        let result = cascadeForElement(rules, element: element)
+        // Each revert-rule rolls back the -1 before it in its rule and falls
+        // back to the previous rule; the chain resolves to rule 2's z-index: 2.
+        XCTAssertEqual(result["z-index"], "2")
+    }
+
     func testNonMatchingSelectorDoesNotContribute() {
         // A rule whose selector does not match the element does not contribute.
         let element = TestElement(typeName: "span")

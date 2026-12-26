@@ -47,7 +47,32 @@ public func inheritedValues(parent: [String: String],
     }
     for (name, inputs) in byProperty {
         if let winner = cascadeWinner(inputs) {
-            result[name] = computedValueString(winner.declaration)
+            // A `revert-rule` declaration rolls the cascade back to the
+            // previous rule (Cascade 5 §6.4): it discards the declarations
+            // before it in the same rule (and itself), so the property takes
+            // the value from the previous rule in cascade order. A chain of
+            // revert-rule resolves recursively — each rollback can expose
+            // another revert-rule, which rolls back again — so loop until the
+            // winner is not a revert-rule (or nothing remains).
+            var current = winner
+            var remaining = inputs
+            while declarationRevertKeyword(current.declaration) == "revert-rule",
+                  let ruleID = current.ruleID {
+                // Discard the declarations of the winner's rule at or before
+                // the revert-rule's order, then re-take the winner.
+                remaining = remaining.filter { input in
+                    !(input.ruleID == ruleID && input.order <= current.order)
+                }
+                guard let next = cascadeWinner(remaining) else { break }
+                current = next
+            }
+            if declarationRevertKeyword(current.declaration) == "revert-rule" {
+                // Nothing remains after the rollback: the property has no
+                // declared value (an inherited property then takes the
+                // parent's value).
+                continue
+            }
+            result[name] = computedValueString(current.declaration)
         }
     }
 

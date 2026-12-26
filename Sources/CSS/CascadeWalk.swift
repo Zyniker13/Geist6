@@ -59,6 +59,10 @@ struct CascadeWalker {
     var layerPath: [String?] = [nil]
     /// The counter that gives each anonymous `@layer { }` block a unique marker.
     var anonLayerCounter = 0
+    /// The counter that gives each qualified rule a unique rule id, so the
+    /// cascade can group the declarations of one rule together for the
+    /// `revert-rule` rollback (Cascade 5 §6.4).
+    var ruleCounter = 0
     /// The current media-query gate: nil means no gate (always contribute),
     /// non-nil means the declarations are inside an @media block and must
     /// match the environment. The gate is the query TEXT (the matcher parses
@@ -108,6 +112,10 @@ struct CascadeWalker {
         // element; the pure sort does not need it).
         let specificity = selectorSpecificity(q.prelude)
         let selector = parseSelector(serialize(componentValues: q.prelude))
+        // Each qualified rule gets a unique rule id, so the cascade can group
+        // the declarations of one rule together for the `revert-rule` rollback.
+        ruleCounter += 1
+        let ruleID = ruleCounter
         // Emit each declaration.
         for decl in q.declarations {
             if mediaGateMatches() {
@@ -117,7 +125,8 @@ struct CascadeWalker {
                     layer: currentLayer(),
                     specificity: specificity,
                     order: order,
-                    selector: selector
+                    selector: selector,
+                    ruleID: ruleID
                 ))
                 order += 1
             }
