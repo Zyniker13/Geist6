@@ -1,20 +1,19 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11389/11405, `expected-failures.txt` = 16 lines (2026-12-26,
-after sibling-index() started resolving to the element's static position —
-9 cases drained). Split: **1 css-color**, **15 css-values**; by kind:
-15 value_computed, 1 value_valid. `STATUS.md` carries the current milestone;
-this file is the work plan for draining the list (M10's "done when" is an
-empty EF).
+Snapshot: WPT 11390/11405, `expected-failures.txt` = 15 lines (2026-12-26,
+after calc() addition started combining length dimensions of different units —
+the contrast-color case drained). Split: **1 css-color**, **14 css-values**; by
+kind: 14 value_computed, 1 value_valid. `STATUS.md` carries the current
+milestone; this file is the work plan for draining the list (M10's "done when"
+is an empty EF).
 
-## Current EF (16) — 2026-12-26
+## Current EF (15) — 2026-12-26
 
 Cluster sizes (grouped on each EF line's `"file"`):
 
 | Cluster (file) | Cases | Root cause / fix |
 |---|---|---|
-| calc-mix-serialize.tentative | 15 | Two distinct gaps. (a) Zero-weight unit resolution: `calc-mix(1% 0%)` on width expects `0px` but gets `0%` — the all-zero-weight rule returns 0 in the first item's unit, but the width cases expect the *resolved* unit (percentage → px), which needs the parent width (layout) OR a rule that the zero-weight result takes the property's resolved unit. (b) calc-mix() nested inside calc() is not evaluated ("does not handle … yet"): `calc(10px + calc-mix(…))` must serialize the unresolved calc-mix text inside the calc. The width cases with a non-zero percentage need the parent width — layout. |
-| contrast-color-function-calc-container | 1 | value_valid: contrast-color(color(srgb … sign(20cqw - 10px) …)) must parse — cqw unit + sign() inside a color() argument. |
+| calc-mix-serialize.tentative | 14 | Two distinct gaps. (a) Zero-weight unit resolution: `calc-mix(1% 0%)` on width expects `0px` but gets `0%` — the all-zero-weight rule returns 0 in the first item's unit, but the width cases expect the *resolved* unit (percentage → px), which needs the parent width (layout) OR a rule that the zero-weight result takes the property's resolved unit. (b) calc-mix() nested inside calc() is not evaluated ("does not handle … yet"): `calc(10px + calc-mix(…))` must serialize the unresolved calc-mix text inside the calc. The width cases with a non-zero percentage need the parent width — layout. |
 | attr-serialization | 1 | attr(data-foo type(<length>)) on width: evaluator does not handle attr() yet; expected 10px. |
 
 The selector-parsing cluster is fully drained: no selector cases remain in
@@ -24,6 +23,8 @@ The 3 viewport-units files (69 cases) and the container-query computed-value
 cases (17, skipped 2026-12-25) are out of scope, not failures.
 
 ### Fixed clusters (drained)
+
+- **calc() length-unit addition (1 case, 2026-12-26, commit d056609):** contrast-color-function-calc-container 1 — `contrast-color(color(srgb calc(0.5) calc(1 + (sign(20cqw - 10px) * 0.5)) 1 / .5))` now parses. `parseExpression`'s `+`/`-` required identical units, so `calc(20cqw - 10px)` (two length dimensions) was rejected. Values 4 §10.2 defines no conversion between length units, but every length unit is a `<length>`, so a new `calcAdditiveUnitsCompatible` lets two length-percentage dimensions combine as-is, keeping the left operand's unit. The rule is deliberately narrow — a percentage, unitless number, angle, or time does not combine with a length under it — so the color-invalid-relative-color cases (`calc(r + 1%)`, `calc(h + 1%)`) stay invalid and `10px + 1deg` stays invalid. Test: testLengthUnitsCombineAcrossUnits. EF 16 → 15.
 
 - **sibling-index() static resolution (9 cases, 2026-12-26):** calc-complex-unresolved-serialize 3, calc-mix-serialize.tentative 5 (the scale cases), color-computed-relative-color 1. The extractor computes the 1-based position of #target among its element siblings (target_sibling_index, a tag-stack scan) and records it as siblingIndex on every computed-value case whose input uses sibling-index(); the harness substitutes the call with that number before parsing (substituteSiblingIndex), the way it substitutes font sizes and currentcolor. value_valid round-trips keep the original function text. The 3 pow cases (orphans), the 5 calc-mix scale cases, and the LCH relative color all pass. EF 25 → 16. Test: testSubstituteSiblingIndex.
 
