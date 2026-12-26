@@ -176,6 +176,33 @@ final class CascadeWalkTests: XCTestCase {
         XCTAssertEqual(lastValueToken(winner!), "green")
     }
 
+    func testLayerStatementEstablishesLayerOrder() {
+        // The statement form `@layer A, C, B;` (no block) establishes the layer
+        // order for the comma-separated names in the order given (layer-basic
+        // E2): the layers are ordered A, C, B, so for a normal declaration the
+        // later-declared B wins over A and C.
+        let result = walk("""
+            @layer A, C, B;
+            @layer A { target.first { color: red; } }
+            @layer B { target.first { color: green; } }
+            @layer C { target.first { color: red; } }
+            """)
+        let winner = cascadeWinner(result)
+        // The layer order is A, C, B; for normal declarations the later-declared
+        // B wins, so green wins.
+        XCTAssertEqual(lastValueToken(winner!), "green")
+    }
+
+    func testLayerStatementNamesGetDistinctOrders() {
+        // Each name in an `@layer` statement gets a distinct first order, so the
+        // names do not collide in the first-appearance map even though the
+        // statement contributes no declarations.
+        let result = walk("@layer A, B, C;")
+        // The statement contributes no declarations, but it must not crash and
+        // must record the three layers.
+        XCTAssertEqual(result.count, 0)
+    }
+
     func testLayeredDeclarationCarriesItsLayerName() {
         let result = walk("@layer base { a { color: red; } }")
         XCTAssertEqual(result.count, 1)

@@ -173,6 +173,15 @@ struct CascadeWalker {
     /// parent's first order and the low bits the layer's own encounter order
     /// within its parent, so siblings under the same parent keep source order.
     mutating func walkLayerRule(_ a: AtRule) -> [CascadeInputDeclaration] {
+        // The statement form `@layer A, C, B;` (no block) establishes the layer
+        // order for the comma-separated names in the order given (Cascade 5
+        // §6.4): each name is a sibling layer at the current depth, declared in
+        // order, so record each one's first appearance in that order. The block
+        // form `@layer A { }` (or the dot shorthand `@layer A.B { }`) pushes the
+        // name(s) and walks the block.
+        if a.block == nil {
+            return walkLayerStatement(a)
+        }
         let layerName = layerNameFromPrelude(a.prelude)
         // `@layer A.B.C { }` is the shorthand for `@layer A { @layer B {
         // @layer C { } } }` (Cascade 5 §6.4): the dot-separated names are
@@ -200,6 +209,34 @@ struct CascadeWalker {
         }
         layerPath.removeLast(pushed)
         return result
+    }
+
+    /// Walk an `@layer` statement (`@layer A, C, B;`, no block): record the
+    /// first appearance of each comma-separated layer name at the current depth,
+    /// in the order given, so the statement establishes the layer order without
+    /// contributing declarations (Cascade 5 §6.4). A name that is already
+    /// recorded keeps its first order (re-declaring a layer does not move it).
+    ///
+    /// Each name consumes an order slot (the order counter advances), so the
+    /// names get distinct first orders even though the statement contributes no
+    /// declarations; the declaration orders after the statement stay in source
+    /// order relative to each other.
+    mutating func walkLayerStatement(_ a: AtRule) -> [CascadeInputDeclaration] {
+        let text = preludeText(a.prelude)
+            .trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return [] }
+        // Split on commas; each part is a layer name. Record each name's first
+        // appearance at the current depth, in order, advancing the order counter
+        // so the names get distinct first orders.
+        for part in text.split(separator: ",") {
+            let name = part.trimmingCharacters(in: .whitespaces)
+            guard !name.isEmpty else { continue }
+            layerPath.append(name)
+            recordLayerFirstOrder()
+            layerPath.removeLast()
+            order += 1
+        }
+        return []
     }
 
     /// Record the current layer path's first appearance in the first-appearance
