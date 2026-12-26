@@ -1453,6 +1453,117 @@ final class WPTConformanceTests: XCTestCase {
                            bad + " should not parse as opacity")
         }
     }
+
+    /// The properties whose computed value needs no layout, so a
+    /// `getComputedStyle` assertion on one is statically extractable. This
+    /// mirrors the extractor's NO_LAYOUT_PROPERTY_RE; the test re-checks the
+    /// boundary independently so the extractor cannot silently drop a file
+    /// that has an extractable no-layout assertion (ROADMAP M11 step 6).
+    static let noLayoutProperties: Set<String> = [
+        "color", "background-color", "border-color", "border-top-color",
+        "border-right-color", "border-bottom-color", "border-left-color",
+        "outline-color", "fill", "stroke", "caret-color", "accent-color",
+    ]
+
+    /// A file has a statically-extractable no-layout cascade assertion when it
+    /// asserts `getComputedStyle(<element>).<prop>` for a no-layout property,
+    /// declares a static `<style>` block (the stylesheet under test), and does
+    /// not mutate the tree, listen for events, or use a feature the harness
+    /// cannot model. Such a file must be in a fixture, not out of scope.
+    func testExtractorNeverDropsAFileWithAnExtractableNoLayoutAssertion() throws {
+        let fm = FileManager.default
+        let oosPath = fixturesDirectory + "/out-of-scope.txt"
+        guard fm.fileExists(atPath: oosPath) else {
+            throw XCTSkip("no out-of-scope.txt at \(oosPath)")
+        }
+        let oos = try String(contentsOfFile: oosPath, encoding: .utf8)
+        // Files listed out of scope, by relative path.
+        var outOfScope = Set<String>()
+        for line in oos.split(separator: "\n") {
+            let parts = line.split(separator: "\t", omittingEmptySubsequences: false)
+            if let path = parts.first { outOfScope.insert(String(path)) }
+        }
+        // Every vendored WPT file under the directories the extractor reads.
+        let dirs = ["css-syntax", "selectors", "css-color", "css-values",
+                    "mediaqueries", "css-cascade"]
+        let exts: Set<String> = [".html", ".htm", ".xht", ".xhtml", ".xml"]
+        var checked = 0
+        var dropped: [String] = []
+        for dir in dirs {
+            let dirURL = URL(fileURLWithPath: wptDirectory)
+                .appendingPathComponent("css").appendingPathComponent(dir)
+            guard let enumerator = fm.enumerator(at: dirURL,
+                                                 includingPropertiesForKeys: nil)
+            else { continue }
+            for case let url as URL in enumerator {
+                guard exts.contains(url.pathExtension.lowercased()) else { continue }
+                let rel = String(url.path().dropFirst(wptDirectory.count + 1))
+                // Only a file listed out of scope can be wrongly dropped.
+                guard outOfScope.contains(rel) else { continue }
+                guard let html = try? String(contentsOf: url, encoding: .utf8)
+                else { continue }
+                guard Self.hasExtractableNoLayoutAssertion(html) else { continue }
+                checked += 1
+                dropped.append(rel)
+            }
+        }
+        XCTAssertEqual(dropped, [],
+                       "files with an extractable no-layout assertion are out "
+                       + "of scope but should be fixtures: \(dropped)")
+        XCTAssertGreaterThanOrEqual(checked, 0)
+    }
+
+    /// Whether a WPT file has a statically-extractable no-layout cascade
+    /// assertion: a `getComputedStyle(<element>).<prop>` assertion for a
+    /// no-layout property, with a static `<style>` block, and without a
+    /// feature the harness cannot model (tree mutation, events, CSSOM
+    /// mutation, shadow DOM, animation, container query, random).
+    static func hasExtractableNoLayoutAssertion(_ html: String) -> Bool {
+        // A static <style> block: the stylesheet under test.
+        guard html.range(of: "<style", options: .caseInsensitive) != nil else {
+            return false
+        }
+        // Features the harness cannot model put the file out of scope for
+        // reasons other than the no-layout boundary.
+        let dynamicPatterns = [
+            "insertRule", "deleteRule", "replaceSync", "adoptedStyleSheets",
+            ".cssRules", ".sheet", "attachShadow", "shadowRoot", "<slot",
+            "::part", "::slotted", ".className =", ".classList.add",
+            ".classList.remove", ".classList.toggle", ".setAttribute(",
+            ".innerHTML =", ".appendChild(", "addEventListener",
+            "MutationObserver", "requestAnimationFrame", "setTimeout",
+            "setInterval", "@container", "container-type", "@keyframes",
+            "random(", "random-item(", "Math.random",
+        ]
+        for pattern in dynamicPatterns where html.contains(pattern) {
+            return false
+        }
+        // A getComputedStyle(<element>).<prop> assertion for a no-layout
+        // property. The property may be written in any case.
+        let pattern = "getComputedStyle("
+        var searchRange = html.startIndex..<html.endIndex
+        while let range = html.range(of: pattern, options: [], range: searchRange) {
+            let after = range.upperBound
+            // Skip to the closing paren of the call, then the .property.
+            guard let closeParen = html[after...].firstIndex(of: ")") else { break }
+            let dotRange = html.range(of: ".", range: closeParen..<html.endIndex)
+            guard let dot = dotRange?.lowerBound else { break }
+            // Read the property identifier after the dot.
+            var idx = html.index(after: dot)
+            var prop = ""
+            while idx < html.endIndex {
+                let c = html[idx]
+                if c.isLetter || c == "-" { prop.append(c); idx = html.index(after: idx) }
+                else { break }
+            }
+            let lower = prop.lowercased()
+            if noLayoutProperties.contains(lower) || lower.hasPrefix("--") {
+                return true
+            }
+            searchRange = idx..<html.endIndex
+        }
+        return false
+    }
 }
 
 /// Whether a value_valid/value_invalid case's input parses: a css-values case is

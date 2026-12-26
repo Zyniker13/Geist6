@@ -40,6 +40,115 @@ DIRS = ["css-syntax", "selectors", "css-color", "css-values", "mediaqueries",
         "css-cascade"]
 TEST_EXTS = {".html", ".htm", ".xht", ".xhtml", ".xml"}
 
+# --------------------------------------------------------------------------
+# The fixed list of out-of-scope reasons (ROADMAP M11 step 6).
+#
+# out-of-scope.txt uses only reasons from this list, and no reason names a
+# milestone (the milestone a reason used to point at is not part of the
+# reason; the reason says what is actually missing). scripts/check.sh fails
+# on any reason outside this list, so a new reason cannot slip in silently.
+#
+# The raw reasons the extractor produces carry a dynamic detail (a property
+# name, a variable, an element id); normalize_reason folds each raw reason
+# onto its canonical form here, keeping the detail out of the reason so the
+# list stays finite. A reason that maps to nothing here is a bug: the write
+# point raises rather than emitting an unlisted reason.
+# --------------------------------------------------------------------------
+OUT_OF_SCOPE_REASONS = frozenset({
+    # The file is not a test, or yields nothing statically extractable.
+    "no inline script, not a test",
+    "contains no test() calls",
+    "no statically extractable assertion calls",
+    "duplicate of an earlier case",
+    # The assertion needs something the harness cannot model.
+    "asserts through computed style or layout",
+    "needs layout or metrics",
+    "needs layout",
+    "needs media query evaluation against a device",
+    "needs the stylesheet model",
+    "uses CSSOM mutation; needs a live stylesheet",
+    "uses shadow DOM; needs a shadow tree",
+    "uses an animation; the computed value depends on timing",
+    "uses a container query; needs the container's size (layout)",
+    "uses random(); the computed value is not deterministic",
+    "uses random-item(); the computed value is not deterministic",
+    "mutates the tree or listens for events; needs dynamic behavior",
+    "tests dynamic re-matching",
+    "matches against a document tree, not a parsing assertion",
+    # The extractor could not evaluate the case statically.
+    "dynamic arguments",
+    "dynamic condition",
+    "no target element",
+    "file redefines a test helper",
+    "could not parse the static tree",
+    "no static target selector",
+    "statement budget exhausted",
+    "no arguments",
+    "not enough arguments",
+    "input is not a string",
+    "value is not a string",
+})
+
+
+def normalize_reason(reason):
+    """Fold a raw reason onto its canonical form in OUT_OF_SCOPE_REASONS.
+
+    The raw reasons carry a dynamic detail (a property name, a variable, an
+    element id, a condition); this folds each onto the fixed list so the list
+    stays finite and no reason names a milestone. Returns None when the reason
+    maps to nothing in the list, which the write point treats as a bug."""
+    r = reason.strip()
+    # Already canonical.
+    if r in OUT_OF_SCOPE_REASONS:
+        return r
+    # Drop a milestone reference: "(M4)"/" (M8)" and friends are not part of
+    # the reason; the reason says what is actually missing.
+    r = re.sub(r"\s*\(M\d+\)", "", r).strip()
+    if r in OUT_OF_SCOPE_REASONS:
+        return r
+    # "property <X> needs layout or metrics" -> "needs layout or metrics".
+    m = re.fullmatch(r"property \S+ needs layout or metrics", r)
+    if m:
+        return "needs layout or metrics"
+    # "used values need layout" / "container query units need layout" /
+    # "width used values resolve calc-mix percentages against the container;
+    #  needs layout" -> "needs layout".
+    if r.endswith("needs layout") or "need layout" in r:
+        return "needs layout"
+    # "dynamic arguments (...)" / "dynamic arguments (unknown variable prop)"
+    # -> "dynamic arguments".
+    if r.startswith("dynamic arguments"):
+        return "dynamic arguments"
+    # "dynamic condition (...)" -> "dynamic condition".
+    if r.startswith("dynamic condition"):
+        return "dynamic condition"
+    # "no element with id <X>" / "no <X> elements in the markup" ->
+    # "no target element".
+    if r.startswith("no element with id") or "elements in the markup" in r:
+        return "no target element"
+    # "file redefines <helper>; the local form needs layout" ->
+    # "file redefines a test helper".
+    if r.startswith("file redefines"):
+        return "file redefines a test helper"
+    # "in the invalidation/ directory; tests dynamic re-matching" ->
+    # "tests dynamic re-matching".
+    if "invalidation/" in r and "dynamic re-matching" in r:
+        return "tests dynamic re-matching"
+    # "asserts rule parsing through a live stylesheet; needs the stylesheet
+    #  model (M8)" -> "needs the stylesheet model" (milestone already dropped).
+    if "stylesheet model" in r:
+        return "needs the stylesheet model"
+    # "matches against a document tree (M4), not a parsing assertion" ->
+    # "matches against a document tree, not a parsing assertion".
+    if "matches against a document tree" in r:
+        return "matches against a document tree, not a parsing assertion"
+    # "input is not a string: <value>" -> "input is not a string".
+    if r.startswith("input is not a string"):
+        return "input is not a string"
+    # "value is not a string" / "no arguments" / "not enough arguments" are
+    # already canonical (handled by the first check).
+    return None
+
 # Helpers from css/support/parsing-testcommon.js, computed-testcommon.js,
 # color-testcommon.js, and serialize-testcommon.js, with the fixture kind
 # each produces. test_used_serialization is listed with None: it needs
@@ -2050,10 +2159,21 @@ def main():
                     if col.vars:
                         fixtures[r]["vars"] = col.vars
                 for detail, reason in col.skips:
-                    oos.append((r, detail, reason))
+                    canonical = normalize_reason(reason)
+                    if canonical is None:
+                        raise SystemExit(
+                            "extract-wpt: reason not in the fixed list "
+                            f"(OUT_OF_SCOPE_REASONS): {reason!r} "
+                            f"(file {r}, detail {detail})")
+                    oos.append((r, detail, canonical))
                 reason = file_reason(p, bool(col.cases))
                 if reason:
-                    oos.append((r, "file", reason))
+                    canonical = normalize_reason(reason)
+                    if canonical is None:
+                        raise SystemExit(
+                            "extract-wpt: file reason not in the fixed list "
+                            f"(OUT_OF_SCOPE_REASONS): {reason!r} (file {r})")
+                    oos.append((r, "file", canonical))
 
     os.makedirs(OUT, exist_ok=True)
     for dirpath, dirnames, filenames in os.walk(OUT):
