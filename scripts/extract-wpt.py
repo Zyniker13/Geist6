@@ -1963,8 +1963,9 @@ def resolve_cascade_imports(style, imports):
 
     def wrap(content, layer):
         # Wrap the imported content in the layer block(s) the modifier names.
-        # `layer` is None (unlayered), "" (anonymous), or "A" / "A.B" (named,
-        # possibly nested).
+        # `layer` is None when there is no layer modifier (unlayered); an empty
+        # string is the `layer` keyword with no parentheses (an anonymous
+        # layer); "A" / "A.B" is a named (possibly nested) layer.
         if layer is None:
             return content
         parts = [p for p in layer.split(".") if p] if layer else []
@@ -1976,7 +1977,9 @@ def resolve_cascade_imports(style, imports):
         return result
 
     # `@import <url|string> [layer[(...)]] ;` — the url/string is the filename,
-    # the optional `layer` modifier names the layer(s) to import into.
+    # the optional `layer` modifier names the layer(s) to import into. The
+    # modifier is `layer` with no parentheses (an anonymous layer), `layer()`
+    # (also anonymous), or `layer(A.B)` (a named, possibly nested layer).
     pattern = re.compile(
         r"@import\s+(?:url\(\s*['\"]?([^'\")]+)['\"]?\s*\)|['\"]([^'\"]+)['\"])"
         r"(\s*layer(?:\s*\(([^)]*)\))?)?\s*;")
@@ -1985,16 +1988,22 @@ def resolve_cascade_imports(style, imports):
         filename = m.group(1) or m.group(2)
         layer_mod = m.group(3)
         layer_arg = m.group(4)
+        # A layer modifier is present when the `layer` keyword appears; with no
+        # parentheses (or empty parentheses) the import goes into an anonymous
+        # layer, so `layer_arg` is "" rather than None in that case. None means
+        # there is no layer modifier at all (unlayered).
+        has_layer_modifier = layer_mod is not None and layer_mod.strip() != ""
+        anonymous = has_layer_modifier and (layer_arg is None or layer_arg.strip() == "")
         content = imports.get(filename)
         if content is None:
             # An import whose file is not in the map (a network error) establishes
             # the layer but contributes no rules: an empty layer block, or nothing
             # when unlayered.
-            if layer_mod:
-                return wrap("", layer_arg) if layer_arg else "@layer {\n}"
+            if has_layer_modifier:
+                return wrap("", "" if anonymous else layer_arg)
             return ""
-        if layer_mod:
-            return wrap(content, layer_arg)
+        if has_layer_modifier:
+            return wrap(content, "" if anonymous else layer_arg)
         return content
 
     return pattern.sub(substitute, style)
