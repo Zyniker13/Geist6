@@ -780,6 +780,9 @@ final class MatchingTree: SelectorElement {
     var attributes: [String: String]
     weak var parent: MatchingTree?
     var childElements: [MatchingTree] = []
+    /// Whether the element carries the `disabled` attribute (drives
+    /// :enabled/:disabled matching).
+    var isDisabled: Bool = false
 
     var id: String? { identifier }
 
@@ -798,6 +801,7 @@ final class MatchingTree: SelectorElement {
         let classes = (node["classes"] as? [String]) ?? []
         let element = MatchingTree(typeName: tag, classes: classes,
                                    identifier: id)
+        element.isDisabled = (node["disabled"] as? Bool) ?? false
         if let children = node["children"] as? [[String: Any]] {
             for childDict in children {
                 let child = build(from: childDict)
@@ -825,7 +829,36 @@ final class MatchingTree: SelectorElement {
         return parent.childElements[index + 1]
     }
 
-    func matchesPseudoClass(_ name: String) -> Bool { false }
+    /// Whether the element matches a pseudo-class the matcher does not model
+    /// itself. :enabled and :disabled match a form control (button, input,
+    /// select, textarea, option, optgroup, fieldset — the elements the
+    /// `disabled` attribute applies to) by its `disabled` attribute: a form
+    /// control without the attribute is :enabled, one with it is :disabled; a
+    /// non-form-control matches neither. Every other pseudo-class the matcher
+    /// defers here (user-action, dynamic, or language) does not match.
+    func matchesPseudoClass(_ name: String) -> Bool {
+        switch name.lowercased() {
+        case "enabled":
+            return Self.isFormControl(typeName) && !isDisabled
+        case "disabled":
+            return Self.isFormControl(typeName) && isDisabled
+        default:
+            return false
+        }
+    }
+
+    /// Whether a tag name is a form control the `disabled` attribute applies
+    /// to (HTML: button, input, select, textarea, optgroup, option, fieldset).
+    static func isFormControl(_ typeName: String?) -> Bool {
+        guard let typeName else { return false }
+        switch typeName.lowercased() {
+        case "button", "input", "select", "textarea", "optgroup", "option",
+             "fieldset":
+            return true
+        default:
+            return false
+        }
+    }
 }
 
 /// Find the first element in the tree whose classes are exactly `classes`

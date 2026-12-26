@@ -1580,6 +1580,10 @@ def parse_html_tree(html):
                 "classes": (attrd.get("class") or "").split(),
                 "children": [],
             }
+            # The `disabled` attribute drives :enabled/:disabled matching; keep
+            # it (a present-but-empty attribute means the element is disabled).
+            if "disabled" in attrd:
+                node["disabled"] = True
             self.stack[-1]["children"].append(node)
             if tag.lower() not in self.void:
                 self.stack.append(node)
@@ -1610,13 +1614,18 @@ def collect_ids(node, out):
 
 
 def encode_node(node):
-    """Encode a node for the fixture: {id, tag, classes, children}."""
-    return {
+    """Encode a node for the fixture: {id, tag, classes, children} (and
+    `disabled` when the element carries the disabled attribute, which drives
+    :enabled/:disabled matching)."""
+    encoded = {
         "id": node.get("id"),
         "tag": node.get("tag"),
         "classes": node.get("classes", []),
         "children": [encode_node(c) for c in node.get("children", [])],
     }
+    if node.get("disabled"):
+        encoded["disabled"] = True
+    return encoded
 
 
 def find_root(node, id_):
