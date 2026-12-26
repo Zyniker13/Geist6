@@ -92,8 +92,11 @@ struct CascadeWalker {
     /// media gate, then recurse into its child rules.
     mutating func walkQualifiedRule(_ q: QualifiedRule) -> [CascadeInputDeclaration] {
         var result: [CascadeInputDeclaration] = []
-        // Resolve the selector to its specificity.
+        // Resolve the selector to its specificity and the selector itself (the
+        // element-level cascade resolution matches the selector against the
+        // element; the pure sort does not need it).
         let specificity = selectorSpecificity(q.prelude)
+        let selector = parseSelector(serialize(componentValues: q.prelude))
         // Emit each declaration.
         for decl in q.declarations {
             if mediaGateMatches() {
@@ -102,7 +105,8 @@ struct CascadeWalker {
                     origin: .author,
                     layer: currentLayer(),
                     specificity: specificity,
-                    order: order
+                    order: order,
+                    selector: selector
                 ))
                 order += 1
             }

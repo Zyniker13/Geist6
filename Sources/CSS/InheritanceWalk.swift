@@ -71,3 +71,44 @@ func computedValueString(_ declaration: Declaration) -> String {
     // computed value is the bare value.
     return value
 }
+
+/// Resolve an element's computed values from a parsed stylesheet: filter the
+/// cascade input declarations to the ones whose selector matches the element,
+/// take the cascade winner per property, and resolve the computed values with
+/// the inheritance walk (Cascade 5 §6).
+///
+/// This is the element-level piece that composes the pure sort, the stylesheet
+/// walker, the property-inheritance table, and the inheritance walk into a
+/// per-element computed-value map. A declaration whose selector does not match
+/// the element does not contribute; a declaration with no selector (the style
+/// attribute or a bare declaration list) contributes only when the caller
+/// passes it explicitly (the walker's output carries the selector for every
+/// qualified rule).
+///
+/// - Parameters:
+///   - rules: the parsed stylesheet (`Parser.parseStyleSheet`).
+///   - element: the element to resolve the cascade for.
+///   - parent: the parent element's computed values (an empty map for the root
+///     element). The inheritance walk inherits each inherited property the
+///     element does not declare from these.
+///   - environment: the media environment for @media gating (the default
+///     environment matches @media queries against a 1024x768 screen).
+/// - Returns: a map of property name to its computed value.
+public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
+                              parent: [String: String] = [:],
+                              environment: MediaEnvironment = MediaEnvironment())
+    -> [String: String] {
+    // Flatten the stylesheet into cascade input declarations, keeping the
+    // media gate and layer context.
+    let all = cascadeDeclarations(rules, environment: environment)
+    // Filter to the declarations whose selector matches the element. A
+    // declaration with no selector (the style attribute or a bare declaration
+    // list) does not match an element by selector, so it is excluded here; a
+    // caller that needs the style attribute resolves it separately.
+    let matching = all.filter { input in
+        guard let selector = input.selector else { return false }
+        return matches(selector, element)
+    }
+    // Resolve the computed values with the inheritance walk.
+    return inheritedValues(parent: parent, declarations: matching)
+}

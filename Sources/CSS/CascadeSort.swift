@@ -142,14 +142,22 @@ public struct CascadeInputDeclaration: Sendable {
     /// The declaration's order of appearance (its position in the source the
     /// caller walked).
     public var order: Int
+    /// The selector of the rule that carried the declaration, or nil when the
+    /// declaration has no selector (e.g. the style attribute or a bare
+    /// declaration list). Element-level cascade resolution matches this
+    /// selector against the element (Selectors 4 §3); the pure sort does not
+    /// need it, so it is optional and defaults to nil.
+    public var selector: Selector?
 
     public init(declaration: Declaration, origin: CascadeOrigin,
-                layer: CascadeLayer?, specificity: Specificity?, order: Int) {
+                layer: CascadeLayer?, specificity: Specificity?, order: Int,
+                selector: Selector? = nil) {
         self.declaration = declaration
         self.origin = origin
         self.layer = layer
         self.specificity = specificity
         self.order = order
+        self.selector = selector
     }
 }
 
