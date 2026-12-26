@@ -5,36 +5,60 @@
 - **Next step:** the remaining 4 EF cases — calc-mix-serialize 4 (text-indent: calc() with a nested calc-mix() must serialize the unresolved mixed length+percentage sum, % first, e.g. calc(10px + calc-mix(10% 50%, 30% 50%)) -> calc(20% + 10px); a zero operand drops and resolves). Then M7-M10.
 - **Blocked on:** nothing.
 
-### calc-mix-serialize 4 — pinned rule (do NOT guess the zero handling)
+### calc-mix-serialize 4 — the unresolved-calc rule (derived, safe to implement)
 
-Investigated 2026-12-26 and reverted a speculative change rather than ship a
-guess. The evaluator collapses a calc() to a single (Double, unit), so a
-mixed length+percentage sum returns nil; it must instead serialize the sum
-unresolved. The exact WPT data points (calc-mix-serialize.tentative +
-getComputedStyle-calc-mixed-units-001/002), confirmed by probe:
+Investigated 2026-12-26. The evaluator collapses a calc() to a single
+(Double, unit), so a mixed length+percentage sum returns nil; it must instead
+serialize the sum unresolved. The rule is fully determined by the WPT data
+points (calc-mix-serialize.tentative + getComputedStyle-calc-mixed-units-001/002),
+confirmed by probe — the earlier "asymmetry trap" resolves into one coherent
+rule:
 
-- calc(10px + calc-mix(10% 50%, 30% 50%)) -> calc(20% + 10px)  (percentage term FIRST, then length)
-- calc(10px + calc-mix(1% 0%, 3px 0%))   -> calc(0% + 10px)   (calc-mix all-zero-weight -> 0% in first item's unit)
-- calc(10% + calc-mix(1px 0%, 3% 0%))    -> 10%               (RESOLVES — see the zero asymmetry below)
-- calc(10px + calc-mix(10% * sibling-index() 50%, 30% 50%)) -> calc(20% + 10px)  (sibling-index()->1)
-- calc(67% - 54% + 4em) -> calc(13% + 64px)  (percentages combine among themselves; em->px; mixed keeps calc())
+THE RULE — drop zero LENGTH terms, keep zero PERCENTAGE terms:
+- a zero length term (0px, 0em, …) is "nothing" and drops out of the sum;
+- a zero percentage term (0%) is meaningful relative to the container and is KEPT.
 
-THE TRAP — the zero handling is asymmetric and browser-specific, do not guess:
-- calc(10px + 0%)  -> calc(0% + 10px)  (a zero PERCENTAGE term is KEPT)
-- calc(10% + 0px) -> 10%               (a zero LENGTH term DROPS, resolving the sum)
+This explains every data point:
+- calc(10px + calc-mix(10% 50%, 30% 50%)) -> calc(20% + 10px)
+    (calc-mix = 20%; mixed len+% stays unresolved, percentage term FIRST)
+- calc(10px + calc-mix(1% 0%, 3px 0%))   -> calc(0% + 10px)
+    (calc-mix all-zero-weight -> 0% in the first item's unit; the 0% is kept)
+- calc(10% + calc-mix(1px 0%, 3% 0%))    -> 10%
+    (calc-mix -> 0px; the zero LENGTH drops, leaving 10%, which resolves)
+- calc(10px + calc-mix(10% * sibling-index() 50%, 30% 50%)) -> calc(20% + 10px)
+    (sibling-index() -> 1)
+- calc(100% - 100% + 1px) -> calc(0% + 1px)   (the 0% percentage is kept)
+- calc(67% - 54% + 4em) -> calc(13% + 64px)   (percentages combine; em->px)
 
-So "a zero operand drops" is only true for a zero length, not a zero
-percentage. Deriving the general rule (which terms drop, the ordering of
-multiple % and length terms, and how a zero interacts with each) is the whole
-task; a wrong guess in the shared calc evaluator regresses the 11384 passing
-cases. Implement it by reading the calc-mix-serialize and
-getComputedStyle-calc-mixed-units fixtures in full, TDD from a failing test,
-and run the whole suite as the regression gate before committing.
+SERIALIZATION ORDER — percentages first, then lengths, each group combined
+with its own sign; join the groups with " + " (a negative length group would
+carry its own sign, but no fixture pins that yet). Combine percentages among
+themselves and lengths among themselves (em/rem -> px); never add a percentage
+to a length.
 
-The color path is unaffected and must stay so: color() components resolve via
-evaluateCalc(exact: true) and never carry a top-level mixed len+% sum (their
-calc(50% + (sign(1em - 10px) * 10%)) reduces to 60% inside sign()), so the
-unresolved-serialization change must not touch the exact:true color path.
+SAFETY (verified, so this is implementable without regression risk):
+- getComputedStyle-calc-mixed-units-001/002 are NOT extracted, and no extracted
+  fixture has a resolving mixed len+% calc — every mixed len+% case currently
+  returns nil (fails), so no passing case depends on that nil. The change can
+  only convert failures toward passes.
+- The color path resolves via evaluateCalc(exact: true) and never carries a
+  top-level mixed len+% sum (calc(50% + (sign(1em - 10px) * 10%)) reduces to
+  60% inside sign()), so gate the unresolved serialization on the NON-exact
+  path (exact: false) and leave the color path untouched.
+
+IMPLEMENTATION PLAN (next iteration, TDD):
+1. Add a failing test in CalcMixTests covering all six data points above plus
+   the resolving/same-category regressions (calc(20cqw - 10px) -> 10cqw,
+   calc(10px + 5em) -> 90px, calc(10% + 20%) -> 30%).
+2. In parseExpression / evaluateCalcTokens, when a + or - mixes a percentage
+   and a length (dimensionCategory "length-percentage" on both but one unit is
+   "%"), do NOT return nil: collect the sum's terms (value, unit, sign) and
+   serialize unresolved — drop zero-length terms, keep zero-percentage terms,
+   combine percentages and lengths separately, emit calc(<pct> + <len>) with
+   percentages first.
+3. Run the whole suite (swift test) as the regression gate; regenerate EF via
+   WPT_DUMP_EXPECTED_FAILURES; confirm the 4 cases pass and nothing else moves.
+4. Update STATUS.md / docs/FAILURES.md, commit, push, verify CI.
 
 ## Remaining failures (EF 4)
 
