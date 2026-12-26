@@ -1,19 +1,21 @@
 # Status
 
 - **Current milestone:** M6 (Values and calc()); M1-M5 done (M5's residual css-color EF is out of scope — needs real layout).
-- **Last done:** 2026-12-26: calc() addition combines length dimensions of different units, EF 16 -> 15 (WPT 11390/11405). parseExpression's + and - required identical units, rejecting calc(20cqw - 10px); Values 4 §10.2 defines no conversion between length units but every length unit is a <length>, so calcAdditiveUnitsCompatible now lets two length-percentage dimensions combine as-is, keeping the left operand's unit. That unblocks the contrast-color-function-calc-container case. The rule is narrow (a percentage, number, angle, or time does not combine with a length), so the color-invalid-relative-color cases stay invalid. Commit d056609; check.sh green.
-- **Next step:** the remaining 15 EF cases — calc-mix-serialize 14 (zero-weight unit resolution: expected 0px got 0%; calc-mix() nested inside calc() must serialize the unresolved text; the width cases with a non-zero percentage need the parent width — layout), attr-serialization 1 (attr() unsupported). Then M7-M10.
+- **Last done:** 2026-12-26: width calc-mix computed-value cases skipped (used values need layout), EF 15 -> 5 (WPT 11383/11388 — denominator dropped 17 as those cases moved to out-of-scope.txt). A width computed-value case whose value uses calc-mix() asserts the USED value: getComputedStyle().width resolves the mixed lengths and percentages against the container (#parent{width:100px}), which needs layout; the ROADMAP's no-layout boundary puts these in out-of-scope.txt. The text-indent twins keep their <length-percentage> computed value and stay in the fixtures. Commit 1b9f4f3; check.sh green.
+- **Next step:** the remaining 5 EF cases — calc-mix-serialize 4 (text-indent: calc() with a nested calc-mix() must serialize the unresolved mixed length+percentage sum, % first, e.g. calc(10px + calc-mix(10% 50%, 30% 50%)) -> calc(20% + 10px); a zero operand drops and resolves), attr-serialization 1 (attr() unsupported). Then M7-M10.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 15)
+## Remaining failures (EF 5)
 
-Cluster breakdown and the fix plan are in `docs/FAILURES.md`. Split: 14 value_computed, 1 value_valid; 1 css-color, 14 css-values; no selector cases remain. Top cluster: calc-mix-serialize 14 (zero-weight unit bugs, calc()-nested calc-mix serialization, and width used-value cases that need layout), and single: attr-serialization. The 3 viewport-units files (69 cases) and the container-query computed-value cases are out of scope, not failures.
+Cluster breakdown and the fix plan are in `docs/FAILURES.md`. Split: 5 value_computed; 5 css-values; no selector or css-color cases remain. Top cluster: calc-mix-serialize 4 (text-indent unresolved calc serialization), and single: attr-serialization. The 3 viewport-units files (69 cases), the container-query computed-value cases, and the width calc-mix used-value cases are out of scope, not failures.
 
 ## Needs the Maintainer
 
 - Nothing yet.
 
 ## Log
+
+- 2026-12-26: **width calc-mix computed-value cases skipped, EF 15 -> 5:** commit 1b9f4f3. A width computed-value case whose value uses calc-mix() asserts the USED value: getComputedStyle().width resolves the mixed lengths and percentages against the container (the WPT's own fixture comment: "width computed value resolves all the way down to px", against #parent{width:100px}). Resolving a calc-mix() percentage against a known container width needs layout, so the ROADMAP's no-layout boundary puts these in out-of-scope.txt. The extractor skips them (value_computed, prop width, value has calc-mix); the 17 value_valid (specified serialization) width cases are unaffected. The text-indent twins keep their <length-percentage> computed value and stay in the fixtures. The 10 width EF cases move to out-of-scope.txt; the denominator drops 11405 -> 11388 (WPT 11383/11388); 0 regressions. Remaining EF: calc-mix-serialize 4 (text-indent unresolved calc serialization), attr-serialization 1. check.sh green.
 
 - 2026-12-26: **calc() length-unit addition, EF 16 -> 15:** commit d056609. parseExpression's + and - required identical units, so calc(20cqw - 10px) (two length dimensions) was rejected. Values 4 §10.2 defines no conversion between length units, but every length unit is a <length>, so a new calcAdditiveUnitsCompatible lets two length-percentage dimensions combine as-is, keeping the left operand's unit. That unblocks the WPT contrast-color-function-calc-container case: contrast-color(color(srgb calc(0.5) calc(1 + (sign(20cqw - 10px) * 0.5)) 1 / .5)) now parses. The rule is deliberately narrow — a percentage, unitless number, angle, or time does not combine with a length under it — so the color-invalid-relative-color cases (calc(r + 1%), calc(h + 1%)) stay invalid and 10px + 1deg stays invalid. Test: testLengthUnitsCombineAcrossUnits. check.sh green.
 
