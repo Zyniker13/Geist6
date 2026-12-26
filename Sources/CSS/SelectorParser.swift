@@ -14,10 +14,35 @@ public func parseSelector(_ input: String) -> Selector? {
     return parser.parseSelectorList()
 }
 
+/// Parse a selector list with the given limits (the ROADMAP's "Safe by
+/// default" clause). Past the selector-list-length limit the parse fails with
+/// a parse error naming the limit, never a crash or a hang. This is the entry
+/// point the hostile-input selector-list test uses.
+public func parseSelectorListWithResult(_ input: String, limits: ParseLimits)
+    -> ParseResult<Selector> {
+    var parser = SelectorParser(input)
+    parser.limits = limits
+    guard let selector = parser.parseSelectorList() else {
+        return .error("invalid-selector-list")
+    }
+    if parser.limitFired, let reason = parser.limitError {
+        return .error(reason)
+    }
+    return .value(selector)
+}
+
 /// The selector parser: a token stream and a position.
 struct SelectorParser {
     var tokens: [Token]
     var index: Int = 0
+    /// The configurable parser limits (the ROADMAP's "Safe by default"
+    /// clause). Past the selector-list-length limit the parse fails with a
+    /// parse error, never a crash or a hang.
+    var limits: ParseLimits = .default
+    /// Whether the selector-list-length limit fired.
+    var limitFired: Bool = false
+    /// The selector-list-length limit error, if it fired.
+    var limitError: String? = nil
 
     init(_ input: String) {
         // Tokenize the input. The selector parser works on the token
@@ -53,6 +78,16 @@ struct SelectorParser {
             while isToken(.whitespace) { _ = consume() }
             guard let next = parseSelector() else { return nil }
             selectors.append(next)
+            // Check the selector-list-length limit (the ROADMAP's "Safe by
+            // default" clause): past the limit the parse fails with a parse
+            // error, never a crash or a hang.
+            if limits.maxSelectorListLength > 0,
+               selectors.count > limits.maxSelectorListLength {
+                limitFired = true
+                limitError = LimitError
+                    .selectorListLength(limits.maxSelectorListLength).reason
+                return nil
+            }
         }
         guard atEOF else { return nil }  // trailing garbage
         if selectors.count == 1 { return selectors[0] }

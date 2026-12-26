@@ -28,13 +28,27 @@ public struct Parser {
     /// not restore more than one token, which `atDeclarationStartInBlock`
     /// needs).
     var peekedToken: Token?
+    /// The configurable parser limits (the ROADMAP's "Safe by default"
+    /// clause). Past a limit the parse fails with a parse error naming the
+    /// limit, never a crash or a hang.
+    var limits: ParseLimits
+    /// The current nesting depth of blocks and functions. Incremented when
+    /// entering a block or function, decremented when leaving it.
+    var nestingDepth: Int = 0
+    /// The number of tokens consumed so far (for the token-count limit).
+    var tokenCount: Int = 0
+    /// Whether a limit has already fired (so the first limit error is the one
+    /// surfaced, and later limits do not pile on).
+    var limitFired: Bool = false
 
-    init(_ input: String) {
+    init(_ input: String, limits: ParseLimits = .default) {
         tokenizer = Tokenizer(input)
+        self.limits = limits
     }
 
-    init(codePoints: [UInt32]) {
+    init(codePoints: [UInt32], limits: ParseLimits = .default) {
         tokenizer = Tokenizer(codePoints: codePoints)
+        self.limits = limits
     }
 
     // MARK: - Stream helpers
@@ -53,7 +67,9 @@ public struct Parser {
         return token
     }
 
-    /// Consume the next token. Returns nil at EOF.
+    /// Consume the next token. Returns nil at EOF. Counts the token against
+    /// the token-count limit (the ROADMAP's "Safe by default" clause): past
+    /// the limit the parse fails with a parse error, never a crash or a hang.
     mutating func next() -> Token? {
         if let p = peekedToken {
             peekedToken = nil
@@ -63,7 +79,50 @@ public struct Parser {
             return pushedBack.removeLast()
         }
         let token = tokenizer.nextToken()
+        if token != .eof {
+            tokenCount += 1
+            checkTokenCountLimit()
+        }
         return token == .eof ? nil : token
+    }
+
+    /// Record a limit error once (the first limit that fires is the one
+    /// surfaced; later limits do not pile on).
+    mutating func recordLimitError(_ error: LimitError) {
+        guard !limitFired else { return }
+        limitFired = true
+        tokenizer.recordParseError(error.reason)
+    }
+
+    /// Check the token-count limit.
+    mutating func checkTokenCountLimit() {
+        guard limits.maxTokenCount > 0, tokenCount > limits.maxTokenCount else {
+            return
+        }
+        recordLimitError(.tokenCount(limits.maxTokenCount))
+    }
+
+    /// Check the nesting-depth limit.
+    mutating func checkNestingDepthLimit() {
+        guard limits.maxNestingDepth > 0,
+              nestingDepth > limits.maxNestingDepth else { return }
+        recordLimitError(.nestingDepth(limits.maxNestingDepth))
+    }
+
+    /// Check the input-size limit (the ROADMAP's "Safe by default" clause):
+    /// an input over the byte limit fails with a parse error, never a crash
+    /// or a hang. The endless-comment and endless-string hostile inputs are
+    /// bounded here.
+    mutating func checkInputSizeLimit(_ input: String) {
+        guard limits.maxInputSize > 0 else { return }
+        let size = input.utf8.count
+        guard size > limits.maxInputSize else { return }
+        recordLimitError(.inputSize(limits.maxInputSize))
+    }
+
+    /// The first limit error recorded during the parse, if any.
+    var firstLimitError: String? {
+        tokenizer.parseErrors.first { $0.contains("limit-exceeded") }
     }
 
     /// Whether the stream is at EOF.
@@ -150,6 +209,38 @@ public struct Parser {
     public static func parseStyleSheet(_ input: String) -> [Rule] {
         var parser = Parser(input)
         return parser.consumeStylesheetContents()
+    }
+
+    /// Parse a stylesheet with the given limits (the ROADMAP's "Safe by
+    /// default" clause). Past a limit the parse fails with a parse error
+    /// naming the limit, never a crash or a hang.
+    public static func parseStyleSheet(_ input: String,
+                                       limits: ParseLimits) -> [Rule] {
+        var parser = Parser(input, limits: limits)
+        parser.checkInputSizeLimit(input)
+        let rules = parser.consumeStylesheetContents()
+        return limitFired(in: parser) ? [] : rules
+    }
+
+    /// Parse a stylesheet with the given limits, returning a `ParseResult`
+    /// that carries the first limit error (if any) as `.error`. This is the
+    /// entry point the hostile-input limit tests use: a hostile input fails
+    /// within the limit with a named error, never a crash or a hang.
+    public static func parseStyleSheetWithResult(_ input: String,
+                                                 limits: ParseLimits)
+        -> ParseResult<[Rule]> {
+        var parser = Parser(input, limits: limits)
+        parser.checkInputSizeLimit(input)
+        let rules = parser.consumeStylesheetContents()
+        if parser.limitFired, let reason = parser.firstLimitError {
+            return .error(reason)
+        }
+        return .value(rules)
+    }
+
+    /// Whether a limit fired during the parse.
+    private static func limitFired(in parser: Parser) -> Bool {
+        parser.limitFired
     }
 
     // MARK: - §5.5.1 Consume a stylesheet's contents
@@ -362,6 +453,9 @@ public struct Parser {
     /// Consume a block (Syntax §5.5.4): the opening { is already
     /// consumed; contents run to the closing } or EOF.
     mutating func consumeBlock() -> [BlockContent] {
+        nestingDepth += 1
+        checkNestingDepthLimit()
+        defer { nestingDepth -= 1 }
         return consumeBlockContents()
     }
 
@@ -577,6 +671,9 @@ public struct Parser {
     /// Consume a simple block (Syntax §5.5.9): the opening token is
     /// already consumed.
     mutating func simpleBlock(opening: Token) -> SimpleBlock {
+        nestingDepth += 1
+        checkNestingDepthLimit()
+        defer { nestingDepth -= 1 }
         let ending: Token
         switch opening {
         case .openBrace: ending = .closeBrace
@@ -602,6 +699,9 @@ public struct Parser {
     /// Consume a function (Syntax §5.5.10): the function token is
     /// already consumed.
     mutating func consumeFunction(name: String) -> Function {
+        nestingDepth += 1
+        checkNestingDepthLimit()
+        defer { nestingDepth -= 1 }
         var values: [ComponentValue] = []
         while true {
             guard let token = next() else { break }  // EOF
