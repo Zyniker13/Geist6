@@ -17,8 +17,17 @@ public enum ParseResult<Value>: Sendable where Value: Sendable {
 /// The parser over a token stream (Syntax §5.5).
 public struct Parser {
     var tokenizer: Tokenizer
-    /// The token the parser has peeked at but not consumed, if any.
-    var peeked: Token?
+    /// Tokens the parser has pushed back but not consumed, most recently
+    /// pushed last. A stack, so a caller can push back several tokens (the
+    /// ident and the whitespace `atDeclarationStartInBlock` skipped) and have
+    /// them returned in order.
+    var pushedBack: [Token] = []
+    /// Whether `pushedBack` holds a token the parser has peeked at but not
+    /// consumed via `peek()`. Separate from the stack so `peek()` does not
+    /// re-push the same token on every call (the single-token `peeked` could
+    /// not restore more than one token, which `atDeclarationStartInBlock`
+    /// needs).
+    var peekedToken: Token?
 
     init(_ input: String) {
         tokenizer = Tokenizer(input)
@@ -30,20 +39,28 @@ public struct Parser {
 
     // MARK: - Stream helpers
 
-    /// The next token, without consuming it. Consumes any peeked token
-    /// into `peeked` on the first call. Returns nil at EOF.
+    /// The next token, without consuming it. Returns nil at EOF. A pure
+    /// lookahead: it does not consume, and repeated calls do not accumulate.
     mutating func peek() -> Token? {
-        if let p = peeked { return p == .eof ? nil : p }
+        if let p = peekedToken { return p == .eof ? nil : p }
+        if let p = pushedBack.last { return p == .eof ? nil : p }
         let token = tokenizer.nextToken()
-        peeked = token
-        return token == .eof ? nil : token
+        if token == .eof { return nil }
+        // Stash so `next()` returns it, but remember that this token came
+        // from the tokenizer (not from a push) so a repeated `peek()` does
+        // not push it again.
+        peekedToken = token
+        return token
     }
 
     /// Consume the next token. Returns nil at EOF.
     mutating func next() -> Token? {
-        if let p = peeked {
-            peeked = nil
+        if let p = peekedToken {
+            peekedToken = nil
             return p == .eof ? nil : p
+        }
+        if !pushedBack.isEmpty {
+            return pushedBack.removeLast()
         }
         let token = tokenizer.nextToken()
         return token == .eof ? nil : token
@@ -51,7 +68,8 @@ public struct Parser {
 
     /// Whether the stream is at EOF.
     mutating func atEOF() -> Bool {
-        if let p = peeked { return p == .eof }
+        if let p = peekedToken { return p == .eof }
+        if let p = pushedBack.last { return p == .eof }
         return tokenizer.nextToken() == .eof
     }
 
@@ -163,9 +181,52 @@ public struct Parser {
         return rules
     }
 
-    /// Push a token back so the next `next()` returns it.
+    /// Push a token back so the next `next()` returns it. Pushed tokens come
+    /// back in last-in-first-out order, so a caller that pushes several tokens
+    /// back must push them in reverse consumption order.
     mutating func reconsume(_ token: Token) {
-        peeked = token
+        pushedBack.append(token)
+    }
+
+    /// Whether the stream is at a declaration start inside a block's contents
+    /// (Syntax §5.5.6): an ident token, then optional whitespace, then a
+    /// colon. This is the lookahead that separates a declaration from a
+    /// nested qualified rule (Syntax §5.5.5) before either is consumed, so a
+    /// failed declaration's remnants path cannot eat a nested rule.
+    ///
+    /// The caller has pushed the current token (the ident) back. The helper
+    /// consumes the ident and any whitespace it skips, then peeks for the
+    /// colon, and pushes back the ident and the whitespace it skipped — the
+    /// helper's `next()` consumed the ident the caller pushed, so the helper
+    /// must put it back. `peek`/`next` check `peekedToken` before `pushedBack`,
+    /// so the stale colon from the check is cleared first. Pushed tokens come
+    /// back last-in-first-out, so pushing the whitespace then the ident
+    /// returns the ident, then the whitespace, in their original order.
+    mutating func atDeclarationStartInBlock() -> Bool {
+        guard case .ident(let name)? = peek() else { return false }
+        _ = next()  // the ident (pushed back by the caller, consumed here)
+        var whitespaceCount = 0
+        while peek() == .whitespace {
+            whitespaceCount += 1
+            _ = next()
+        }
+        let isDeclaration = peek() == .colon
+        // The colon check above stashed the token after the ident (the colon,
+        // or a whitespace) into `peekedToken`. Push it back so it is not lost:
+        // `peek` reads from the tokenizer when `peekedToken` and `pushedBack`
+        // are empty, so clearing `peekedToken` would drop the token. Push the
+        // stashed token, then the whitespace, then the ident. Pushed tokens
+        // come back last-in-first-out, so the ident (pushed last) is returned
+        // first, then the whitespace, then the stashed token.
+        if let stashed = peekedToken {
+            peekedToken = nil
+            reconsume(stashed)
+        }
+        for _ in 0..<whitespaceCount {
+            reconsume(.whitespace)
+        }
+        reconsume(.ident(name))
+        return isDeclaration
     }
 
     // MARK: - §5.5.2 Consume an at-rule
@@ -221,7 +282,12 @@ public struct Parser {
                 // Not nested: the } is part of the prelude.
                 prelude.append(.token(token))
             case .openBrace:
-                reconsume(token)
+                // The block's contents (§5.5.5) are consumed with the "{"
+                // already consumed: consumeBlockContents has no openBrace
+                // case, so reconsuming the "{" here would make it fail as a
+                // declaration name and consumeRemnantsOfBadDeclaration would
+                // eat the whole block. consumeAtRule consumes the "{" the
+                // same way.
                 let contents = consumeBlock()
                 // The first list of declarations becomes the rule's
                 // declarations; later ones become nested declarations.
@@ -326,9 +392,25 @@ public struct Parser {
                 }
             default:
                 reconsume(token)
-                // Try a declaration first; if it fails, a qualified rule.
-                if let decl = consumeDeclaration(nested: true) {
-                    decls.append(decl)
+                // Decide a declaration from a nested qualified rule by
+                // lookahead before consuming either (Syntax §5.5.5): a
+                // declaration starts with an ident followed (after optional
+                // whitespace) by a colon. A nested rule's prelude can also
+                // start with an ident, so the colon check is what separates
+                // them. Deciding first keeps a failed declaration's remnants
+                // path (consumeRemnantsOfBadDeclaration) from eating a
+                // nested rule. The caller has pushed `token` back; the helper
+                // consumes it and any whitespace it skips, then pushes back
+                // only the whitespace (the ident is pushed back by the caller
+                // and must not be pushed twice).
+                if atDeclarationStartInBlock() {
+                    if let decl = consumeDeclaration(nested: true) {
+                        decls.append(decl)
+                    } else {
+                        // A declaration start that failed to parse is a bad
+                        // declaration: consume its remnants (§5.5.6).
+                        consumeRemnantsOfBadDeclaration(nested: true)
+                    }
                 } else if let rule = consumeQualifiedRule(
                     stop: .semicolon, nested: true) {
                     if !decls.isEmpty {
