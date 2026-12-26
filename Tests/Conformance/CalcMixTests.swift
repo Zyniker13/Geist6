@@ -67,6 +67,43 @@ final class CalcMixTests: XCTestCase {
         XCTAssertNil(topLevel("calc-mix(1 50, 3)"))
     }
 
+    // MARK: - Unresolved mixed length+percentage calc sums
+
+    func testUnresolvedMixedLengthPercentageCalc() {
+        // A length and a percentage cannot be combined into one number
+        // (Values 4 §10.2 defines no conversion between them), so the sum
+        // stays unresolved: calc() serializes it with a percentage term
+        // first and a length term after. The zero handling is asymmetric —
+        // a zero LENGTH term drops out of the sum (a zero length is
+        // "nothing"), while a zero PERCENTAGE term is kept (0% is
+        // meaningful relative to the container). These are the WPT
+        // calc-mix-serialize text-indent cases and the
+        // getComputedStyle-calc-mixed-units fixtures.
+        XCTAssertEqual(topLevel("calc(10px + calc-mix(1% 0%, 3px 0%))"),
+                       "calc(0% + 10px)")
+        XCTAssertEqual(topLevel("calc(10% + calc-mix(1px 0%, 3% 0%))"), "10%")
+        XCTAssertEqual(topLevel("calc(10px + calc-mix(10% 50%, 30% 50%))"),
+                       "calc(20% + 10px)")
+        XCTAssertEqual(topLevel("calc(10px + calc-mix(10% * 1 50%, 30% 50%))"),
+                       "calc(20% + 10px)")
+        // A zero length drops, leaving the percentage to resolve; a zero
+        // percentage is kept, so the sum stays unresolved.
+        XCTAssertEqual(topLevel("calc(10% + 0px)"), "10%")
+        XCTAssertEqual(topLevel("calc(10px + 0%)"), "calc(0% + 10px)")
+        // calc(100% - 100% + 1px): the percentages combine to 0%, which is
+        // kept (a zero percentage), so the sum stays unresolved.
+        XCTAssertEqual(topLevel("calc(100% - 100% + 1px)"), "calc(0% + 1px)")
+        // Percentages combine among themselves and lengths among themselves
+        // (em -> px); the mixed sum stays unresolved, percentages first.
+        XCTAssertEqual(topLevel("calc(67% - 54% + 4em)"), "calc(13% + 64px)")
+        XCTAssertEqual(topLevel("calc(10px + 20%)"), "calc(20% + 10px)")
+        XCTAssertEqual(topLevel("calc(10% + 20px)"), "calc(10% + 20px)")
+        // Same-category and same-unit sums still resolve (no regression).
+        XCTAssertEqual(topLevel("calc(20cqw - 10px)"), "10cqw")
+        XCTAssertEqual(topLevel("calc(10px + 5em)"), "90px")
+        XCTAssertEqual(topLevel("calc(10% + 20%)"), "30%")
+    }
+
     // MARK: - calc-mix inside the math functions
 
     func testCalcMixInsideMathFunctions() {

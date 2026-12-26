@@ -173,12 +173,17 @@ final class ValueMathTests: XCTestCase {
         // conversion is defined between them and the result stays a <length>.
         XCTAssertEqual(evaluateCalc("20cqw - 10px"), "10cqw")
         XCTAssertEqual(evaluateCalc("10px - 5cqh"), "5px")
-        // A percentage, a unitless number, an angle, or a time is not a
-        // length dimension: it does not combine with a length under this
-        // rule. The WPT color-invalid-relative-color cases pin calc(r + 1%)
-        // and calc(h + 1%) as invalid, and 10px + 1deg stays invalid.
-        XCTAssertNil(evaluateCalc("1px + 1%"))
-        XCTAssertNil(evaluateCalc("1% + 1px"))
+        // A percentage and a length cannot be combined into one number (no
+        // conversion is defined between them), so the sum stays unresolved and
+        // serializes as calc() with the percentage term first (the WPT
+        // calc-mix-serialize text-indent cases and the
+        // getComputedStyle-calc-mixed-units fixtures pin calc(10px + 20%) ->
+        // calc(20% + 10px)). A unitless number, an angle, or a time likewise
+        // does not combine with a length: 1px + 1 and 10px + 1deg stay
+        // invalid, and the WPT color-invalid-relative-color cases pin
+        // calc(r + 1%) and calc(h + 1%) as invalid.
+        XCTAssertEqual(evaluateCalc("1px + 1%"), "calc(1% + 1px)")
+        XCTAssertEqual(evaluateCalc("1% + 1px"), "calc(1% + 1px)")
         XCTAssertNil(evaluateCalc("1px + 1"))
         XCTAssertNil(evaluateCalc("10px + 1deg"))
         XCTAssertNil(evaluateCalc("1px + 1s"))

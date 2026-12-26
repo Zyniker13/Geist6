@@ -1711,6 +1711,69 @@ func flattenComponentValues(_ values: [ComponentValue], into tokens: inout [Toke
     }
 }
 
+/// Whether two calc operand units are a percentage and a length, which
+/// cannot be added into one number (Values 4 §10.2 defines no conversion
+/// between them): the sum stays unresolved and is serialized as calc(). Two
+/// length dimensions of different units are handled by
+/// calcAdditiveUnitsCompatible (they combine as-is, keeping the left
+/// operand's unit), and two percentages are the same unit, so neither
+/// reaches this check.
+func isMixedPercentageLength(_ lhsUnit: String, _ rhsUnit: String) -> Bool {
+    let lhsIsPercent = lhsUnit == "%"
+    let rhsIsPercent = rhsUnit == "%"
+    if lhsIsPercent == rhsIsPercent { return false }
+    let lengthUnit = lhsIsPercent ? rhsUnit : lhsUnit
+    return dimensionCategory(lengthUnit) == "length-percentage"
+}
+
+/// Serialize an unresolved calc() sum — a mix of percentages and lengths
+/// that cannot combine into one number (Values 4 §10.2). The percentages and
+/// the lengths are each combined; a zero length group drops out (a zero
+/// length is "nothing") while a zero percentage group is kept (0% is
+/// meaningful relative to the container); the result is calc(<pct> + <len>)
+/// with the percentages first (the WPT calc-mix-serialize text-indent cases
+/// and the getComputedStyle-calc-mixed-units fixtures pin it). Returns nil
+/// only for an empty term list, which a sum never is.
+func serializeCalcUnresolvedSum(
+    _ terms: [(value: Double, unit: String)]
+) -> String? {
+    var pctTotal = 0.0
+    var lenTotal = 0.0
+    var sawPct = false
+    var sawLen = false
+    var lenUnit = ""
+    for term in terms {
+        if term.unit == "%" {
+            pctTotal += term.value
+            sawPct = true
+        } else {
+            lenTotal += term.value
+            lenUnit = term.unit
+            sawLen = true
+        }
+    }
+    // A zero length group drops (a zero length is "nothing"); a zero
+    // percentage group is kept (0% is meaningful relative to the container).
+    let keepPct = sawPct
+    let keepLen = sawLen && lenTotal != 0
+    if keepPct && keepLen {
+        let pctText = numberText(pctTotal, sign: nil) + "%"
+        if lenTotal < 0 {
+            return "calc(" + pctText + " - "
+                + numberText(-lenTotal, sign: nil) + lenUnit + ")"
+        }
+        return "calc(" + pctText + " + "
+            + numberText(lenTotal, sign: nil) + lenUnit + ")"
+    }
+    if keepPct {
+        return numberText(pctTotal, sign: nil) + "%"
+    }
+    if keepLen {
+        return numberText(lenTotal, sign: nil) + lenUnit
+    }
+    return nil
+}
+
 /// Evaluate a calc() token list to its computed value. Returns nil when the expression
 /// is not constant or uses an unhandled form. This is a recursive-descent parser with
 /// operator precedence (* / bind tighter than + -), paren grouping, the CSS Values 4
@@ -1719,18 +1782,28 @@ func flattenComponentValues(_ values: [ComponentValue], into tokens: inout [Toke
 /// em/rem -> px resolution (1em = 1rem = 16px, the default font size).
 func evaluateCalcTokens(_ tokens: [Token], exact: Bool = false) -> String? {
     var parser = CalcParser(tokens: tokens)
-    guard let (value, unit) = parser.parseExpression(), parser.isAtEnd else {
-        return nil
+    let expr = parser.parseExpression()
+    guard parser.isAtEnd else { return nil }
+    if let (value, unit) = expr {
+        if value.isNaN {
+            // NaN computes to 0. A length (including a percentage) resolves to px in the
+            // computed value; a time keeps its unit; an angle keeps deg.
+            return "0" + normalizeNaNUnit(unit)
+        }
+        if exact {
+            return exactNumberText(value) + unit
+        }
+        return numberText(value, sign: nil) + unit
     }
-    if value.isNaN {
-        // NaN computes to 0. A length (including a percentage) resolves to px in the
-        // computed value; a time keeps its unit; an angle keeps deg.
-        return "0" + normalizeNaNUnit(unit)
+    // parseExpression() returned nil: either a parse error or an unresolved
+    // mixed percentage+length sum it recorded. The sum is only serializable
+    // when it is the whole expression (isAtEnd, checked above) and on the
+    // computed-value path; the color path (exact: true) never carries a
+    // top-level mixed sum, so it stays nil there.
+    if let sum = parser.pendingUnresolvedSum, !exact {
+        return serializeCalcUnresolvedSum(sum)
     }
-    if exact {
-        return exactNumberText(value) + unit
-    }
-    return numberText(value, sign: nil) + unit
+    return nil
 }
 
 /// A recursive-descent parser for a calc() expression over a flattened token
@@ -1739,6 +1812,12 @@ func evaluateCalcTokens(_ tokens: [Token], exact: Bool = false) -> String? {
 struct CalcParser {
     let tokens: [Token]
     var index = 0
+    /// The terms of a mixed percentage+length calc() sum that parseExpression
+    /// could not combine into one number (Values 4 §10.2). evaluateCalcTokens
+    /// serializes it unresolved when it is the whole expression and on the
+    /// computed-value path; every other caller sees parseExpression() return
+    /// nil, exactly as before this side channel existed.
+    var pendingUnresolvedSum: [(value: Double, unit: String)]?
 
     init(tokens: [Token]) {
         self.tokens = tokens
@@ -1779,6 +1858,13 @@ struct CalcParser {
     mutating func parseExpression() -> (Double, String)? {
         guard var (value, unit) = parseTerm() else { return nil }
         skipWhitespace()
+        // The terms of a mixed percentage+length sum this expression is
+        // accumulating: nil until a + or - mixes a percentage with a length,
+        // then every term so far (the first, then each combined one). A sum
+        // that stays mixed is returned to evaluateCalcTokens through
+        // pendingUnresolvedSum for unresolved serialization; a sum that
+        // collapses to one unit (every term the same) resolves normally.
+        var mixed: [(value: Double, unit: String)]? = nil
         while let token = peek(), case .delim(let c) = token, c == "+" || c == "-" {
             advance()
             skipWhitespace()
@@ -1786,9 +1872,16 @@ struct CalcParser {
             // + and - require compatible units (Values 4 §10.2): both
             // unitless, the same unit, two angles (which convert to a common
             // unit and serialize in degrees), or a length and a percentage of
-            // the same dimension category (which combine without conversion
-            // and keep the left operand's type — the WPT calc(1px + 1%),
-            // calc(25% + 10px), and calc(20cqw - 10px) cases pin it).
+            // the same dimension category. A percentage and a length cannot be
+            // combined into one number (no conversion is defined between
+            // them), so that sum stays unresolved: the terms accumulate in
+            // `mixed` and the expression returns nil here; evaluateCalcTokens
+            // serializes it as calc() when it is the whole expression (the WPT
+            // calc-mix-serialize text-indent cases and the
+            // getComputedStyle-calc-mixed-units fixtures pin calc(10px + 20%)
+            // -> calc(20% + 10px)). Two length dimensions of different units
+            // DO combine as-is, keeping the left operand's unit
+            // (calc(20cqw - 10px) -> 10cqw), via calcAdditiveUnitsCompatible.
             if unit != rhsUnit {
                 if value.isNaN || rhs.isNaN || value.isInfinite || rhs.isInfinite {
                     // NaN and +/-infinity propagate through arithmetic per IEEE
@@ -1802,10 +1895,20 @@ struct CalcParser {
                           let rhsDeg = calcAngleToDegrees(rhs, rhsUnit) {
                     value = c == "+" ? lhsDeg + rhsDeg : lhsDeg - rhsDeg
                     unit = "deg"
+                } else if isMixedPercentageLength(unit, rhsUnit) {
+                    // A percentage and a length: the sum cannot combine into
+                    // one number. Accumulate the terms for unresolved
+                    // serialization and stop resolving this expression.
+                    if mixed == nil {
+                        mixed = [(value, unit)]
+                    }
+                    mixed!.append((c == "+" ? rhs : -rhs, rhsUnit))
+                    pendingUnresolvedSum = mixed
+                    return nil
                 } else if calcAdditiveUnitsCompatible(unit, rhsUnit) {
-                    // A length and a percentage, or two length units: the
-                    // values combine as-is and the result keeps the left
-                    // operand's unit (no conversion is defined between them).
+                    // Two length units: the values combine as-is and the
+                    // result keeps the left operand's unit (no conversion is
+                    // defined between them).
                     value = c == "+" ? value + rhs : value - rhs
                 } else {
                     return nil
@@ -1814,6 +1917,12 @@ struct CalcParser {
                 value = c == "+" ? value + rhs : value - rhs
             }
             skipWhitespace()
+        }
+        // A mixed sum that somehow ended without an unresolved term would be
+        // a parse state we cannot serialize; treat it as unresolved too.
+        if let mixed, !mixed.isEmpty {
+            pendingUnresolvedSum = mixed
+            return nil
         }
         return (value, unit)
     }
