@@ -1,0 +1,27 @@
+{
+ "file": "css/css-cascade/revert-rule-layer.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "test1|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"test1\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"test2\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  @layer {\n    #test1 {\n      color: green;\n    }\n  }\n  @layer {\n    #test1 {\n      color: red;\n      color: revert-rule;\n    }\n  }\n\n\n  @layer {\n    #test2 {\n      color: red;\n    }\n  }\n  @layer {\n    #test2 {\n      color: green;\n    }\n    #test2 {\n      color: red;\n      color: revert-rule;\n    }\n  }\n",
+   "targetSelector": "#test1",
+   "targetClasses": [],
+   "targetId": "test1"
+  },
+  {
+   "kind": "cascade",
+   "input": "test2|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"test1\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"test2\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  @layer {\n    #test1 {\n      color: green;\n    }\n  }\n  @layer {\n    #test1 {\n      color: red;\n      color: revert-rule;\n    }\n  }\n\n\n  @layer {\n    #test2 {\n      color: red;\n    }\n  }\n  @layer {\n    #test2 {\n      color: green;\n    }\n    #test2 {\n      color: red;\n      color: revert-rule;\n    }\n  }\n",
+   "targetSelector": "#test2",
+   "targetClasses": [],
+   "targetId": "test2"
+  }
+ ]
+}

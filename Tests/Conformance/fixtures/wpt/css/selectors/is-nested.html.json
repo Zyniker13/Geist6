@@ -1,0 +1,31 @@
+{
+ "file": "css/selectors/is-nested.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "d1|color|rgb(255, 255, 0)",
+   "property": "color",
+   "expected": "rgb(255, 255, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"a\"], \"children\": []}, {\"id\": \"b2\", \"tag\": \"div\", \"classes\": [\"b\"], \"children\": []}, {\"id\": \"c2\", \"tag\": \"div\", \"classes\": [\"c\"], \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"e\"], \"children\": []}, {\"id\": \"d1\", \"tag\": \"div\", \"classes\": [\"d\"], \"children\": []}]}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"a\"], \"children\": []}, {\"id\": \"c2\", \"tag\": \"div\", \"classes\": [\"c\"], \"children\": [{\"id\": \"e1\", \"tag\": \"div\", \"classes\": [\"e\"], \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n      /* Testing that highest specificity is chosen for class outside of :is() */\n      .a+.b+.c>.e+.d {\n        color: black;\n        font-size: 10px;\n        width: 10px;\n      }\n      .e:is(.b+.f, .e:is(*, .c>.e, .g, *))+.d {\n        color: red;\n        font-size: 20px;\n      }\n      .a+.b+.c>.e+.d {\n        color: yellow;\n      }\n      /* Testing specificty of a class within :is() */\n      .a+.c>.e {\n        color: black;\n      }\n      .e:is(.b+.f, :is(.c>.e, .g)) {\n        color: red;\n      }\n      .c>.e {\n        color: black;\n      }\n    ",
+   "targetSelector": "#d1",
+   "targetClasses": [
+    "d"
+   ],
+   "targetId": "d1"
+  },
+  {
+   "kind": "cascade",
+   "input": "e1|color|rgb(255, 0, 0)",
+   "property": "color",
+   "expected": "rgb(255, 0, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"a\"], \"children\": []}, {\"id\": \"b2\", \"tag\": \"div\", \"classes\": [\"b\"], \"children\": []}, {\"id\": \"c2\", \"tag\": \"div\", \"classes\": [\"c\"], \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"e\"], \"children\": []}, {\"id\": \"d1\", \"tag\": \"div\", \"classes\": [\"d\"], \"children\": []}]}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"a\"], \"children\": []}, {\"id\": \"c2\", \"tag\": \"div\", \"classes\": [\"c\"], \"children\": [{\"id\": \"e1\", \"tag\": \"div\", \"classes\": [\"e\"], \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n      /* Testing that highest specificity is chosen for class outside of :is() */\n      .a+.b+.c>.e+.d {\n        color: black;\n        font-size: 10px;\n        width: 10px;\n      }\n      .e:is(.b+.f, .e:is(*, .c>.e, .g, *))+.d {\n        color: red;\n        font-size: 20px;\n      }\n      .a+.b+.c>.e+.d {\n        color: yellow;\n      }\n      /* Testing specificty of a class within :is() */\n      .a+.c>.e {\n        color: black;\n      }\n      .e:is(.b+.f, :is(.c>.e, .g)) {\n        color: red;\n      }\n      .c>.e {\n        color: black;\n      }\n    ",
+   "targetSelector": "#e1",
+   "targetClasses": [
+    "e"
+   ],
+   "targetId": "e1"
+  }
+ ]
+}

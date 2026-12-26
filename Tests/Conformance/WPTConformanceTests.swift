@@ -27,6 +27,10 @@ struct WPTCase: Hashable {
     /// value for every target; the classes name which target this case is),
     /// or nil. A harness parameter, not part of the identity.
     var targetClasses: [String] = []
+    /// A "cascade" case's target element id (the selectors files reference the
+    /// target by its id, which HTML exposes as a global), or nil. A harness
+    /// parameter, not part of the identity.
+    var targetId: String? = nil
 
     /// The identity used by expected-failures.txt: file, kind, and every
     /// field that names the case, so a case that starts passing can be found
@@ -665,6 +669,7 @@ enum WPT {
                 item.style = raw["style"] as? String
                 item.targetSelector = raw["targetSelector"] as? String
                 item.targetClasses = (raw["targetClasses"] as? [String]) ?? []
+                item.targetId = raw["targetId"] as? String
             }
             cases.append(item)
         }
@@ -832,6 +837,16 @@ func findTarget(_ root: MatchingTree, classes: [String]) -> MatchingTree? {
     if root.classNames == classes { return root }
     for child in root.childElements {
         if let found = findTarget(child, classes: classes) { return found }
+    }
+    return nil
+}
+
+/// Find the first element in the tree whose id is `id` (the selectors files
+/// reference the target by its id, which HTML exposes as a global).
+func findTargetById(_ root: MatchingTree, id: String) -> MatchingTree? {
+    if root.identifier == id { return root }
+    for child in root.childElements {
+        if let found = findTargetById(child, id: id) { return found }
     }
     return nil
 }
@@ -1040,15 +1055,19 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             return .failure(Failure("a cascade case carries no style sheet"))
         }
         let element = MatchingTree.build(from: root)
-        // Find the target element: the one whose classes match the case's
-        // target classes (layer-basic's targets are `<target class="first">`
-        // and `<target class="second">`). The assertion runs for every target
-        // with the same expected value, so the first matching element is the
-        // one this case names.
-        guard let target = findTarget(element, classes: item.targetClasses)
-        else {
-            return .failure(Failure("no target element with classes "
-                                    + "\(item.targetClasses)"))
+        // Find the target element: the selectors files reference the target by
+        // its id (HTML exposes an element's id as a global); the layer files
+        // reference it by its classes. Find it by id when the case carries one,
+        // otherwise by classes.
+        let target: MatchingTree?
+        if let targetId = item.targetId {
+            target = findTargetById(element, id: targetId)
+        } else {
+            target = findTarget(element, classes: item.targetClasses)
+        }
+        guard let target = target else {
+            let name = item.targetId ?? item.targetClasses.joined(separator: " ")
+            return .failure(Failure("no target element for \(name)"))
         }
         // Parse the style sheet into rules and run the cascade.
         let rules = Parser.parseStyleSheet(style)

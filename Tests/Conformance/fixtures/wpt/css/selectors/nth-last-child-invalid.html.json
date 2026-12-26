@@ -1,0 +1,16 @@
+{
+ "file": "css/selectors/nth-last-child-invalid.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}]}]}]}",
+   "style": "\n      #target:nth-last-child() { color: red; }\n      #target { color: green; }\n    ",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  }
+ ]
+}

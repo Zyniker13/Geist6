@@ -1,0 +1,30 @@
+{
+ "file": "css/css-values/if-function-revert-rule.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "test1|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"test1\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"test2\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  #test1 {\n    color: green;\n  }\n  #test1 {\n    color: red;\n    --x: 3;\n    color: if(style(--x:1000):red; else:revert-rule);\n  }\n\n\n  #test2 {\n    color: green;\n  }\n  #test2 {\n    color: red;\n    --x: 1000;\n    color: if(style(--x:1000):revert-rule; else:red);\n  }\n",
+   "targetSelector": "#test1",
+   "targetClasses": [],
+   "targetId": "test1"
+  },
+  {
+   "kind": "cascade",
+   "input": "test2|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"test1\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"test2\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  #test1 {\n    color: green;\n  }\n  #test1 {\n    color: red;\n    --x: 3;\n    color: if(style(--x:1000):red; else:revert-rule);\n  }\n\n\n  #test2 {\n    color: green;\n  }\n  #test2 {\n    color: red;\n    --x: 1000;\n    color: if(style(--x:1000):revert-rule; else:red);\n  }\n",
+   "targetSelector": "#test2",
+   "targetClasses": [],
+   "targetId": "test2"
+  }
+ ],
+ "vars": {
+  "--x": "1000):revert-rule"
+ }
+}

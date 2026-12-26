@@ -1,0 +1,16 @@
+{
+ "file": "css/selectors/selectors-attr-many-2.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"],\n  [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"],\n  [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"],\n  [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"],\n  [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"],\n  [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"],\n  [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"], [x=\"y\"],\n  [a=\"b\"][x] { color: green; }\n",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  }
+ ]
+}

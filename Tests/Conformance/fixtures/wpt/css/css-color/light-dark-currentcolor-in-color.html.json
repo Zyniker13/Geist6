@@ -1,0 +1,16 @@
+{
+ "file": "css/css-color/light-dark-currentcolor-in-color.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "child|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"parent\", \"tag\": \"div\", \"classes\": [], \"children\": [{\"id\": \"child\", \"tag\": \"div\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  #parent { color: green; }\n  #child {\n    color-scheme: dark;\n    color: light-dark(red, currentColor);\n  }\n",
+   "targetSelector": "#child",
+   "targetClasses": [],
+   "targetId": "child"
+  }
+ ]
+}

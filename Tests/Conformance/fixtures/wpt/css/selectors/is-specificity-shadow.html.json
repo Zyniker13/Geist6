@@ -1,0 +1,16 @@
+{
+ "file": "css/selectors/is-specificity-shadow.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "element|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"main\", \"classes\": [], \"children\": [{\"id\": \"element\", \"tag\": \"div\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  main :not(:is(:host(#a))) { color: green; }\n  main :not(:is(:host(.a))) { color: red; }\n",
+   "targetSelector": "#element",
+   "targetClasses": [],
+   "targetId": "element"
+  }
+ ]
+}

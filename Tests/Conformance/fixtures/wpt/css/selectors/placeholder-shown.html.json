@@ -1,0 +1,82 @@
+{
+ "file": "css/selectors/placeholder-shown.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "t1|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t1\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t2\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t3\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t4\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t5\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t6\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t7\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  :not(:placeholder-shown) + #t1,\n  :placeholder-shown + #t2,\n  :placeholder-shown + #t3,\n  :placeholder-shown + #t4,\n  :not(:placeholder-shown) + #t5,\n  :not(:placeholder-shown) + #t6,\n  :not(:placeholder-shown) + #t7 {\n    color: green;\n  }\n",
+   "targetSelector": "#t1",
+   "targetClasses": [],
+   "targetId": "t1"
+  },
+  {
+   "kind": "cascade",
+   "input": "t2|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t1\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t2\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t3\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t4\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t5\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t6\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t7\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  :not(:placeholder-shown) + #t1,\n  :placeholder-shown + #t2,\n  :placeholder-shown + #t3,\n  :placeholder-shown + #t4,\n  :not(:placeholder-shown) + #t5,\n  :not(:placeholder-shown) + #t6,\n  :not(:placeholder-shown) + #t7 {\n    color: green;\n  }\n",
+   "targetSelector": "#t2",
+   "targetClasses": [],
+   "targetId": "t2"
+  },
+  {
+   "kind": "cascade",
+   "input": "t3|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t1\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t2\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t3\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t4\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t5\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t6\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t7\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  :not(:placeholder-shown) + #t1,\n  :placeholder-shown + #t2,\n  :placeholder-shown + #t3,\n  :placeholder-shown + #t4,\n  :not(:placeholder-shown) + #t5,\n  :not(:placeholder-shown) + #t6,\n  :not(:placeholder-shown) + #t7 {\n    color: green;\n  }\n",
+   "targetSelector": "#t3",
+   "targetClasses": [],
+   "targetId": "t3"
+  },
+  {
+   "kind": "cascade",
+   "input": "t4|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t1\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t2\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t3\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t4\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t5\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t6\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t7\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  :not(:placeholder-shown) + #t1,\n  :placeholder-shown + #t2,\n  :placeholder-shown + #t3,\n  :placeholder-shown + #t4,\n  :not(:placeholder-shown) + #t5,\n  :not(:placeholder-shown) + #t6,\n  :not(:placeholder-shown) + #t7 {\n    color: green;\n  }\n",
+   "targetSelector": "#t4",
+   "targetClasses": [],
+   "targetId": "t4"
+  },
+  {
+   "kind": "cascade",
+   "input": "t5|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t1\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t2\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t3\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t4\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t5\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t6\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t7\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  :not(:placeholder-shown) + #t1,\n  :placeholder-shown + #t2,\n  :placeholder-shown + #t3,\n  :placeholder-shown + #t4,\n  :not(:placeholder-shown) + #t5,\n  :not(:placeholder-shown) + #t6,\n  :not(:placeholder-shown) + #t7 {\n    color: green;\n  }\n",
+   "targetSelector": "#t5",
+   "targetClasses": [],
+   "targetId": "t5"
+  },
+  {
+   "kind": "cascade",
+   "input": "t6|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t1\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t2\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t3\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t4\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t5\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t6\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t7\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  :not(:placeholder-shown) + #t1,\n  :placeholder-shown + #t2,\n  :placeholder-shown + #t3,\n  :placeholder-shown + #t4,\n  :not(:placeholder-shown) + #t5,\n  :not(:placeholder-shown) + #t6,\n  :not(:placeholder-shown) + #t7 {\n    color: green;\n  }\n",
+   "targetSelector": "#t6",
+   "targetClasses": [],
+   "targetId": "t6"
+  },
+  {
+   "kind": "cascade",
+   "input": "t7|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t1\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t2\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t3\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t4\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t5\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t6\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"input\", \"classes\": [], \"children\": []}, {\"id\": \"t7\", \"tag\": \"span\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  :not(:placeholder-shown) + #t1,\n  :placeholder-shown + #t2,\n  :placeholder-shown + #t3,\n  :placeholder-shown + #t4,\n  :not(:placeholder-shown) + #t5,\n  :not(:placeholder-shown) + #t6,\n  :not(:placeholder-shown) + #t7 {\n    color: green;\n  }\n",
+   "targetSelector": "#t7",
+   "targetClasses": [],
+   "targetId": "t7"
+  }
+ ]
+}

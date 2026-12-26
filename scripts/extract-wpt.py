@@ -1661,7 +1661,49 @@ def cascade_assertions(js):
     return out
 
 
-def expand_cascade(js, html, col):
+def cascade_out_of_scope_reason(js, html, relpath):
+    """Why a cascade file is out of scope, or None when it is in scope. The
+    ROADMAP: a case is in scope when its property's computed value needs no
+    layout; anything that needs a box size, a font's metrics, CSSOM mutation,
+    shadow DOM, or timing stays out of scope with that reason. This checks the
+    file-level signals: CSSOM mutation (insertRule/deleteRule/replaceSync/
+    adoptedStyleSheets/cssRules/sheet), shadow DOM (attachShadow/shadowRoot/
+    slot/::part/::slotted), and dynamic invalidation (the invalidation/
+    directory, or a script that mutates the tree or listens for events — the
+    computed value then depends on a change the harness cannot model)."""
+    if re.search(r"insertRule|deleteRule|replaceSync|adoptedStyleSheets"
+                 r"|\.cssRules\b|\.sheet\b", js):
+        return "uses CSSOM mutation; needs a live stylesheet"
+    if re.search(r"attachShadow|shadowRoot|<slot\b|::part|::slotted", js):
+        return "uses shadow DOM; needs a shadow tree"
+    if "invalidation/" in relpath:
+        return "in the invalidation/ directory; tests dynamic re-matching"
+    # A script that mutates the tree or listens for events: the computed value
+    # depends on a change the harness cannot model. (The test harness's own
+    # plumbing — createElement('style'), append, remove — is not a mutation of
+    # the tree under test, so it does not count.)
+    if re.search(r"\.className\s*=|\.classList\.(add|remove|toggle)"
+                 r"|\.setAttribute\(|\.innerHTML\s*=|\.appendChild\("
+                 r"|addEventListener|MutationObserver"
+                 r"|requestAnimationFrame|setTimeout|setInterval", js):
+        return "mutates the tree or listens for events; needs dynamic behavior"
+    # A container query needs the container's size, which is layout; the
+    # computed value of a declaration inside it depends on a box size.
+    if "@container" in html or "container-type" in html:
+        return "uses a container query; needs the container's size (layout)"
+    # random() is non-deterministic: the computed value is not reproducible.
+    if re.search(r"\brandom\s*\(|Math\.random", js):
+        return "uses random(); the computed value is not deterministic"
+    # An animation or a CSS random-item() makes the computed value depend on
+    # timing or on a random choice; neither is reproducible by the harness.
+    if "@keyframes" in html or re.search(r"\banimation(-name)?\s*:", html):
+        return "uses an animation; the computed value depends on timing"
+    if re.search(r"\brandom-item\s*\(", html):
+        return "uses random-item(); the computed value is not deterministic"
+    return None
+
+
+def expand_cascade(js, html, col, relpath=""):
     """Extract cascade cases from a getComputedStyle file whose computed
     value needs no layout. The file declares a `testCases` array of
     {title, style}; each case appends its style to the document and asserts
@@ -1675,6 +1717,10 @@ def expand_cascade(js, html, col):
     Emits one "cascade" case per (testCase, target) pair, carrying the file's
     static markup tree, the testCase's style sheet, the target selector, the
     property, and the expected value."""
+    reason = cascade_out_of_scope_reason(js, html, relpath)
+    if reason:
+        col.skip("cascade", reason)
+        return
     test_cases = cascade_test_cases(js)
     if test_cases is None:
         return
@@ -1745,6 +1791,131 @@ def expand_cascade(js, html, col):
                 })
 
 
+def cascade_const_vars(js):
+    """The `const`/`let`/`var` string bindings of a selectors file (the
+    expected-value constants such as `match_color = "rgb(0, 128, 0)"`), as
+    {name: value}. A name whose value is not a static string is skipped. The
+    assertions resolve their expected value through these bindings."""
+    env = {}
+    for vm in re.finditer(r"(?:const|let|var)\s+([\w$]+)\s*=\s*([^;]+);", js):
+        try:
+            val = eval_expr(vm.group(2).strip(), env)
+        except Dynamic:
+            continue
+        if isinstance(val, str):
+            env[vm.group(1)] = val
+    return env
+
+
+def cascade_element_assertions(js, env):
+    """The (element_id, property, expected) triples of a selectors file's
+    `getComputedStyle(<element>).<prop> == <expected>` assertions, where
+    `<element>` is a bare identifier bound to an element by its id (HTML
+    exposes an element's id as a global) and `<expected>` resolves through
+    the file's const string bindings. Returns a list of triples."""
+    out = []
+    for args, _, _ in find_call(js, "assert_equals"):
+        parts = split_top(args)
+        if len(parts) < 2:
+            continue
+        subj = parts[0].strip()
+        # getComputedStyle(t1).color — an optional window. prefix, a bare
+        # identifier element reference, and a property.
+        gm = re.match(
+            r"(?:window\.)?getComputedStyle\(\s*([\w$]+)\s*\)\s*\.\s*([\w-]+)",
+            subj)
+        if not gm:
+            continue
+        elem, prop = gm.group(1), gm.group(2)
+        # The element reference must be a bare identifier (an id global), not
+        # a call or a member expression.
+        if not re.fullmatch(r"[\w$]+", elem):
+            continue
+        try:
+            expected = eval_expr(parts[1].strip(), env)
+        except Dynamic:
+            continue
+        if not isinstance(expected, str):
+            continue
+        out.append((elem, prop, expected))
+    return out
+
+
+def expand_cascade_elements(js, html, col, relpath=""):
+    """Extract cascade cases from a selectors file whose assertions are
+    `getComputedStyle(<element>).<prop> == <expected>` against a static
+    `<style>` block: the element is referenced by its id (HTML exposes an
+    element's id as a global) and the expected value resolves through the
+    file's const string bindings. This is the dominant shape of the
+    css/selectors computed-style files (the attribute-selector, class, id,
+    and descendant tests).
+
+    A case is in scope when its property's computed value needs no layout (a
+    color, a keyword, a number, a custom property); anything that needs a box
+    size, a font's metrics, CSSOM mutation, shadow DOM, or timing stays out of
+    scope with that reason, per case. Emits one "cascade" case per
+    (element, property, expected) assertion, carrying the file's static markup
+    tree, the `<style>` block, the target element's id, the property, and the
+    expected value."""
+    reason = cascade_out_of_scope_reason(js, html, relpath)
+    if reason:
+        col.skip("cascade", reason)
+        return
+    # The file must have a static <style> block (the stylesheet under test).
+    styles = style_blocks(html)
+    if not styles:
+        return
+    env = cascade_const_vars(js)
+    assertions = cascade_element_assertions(js, env)
+    if not assertions:
+        return
+    # Parse the static markup tree.
+    tree = parse_html_tree(html)
+    if tree is None:
+        col.skip("cascade", "could not parse the static tree")
+        return
+    # Index the elements by id.
+    by_id = {}
+
+    def index_ids(node):
+        id_ = node.get("id")
+        if id_:
+            by_id[id_] = node
+        for child in node.get("children", []):
+            index_ids(child)
+    index_ids(tree)
+    # Encode the tree once (the harness builds it per case).
+    tree_json = json.dumps(encode_node(tree), ensure_ascii=False)
+    sheet = "\n".join(styles)
+    for elem, prop, expected in assertions:
+        # In scope only when the property's computed value needs no layout.
+        if not NO_LAYOUT_PROPERTY_RE.match(prop):
+            col.skip("cascade", f"property {prop} needs layout or metrics")
+            continue
+        # The element must exist in the tree (its id is a global).
+        target = by_id.get(elem)
+        if target is None:
+            col.skip("cascade", f"no element with id {elem}")
+            continue
+        target_id = target.get("id")
+        target_classes = target.get("classes", [])
+        key = ("cascade", elem, prop, expected)
+        if key in col.seen:
+            continue
+        col.seen.add(key)
+        col.cases.append({
+            "kind": "cascade",
+            "input": f"{elem}|{prop}|{expected}",
+            "property": prop,
+            "expected": expected,
+            "tree": tree_json,
+            "style": sheet,
+            "targetSelector": f"#{target_id}",
+            "targetClasses": target_classes,
+            "targetId": target_id,
+        })
+
+
 def extract_file(path, relpath):
     col = Collector(relpath)
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -1763,7 +1934,8 @@ def extract_file(path, relpath):
     expand_match_media(js, col)
     expand_replace_sync(js, col)
     expand_matching(js, html, col)
-    expand_cascade(js, html, col)
+    expand_cascade(js, html, col, relpath)
+    expand_cascade_elements(js, html, col, relpath)
     # currentcolor context set in a <style> block rather than in script:
     # attach it to cases that use the keyword and have no per-case color,
     # so the harness resolves the keyword the way the browser would.

@@ -1,0 +1,16 @@
+{
+ "file": "css/css-values/attr-revert-rule.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "test1|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"children\": []}, {\"id\": \"test1\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}",
+   "style": "\n  :root {\n    #test1 {\n      color: green;\n    }\n    #test1 {\n      color: red;\n      color: attr(data-unknown, revert-rule);\n    }\n  }\n",
+   "targetSelector": "#test1",
+   "targetClasses": [],
+   "targetId": "test1"
+  }
+ ]
+}
