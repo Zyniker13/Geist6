@@ -90,6 +90,33 @@ final class CascadeWalkTests: XCTestCase {
         XCTAssertEqual(lastValueToken(winner!), "blue")
     }
 
+    func testUnlayeredBeatsAnonymousLayerForNormal() {
+        // An anonymous `@layer { }` block (no name) is a real layer, not the
+        // unlayered bucket (layer-basic A2, A5): the unlayered declaration
+        // beats the anonymous layer's declaration for normal declarations,
+        // even when the anonymous layer is declared last.
+        let result = walk("""
+            target { color: green; }
+            @layer {
+                target { color: red; }
+            }
+            """)
+        let winner = cascadeWinner(result)
+        // The unlayered declaration wins (layer == nil), not the anonymous one.
+        XCTAssertEqual(winner!.layer, nil)
+        XCTAssertEqual(lastValueToken(winner!), "green")
+    }
+
+    func testAnonymousLayerIsNotTheUnlayeredBucket() {
+        // An anonymous `@layer { }` block carries a layer (a non-nil CascadeLayer)
+        // at depth 1, so it is distinct from the unlayered bucket.
+        let result = walk("@layer { target { color: red; } }")
+        XCTAssertEqual(result.count, 1)
+        XCTAssertNotNil(result[0].layer, "an anonymous layer is a real layer")
+        XCTAssertEqual(result[0].layer?.depth, 1)
+        XCTAssertEqual(result[0].layer?.names, [])
+    }
+
     func testLayeredDeclarationCarriesItsLayerName() {
         let result = walk("@layer base { a { color: red; } }")
         XCTAssertEqual(result.count, 1)

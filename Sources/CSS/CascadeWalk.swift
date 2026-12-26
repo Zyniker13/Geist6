@@ -203,10 +203,12 @@ struct CascadeWalker {
     /// for the unlayered bucket (the stack holds only the initial nil).
     func currentLayer() -> CascadeLayer? {
         // The stack always has at least the initial nil (the unlayered
-        // bucket). A stack of length 1 with a nil entry is the unlayered
-        // bucket; any other stack is a layered path.
+        // bucket). A stack of length 1 (only the root nil) is the unlayered
+        // bucket; any deeper stack is a layered path, even when its components
+        // are anonymous (an `@layer { }` block with no name is a real layer,
+        // not the unlayered bucket — Cascade 5 §6.4).
+        guard layerPath.count > 1 else { return nil }
         let names = layerPath.compactMap { $0 }
-        guard !names.isEmpty else { return nil }
         let depth = layerPath.count - 1  // the initial nil is the root
         let firstOrder = layerFirstOrder[layerPathKey()] ?? order
         return CascadeLayer(names: names, depth: depth, firstOrder: firstOrder)
