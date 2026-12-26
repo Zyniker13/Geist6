@@ -1,8 +1,58 @@
 # Status
 
 - **Current milestone:** M11 (Close the scope gaps, 0.2.0), added 2026-12-26 after a review of 0.1.0. Read ROADMAP M11 first.
-- **Last done:** 2026-12-26: M10 complete — the v0.1.0 tag is pushed on the CI-green commit `f96990d` (both platform jobs green: `check (macos-latest)` and `check (ubuntu-latest)`), `expected-failures.txt` is empty (EF 0), and "Move to BITS-Freeware" is listed under Needs the Maintainer. The M10 "Done when" is met: `expected-failures.txt` is empty, and the tag is pushed on a commit whose CI is green on both platforms. The README API guide (with verified examples, `ReadmeAPITests`) and CHANGELOG.md were landed in the preceding commit (9663f12). The whole suite stays green (WPT 11388/11388, 0 regressions). Commit bc567df; check.sh green.
-- **Next step:** M11 step 1: record the current in-scope and out-of-scope counts per directory and per reason.
+- **Last done:** 2026-12-26: M11 step 1 — recorded the current counts so the scope-gap change is measurable (below, "M11 baseline counts"). Commit pending; check.sh green.
+- **Next step:** M11 step 2: a cascade fixture kind — the extractor reads the style sheets (`<style>` elements plus the test's own static style strings such as `layer-basic.html`'s `testCases[].style`), the element markup, the target, the property, and the expected value of each `getComputedStyle` file and writes one case per assertion; a case is in scope when its property's computed value needs no layout (colors, keywords, numbers, custom properties, lengths in absolute units or `em`/`rem` against a known font size). Then step 3: a cascade harness (a test-only markup reader builds a `SelectorElement` tree; the harness runs the library's own Cascade and compares with the expected value).
+
+## M11 baseline counts (before the scope-gap change)
+
+Recorded 2026-12-26 (M11 step 1) so the change is measurable. Source:
+`Tests/Conformance/fixtures/wpt/out-of-scope.txt` (2681 lines) and the fixture
+JSON files.
+
+### In-scope WPT cases: 11388 across 170 files
+
+- css/css-color: 8859
+- css/css-values: 1769
+- css/selectors: 498
+- css/css-syntax: 192
+- css/mediaqueries: 49
+- css/css-cascade: 21
+
+### Out-of-scope files: 2681 lines, by reason
+
+File-level reasons (the extractor's `file_reason`):
+
+- 1087 "no inline script, not a test"
+- 502 "asserts through computed style or layout" — M11 target: most read a
+  computed value that needs no layout (color, a custom property), so they test
+  the cascade and selector matching directly
+- 401 "matches against a document tree (M4), not a parsing assertion" — M11
+  target: every `.xml`/`.xht`/`.xhtml` file (299 xml, 85 xht, 16 xhtml, 1 htm);
+  no milestone ever took them back
+- 278 "contains no test() calls"
+- 128 "no statically extractable assertion calls"
+- 21 "needs media query evaluation against a device" — M11 target: M7 added
+  `MediaEnvironment` for exactly this
+
+Case-level reasons (top): 164 duplicate of an earlier case, 70 dynamic
+arguments, 8 dynamic arguments (unknown variable prop), 6 container query
+units need layout, 4 dynamic arguments (list index out of range), 3 file
+redefines test_computed_value, 3 dynamic condition (!document.body.attachShadow),
+plus singletons.
+
+### The three M11 pattern exclusions, per directory
+
+- css/css-cascade: computed-style 85, doc-tree-M4 2, matchMedia 0
+- css/css-color: computed-style 15, doc-tree-M4 57, matchMedia 0
+- css/css-syntax: computed-style 22, doc-tree-M4 1, matchMedia 0
+- css/css-values: computed-style 178, doc-tree-M4 7, matchMedia 0
+- css/mediaqueries: computed-style 6, doc-tree-M4 5, matchMedia 21
+- css/selectors: computed-style 196, doc-tree-M4 329, matchMedia 0
+
+Totals: computed-style 502, doc-tree-M4 401, matchMedia 21 — the 924 files M11
+takes back by what each really is.
+
 - **Blocked on:** nothing.
 
 ## Remaining failures (EF 0)
