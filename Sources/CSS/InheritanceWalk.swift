@@ -47,32 +47,47 @@ public func inheritedValues(parent: [String: String],
     }
     for (name, inputs) in byProperty {
         if let winner = cascadeWinner(inputs) {
-            // A `revert-rule` declaration rolls the cascade back to the
-            // previous rule (Cascade 5 §6.4): it discards the declarations
-            // before it in the same rule (and itself), so the property takes
-            // the value from the previous rule in cascade order. A chain of
-            // revert-rule resolves recursively — each rollback can expose
-            // another revert-rule, which rolls back again — so loop until the
-            // winner is not a revert-rule (or nothing remains).
-            var current = winner
+            // A revert keyword rolls the cascade back (Cascade 5 §6.4):
+            // `revert-rule` rolls back to the previous rule — it discards the
+            // declarations before it in the same rule (and itself); `revert-layer`
+            // rolls back to the previous layer — it discards the current layer's
+            // declarations for the property (and itself). A chain resolves
+            // recursively — each rollback can expose another revert keyword, which
+            // rolls back again — so loop until the winner is not a revert keyword
+            // (or nothing remains).
+            var current: CascadeInputDeclaration? = winner
             var remaining = inputs
-            while declarationRevertKeyword(current.declaration) == "revert-rule",
-                  let ruleID = current.ruleID {
-                // Discard the declarations of the winner's rule at or before
-                // the revert-rule's order, then re-take the winner.
-                remaining = remaining.filter { input in
-                    !(input.ruleID == ruleID && input.order <= current.order)
+            while let cur = current, let keyword = declarationRevertKeyword(cur.declaration) {
+                if keyword == "revert-rule", let ruleID = cur.ruleID {
+                    // Discard the declarations of the winner's rule at or before
+                    // the revert-rule's order, then re-take the winner.
+                    remaining = remaining.filter { input in
+                        !(input.ruleID == ruleID && input.order <= cur.order)
+                    }
+                } else if keyword == "revert-layer", let layer = cur.layer {
+                    // Discard the current layer's declarations for the property
+                    // (the layer is rolled back), then re-take the winner from the
+                    // previous layer.
+                    remaining = remaining.filter { input in
+                        !(input.layer == layer)
+                    }
+                } else {
+                    // A revert keyword with no rule or layer to roll back (the
+                    // style attribute or a bare declaration list): the property
+                    // has no declared value.
+                    current = nil
+                    break
                 }
-                guard let next = cascadeWinner(remaining) else { break }
-                current = next
+                current = cascadeWinner(remaining)
             }
-            if declarationRevertKeyword(current.declaration) == "revert-rule" {
-                // Nothing remains after the rollback: the property has no
-                // declared value (an inherited property then takes the
-                // parent's value).
+            guard let final = current,
+                  declarationRevertKeyword(final.declaration) == nil else {
+                // Nothing remains after the rollback (or a revert keyword with
+                // nothing to roll back): the property has no declared value (an
+                // inherited property then takes the parent's value).
                 continue
             }
-            result[name] = computedValueString(current.declaration)
+            result[name] = computedValueString(final.declaration)
         }
     }
 

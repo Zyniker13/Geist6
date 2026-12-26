@@ -84,6 +84,22 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertEqual(result["z-index"], "2")
     }
 
+    func testRevertLayerRollsBackToPreviousLayer() {
+        // The revert-layer keyword rolls the cascade back to the previous layer
+        // (Cascade 5 §6.4, revert-rule-revert-layer): an anonymous layer's
+        // `color: revert-layer` discards the current layer's color and falls
+        // back to the previous layer's green.
+        let element = TestElement(typeName: "div", identifier: "test1")
+        let rules = Parser.parseStyleSheet("""
+            @layer { #test1 { color: green; } }
+            @layer { #test1 { color: red; } #test1 { color: revert-layer; } }
+            """)
+        let result = cascadeForElement(rules, element: element)
+        // The revert-layer rolls back the second layer's color to the first
+        // layer's green.
+        XCTAssertEqual(result["color"], "rgb(0, 128, 0)")
+    }
+
     func testNonMatchingSelectorDoesNotContribute() {
         // A rule whose selector does not match the element does not contribute.
         let element = TestElement(typeName: "span")
