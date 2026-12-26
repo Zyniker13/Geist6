@@ -197,6 +197,17 @@ FONT_RELATIVE_RE = re.compile(
 SIBLING_INDEX_RE = re.compile(
     r"(?<![-\w])sibling-index\s*\(\s*\)", re.IGNORECASE)
 
+# A data-* attribute of a start tag: the name and its quoted or unquoted
+# value. Used to resolve attr(<name>) against the element's own attributes,
+# which a static fixture states in its markup.
+DATA_ATTR_RE = re.compile(
+    r"(?<![-\w])(data-[\w:-]+)\s*=\s*"
+    r"(\"([^\"]*)\"|'([^']*)'|([^\s\"'>/]+))")
+
+# An attr() call as a whole token: the name is not part of a longer name and
+# the parentheses follow. Used to decide when a case actually involves attr().
+ATTR_RE = re.compile(r"(?<![-\w])attr\s*\(", re.IGNORECASE)
+
 # An HTML start or end tag: the slash, the tag name, and the attributes.
 TAG_RE = re.compile(r"<(/?)([a-zA-Z][\w:-]*)"
                     r"((?:\"[^\"]*\"|'[^']*'|[^>\"'])*)>")
@@ -331,6 +342,36 @@ def target_sibling_index(html):
         if name not in VOID_TAGS:
             stack.append((name, found, 0))
     return None
+
+
+def target_attributes(html):
+    """The data-* attributes of the file's #target element, as {name: value}
+    with the HTML entity decoding left as written. attr(<name>) resolves
+    against the element's own attributes, which a static fixture states in
+    its markup; the harness substitutes the resolved value into the case the
+    way it substitutes font sizes and sibling-index(). Script and style
+    bodies are skipped: markup written inside them is not part of the
+    document. Cases the scan cannot resolve stay expected failures instead
+    of guessing."""
+    body = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", " ", html,
+                  flags=re.S | re.I)
+    for m in TAG_RE.finditer(body):
+        closing, name, attrs = m.group(1), m.group(2).lower(), m.group(3)
+        if closing:
+            continue
+        if tag_id(attrs) != "target":
+            continue
+        out = {}
+        for am in DATA_ATTR_RE.finditer(attrs):
+            attr_name = am.group(1)
+            value = am.group(3)
+            if value is None:
+                value = am.group(4)
+            if value is None:
+                value = am.group(5)
+            out[attr_name] = value or ""
+        return out
+    return {}
 
 
 def strip_comments(js):
@@ -1607,6 +1648,21 @@ def extract_file(path, relpath):
             if not SIBLING_INDEX_RE.search(case.get("input", "")):
                 continue
             case["siblingIndex"] = sibling_index
+    # attr() context: the fixture states the #target element's data-*
+    # attributes in its markup, and attr(<name>) in its cases resolves
+    # against them the way the browser does. Only computed-value cases carry
+    # the context: their expected text is the resolved value, while a
+    # serialization round-trip (value_valid) keeps the original attr() text.
+    # Cases with no matching attribute stay as they are (their fallback path
+    # handles them).
+    attributes = target_attributes(html)
+    if attributes:
+        for case in col.cases:
+            if case.get("kind") != "value_computed":
+                continue
+            if not ATTR_RE.search(case.get("input", "")):
+                continue
+            case["attributes"] = attributes
     return col
 
 

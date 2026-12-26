@@ -1,19 +1,21 @@
 # Status
 
 - **Current milestone:** M6 (Values and calc()); M1-M5 done (M5's residual css-color EF is out of scope — needs real layout).
-- **Last done:** 2026-12-26: width calc-mix computed-value cases skipped (used values need layout), EF 15 -> 5 (WPT 11383/11388 — denominator dropped 17 as those cases moved to out-of-scope.txt). A width computed-value case whose value uses calc-mix() asserts the USED value: getComputedStyle().width resolves the mixed lengths and percentages against the container (#parent{width:100px}), which needs layout; the ROADMAP's no-layout boundary puts these in out-of-scope.txt. The text-indent twins keep their <length-percentage> computed value and stay in the fixtures. Commit 1b9f4f3; check.sh green.
-- **Next step:** the remaining 5 EF cases — calc-mix-serialize 4 (text-indent: calc() with a nested calc-mix() must serialize the unresolved mixed length+percentage sum, % first, e.g. calc(10px + calc-mix(10% 50%, 30% 50%)) -> calc(20% + 10px); a zero operand drops and resolves), attr-serialization 1 (attr() unsupported). Then M7-M10.
+- **Last done:** 2026-12-26: attr() resolves against the fixture's static data-* attributes, EF 5 -> 4 (WPT 11384/11388). The extractor records the #target element's data-* attributes per computed-value case (target_attributes, a markup scan — no layout); the harness substitutes attr(<name>) with the attribute's value, type-checked when a type() is given (substituteAttr). The WPT attr-serialization case (attr(data-foo type(<length>)) on width -> 10px) now passes. The attr-fallback-braces cases (a missing attribute + a {…} fallback) are unaffected — they keep their evaluator fallback path. Commit pending; check.sh green.
+- **Next step:** the remaining 4 EF cases — calc-mix-serialize 4 (text-indent: calc() with a nested calc-mix() must serialize the unresolved mixed length+percentage sum, % first, e.g. calc(10px + calc-mix(10% 50%, 30% 50%)) -> calc(20% + 10px); a zero operand drops and resolves). Then M7-M10.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 5)
+## Remaining failures (EF 4)
 
-Cluster breakdown and the fix plan are in `docs/FAILURES.md`. Split: 5 value_computed; 5 css-values; no selector or css-color cases remain. Top cluster: calc-mix-serialize 4 (text-indent unresolved calc serialization), and single: attr-serialization. The 3 viewport-units files (69 cases), the container-query computed-value cases, and the width calc-mix used-value cases are out of scope, not failures.
+Cluster breakdown and the fix plan are in `docs/FAILURES.md`. Split: 4 value_computed; 4 css-values; no selector or css-color cases remain. Top cluster: calc-mix-serialize 4 (text-indent unresolved calc serialization). The 3 viewport-units files (69 cases), the container-query computed-value cases, and the width calc-mix used-value cases are out of scope, not failures.
 
 ## Needs the Maintainer
 
 - Nothing yet.
 
 ## Log
+
+- 2026-12-26: **attr() static resolution, EF 5 -> 4:** commit pending. The extractor records the #target element's data-* attributes per computed-value case (target_attributes, a markup scan — no layout); the harness substitutes attr(<name>) with the attribute's value, type-checked when a type() is given (substituteAttr, with isStaticLength/normalizeStaticLength for <length> and <number>). The WPT attr-serialization case (attr(data-foo type(<length>)) on width -> 10px) now passes. The attr-fallback-braces cases (a missing attribute + a {…} fallback) are unaffected — they keep their evaluator fallback path, since substituteAttr leaves an unresolvable attr() call verbatim. EF 5 -> 4 (WPT 11384/11388); 0 regressions. Test: testSubstituteAttr. check.sh green.
 
 - 2026-12-26: **width calc-mix computed-value cases skipped, EF 15 -> 5:** commit 1b9f4f3. A width computed-value case whose value uses calc-mix() asserts the USED value: getComputedStyle().width resolves the mixed lengths and percentages against the container (the WPT's own fixture comment: "width computed value resolves all the way down to px", against #parent{width:100px}). Resolving a calc-mix() percentage against a known container width needs layout, so the ROADMAP's no-layout boundary puts these in out-of-scope.txt. The extractor skips them (value_computed, prop width, value has calc-mix); the 17 value_valid (specified serialization) width cases are unaffected. The text-indent twins keep their <length-percentage> computed value and stay in the fixtures. The 10 width EF cases move to out-of-scope.txt; the denominator drops 11405 -> 11388 (WPT 11383/11388); 0 regressions. Remaining EF: calc-mix-serialize 4 (text-indent unresolved calc serialization), attr-serialization 1. check.sh green.
 

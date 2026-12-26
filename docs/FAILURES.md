@@ -1,19 +1,19 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11383/11388, `expected-failures.txt` = 5 lines (2026-12-26,
-after the width calc-mix computed-value cases moved to out-of-scope.txt as
-used-value assertions — those need layout). Split: **5 css-values**; by kind:
-5 value_computed. `STATUS.md` carries the current milestone; this file is the
-work plan for draining the list (M10's "done when" is an empty EF).
+Snapshot: WPT 11384/11388, `expected-failures.txt` = 4 lines (2026-12-26,
+after attr() started resolving against the fixture's static data-*
+attributes — the attr-serialization case drained). Split: **4 css-values**;
+by kind: 4 value_computed. `STATUS.md` carries the current milestone; this
+file is the work plan for draining the list (M10's "done when" is an empty
+EF).
 
-## Current EF (5) — 2026-12-26
+## Current EF (4) — 2026-12-26
 
 Cluster sizes (grouped on each EF line's `"file"`):
 
 | Cluster (file) | Cases | Root cause / fix |
 |---|---|---|
 | calc-mix-serialize.tentative | 4 | text-indent: calc() with a nested calc-mix() must serialize the unresolved mixed length+percentage sum, % first. calc(10px + calc-mix(10% 50%, 30% 50%)) -> calc(20% + 10px); calc(10px + calc-mix(1% 0%, 3px 0%)) -> calc(0% + 10px); calc(10% + calc-mix(1px 0%, 3% 0%)) -> 10% (a zero operand drops and resolves). Needs unresolved calc() serialization for mixed length+percentage (a zero term drops), which the evaluator does not do yet (it returns nil for a mixed-unit sum). |
-| attr-serialization | 1 | attr(data-foo type(<length>)) on width: evaluator does not handle attr() yet; expected 10px. |
 
 The selector-parsing cluster is fully drained: no selector cases remain in
 the EF.
@@ -23,6 +23,8 @@ cases (17, skipped 2026-12-25), and the width calc-mix used-value cases (17,
 skipped 2026-12-26) are out of scope, not failures.
 
 ### Fixed clusters (drained)
+
+- **attr() static resolution (1 case, 2026-12-26, commit pending):** attr-serialization 1 — `attr(data-foo type(<length>))` on width now computes to `10px`. The extractor records the #target element's data-* attributes per computed-value case (target_attributes, a markup scan — no layout); the harness substitutes attr(<name>) with the attribute's value, type-checked when a type() is given (substituteAttr, with isStaticLength/normalizeStaticLength for <length> and <number>). The attr-fallback-braces cases (a missing attribute + a {…} fallback) are unaffected — substituteAttr leaves an unresolvable attr() call verbatim, so they keep their evaluator fallback path. Test: testSubstituteAttr. EF 5 → 4.
 
 - **width calc-mix computed-value cases skipped (10 cases, 2026-12-26, commit 1b9f4f3):** the extractor skips width computed-value cases whose value uses calc-mix(), recorded in out-of-scope.txt. getComputedStyle().width returns the USED value, resolving the mixed lengths and percentages against the container (#parent{width:100px}), which needs layout; the ROADMAP extracts computed-value fixtures only where the computation needs no layout. The 17 value_valid (specified serialization) width cases are unaffected, and the text-indent twins keep their <length-percentage> computed value and stay in the fixtures. EF 15 → 5, denominator 11405 → 11388.
 

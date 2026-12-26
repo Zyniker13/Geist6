@@ -170,6 +170,210 @@ enum WPT {
         return String(out)
     }
 
+    /// Resolve attr() in `input` against the data-* attributes the fixture's
+    /// #target element states in its markup, the way the browser does. Each
+    /// attr(<name>) call becomes the attribute's value; a type(<type>) second
+    /// argument type-checks the value, and a value that does not match the
+    /// type (or an attribute the element does not carry, with no fallback)
+    /// leaves the call unresolved so the case stays an expected failure. The
+    /// fixture keeps the original attr() text; only the in-memory case is
+    /// resolved, and expected-failures.txt is keyed the same way.
+    static func substituteAttr(_ input: String,
+                               attributes: [String: String]) -> String {
+        guard input.range(of: "attr(", options: .caseInsensitive) != nil
+        else { return input }
+        let chars = Array(input)
+        let needle = Array("attr")
+        // CSS identifier boundary: a letter, digit, underscore, or hyphen on
+        // either side means the text is part of a longer name.
+        func partOfName(_ c: Character?) -> Bool {
+            guard let c, c.isASCII else { return false }
+            return c.isLetter || c.isNumber || c == "_" || c == "-"
+        }
+        var out: [Character] = []
+        out.reserveCapacity(chars.count)
+        var i = 0
+        while i < chars.count {
+            let end = i + needle.count
+            if end <= chars.count,
+               !partOfName(i > 0 ? chars[i - 1] : nil),
+               !partOfName(end < chars.count ? chars[end] : nil),
+               zip(needle, chars[i..<end]).allSatisfy({ n, c in
+                   n.lowercased() == String(c).lowercased()
+               }),
+               // The call: optional whitespace, "(", then the arguments to the
+               // matching ")".
+               let close = matchParen(chars, open: end) {
+                let inner = String(chars[(end + 1)..<close])
+                if let resolved = resolveAttrArguments(inner,
+                                                       attributes: attributes) {
+                    out.append(contentsOf: resolved)
+                } else {
+                    // Unresolved (a missing attribute with no fallback, or a
+                    // value that fails its type): keep the call verbatim.
+                    out.append(contentsOf: chars[i...close])
+                }
+                i = close + 1
+                continue
+            } else {
+                out.append(chars[i])
+                i += 1
+            }
+        }
+        return String(out)
+    }
+
+    /// Resolve one attr() argument list against the element's attributes. The
+    /// first argument is the attribute name; an optional type(<type>) and a
+    /// {…} fallback follow, separated by whitespace (attr() does not use
+    /// commas). Returns the resolved value's text, or nil when the attribute
+    /// is missing and there is no fallback, or the value does not match the
+    /// type.
+    private static func resolveAttrArguments(_ inner: String,
+                                             attributes: [String: String])
+        -> String? {
+        // Split into top-level tokens: the attribute name, an optional
+        // type(<type>), and an optional {…} fallback. The separators are
+        // whitespace; a type() and a {…} block are single tokens (their
+        // parentheses/braces group them), so the split tracks depth and only
+        // breaks on whitespace at depth 0.
+        var tokens: [String] = []
+        var current = ""
+        var depth = 0
+        for c in inner {
+            if c == "(" || c == "{" { depth += 1 }
+            if c == ")" || c == "}" { depth -= 1 }
+            if c == " " || c == "\t" || c == "\n" || c == "\r" {
+                if depth == 0 {
+                    if !current.isEmpty {
+                        tokens.append(current)
+                        current = ""
+                    }
+                    continue
+                }
+            }
+            current.append(c)
+        }
+        if !current.isEmpty { tokens.append(current) }
+        guard let first = tokens.first else { return nil }
+        let name = first.trimmingCharacters(in: .whitespaces)
+        // The attribute name is a dashed-ident; look it up as written (the
+        // HTML attribute names in these fixtures are lower-case, and CSS
+        // attribute names are case-insensitive in HTML, so compare lowered).
+        let value = attributes.first { $0.key.lowercased() == name.lowercased() }?
+            .value
+        // A type(<type>) token, when present, type-checks the value.
+        var typeKeyword: String? = nil
+        for token in tokens.dropFirst() {
+            let t = token.trimmingCharacters(in: .whitespaces)
+            if t.lowercased().hasPrefix("type("), t.hasSuffix(")") {
+                let inside = t.dropFirst(5).dropLast()
+                typeKeyword = inside.trimmingCharacters(in: .whitespaces)
+                    .lowercased()
+            }
+        }
+        guard let value else {
+            // A missing attribute: only a {…} fallback resolves. A fallback is
+            // handled by the evaluator's existing path, so leave this call
+            // unresolved here and let the fallback carry the case.
+            return nil
+        }
+        // A type() that the value does not match leaves the case unresolved
+        // (the browser drops the declaration); only <length> and <number> are
+        // resolved here, the types the in-scope fixtures use.
+        if let typeKeyword {
+            switch typeKeyword {
+            case "<length>":
+                guard isStaticLength(value) else { return nil }
+                return normalizeStaticLength(value)
+            case "<number>":
+                guard Double(value) != nil else { return nil }
+                return value
+            default:
+                // An unknown or unsupported type: leave the case unresolved.
+                return nil
+            }
+        }
+        return value
+    }
+
+    /// Whether a string is a plain static length the harness can resolve: a
+    /// number with a length unit (px, em, rem, …) or a bare number. A
+    /// calculation, var(), or attr() inside is not statically resolvable.
+    private static func isStaticLength(_ value: String) -> Bool {
+        let trimmed = value.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return false }
+        // Reject anything with a function or a var()/attr() reference.
+        if trimmed.contains("(") { return false }
+        var index = trimmed.startIndex
+        if trimmed[index] == "+" || trimmed[index] == "-" {
+            index = trimmed.index(after: index)
+        }
+        var sawDigit = false
+        var sawDot = false
+        while index < trimmed.endIndex {
+            let c = trimmed[index]
+            if c.isNumber {
+                sawDigit = true
+            } else if c == "." {
+                if sawDot { return false }
+                sawDot = true
+            } else {
+                break
+            }
+            index = trimmed.index(after: index)
+        }
+        guard sawDigit else { return false }
+        // The rest, if any, is the unit.
+        let unit = String(trimmed[index...]).lowercased()
+        if unit.isEmpty { return true }  // a bare number
+        let lengthUnits: Set<String> = [
+            "px", "em", "rem", "ex", "ch", "ic", "lh", "rlh", "cap", "cm",
+            "mm", "q", "pt", "pc", "in", "vb", "vi", "svh", "svb", "svmin",
+            "svmax", "lvh", "lvw", "lvmin", "lvmax", "dvh", "dvw", "dmin",
+            "dmax", "vmin", "vmax", "vh", "vw",
+        ]
+        return lengthUnits.contains(unit)
+    }
+
+    /// Normalize a static length to its canonical serialization: a number with
+    /// its unit, trimmed of a leading "+" and with trailing zeros dropped from
+    /// a fraction (10.000px -> 10px). The unit is kept as written; the value
+    /// is re-serialized so 10.000px becomes 10px.
+    private static func normalizeStaticLength(_ value: String) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespaces)
+        var index = trimmed.startIndex
+        var sign = ""
+        if trimmed[index] == "+" || trimmed[index] == "-" {
+            if trimmed[index] == "-" { sign = "-" }
+            index = trimmed.index(after: index)
+        }
+        var digits = ""
+        var sawDot = false
+        while index < trimmed.endIndex {
+            let c = trimmed[index]
+            if c.isNumber {
+                digits.append(c)
+            } else if c == "." && !sawDot {
+                sawDot = true
+                digits.append(c)
+            } else {
+                break
+            }
+            index = trimmed.index(after: index)
+        }
+        let unit = String(trimmed[index...])
+        guard let number = Double(sign + digits) else { return trimmed }
+        // Serialize: an integer when whole, else the shortest decimal.
+        let serialized: String
+        if number == number.rounded(), abs(number) < 1e15 {
+            serialized = String(Int(number))
+        } else {
+            serialized = String(number)
+        }
+        return serialized + unit
+    }
+
     /// The px rate a case's font-size context gives em/rem, or nil when the
     /// context is absent or not a plain px length. The extractor records the
     /// size a fixture's <style> gives the element under test; only a plain
@@ -423,6 +627,17 @@ enum WPT {
                let pxPerEm = fontSizePx(fontSize) {
                 resolvedInput = substituteFontRelativeUnits(resolvedInput,
                                                             pxPerEm: pxPerEm)
+            }
+            // attr() resolves against the data-* attributes the fixture's
+            // #target element states in its markup (the extractor records
+            // them per computed-value case): attr(<name>) becomes the
+            // attribute's value, type-checked when a type() is given. Only a
+            // computed-value case expects resolved text; a serialization
+            // round-trip keeps the original attr() text.
+            if kind == "value_computed",
+               let attributes = raw["attributes"] as? [String: String] {
+                resolvedInput = substituteAttr(resolvedInput,
+                                               attributes: attributes)
             }
             var item = WPTCase(
                 kind: kind,
@@ -1024,6 +1239,38 @@ final class WPTConformanceTests: XCTestCase {
             WPT.substituteSiblingIndex("pow(sibling-index(), sibling-index())",
                                        index: 1),
             "pow(1, 1)")
+    }
+
+    func testSubstituteAttr() {
+        let attrs = ["data-foo": "10.000px", "data-num": "42"]
+        // A type(<length>) value resolves and normalizes (10.000px -> 10px).
+        XCTAssertEqual(
+            WPT.substituteAttr("attr(data-foo type(<length>))",
+                               attributes: attrs),
+            "10px")
+        // A bare number with type(<number>) resolves.
+        XCTAssertEqual(WPT.substituteAttr("attr(data-num type(<number>))",
+                                          attributes: attrs),
+                       "42")
+        // Without a type(), the attribute value resolves as written.
+        XCTAssertEqual(WPT.substituteAttr("attr(data-foo)", attributes: attrs),
+                       "10.000px")
+        // A missing attribute with no fallback stays unresolved (the call is
+        // kept verbatim so the case stays an expected failure).
+        XCTAssertEqual(
+            WPT.substituteAttr("attr(data-missing type(<length>))",
+                               attributes: attrs),
+            "attr(data-missing type(<length>))")
+        // A value that fails its type stays unresolved.
+        XCTAssertEqual(
+            WPT.substituteAttr("attr(data-foo type(<number>))",
+                               attributes: attrs),
+            "attr(data-foo type(<number>))")
+        // Part of a longer identifier: left alone.
+        XCTAssertEqual(WPT.substituteAttr("my-attr(data-foo)", attributes: attrs),
+                       "my-attr(data-foo)")
+        // No call: unchanged, even with attributes to substitute.
+        XCTAssertEqual(WPT.substituteAttr("10px", attributes: attrs), "10px")
     }
 
     func testSubstituteFontRelativeUnits() {
