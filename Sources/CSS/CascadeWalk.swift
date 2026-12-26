@@ -165,42 +165,58 @@ struct CascadeWalker {
     /// within its parent, so siblings under the same parent keep source order.
     mutating func walkLayerRule(_ a: AtRule) -> [CascadeInputDeclaration] {
         let layerName = layerNameFromPrelude(a.prelude)
-        // An anonymous block is a distinct layer each time it is declared, so
-        // it pushes a unique marker rather than nil (two anonymous blocks at the
-        // same depth must not collide in the first-appearance map).
+        // `@layer A.B.C { }` is the shorthand for `@layer A { @layer B {
+        // @layer C { } } }` (Cascade 5 §6.4): the dot-separated names are
+        // nested layers, pushed one at a time so each is recorded in the
+        // first-appearance map at its own depth. An anonymous block (`@layer {
+        // }`) is a distinct layer each time it is declared, so it pushes a
+        // unique marker rather than nil (two anonymous blocks at the same depth
+        // must not collide in the first-appearance map).
+        var pushed = 0
         if layerName == nil {
             anonLayerCounter += 1
             layerPath.append("#anon\(anonLayerCounter)")
+            pushed = 1
+            recordLayerFirstOrder()
         } else {
-            layerPath.append(layerName)
-        }
-        // Record the layer's first appearance against its full path. The
-        // composite first order ranks by the parent chain: the parent path's
-        // recorded first order (0 for a top-level layer) in the high bits, and
-        // this layer's own encounter order in the low bits.
-        let pathKey = layerPathKey()
-        if layerFirstOrder[pathKey] == nil {
-            let parentKey = layerPath.dropLast().map { $0 ?? "" }.joined(separator: ".")
-            // The parent's recorded first order (0 for a top-level layer, whose
-            // parent is the unlayered root). A layer re-opened under an
-            // already-declared parent reads that parent's recorded order, so
-            // the composite ranks a layer by its parent chain's declaration
-            // order: a sibling layer under a later-declared parent wins.
-            let parentOrder = layerPath.count == 1
-                ? 0
-                : (layerFirstOrder[parentKey] ?? order)
-            // The composite: the parent's first order in the high bits and this
-            // layer's own encounter order in the low bits, so siblings under
-            // the same parent keep source order and a layer under a
-            // later-declared parent outranks one under an earlier parent.
-            layerFirstOrder[pathKey] = parentOrder * Self.orderStride + order
+            for component in layerName!.split(separator: ".", omittingEmptySubsequences: false) {
+                layerPath.append(String(component))
+                pushed += 1
+                recordLayerFirstOrder()
+            }
         }
         var result: [CascadeInputDeclaration] = []
         if let block = a.block {
             result.append(contentsOf: walkBlockContents(block))
         }
-        layerPath.removeLast()
+        layerPath.removeLast(pushed)
         return result
+    }
+
+    /// Record the current layer path's first appearance in the first-appearance
+    /// map, if it is not already there. The composite first order ranks by the
+    /// parent chain: the parent path's recorded first order (0 for a top-level
+    /// layer, whose parent is the unlayered root) in the high bits and this
+    /// layer's own encounter order in the low bits, so siblings under the same
+    /// parent keep source order and a layer under a later-declared parent
+    /// outranks one under an earlier parent.
+    mutating func recordLayerFirstOrder() {
+        let pathKey = layerPathKey()
+        guard layerFirstOrder[pathKey] == nil else { return }
+        let parentKey = layerPath.dropLast().map { $0 ?? "" }.joined(separator: ".")
+        // The parent's recorded first order (0 for a top-level layer, whose
+        // parent is the unlayered root). A layer re-opened under an
+        // already-declared parent reads that parent's recorded order, so the
+        // composite ranks a layer by its parent chain's declaration order: a
+        // sibling layer under a later-declared parent wins.
+        let parentOrder = layerPath.count == 1
+            ? 0
+            : (layerFirstOrder[parentKey] ?? order)
+        // The composite: the parent's first order in the high bits and this
+        // layer's own encounter order in the low bits, so siblings under the
+        // same parent keep source order and a layer under a later-declared
+        // parent outranks one under an earlier parent.
+        layerFirstOrder[pathKey] = parentOrder * Self.orderStride + order
     }
 
     /// The stride of the composite first order: the low `orderStride` bits are

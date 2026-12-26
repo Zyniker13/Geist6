@@ -152,6 +152,30 @@ final class CascadeWalkTests: XCTestCase {
         XCTAssertEqual(lastValueToken(winner!), "green")
     }
 
+    func testDotSeparatedLayerNameIsNestedLayers() {
+        // `@layer A.B { }` is the shorthand for `@layer A { @layer B { } }`
+        // (Cascade 5 §6.4): the dot-separated names are nested layers, at depth
+        // 2, not a single layer named "A.B" at depth 1 (layer-basic C3).
+        let result = walk("@layer A.B { target { color: red; } }")
+        XCTAssertEqual(result.count, 1)
+        XCTAssertEqual(result[0].layer?.names, ["A", "B"])
+        XCTAssertEqual(result[0].layer?.depth, 2)
+    }
+
+    func testDotShorthandRanksByParentChain() {
+        // The dot shorthand ranks by the parent chain: `@layer B.A { green }`
+        // beats `@layer A.B { red }` for `.first` because B is declared after A
+        // (layer-basic C3), even though both are depth-2 nested layers.
+        let result = walk("""
+            @layer A.A { target { color: red; } }
+            @layer B.A { target.first { color: green; } }
+            @layer A.B { target.first { color: red; } }
+            """)
+        let winner = cascadeWinner(result)
+        // The `.first` target: B.A (green) beats A.B (red).
+        XCTAssertEqual(lastValueToken(winner!), "green")
+    }
+
     func testLayeredDeclarationCarriesItsLayerName() {
         let result = walk("@layer base { a { color: red; } }")
         XCTAssertEqual(result.count, 1)
