@@ -143,7 +143,9 @@ func serialize(token: Token) -> String {
     case .number(let repr, _, _, _):
         return repr
     case .percentage(let repr, _, _, _):
-        return repr
+        // The percentage token's repr is the number without the "%" (the "%"
+        // is consumed separately by the tokenizer), so it is appended here.
+        return repr + "%"
     case .dimension(let repr, _, _, _, let unit):
         return repr + serializeDimensionUnit(unit)
     case .unicodeRange(let start, let end):
@@ -254,22 +256,17 @@ func escape(_ c: Character) -> String {
     return "\\\\" + String(c)
 }
 
-/// Serialize a hash token's value. An "unrestricted" hash may need less
-/// escaping than an "id" hash (§9), but for round-trip both escape the
-/// same way here.
+/// Serialize a hash token's value. A hash value is NOT an identifier: the `#`
+/// that precedes it delimits it, so a leading digit or `-` needs no escape
+/// (`#000` serializes as `#000`, not `#\000`). Only characters that would
+/// break re-tokenization — a space, quote, backslash, or non-printable code
+/// point — are escaped (the same set `needsIdentEscape` covers, minus the
+/// leading-digit rule that applies to identifiers but not hash values).
 func serializeHash(_ value: String, type: HashType) -> String {
     if value.isEmpty { return "" }
     var result = ""
-    for (index, character) in value.enumerated() {
-        if index == 0 {
-            if character.isNumber || character == "-" {
-                result += escape(character)
-            } else if needsIdentEscape(character) {
-                result += escape(character)
-            } else {
-                result.append(character)
-            }
-        } else if needsIdentEscape(character) {
+    for character in value {
+        if needsIdentEscape(character) {
             result += escape(character)
         } else {
             result.append(character)
