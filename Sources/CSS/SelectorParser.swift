@@ -1347,12 +1347,46 @@ public struct Specificity: Sendable, Equatable, Hashable, Comparable {
                     b += simple.classes.count
                     b += simple.classPrefixes.count
                     b += simple.attributes.count
-                    b += simple.pseudoClasses.count
+                    // A functional pseudo-class that takes a selector list
+                    // contributes the specificity of its highest-specificity
+                    // argument (Selectors 4 §17): :is(), :not(), :has(), and
+                    // :matches() each count the full specificity (a, b, c) of
+                    // their most specific argument, and :where() contributes
+                    // nothing. Every other pseudo-class counts as one class.
+                    for pc in simple.pseudoClasses {
+                        let (pa, pb, pc_) = pseudoClassSpecificity(pc)
+                        a += pa
+                        b += pb
+                        c += pc_
+                    }
                     if simple.typeName != nil { c += 1 }
                     if simple.pseudoElement != nil { c += 1 }
                 }
             }
             return Specificity(a: a, b: b, c: c)
+        }
+    }
+
+    /// The full specificity (a, b, c) of one pseudo-class (Selectors 4 §17). A
+    /// functional pseudo-class that takes a selector list — :is(), :not(),
+    /// :has(), :matches() — contributes the full specificity of its
+    /// highest-specificity argument; :where() contributes nothing; every other
+    /// pseudo-class contributes one class (b = 1).
+    private static func pseudoClassSpecificity(_ pc: PseudoClass)
+        -> (Int, Int, Int) {
+        switch pc.name.lowercased() {
+        case "where":
+            return (0, 0, 0)
+        case "is", "not", "has", "matches", "matches-selector":
+            guard let argument = pc.argument,
+                  case .selectorList(let selectors, _) = argument else {
+                return (0, 1, 0)  // No selector-list argument: one class.
+            }
+            // The full specificity of the highest-specificity argument.
+            let best = selectors.map { Specificity.of($0) }.max()
+            return (best?.a ?? 0, best?.b ?? 0, best?.c ?? 0)
+        default:
+            return (0, 1, 0)
         }
     }
 }

@@ -50,10 +50,30 @@ final class SelectorSpecificityTests: XCTestCase {
     func testPseudoClass() {
         XCTAssertEqual(specificity(":hover"), Specificity(a: 0, b: 1, c: 0))
         XCTAssertEqual(specificity("div:hover"), Specificity(a: 0, b: 1, c: 1))
-        // A functional pseudo-class counts as one pseudo-class.
-        XCTAssertEqual(specificity(":not(.foo)"), Specificity(a: 0, b: 1, c: 0))
+    }
+
+    func testFunctionalPseudoClassTakesHighestArgumentSpecificity() {
+        // A functional pseudo-class that takes a selector list — :is(), :not(),
+        // :has(), :matches() — contributes the FULL specificity of its
+        // highest-specificity argument (Selectors 4 §17), not one class;
+        // :where() contributes nothing.
+        // :is(#id) counts the id (a=1), not one class.
+        XCTAssertEqual(specificity(":is(#id)"), Specificity(a: 1, b: 0, c: 0))
+        // :is(.a .b) counts the descendant's two classes (b=2).
+        XCTAssertEqual(specificity(":is(.a .b)"), Specificity(a: 0, b: 2, c: 0))
+        // :not(#id) counts the id.
+        XCTAssertEqual(specificity(":not(#id)"), Specificity(a: 1, b: 0, c: 0))
+        // :has(.a) counts the class.
+        XCTAssertEqual(specificity(":has(.a)"), Specificity(a: 0, b: 1, c: 0))
+        // :where() contributes nothing.
+        XCTAssertEqual(specificity(":where(.a)"), Specificity(a: 0, b: 0, c: 0))
+        XCTAssertEqual(specificity(":where(#id)"), Specificity(a: 0, b: 0, c: 0))
+        // The highest-specificity argument wins: :is(.foo, .bar) is one class,
+        // :is(.foo, #id) is the id.
         XCTAssertEqual(specificity(":is(.foo, .bar)"),
                        Specificity(a: 0, b: 1, c: 0))
+        XCTAssertEqual(specificity(":is(.foo, #id)"),
+                       Specificity(a: 1, b: 0, c: 0))
     }
 
     func testPseudoElement() {
