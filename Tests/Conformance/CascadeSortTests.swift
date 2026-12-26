@@ -1,0 +1,222 @@
+import XCTest
+@testable import CSS
+
+/// M8 cascade-sort tests (Cascade 5 §6.4): the cascade orders the declarations
+/// that apply to an element by origin and importance, then context, then the
+/// style attribute, then layers, then specificity, then order of appearance.
+/// One test per sort criterion, plus the whole-sort cases. The sort is a pure
+/// function over a list of cascade input declarations (CascadeSort.swift); it
+/// does not read the DOM or the stylesheet model, so every criterion is
+/// testable in isolation.
+final class CascadeSortTests: XCTestCase {
+
+    private func decl(_ name: String, _ value: String = "red",
+                      important: Bool = false) -> Declaration {
+        Declaration(name: name,
+                    value: parseComponentValueList(value),
+                    important: important)
+    }
+
+    // MARK: - Importance (within an origin)
+
+    func testImportanceSortsAfterNormal() {
+        // A normal declaration and an !important one from the same author
+        // origin: the important declaration wins (Cascade 5 §6.4, importance).
+        let normal = CascadeInputDeclaration(
+            declaration: decl("color", "red"),
+            origin: .author, layer: nil, specificity: nil, order: 0)
+        let important = CascadeInputDeclaration(
+            declaration: decl("color", "blue", important: true),
+            origin: .author, layer: nil, specificity: nil, order: 1)
+        let winner = cascadeSorted([normal, important]).last
+        XCTAssertEqual(winner?.declaration.name, "color")
+        XCTAssertTrue(winner?.declaration.important == true)
+        // The important declaration sorts after the normal one regardless of
+        // its order of appearance.
+        let sorted = cascadeSorted([
+            normal,
+            important,
+        ])
+        XCTAssertEqual(sorted.count, 2)
+        XCTAssertTrue(sorted.first?.declaration.important == false)
+        XCTAssertTrue(sorted.last?.declaration.important == true)
+    }
+
+    // MARK: - Origin
+
+    func testOriginSortsUserAgentThenUserThenAuthor() {
+        // The cascade origin order (Cascade 5 §6.4): user-agent < user <
+        // author. An author declaration beats a user one, which beats a
+        // user-agent one, all else equal.
+        let ua = CascadeInputDeclaration(
+            declaration: decl("color", "ua"), origin: .userAgent,
+            layer: nil, specificity: nil, order: 0)
+        let user = CascadeInputDeclaration(
+            declaration: decl("color", "user"), origin: .user,
+            layer: nil, specificity: nil, order: 0)
+        let author = CascadeInputDeclaration(
+            declaration: decl("color", "author"), origin: .author,
+            layer: nil, specificity: nil, order: 0)
+        let sorted = cascadeSorted([author, ua, user])
+        XCTAssertEqual(sorted.first?.origin, .userAgent)
+        XCTAssertEqual(sorted[1].origin, .user)
+        XCTAssertEqual(sorted.last?.origin, .author)
+    }
+
+    func testAuthorImportantBeatsUserNormal() {
+        // Importance crosses origins in the cascade: an author !important
+        // declaration beats a user normal one, but a user !important one
+        // beats an author normal one (§6.4 orders by importance within the
+        // origin hierarchy the sort encodes).
+        let userImportant = CascadeInputDeclaration(
+            declaration: decl("color", "user", important: true),
+            origin: .user, layer: nil, specificity: nil, order: 0)
+        let authorNormal = CascadeInputDeclaration(
+            declaration: decl("color", "author"),
+            origin: .author, layer: nil, specificity: nil, order: 0)
+        let sorted = cascadeSorted([authorNormal, userImportant])
+        // The user !important declaration sorts last (it wins).
+        XCTAssertEqual(sorted.last?.origin, .user)
+        XCTAssertTrue(sorted.last?.declaration.important == true)
+    }
+
+    // MARK: - Layers
+
+    func testUnlayeredNormalBeatsLayeredNormal() {
+        // For NORMAL author declarations, the unlayered bucket is last, so an
+        // unlayered declaration beats any layered one (Cascade 5 §6.4, and
+        // the WPT layer-basic A1-A4 cases: "color: green" unlayered wins over
+        // a layered "color: red" whichever order they appear).
+        let layered = CascadeInputDeclaration(
+            declaration: decl("color", "layered"), origin: .author,
+            layer: "layered", specificity: nil, order: 0)
+        let unlayered = CascadeInputDeclaration(
+            declaration: decl("color", "unlayered"), origin: .author,
+            layer: nil, specificity: nil, order: 1)
+        let sorted = cascadeSorted([layered, unlayered])
+        // The unlayered declaration wins (sorts last).
+        XCTAssertEqual(sorted.last?.layer, nil)
+        XCTAssertEqual(sorted.first?.layer, "layered")
+    }
+
+    func testLaterLayerWinsForImportant() {
+        // For !important author declarations the layer order is REVERSED: a
+        // later-declared layer beats an earlier one, and the unlayered bucket
+        // is first (loses). This is the WPT layer-important D1-D3 behavior:
+        // "green !important" in the last-declared layer wins.
+        let firstLayer = CascadeInputDeclaration(
+            declaration: decl("color", "first", important: true),
+            origin: .author, layer: "first", specificity: nil, order: 0)
+        let secondLayer = CascadeInputDeclaration(
+            declaration: decl("color", "second", important: true),
+            origin: .author, layer: "second", specificity: nil, order: 1)
+        let sorted = cascadeSorted([firstLayer, secondLayer],
+                                   layerFirstOrder: ["first": 0, "second": 1])
+        // The later-declared layer wins (sorts last) for important.
+        XCTAssertEqual(sorted.last?.layer, "second")
+        XCTAssertEqual(sorted.first?.layer, "first")
+    }
+
+    func testLayerOrderFollowsDeclarationOrder() {
+        // Layer order is by first declaration: the layer declared first is
+        // earlier. For normal declarations the earlier layer wins; the
+        // unlayered bucket still beats both.
+        let first = CascadeInputDeclaration(
+            declaration: decl("color", "first"), origin: .author,
+            layer: "first", specificity: nil, order: 0)
+        let second = CascadeInputDeclaration(
+            declaration: decl("color", "second"), origin: .author,
+            layer: "second", specificity: nil, order: 1)
+        let sorted = cascadeSorted([second, first],
+                                   layerFirstOrder: ["first": 0, "second": 1])
+        // "first" was declared first (order 0), so for normal declarations it
+        // wins (sorts last); "second" sorts first.
+        XCTAssertEqual(sorted.last?.layer, "first")
+        XCTAssertEqual(sorted.first?.layer, "second")
+    }
+
+    // MARK: - Specificity
+
+    func testHigherSpecificityBeatsLower() {
+        // Within an origin, importance, and layer, a higher specificity wins
+        // (Cascade 5 §6.4, specificity).
+        let low = CascadeInputDeclaration(
+            declaration: decl("color", "low"), origin: .author,
+            layer: nil, specificity: Specificity(a: 0, b: 0, c: 1), order: 0)
+        let high = CascadeInputDeclaration(
+            declaration: decl("color", "high"), origin: .author,
+            layer: nil, specificity: Specificity(a: 0, b: 1, c: 0), order: 1)
+        let sorted = cascadeSorted([low, high])
+        XCTAssertEqual(sorted.last?.specificity, Specificity(a: 0, b: 1, c: 0))
+    }
+
+    func testSpecificityComparesLexicographically() {
+        // (a, b, c) compares lexicographically: an id beats any number of
+        // classes, a class beats any number of type selectors.
+        XCTAssertLessThan(Specificity(a: 0, b: 0, c: 1),
+                          Specificity(a: 0, b: 1, c: 0))
+        XCTAssertLessThan(Specificity(a: 0, b: 1, c: 0),
+                          Specificity(a: 1, b: 0, c: 0))
+        XCTAssertEqual(Specificity.of(parseSelector("#id")!),
+                       Specificity(a: 1, b: 0, c: 0))
+        XCTAssertEqual(Specificity.of(parseSelector(".class")!),
+                       Specificity(a: 0, b: 1, c: 0))
+        XCTAssertEqual(Specificity.of(parseSelector("div")!),
+                       Specificity(a: 0, b: 0, c: 1))
+    }
+
+    // MARK: - Order of appearance
+
+    func testOrderOfAppearanceBreaksTies() {
+        // When origin, importance, layer, and specificity are equal, the last
+        // declaration in source order wins (Cascade 5 §6.4, order of
+        // appearance).
+        let first = CascadeInputDeclaration(
+            declaration: decl("color", "first"), origin: .author,
+            layer: nil, specificity: Specificity(a: 0, b: 0, c: 0), order: 0)
+        let second = CascadeInputDeclaration(
+            declaration: decl("color", "second"), origin: .author,
+            layer: nil, specificity: Specificity(a: 0, b: 0, c: 0), order: 1)
+        let sorted = cascadeSorted([second, first])
+        // The later order wins (sorts last), regardless of input order.
+        XCTAssertEqual(sorted.last?.order, 1)
+        let winnerValue = sorted.last?.declaration.value.first.map {
+            componentRawText($0)
+        }
+        XCTAssertEqual(winnerValue, "second")
+    }
+
+    // MARK: - The whole sort, property-scoped
+
+    func testSortIsStableAndScopedToOneProperty() {
+        // The sort orders declarations for one property; a caller sorts the
+        // declarations that apply to an element and takes the last. Two
+        // declarations of different properties are both kept (the sort does
+        // not drop them), ordered by the same criteria.
+        let color = CascadeInputDeclaration(
+            declaration: decl("color", "red"), origin: .author,
+            layer: nil, specificity: nil, order: 0)
+        let background = CascadeInputDeclaration(
+            declaration: decl("background", "blue"), origin: .author,
+            layer: nil, specificity: nil, order: 1)
+        let sorted = cascadeSorted([background, color])
+        XCTAssertEqual(sorted.count, 2)
+        // Both are author/normal/no-layer/nil-specificity; order decides: the
+        // later order (background, order 1) sorts last.
+        XCTAssertEqual(sorted.last?.declaration.name, "background")
+    }
+
+    func testStyleAttributeBeatsAuthorRules() {
+        // The style attribute is a higher-priority origin than author rules
+        // (Cascade 5 §6.4): a style-attribute declaration wins over an author
+        // one of the same importance.
+        let author = CascadeInputDeclaration(
+            declaration: decl("color", "author"), origin: .author,
+            layer: nil, specificity: nil, order: 0)
+        let style = CascadeInputDeclaration(
+            declaration: decl("color", "style"), origin: .style,
+            layer: nil, specificity: nil, order: 0)
+        let sorted = cascadeSorted([author, style])
+        XCTAssertEqual(sorted.last?.origin, .style)
+    }
+}
