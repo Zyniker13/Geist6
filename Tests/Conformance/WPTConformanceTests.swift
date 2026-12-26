@@ -119,6 +119,57 @@ enum WPT {
         return String(out)
     }
 
+    /// Resolve sibling-index() in `input` to the position the fixture's
+    /// #target element holds among its element siblings, the way the browser
+    /// does at layout time. The extractor records that position per
+    /// computed-value case; only whole sibling-index() calls change (a
+    /// longer name like my-sibling-index() is left alone). The fixture keeps
+    /// the original function text; only the in-memory case is resolved, and
+    /// expected-failures.txt is keyed the same way.
+    static func substituteSiblingIndex(_ input: String, index: Int) -> String {
+        guard input.range(of: "sibling-index", options: .caseInsensitive) != nil
+        else { return input }
+        let chars = Array(input)
+        let needle = Array("sibling-index")
+        // CSS identifier boundary: a letter, digit, underscore, or hyphen on
+        // either side means the text is part of a longer name.
+        func partOfName(_ c: Character?) -> Bool {
+            guard let c, c.isASCII else { return false }
+            return c.isLetter || c.isNumber || c == "_" || c == "-"
+        }
+        var out: [Character] = []
+        out.reserveCapacity(chars.count)
+        var i = 0
+        while i < chars.count {
+            let end = i + needle.count
+            if end <= chars.count,
+               !partOfName(i > 0 ? chars[i - 1] : nil),
+               !partOfName(end < chars.count ? chars[end] : nil),
+               zip(needle, chars[i..<end]).allSatisfy({ n, c in
+                   n.lowercased() == String(c).lowercased()
+               }),
+               // The call: optional whitespace, "(", optional whitespace, ")".
+               let close = matchParen(chars, open: end) {
+                // Only an empty argument list is this function; a call with
+                // arguments (sibling-index(1)) is a different value and stays.
+                let inner = chars[(end + 1)..<close]
+                if inner.allSatisfy({ $0 == " " || $0 == "\t" }) {
+                    out.append(contentsOf: String(index))
+                    i = close + 1
+                    continue
+                }
+                // A non-empty argument list: keep the call verbatim.
+                out.append(contentsOf: chars[i...close])
+                i = close + 1
+                continue
+            } else {
+                out.append(chars[i])
+                i += 1
+            }
+        }
+        return String(out)
+    }
+
     /// The px rate a case's font-size context gives em/rem, or nil when the
     /// context is absent or not a plain px length. The extractor records the
     /// size a fixture's <style> gives the element under test; only a plain
@@ -351,6 +402,17 @@ enum WPT {
             var resolvedInput = currentColor.map {
                 substituteCurrentcolor(resolved, color: $0)
             } ?? resolved
+            // sibling-index() resolves to the position the fixture's #target
+            // element holds among its element siblings (the extractor records
+            // it per computed-value case): the function becomes the number the
+            // browser computes at layout time. Only a computed-value case
+            // expects resolved text; a serialization round-trip keeps the
+            // original function.
+            if kind == "value_computed",
+               let siblingIndex = raw["siblingIndex"] as? Int {
+                resolvedInput = substituteSiblingIndex(resolvedInput,
+                                                       index: siblingIndex)
+            }
             // Font-relative units resolve against the font size the fixture's
             // <style> gives the element under test (the extractor records it
             // per computed-value case): em/rem become the px the cascade
@@ -933,6 +995,35 @@ final class WPTConformanceTests: XCTestCase {
             WPT.substituteCurrentcolor("color-mix(in srgb, currentcolor, "
                                        + "currentColor)", color: "red"),
             "color-mix(in srgb, red, red)")
+    }
+
+    func testSubstituteSiblingIndex() {
+        // The bare call resolves to the element's position.
+        XCTAssertEqual(
+            WPT.substituteSiblingIndex("calc(pow(2, sibling-index())",
+                                       index: 1),
+            "calc(pow(2, 1)")
+        // Whitespace inside the parentheses is allowed.
+        XCTAssertEqual(WPT.substituteSiblingIndex("sibling-index( )", index: 3),
+                       "3")
+        // Case-insensitive, as in CSS.
+        XCTAssertEqual(WPT.substituteSiblingIndex("SIBLING-INDEX()", index: 2),
+                       "2")
+        // Part of a longer identifier: left alone.
+        XCTAssertEqual(
+            WPT.substituteSiblingIndex("my-sibling-index()", index: 1),
+            "my-sibling-index()")
+        // A call with an argument is a different value: left alone.
+        XCTAssertEqual(WPT.substituteSiblingIndex("sibling-index(1)", index: 1),
+                       "sibling-index(1)")
+        // No call: unchanged, even with a position to substitute.
+        XCTAssertEqual(WPT.substituteSiblingIndex("calc(1px * 2)", index: 1),
+                       "calc(1px * 2)")
+        // Every occurrence resolves, not just the first.
+        XCTAssertEqual(
+            WPT.substituteSiblingIndex("pow(sibling-index(), sibling-index())",
+                                       index: 1),
+            "pow(1, 1)")
     }
 
     func testSubstituteFontRelativeUnits() {

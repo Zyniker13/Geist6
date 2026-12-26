@@ -1,22 +1,21 @@
 # Status
 
 - **Current milestone:** M6 (Values and calc()); M1-M5 done (M5's residual css-color EF is out of scope — needs real layout).
-- **Last done:** 2026-12-25: the extractor skips computed-value cases that use container-query units, EF 42 -> 25 (WPT 11380/11405 — the denominator dropped 17 as those cases moved to out-of-scope.txt). cqw/cqh/cqi/cqb/cqmin/cqmax resolve against the layout engine's query container, so a computed value that uses one needs layout; the extractor only pulls computed-value fixtures whose computation needs no layout, so those cases are skipped and recorded instead of landing in a fixture. Parsing cases are unaffected (recognizing a unit needs no layout). Commit 248b564; check.sh green, CI pending.
-- **Next step:** the remaining 25 EF cases — calc-mix-serialize 19 (evaluator gaps: calc-mix() nested inside calc(), sibling-index() resolution in calc-mix arguments, percentage/zero serialization on width; the 4 width cases with a non-zero percentage also need the parent width — layout), calc-complex-unresolved-serialize 3 and color-computed-relative-color 1 (both need sibling-index() resolved to the element's index), contrast-color-function-calc-container 1 (value_valid: parse cqw + sign() inside color()), attr-serialization 1 (attr() unsupported). Then M7-M10.
+- **Last done:** 2026-12-26: sibling-index() resolves to the element's static position, EF 25 -> 16 (WPT 11389/11405). The extractor records each computed-value case's #target position among its element siblings (target_sibling_index); the harness substitutes sibling-index() with that number before parsing, the way it substitutes font sizes. 9 cases pass (3 pow, 5 calc-mix scale, 1 LCH relative color). The width/text-indent calc-mix cases stay EF (used values need layout). Commit 0ddc963; check.sh green.
+- **Next step:** the remaining 16 EF cases — calc-mix-serialize 15 (zero-weight unit resolution: expected 0px got 0%; calc-mix() nested inside calc(); the width cases with a non-zero percentage need the parent width — layout), contrast-color-function-calc-container 1 (value_valid: parse cqw + sign() inside color()), attr-serialization 1 (attr() unsupported). Then M7-M10.
 - **Blocked on:** nothing.
 
-## Remaining failures (EF 25)
+## Remaining failures (EF 16)
 
-Cluster breakdown and the fix plan are in `docs/FAILURES.md`. Split: 24 value_computed, 1 value_valid; 2 css-color, 23 css-values; no selector cases remain. Top clusters:
-calc-mix-serialize 19, calc-complex-unresolved-serialize 3,
-and singles: color-computed-relative-color, contrast-color-function-calc-container, attr-serialization.
-The 3 viewport-units files (69 cases) and the container-query computed-value cases are out of scope, not failures.
+Cluster breakdown and the fix plan are in `docs/FAILURES.md`. Split: 15 value_computed, 1 value_valid; 1 css-color, 15 css-values; no selector cases remain. Top cluster: calc-mix-serialize 15 (all width/text-indent used-value cases or zero-weight unit bugs), and singles: contrast-color-function-calc-container, attr-serialization. The 3 viewport-units files (69 cases) and the container-query computed-value cases are out of scope, not failures.
 
 ## Needs the Maintainer
 
 - Nothing yet.
 
 ## Log
+
+- 2026-12-26: **sibling-index() static resolution, EF 25 -> 16:** commit 0ddc963. The extractor computes the 1-based position of #target among its element siblings (target_sibling_index, a tag-stack scan) and records it as siblingIndex on every computed-value case whose input uses sibling-index(); the harness substitutes the call with that number before parsing (substituteSiblingIndex), the way it substitutes font sizes and currentcolor. value_valid round-trips keep the original function text. 9 cases pass: 3 calc(pow(…, sibling-index())) on orphans, 5 calc-mix() scale cases with sibling-index() in a value or weight, 1 LCH(from …) relative color with calc(h + 180 * sibling-index()). The remaining calc-mix EF are width/text-indent used-value cases (percentages resolve against the parent's width — layout) and zero-weight unit bugs. Tests: testSubstituteSiblingIndex. check.sh green.
 
 - 2026-12-25: **container-query computed-value cases skipped, EF 42 -> 25:** commit 248b564. The extractor skips computed-value cases whose value uses a container-query length unit (cqw, cqh, cqi, cqb, cqmin, cqmax), recorded in out-of-scope.txt with the reason. These units resolve against the layout engine's query container, so a computed value that uses one needs layout; the ROADMAP extracts computed-value fixtures only where the computation needs no layout. Parsing cases are unaffected (recognizing a unit needs no layout). The 17 color-computed-*/contrast-color cases move out of the fixtures (the 3 viewport-units files stay out of scope as before); the denominator drops 11422 -> 11405. Remaining EF: calc-mix-serialize 19, calc-complex-unresolved-serialize 3, color-computed-relative-color 1, contrast-color-function-calc-container 1 (value_valid), attr-serialization 1. Tests: testWptVendoredFileCount unchanged (skips are per-case, files still extracted). check.sh green; CI pending.
 

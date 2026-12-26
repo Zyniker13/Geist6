@@ -1,22 +1,19 @@
 # Remaining WPT failures — analysis and fix plan
 
-Snapshot: WPT 11380/11405, `expected-failures.txt` = 25 lines (2026-12-25,
-after the extractor started skipping computed-value cases that use
-container-query units — those need layout and moved to out-of-scope.txt).
-Split: **2 css-color**, **23 css-values**; by kind: 24 value_computed,
-1 value_valid. `STATUS.md` carries the current milestone;
+Snapshot: WPT 11389/11405, `expected-failures.txt` = 16 lines (2026-12-26,
+after sibling-index() started resolving to the element's static position —
+9 cases drained). Split: **1 css-color**, **15 css-values**; by kind:
+15 value_computed, 1 value_valid. `STATUS.md` carries the current milestone;
 this file is the work plan for draining the list (M10's "done when" is an
 empty EF).
 
-## Current EF (25) — 2026-12-25
+## Current EF (16) — 2026-12-26
 
 Cluster sizes (grouped on each EF line's `"file"`):
 
 | Cluster (file) | Cases | Root cause / fix |
 |---|---|---|
-| calc-mix-serialize.tentative | 19 | evaluator gaps: calc-mix() nested inside calc() is not evaluated ("does not handle … yet"); sibling-index() inside calc-mix arguments not resolved; percentage results serialize as % where the fixture expects px on width (4 of the width cases also need the parent width — layout). The all-zero-weight cases (calc-mix(1% 0%) → 0px etc.) need the zero-weight/first-item rule + unit resolution. |
-| calc-complex-unresolved-serialize | 3 | calc(pow(…, sibling-index())) on orphans: sibling-index() must resolve to the element's index (1 for these fixtures) and pow() must evaluate inside calc(); expected values are 2, 1, 1. |
-| color-computed-relative-color | 1 | LCH(from lightseagreen l c calc(h + 180 * sibling-index())): sibling-index() → 1 makes the hue calc(h + 180); expected lch(65.49 39.45 10.11) fuzzy. |
+| calc-mix-serialize.tentative | 15 | Two distinct gaps. (a) Zero-weight unit resolution: `calc-mix(1% 0%)` on width expects `0px` but gets `0%` — the all-zero-weight rule returns 0 in the first item's unit, but the width cases expect the *resolved* unit (percentage → px), which needs the parent width (layout) OR a rule that the zero-weight result takes the property's resolved unit. (b) calc-mix() nested inside calc() is not evaluated ("does not handle … yet"): `calc(10px + calc-mix(…))` must serialize the unresolved calc-mix text inside the calc. The width cases with a non-zero percentage need the parent width — layout. |
 | contrast-color-function-calc-container | 1 | value_valid: contrast-color(color(srgb … sign(20cqw - 10px) …)) must parse — cqw unit + sign() inside a color() argument. |
 | attr-serialization | 1 | attr(data-foo type(<length>)) on width: evaluator does not handle attr() yet; expected 10px. |
 
@@ -27,6 +24,8 @@ The 3 viewport-units files (69 cases) and the container-query computed-value
 cases (17, skipped 2026-12-25) are out of scope, not failures.
 
 ### Fixed clusters (drained)
+
+- **sibling-index() static resolution (9 cases, 2026-12-26):** calc-complex-unresolved-serialize 3, calc-mix-serialize.tentative 5 (the scale cases), color-computed-relative-color 1. The extractor computes the 1-based position of #target among its element siblings (target_sibling_index, a tag-stack scan) and records it as siblingIndex on every computed-value case whose input uses sibling-index(); the harness substitutes the call with that number before parsing (substituteSiblingIndex), the way it substitutes font sizes and currentcolor. value_valid round-trips keep the original function text. The 3 pow cases (orphans), the 5 calc-mix scale cases, and the LCH relative color all pass. EF 25 → 16. Test: testSubstituteSiblingIndex.
 
 - **Container-query computed-value cases skipped (17 cases, 2026-12-25, commit 248b564):** the extractor now skips computed-value cases whose value uses a container-query length unit (cqw, cqh, cqi, cqb, cqmin, cqmax), recorded in out-of-scope.txt. These units resolve against the layout engine's query container, so computing them needs layout, and the ROADMAP extracts computed-value fixtures only where the computation needs no layout. Parsing cases are unaffected. EF 42 → 25.
 

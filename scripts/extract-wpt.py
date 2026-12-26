@@ -191,6 +191,12 @@ def currentcolor_from_style(html):
 FONT_RELATIVE_RE = re.compile(
     r"(?<![-\w])-?\d*\.?\d+(?:rem|em)(?![\w.-])", re.IGNORECASE)
 
+# A sibling-index() call as a whole token: the name is not part of a longer
+# name and the parentheses are empty. Used to decide when a case actually
+# involves the layout function.
+SIBLING_INDEX_RE = re.compile(
+    r"(?<![-\w])sibling-index\s*\(\s*\)", re.IGNORECASE)
+
 # An HTML start or end tag: the slash, the tag name, and the attributes.
 TAG_RE = re.compile(r"<(/?)([a-zA-Z][\w:-]*)"
                     r"((?:\"[^\"]*\"|'[^']*'|[^>\"'])*)>")
@@ -287,6 +293,44 @@ def target_font_context(html):
             break
     own = single_id_font_size(html, "target") or inherited
     return {"parent": inherited, "own": own}
+
+
+def target_sibling_index(html):
+    """The 1-based position of the #target element among its element
+    siblings, or None when the file has no such element. sibling-index()
+    resolves to this number at layout time; a static fixture states the
+    position the browser sees, so the harness can substitute it the way it
+    substitutes font sizes. The scan keeps a stack of open tags and counts
+    the children each element has opened, so the position is the document's
+    real one and not merely the nearest earlier tag in the text. Script and
+    style bodies are skipped: markup written inside them is not part of the
+    document. Cases the scan cannot resolve stay expected failures instead
+    of guessing."""
+    body = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", " ", html,
+                  flags=re.S | re.I)
+    stack = []  # (tag name, id, children opened so far)
+    for m in TAG_RE.finditer(body):
+        closing, name, attrs = m.group(1), m.group(2).lower(), m.group(3)
+        if closing:
+            # Pop back to the matching open tag; a misnested close ends the
+            # elements it skips, the way error recovery does closely enough
+            # for these files.
+            for i in range(len(stack) - 1, -1, -1):
+                if stack[i][0] == name:
+                    del stack[i:]
+                    break
+            continue
+        found = tag_id(attrs)
+        if found == "target":
+            # The element's position among its parent's children: the parent
+            # has already opened `children` of them, so #target is next.
+            parent_children = stack[-1][2] if stack else 0
+            return parent_children + 1
+        if stack:
+            stack[-1] = (stack[-1][0], stack[-1][1], stack[-1][2] + 1)
+        if name not in VOID_TAGS:
+            stack.append((name, found, 0))
+    return None
 
 
 def strip_comments(js):
@@ -1535,6 +1579,21 @@ def extract_file(path, relpath):
                 else ctx.get("own")
             if size and float(size[:-2]) != 16.0:
                 case["fontSize"] = size
+    # sibling-index() context: the fixture states the position of the #target
+    # element among its element siblings, and sibling-index() in its cases
+    # resolves to that number the way the browser does at layout time. Only
+    # computed-value cases carry the context: their expected text is the
+    # resolved value, while a serialization round-trip (value_valid) keeps the
+    # original function text. Cases with no resolvable position stay as they
+    # are.
+    sibling_index = target_sibling_index(html)
+    if sibling_index is not None:
+        for case in col.cases:
+            if case.get("kind") != "value_computed":
+                continue
+            if not SIBLING_INDEX_RE.search(case.get("input", "")):
+                continue
+            case["siblingIndex"] = sibling_index
     return col
 
 

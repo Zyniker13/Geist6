@@ -244,7 +244,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1 0%, 3 0%, 5 * sibling-index() 0%)",
    "property": "scale",
-   "expected": "0"
+   "expected": "0",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -304,7 +305,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1px 0%, 3px 0%, 5px * sibling-index() 0%)",
    "property": "text-indent",
-   "expected": "0px"
+   "expected": "0px",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -316,7 +318,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1px 0%, 3px 0%, 5px * sibling-index() 0%) ",
    "property": "width",
-   "expected": "0px"
+   "expected": "0px",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -376,7 +379,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1% 0%, 3% 0%, 5% * sibling-index() 0%)",
    "property": "text-indent",
-   "expected": "0%"
+   "expected": "0%",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -388,7 +392,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1% 0%, 3% 0%, 5% * sibling-index() 0%) ",
    "property": "width",
-   "expected": "0px"
+   "expected": "0px",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -448,7 +453,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1% * sibling-index() 0%, 3px 0%)",
    "property": "text-indent",
-   "expected": "0%"
+   "expected": "0%",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -460,7 +466,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1% * sibling-index() 0%, 3px 0%) ",
    "property": "width",
-   "expected": "0px"
+   "expected": "0px",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -472,7 +479,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1px * sibling-index() 0%, 3% 0%)",
    "property": "text-indent",
-   "expected": "0px"
+   "expected": "0px",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -484,7 +492,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1px * sibling-index() 0%, 3% 0%) ",
    "property": "width",
-   "expected": "0px"
+   "expected": "0px",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -592,7 +601,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1 * sibling-index() 50%, 3 50%)",
    "property": "scale",
-   "expected": "2"
+   "expected": "2",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -604,7 +614,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1 * sibling-index() 50%, 3 50%, 5, 7)",
    "property": "scale",
-   "expected": "2"
+   "expected": "2",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -616,7 +627,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1 * sibling-index() 0%, 3 100%)",
    "property": "scale",
-   "expected": "3"
+   "expected": "3",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -628,7 +640,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1 calc(50% * sibling-index()), 3 50%)",
    "property": "scale",
-   "expected": "2"
+   "expected": "2",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -640,7 +653,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1 calc(50% * sibling-index()), 3)",
    "property": "scale",
-   "expected": "2"
+   "expected": "2",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -652,7 +666,8 @@
    "kind": "value_computed",
    "input": "calc-mix(1 calc(50% * sibling-index()), 3 50%, 5, 7)",
    "property": "scale",
-   "expected": "2"
+   "expected": "2",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -700,7 +715,8 @@
    "kind": "value_computed",
    "input": "calc(10px + calc-mix(10% * sibling-index() 50%, 30% 50%))",
    "property": "text-indent",
-   "expected": "calc(20% + 10px)"
+   "expected": "calc(20% + 10px)",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
@@ -724,7 +740,8 @@
    "kind": "value_computed",
    "input": "calc(10px + calc-mix(10% * sibling-index() 50%, 30% 50%)) ",
    "property": "width",
-   "expected": "30px"
+   "expected": "30px",
+   "siblingIndex": 1
   },
   {
    "kind": "value_valid",
