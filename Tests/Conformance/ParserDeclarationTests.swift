@@ -72,4 +72,37 @@ final class ParserDeclarationTests: XCTestCase {
         }
         XCTAssertTrue(found, "@media block should keep the declaration")
     }
+
+    func testNestedFunctionArgumentsArePreserved() {
+        // A functional pseudo-class's argument list is consumed in stream order:
+        // consumeFunction must consume each already-consumed token as the
+        // component value it is, not call the no-argument consumeComponentValue()
+        // (which would consume a SECOND token and discard the first, skipping
+        // every other token in the argument list). A nested :is() with
+        // combinators must round-trip through the stylesheet parser intact.
+        let rules = Parser.parseStyleSheet(".e:is(.b+.f, .c>.e) { color: red; }")
+        guard case .qualified(let q) = rules.first! else {
+            return XCTFail("expected a qualified rule")
+        }
+        // The prelude's :is() function must carry its full argument list.
+        var isFunction: Function? = nil
+        for cv in q.prelude {
+            if case .function(let f) = cv, f.name == "is" { isFunction = f }
+        }
+        guard let isFunc = isFunction else {
+            return XCTFail("expected an :is() function in the prelude")
+        }
+        // The argument list is `.b+.f, .c>.e`: delim(.), ident(b), delim(+),
+        // delim(.), ident(f), comma, whitespace, delim(.), ident(c), delim(>),
+        // delim(.), ident(e). Before the fix, consumeFunction skipped every
+        // other token, so the list was corrupted.
+        let serialized = serialize(componentValues: isFunc.value)
+            .trimmingCharacters(in: .whitespaces)
+        XCTAssertEqual(serialized, ".b+.f, .c>.e")
+        // And the rule's selector must re-parse from the serialized prelude
+        // (the round-trip the cascade harness depends on).
+        let selectorText = serialize(componentValues: q.prelude)
+        XCTAssertNotNil(parseSelector(selectorText),
+                        "the :is() prelude must re-parse: \(selectorText)")
+    }
 }

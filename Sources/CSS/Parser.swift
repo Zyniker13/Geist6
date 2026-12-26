@@ -639,14 +639,15 @@ public struct Parser {
                 // Whitespace is a component value of its own (the oracle
                 // keeps it in declaration values); append it directly
                 // without reconsuming, so the stream advances. Other
-                // tokens are reconsumed and consumed as a component
-                // value.
+                // tokens are consumed as a component value whose first token
+                // is the one already consumed here — no reconsume round-trip,
+                // so a nested function's arguments are consumed in stream
+                // order and are not corrupted by the pushback stack.
                 if token == .whitespace {
                     values.append(.token(token))
                     continue
                 }
-                reconsume(token)
-                values.append(consumeComponentValue())
+                values.append(consumeComponentValue(startingWith: token))
             }
         }
     }
@@ -656,6 +657,21 @@ public struct Parser {
     /// Consume a component value (Syntax §5.5.8).
     mutating func consumeComponentValue() -> ComponentValue {
         guard let token = next() else { return .token(.eof) }
+        return consumeComponentValue(startingWith: token)
+    }
+
+    /// Consume a component value (Syntax §5.5.8) whose first token is already
+    /// consumed. A function or simple block consumes its remaining tokens
+    /// straight from the stream; a single token is the whole component value.
+    ///
+    /// This is the entry point that avoids the `reconsume` + `next()`
+    /// double-handling: a caller that has already consumed the first token
+    /// (as `consumeListOfComponentValues` has) passes it here instead of
+    /// pushing it back and re-consuming it, so a nested function's arguments
+    /// are consumed in stream order and are not corrupted by the pushback
+    /// stack.
+    mutating func consumeComponentValue(startingWith token: Token)
+        -> ComponentValue {
         switch token {
         case .openBrace, .openBracket, .openParen:
             return .block(simpleBlock(opening: token))
@@ -706,7 +722,12 @@ public struct Parser {
         while true {
             guard let token = next() else { break }  // EOF
             if token == .closeParen { break }
-            values.append(consumeComponentValue())
+            // The token is already consumed: consume it as the component
+            // value it is, rather than calling the no-argument
+            // `consumeComponentValue()` (which would consume a SECOND token
+            // and discard this one, skipping every other token in the
+            // function's argument list).
+            values.append(consumeComponentValue(startingWith: token))
         }
         return Function(name: name, value: values)
     }
