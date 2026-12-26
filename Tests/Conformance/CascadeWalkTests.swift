@@ -93,7 +93,7 @@ final class CascadeWalkTests: XCTestCase {
     func testLayeredDeclarationCarriesItsLayerName() {
         let result = walk("@layer base { a { color: red; } }")
         XCTAssertEqual(result.count, 1)
-        XCTAssertEqual(result[0].layer, "base")
+        XCTAssertEqual(result[0].layer?.names, ["base"])
     }
 
     func testEarlierLayerWinsForImportant() {
@@ -105,8 +105,8 @@ final class CascadeWalkTests: XCTestCase {
             @layer first { a { color: red !important; } }
             @layer second { b { color: blue !important; } }
             """)
-        let winner = cascadeWinner(result, layerFirstOrder: ["first": 0, "second": 1])
-        XCTAssertEqual(winner!.layer, "first")
+        let winner = cascadeWinner(result, layerFirstOrder: [".first": 0, ".second": 1])
+        XCTAssertEqual(winner!.layer?.names, ["first"])
         XCTAssertEqual(lastValueToken(winner!), "red")
     }
 
@@ -139,7 +139,7 @@ final class CascadeWalkTests: XCTestCase {
             }
             """, environment: env)
         XCTAssertEqual(result.count, 1)
-        XCTAssertEqual(result[0].layer, "base")
+        XCTAssertEqual(result[0].layer?.names, ["base"])
     }
 
     // MARK: - Nested rules

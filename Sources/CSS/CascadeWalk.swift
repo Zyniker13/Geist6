@@ -42,9 +42,12 @@ public func cascadeDeclarations(_ rules: [Rule],
 /// the order counter, and the layer first-appearance map.
 struct CascadeWalker {
     var environment: MediaEnvironment
-    /// The current layer stack (nil = unlayered). A non-empty stack means the
-    /// current declarations are inside one or more @layer blocks.
-    var layerStack: [String?] = [nil]
+    /// The current layer PATH stack. Each entry is the layer name at that
+    /// depth, or nil for an anonymous layer at that depth. The stack starts
+    /// with one nil (the unlayered bucket); entering an @layer block pushes the
+    /// block's name (or nil for an anonymous block), so the stack depth is the
+    /// current layer's depth and the stack contents are its path.
+    var layerPath: [String?] = [nil]
     /// The current media-query gate: nil means no gate (always contribute),
     /// non-nil means the declarations are inside an @media block and must
     /// match the environment. The gate is the query TEXT (the matcher parses
@@ -54,7 +57,9 @@ struct CascadeWalker {
     /// The order counter: each declaration gets the current value, then
     /// increments.
     var order = 0
-    /// The layer first-appearance map (layer name -> first order).
+    /// The layer first-appearance map (layer PATH -> first order). The path is
+    /// the joined name components (an anonymous component is ""), so two
+    /// distinct layers never collide.
     var layerFirstOrder: [String: Int] = [:]
 
     init(environment: MediaEnvironment) {
@@ -129,20 +134,22 @@ struct CascadeWalker {
         }
     }
 
-    /// Walk an @layer rule: push the layer name onto the stack, walk the
-    /// block, then pop the stack.
+    /// Walk an @layer rule: push the layer name onto the path stack, walk the
+    /// block, then pop the stack. The layer's first appearance is recorded
+    /// against its full path.
     mutating func walkLayerRule(_ a: AtRule) -> [CascadeInputDeclaration] {
         let layerName = layerNameFromPrelude(a.prelude)
-        layerStack.append(layerName)
-        // Record the layer's first appearance.
-        if let name = layerName, layerFirstOrder[name] == nil {
-            layerFirstOrder[name] = order
+        layerPath.append(layerName)
+        // Record the layer's first appearance against its full path.
+        let pathKey = layerPathKey()
+        if layerFirstOrder[pathKey] == nil {
+            layerFirstOrder[pathKey] = order
         }
         var result: [CascadeInputDeclaration] = []
         if let block = a.block {
             result.append(contentsOf: walkBlockContents(block))
         }
-        layerStack.removeLast()
+        layerPath.removeLast()
         return result
     }
 
@@ -188,10 +195,23 @@ struct CascadeWalker {
         return result
     }
 
-    /// The current layer: the top of the layer stack, or nil if the stack is
-    /// empty or the top is nil.
-    func currentLayer() -> String? {
-        return layerStack.last ?? nil
+    /// The current layer: a `CascadeLayer` built from the path stack, or nil
+    /// for the unlayered bucket (the stack holds only the initial nil).
+    func currentLayer() -> CascadeLayer? {
+        // The stack always has at least the initial nil (the unlayered
+        // bucket). A stack of length 1 with a nil entry is the unlayered
+        // bucket; any other stack is a layered path.
+        let names = layerPath.compactMap { $0 }
+        guard !names.isEmpty else { return nil }
+        let depth = layerPath.count - 1  // the initial nil is the root
+        let firstOrder = layerFirstOrder[layerPathKey()] ?? order
+        return CascadeLayer(names: names, depth: depth, firstOrder: firstOrder)
+    }
+
+    /// The current layer path as a joined key (an anonymous component is ""),
+    /// so two distinct layers never collide.
+    func layerPathKey() -> String {
+        return layerPath.map { $0 ?? "" }.joined(separator: ".")
     }
 
     /// Whether the current media gate matches the environment. A nil gate

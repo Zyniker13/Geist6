@@ -75,19 +75,67 @@ public enum CascadeOrigin: Int, Sendable, Comparable {
     }
 }
 
-/// One declaration's place in the cascade: the declaration itself plus the
-/// context the sort needs (its origin, the layer it came from, the specificity
-/// of the rule that carried it, and its order of appearance). A `nil` layer is
-/// the unlayered (anonymous top-level) bucket; a `nil` specificity is the
-/// lowest (an element's own declarations, e.g. from the style attribute, have
-/// no selector specificity).
+/// A layer's place in the cascade layer tree (Cascade 5 §6.4). A layer is
+/// identified by its path of names from the root (an empty path is the
+/// unlayered bucket), its depth (the number of names), and its first-appearance
+/// order (the order the layer was first declared in).
+///
+/// The layer order depends on importance (Cascade 5 §6.4, and the WPT
+/// layer-basic and layer-important fixtures):
+///
+/// - NORMAL declarations: a parent layer's declarations beat its nested
+///   child's (layer-basic B5: `@layer A { green; @layer A { red; } }` — green
+///   in the parent A wins over red in the child A.A), and among equal-depth
+///   (sibling) layers a LATER-declared layer wins (layer-basic B4: `@layer A`
+///   red then `@layer B` green — green wins). The unlayered bucket is last.
+/// - !important declarations: the order is REVERSED — a nested child beats its
+///   parent, an earlier-declared sibling beats a later one, and the unlayered
+///   bucket is first (layer-important).
+///
+/// The sort compares layers by (depth, firstOrder): depth dominates (a
+/// shallower/parent layer wins for normal), then firstOrder (a later-declared
+/// sibling wins for normal), reversed for important.
+public struct CascadeLayer: Sendable, Equatable, Hashable {
+    /// The layer's path of names from the root. Empty for the unlayered bucket.
+    public var names: [String]
+    /// The layer's depth (the number of names in its path).
+    public var depth: Int
+    /// The layer's first-appearance order (the order it was first declared in).
+    public var firstOrder: Int
+
+    public init(names: [String], depth: Int, firstOrder: Int) {
+        self.names = names
+        self.depth = depth
+        self.firstOrder = firstOrder
+    }
+
+    /// The unlayered bucket: an empty path at depth 0.
+    public static var unlayered: CascadeLayer {
+        CascadeLayer(names: [], depth: 0, firstOrder: 0)
+    }
+}
+
+/// A single layer name constructs a top-level layer (depth 1) with the given
+/// first-appearance order supplied by the caller's `layerFirstOrder` map. This
+/// keeps the existing `layer: "name"` call sites working; the sort looks the
+/// name's firstOrder up in the map.
+extension CascadeLayer: ExpressibleByStringLiteral {
+    public init(stringLiteral value: String) {
+        // A bare name is a top-level layer; its firstOrder is resolved by the
+        // sort from the layerFirstOrder map (a name not in the map ranks as if
+        // declared last).
+        self.names = [value]
+        self.depth = 1
+        self.firstOrder = -1  // sentinel: resolved from the map by name
+    }
+}
+
 public struct CascadeInputDeclaration: Sendable {
     public var declaration: Declaration
     /// The declaration's base origin, before importance is applied.
     public var origin: CascadeOrigin
-    /// The name of the layer the declaration came from, or nil for the
-    /// unlayered bucket.
-    public var layer: String?
+    /// The layer the declaration came from, or nil for the unlayered bucket.
+    public var layer: CascadeLayer?
     /// The specificity of the rule that carried the declaration, or nil when
     /// the declaration has no selector (e.g. the style attribute).
     public var specificity: Specificity?
@@ -96,7 +144,7 @@ public struct CascadeInputDeclaration: Sendable {
     public var order: Int
 
     public init(declaration: Declaration, origin: CascadeOrigin,
-                layer: String?, specificity: Specificity?, order: Int) {
+                layer: CascadeLayer?, specificity: Specificity?, order: Int) {
         self.declaration = declaration
         self.origin = origin
         self.layer = layer
@@ -109,34 +157,46 @@ public struct CascadeInputDeclaration: Sendable {
 /// layer order depends on importance (Cascade 5 §6.4, and the WPT layer-basic
 /// and layer-important fixtures):
 ///
-/// - NORMAL declarations: an unlayered declaration beats any layered one, and
-///   a LATER-declared layer beats an earlier one (layer-basic B4: `@layer A`
-///   red then `@layer B` green — green wins; D1: `@layer A` red then an
-///   anonymous layer green — green wins). So the unlayered bucket is last and
-///   a larger first-appearance index sorts later.
-/// - !important declarations: the order is REVERSED — an unlayered declaration
-///   loses to any layered one, and an EARLIER-declared layer beats a later one
-///   (layer-important: unlayered `green !important` first, then `@layer` red
-///   !important — the layered one wins). So the unlayered bucket is first and
-///   a smaller first-appearance index sorts later.
+/// - NORMAL declarations: a parent layer's declarations beat its nested
+///   child's (layer-basic B5: `@layer A { green; @layer A { red; } }` — green
+///   in the parent A wins over red in the child A.A), and among equal-depth
+///   (sibling) layers a LATER-declared layer wins (layer-basic B4: `@layer A`
+///   red then `@layer B` green — green wins). The unlayered bucket is last.
+/// - !important declarations: the order is REVERSED — a nested child beats its
+///   parent, an earlier-declared sibling beats a later one, and the unlayered
+///   bucket is first (layer-important).
 ///
-/// `layerFirstOrder` maps each layer name to its first-appearance index (the
-/// caller supplies it; a layer it does not contain ranks as if declared last).
-func cascadeLayerRank(layer: String?, important: Bool,
-                      layerFirstOrder: [String: Int]) -> Int {
+/// The sort compares layers by (depth, firstOrder): depth dominates (a
+/// shallower/parent layer wins for normal), then firstOrder (a later-declared
+/// sibling wins for normal), reversed for important. A `nil` layer is the
+/// unlayered bucket. The `layerFirstOrder` map resolves a bare-name layer's
+/// firstOrder (a `CascadeLayer` built from a string literal carries the
+/// sentinel -1 and looks its name up here); a `CascadeLayer` built with an
+/// explicit firstOrder is used as-is.
+func cascadeLayerRank(layer: CascadeLayer?, important: Bool,
+                      layerFirstOrder: [String: Int]) -> (Int, Int) {
     guard let layer = layer else {
         // The unlayered bucket: last for normal, first for important.
-        return important ? 0 : Int.max
+        return important ? (0, 0) : (Int.max, Int.max)
     }
-    let firstOrder = layerFirstOrder[layer] ?? Int.max
+    // Resolve a bare-name layer's firstOrder from the map; an explicit
+    // firstOrder (not the sentinel) is used as-is.
+    let firstOrder: Int
+    if layer.firstOrder == -1, let name = layer.names.last {
+        firstOrder = layerFirstOrder[name] ?? Int.max
+    } else {
+        firstOrder = layer.firstOrder
+    }
     if important {
-        // Reversed: an earlier-declared layer wins, so a smaller
-        // first-appearance index sorts later (negated).
-        return -firstOrder
+        // Reversed: a deeper (nested) layer wins and an earlier-declared
+        // sibling wins. A deeper layer sorts later, so depth is used as-is
+        // (not negated); an earlier firstOrder sorts later, so it is negated.
+        return (layer.depth, -firstOrder)
     }
-    // Normal: a later-declared layer wins, so a larger first-appearance index
-    // sorts later.
-    return firstOrder
+    // Normal: a shallower (parent) layer wins and a later-declared sibling
+    // wins. Depth dominates, so negate depth (shallower sorts later); within
+    // equal depth, a larger firstOrder sorts later.
+    return (-layer.depth, firstOrder)
 }
 
 /// The cascade-sort key of one declaration, compared in the order Cascade 5
@@ -149,11 +209,12 @@ func cascadeLayerRank(layer: String?, important: Bool,
 ///   `CascadeOrigin.origin(_:important:)` is NOT applied here — the key uses
 ///   the base origin plus the importance class, which is equivalent and keeps
 ///   the origin comparison independent of the importance class).
-/// - layerRank: the layer order within the importance class (above).
+/// - layerRank: the layer order within the importance class (above), a
+///   (depthRank, firstOrder) pair.
 /// - specificity: the rule's specificity; nil (no selector) sorts lowest.
 /// - order: the order of appearance, the final tie-break.
 func cascadeKey(_ input: CascadeInputDeclaration,
-                layerFirstOrder: [String: Int]) -> (Int, CascadeOrigin, Int, Specificity?, Int) {
+                layerFirstOrder: [String: Int]) -> (Int, CascadeOrigin, (Int, Int), Specificity?, Int) {
     let importanceClass = input.declaration.important ? 1 : 0
     let origin = CascadeOrigin.origin(input.origin,
                                       important: input.declaration.important)
@@ -163,11 +224,14 @@ func cascadeKey(_ input: CascadeInputDeclaration,
     return (importanceClass, origin, layerRank, input.specificity, input.order)
 }
 
-private func < (lhs: (Int, CascadeOrigin, Int, Specificity?, Int),
-               rhs: (Int, CascadeOrigin, Int, Specificity?, Int)) -> Bool {
+private func < (lhs: (Int, CascadeOrigin, (Int, Int), Specificity?, Int),
+               rhs: (Int, CascadeOrigin, (Int, Int), Specificity?, Int)) -> Bool {
     if lhs.0 != rhs.0 { return lhs.0 < rhs.0 }
     if lhs.1 != rhs.1 { return lhs.1 < rhs.1 }
-    if lhs.2 != rhs.2 { return lhs.2 < rhs.2 }
+    // The layer rank is a (depthRank, firstOrder) pair: depth dominates, then
+    // firstOrder.
+    if lhs.2.0 != rhs.2.0 { return lhs.2.0 < rhs.2.0 }
+    if lhs.2.1 != rhs.2.1 { return lhs.2.1 < rhs.2.1 }
     // A nil specificity (no selector) sorts below any specificity.
     switch (lhs.3, rhs.3) {
     case (nil, nil): break

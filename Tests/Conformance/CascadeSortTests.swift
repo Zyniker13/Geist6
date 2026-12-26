@@ -156,6 +156,76 @@ final class CascadeSortTests: XCTestCase {
         XCTAssertEqual(sorted.first?.layer, nil)
     }
 
+    // MARK: - Nested layers (layer-basic B5/B8/C1, the parent-beats-child rule)
+
+    func testParentLayerBeatsNestedChildForNormal() {
+        // A parent layer's declarations beat its nested child's for normal
+        // declarations (WPT layer-basic B5: "@layer A { green; @layer A {
+        // red; } }" — green in the parent A wins over red in the child A.A).
+        // The layer key is a path: depth dominates (parent/shallower wins),
+        // then first appearance (later sibling wins).
+        let parent = CascadeInputDeclaration(
+            declaration: decl("color", "green"), origin: .author,
+            layer: CascadeLayer(names: ["A"], depth: 0, firstOrder: 0),
+            specificity: nil, order: 0)
+        let child = CascadeInputDeclaration(
+            declaration: decl("color", "red"), origin: .author,
+            layer: CascadeLayer(names: ["A", "A"], depth: 1, firstOrder: 1),
+            specificity: nil, order: 1)
+        let sorted = cascadeSorted([parent, child])
+        // The parent (depth 0) wins over the child (depth 1) for normal.
+        XCTAssertEqual(sorted.last?.layer?.names, ["A"])
+        XCTAssertEqual(lastValueOf(sorted.last!), "green")
+    }
+
+    func testLaterSiblingBeatsEarlierSiblingForNormal() {
+        // Among equal-depth (sibling) layers, a later-declared layer wins
+        // (WPT layer-basic B4: "@layer A {red} @layer B {green}" — green in
+        // the later sibling B wins).
+        let first = CascadeInputDeclaration(
+            declaration: decl("color", "red"), origin: .author,
+            layer: CascadeLayer(names: ["A"], depth: 0, firstOrder: 0),
+            specificity: nil, order: 0)
+        let second = CascadeInputDeclaration(
+            declaration: decl("color", "green"), origin: .author,
+            layer: CascadeLayer(names: ["B"], depth: 0, firstOrder: 1),
+            specificity: nil, order: 1)
+        let sorted = cascadeSorted([first, second])
+        // The later sibling (B, firstOrder 1) wins for normal.
+        XCTAssertEqual(sorted.last?.layer?.names, ["B"])
+        XCTAssertEqual(lastValueOf(sorted.last!), "green")
+    }
+
+    func testNestedChildBeatsParentForImportant() {
+        // For !important declarations the layer order is reversed: a nested
+        // child beats its parent (the reverse of normal). This is the
+        // layer-important reversal applied to nesting.
+        let parent = CascadeInputDeclaration(
+            declaration: decl("color", "green", important: true),
+            origin: .author,
+            layer: CascadeLayer(names: ["A"], depth: 0, firstOrder: 0),
+            specificity: nil, order: 0)
+        let child = CascadeInputDeclaration(
+            declaration: decl("color", "red", important: true),
+            origin: .author,
+            layer: CascadeLayer(names: ["A", "A"], depth: 1, firstOrder: 1),
+            specificity: nil, order: 1)
+        let sorted = cascadeSorted([parent, child])
+        // The child (depth 1) wins over the parent (depth 0) for important.
+        XCTAssertEqual(sorted.last?.layer?.names, ["A", "A"])
+        XCTAssertEqual(lastValueOf(sorted.last!), "red")
+    }
+
+    /// The last non-whitespace component's raw text of a declaration's value.
+    private func lastValueOf(_ input: CascadeInputDeclaration) -> String {
+        let values = input.declaration.value
+        for value in values.reversed() {
+            if case .token(.whitespace) = value { continue }
+            return componentRawText(value)
+        }
+        return ""
+    }
+
     // MARK: - Specificity
 
     func testHigherSpecificityBeatsLower() {
