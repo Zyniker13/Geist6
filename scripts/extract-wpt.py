@@ -1580,8 +1580,11 @@ def parse_html_tree(html):
                 "classes": (attrd.get("class") or "").split(),
                 "children": [],
             }
-            # The `disabled` attribute drives :enabled/:disabled matching; keep
-            # it (a present-but-empty attribute means the element is disabled).
+            # The element's attributes drive attribute selectors ([x="y"],
+            # [a="b"][x]) and :enabled/:disabled matching; keep them. The
+            # `disabled` attribute is also recorded as a boolean (a
+            # present-but-empty attribute means the element is disabled).
+            node["attributes"] = dict(attrd)
             if "disabled" in attrd:
                 node["disabled"] = True
             self.stack[-1]["children"].append(node)
@@ -1614,13 +1617,15 @@ def collect_ids(node, out):
 
 
 def encode_node(node):
-    """Encode a node for the fixture: {id, tag, classes, children} (and
-    `disabled` when the element carries the disabled attribute, which drives
-    :enabled/:disabled matching)."""
+    """Encode a node for the fixture: {id, tag, classes, attributes, children}
+    (and `disabled` when the element carries the disabled attribute, which
+    drives :enabled/:disabled matching). The `attributes` map drives attribute
+    selectors ([x="y"], [a="b"][x])."""
     encoded = {
         "id": node.get("id"),
         "tag": node.get("tag"),
         "classes": node.get("classes", []),
+        "attributes": node.get("attributes", {}),
         "children": [encode_node(c) for c in node.get("children", [])],
     }
     if node.get("disabled"):

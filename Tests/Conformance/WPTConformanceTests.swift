@@ -802,6 +802,11 @@ final class MatchingTree: SelectorElement {
         let element = MatchingTree(typeName: tag, classes: classes,
                                    identifier: id)
         element.isDisabled = (node["disabled"] as? Bool) ?? false
+        // The element's attributes drive attribute selectors ([x="y"],
+        // [a="b"][x]); capture them.
+        if let attrs = node["attributes"] as? [String: String] {
+            element.attributes = attrs
+        }
         if let children = node["children"] as? [[String: Any]] {
             for childDict in children {
                 let child = build(from: childDict)
