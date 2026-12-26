@@ -5,6 +5,37 @@
 - **Next step:** the remaining 4 EF cases — calc-mix-serialize 4 (text-indent: calc() with a nested calc-mix() must serialize the unresolved mixed length+percentage sum, % first, e.g. calc(10px + calc-mix(10% 50%, 30% 50%)) -> calc(20% + 10px); a zero operand drops and resolves). Then M7-M10.
 - **Blocked on:** nothing.
 
+### calc-mix-serialize 4 — pinned rule (do NOT guess the zero handling)
+
+Investigated 2026-12-26 and reverted a speculative change rather than ship a
+guess. The evaluator collapses a calc() to a single (Double, unit), so a
+mixed length+percentage sum returns nil; it must instead serialize the sum
+unresolved. The exact WPT data points (calc-mix-serialize.tentative +
+getComputedStyle-calc-mixed-units-001/002), confirmed by probe:
+
+- calc(10px + calc-mix(10% 50%, 30% 50%)) -> calc(20% + 10px)  (percentage term FIRST, then length)
+- calc(10px + calc-mix(1% 0%, 3px 0%))   -> calc(0% + 10px)   (calc-mix all-zero-weight -> 0% in first item's unit)
+- calc(10% + calc-mix(1px 0%, 3% 0%))    -> 10%               (RESOLVES — see the zero asymmetry below)
+- calc(10px + calc-mix(10% * sibling-index() 50%, 30% 50%)) -> calc(20% + 10px)  (sibling-index()->1)
+- calc(67% - 54% + 4em) -> calc(13% + 64px)  (percentages combine among themselves; em->px; mixed keeps calc())
+
+THE TRAP — the zero handling is asymmetric and browser-specific, do not guess:
+- calc(10px + 0%)  -> calc(0% + 10px)  (a zero PERCENTAGE term is KEPT)
+- calc(10% + 0px) -> 10%               (a zero LENGTH term DROPS, resolving the sum)
+
+So "a zero operand drops" is only true for a zero length, not a zero
+percentage. Deriving the general rule (which terms drop, the ordering of
+multiple % and length terms, and how a zero interacts with each) is the whole
+task; a wrong guess in the shared calc evaluator regresses the 11384 passing
+cases. Implement it by reading the calc-mix-serialize and
+getComputedStyle-calc-mixed-units fixtures in full, TDD from a failing test,
+and run the whole suite as the regression gate before committing.
+
+The color path is unaffected and must stay so: color() components resolve via
+evaluateCalc(exact: true) and never carry a top-level mixed len+% sum (their
+calc(50% + (sign(1em - 10px) * 10%)) reduces to 60% inside sign()), so the
+unresolved-serialization change must not touch the exact:true color path.
+
 ## Remaining failures (EF 4)
 
 Cluster breakdown and the fix plan are in `docs/FAILURES.md`. Split: 4 value_computed; 4 css-values; no selector or css-color cases remain. Top cluster: calc-mix-serialize 4 (text-indent unresolved calc serialization). The 3 viewport-units files (69 cases), the container-query computed-value cases, and the width calc-mix used-value cases are out of scope, not failures.
