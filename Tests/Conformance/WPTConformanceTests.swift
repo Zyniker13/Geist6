@@ -16,6 +16,17 @@ struct WPTCase: Hashable {
     /// to use the comparison's default. It is a comparison parameter, not
     /// part of the case's identity, so it stays out of the key.
     var epsilon: Double? = nil
+    /// A "cascade" case's style sheet (the testCase's CSS), or nil. It is a
+    /// harness parameter, not part of the case's identity, so it stays out of
+    /// the key.
+    var style: String? = nil
+    /// A "cascade" case's target selector (the tag the assertion loops over),
+    /// or nil. A harness parameter, not part of the identity.
+    var targetSelector: String? = nil
+    /// A "cascade" case's target element classes (the WPT asserts the same
+    /// value for every target; the classes name which target this case is),
+    /// or nil. A harness parameter, not part of the identity.
+    var targetClasses: [String] = []
 
     /// The identity used by expected-failures.txt: file, kind, and every
     /// field that names the case, so a case that starts passing can be found
@@ -648,6 +659,13 @@ enum WPT {
                 tree: raw["tree"] as? String,
                 epsilon: raw["epsilon"] as? Double)
             item.file = file
+            // A cascade case carries its style sheet, target selector, and
+            // target classes as harness parameters (not part of the identity).
+            if kind == "cascade" {
+                item.style = raw["style"] as? String
+                item.targetSelector = raw["targetSelector"] as? String
+                item.targetClasses = (raw["targetClasses"] as? [String]) ?? []
+            }
             cases.append(item)
         }
         return WPTFixture(file: file, cases: cases)
@@ -803,6 +821,19 @@ final class MatchingTree: SelectorElement {
     }
 
     func matchesPseudoClass(_ name: String) -> Bool { false }
+}
+
+/// Find the first element in the tree whose classes are exactly `classes`
+/// (the target element a cascade case names). layer-basic's targets are
+/// `<target class="first">` and `<target class="second">`; the WPT asserts the
+/// same computed value for every target, so the classes name which target this
+/// case is.
+func findTarget(_ root: MatchingTree, classes: [String]) -> MatchingTree? {
+    if root.classNames == classes { return root }
+    for child in root.childElements {
+        if let found = findTarget(child, classes: classes) { return found }
+    }
+    return nil
 }
 
 func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
@@ -991,6 +1022,49 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         let expSorted = expectedIDs.sorted()
         guard gotSorted == expSorted else {
             return .failure(Failure("expected \(expSorted), got \(gotSorted)"))
+        }
+        return .success(())
+    case "cascade":
+        // A cascade case: build the static tree, parse the testCase's style
+        // sheet, find the target element by its classes, run the library's
+        // own cascade (cascadeForElement), and compare the computed value of
+        // the property to the expected value (Cascade 5 §6). The WPT file is
+        // right when it disagrees with the code.
+        guard let treeJSON = item.tree,
+              let treeData = treeJSON.data(using: .utf8),
+              let treeObj = try? JSONSerialization.jsonObject(with: treeData),
+              let root = treeObj as? [String: Any] else {
+            return .failure(Failure("could not decode the cascade tree"))
+        }
+        guard let style = item.style else {
+            return .failure(Failure("a cascade case carries no style sheet"))
+        }
+        let element = MatchingTree.build(from: root)
+        // Find the target element: the one whose classes match the case's
+        // target classes (layer-basic's targets are `<target class="first">`
+        // and `<target class="second">`). The assertion runs for every target
+        // with the same expected value, so the first matching element is the
+        // one this case names.
+        guard let target = findTarget(element, classes: item.targetClasses)
+        else {
+            return .failure(Failure("no target element with classes "
+                                    + "\(item.targetClasses)"))
+        }
+        // Parse the style sheet into rules and run the cascade.
+        let rules = Parser.parseStyleSheet(style)
+        let values = cascadeForElement(rules, element: target)
+        guard let property = item.property else {
+            return .failure(Failure("a cascade case carries no property"))
+        }
+        guard let expected = item.expected else {
+            return .failure(Failure("a cascade case carries no expected value"))
+        }
+        guard let got = values[property] else {
+            return .failure(Failure("expected \(expected), got no value for "
+                                    + "\(property)"))
+        }
+        guard got == expected else {
+            return .failure(Failure("expected \(expected), got \(got)"))
         }
         return .success(())
     case "value_invalid":

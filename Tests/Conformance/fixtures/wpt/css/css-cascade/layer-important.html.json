@@ -1,0 +1,221 @@
+{
+ "file": "css/css-cascade/layer-important.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "A1 Unlayered !important style|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            target { color: green !important; }\n            target { color: red; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A1 Unlayered !important style|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            target { color: green !important; }\n            target { color: red; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B1 Same specificity, layered !important first|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { target { color: green !important; } }\n            target { color: red; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B1 Same specificity, layered !important first|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { target { color: green !important; } }\n            target { color: red; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C1 Same specificity, layered !important second|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            target { color: red; }\n            @layer { target { color: green !important; } }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C1 Same specificity, layered !important second|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            target { color: red; }\n            @layer { target { color: green !important; } }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D1 Same specificity, all !important|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { target { color: green !important; } }\n            @layer { target { color: red !important; } }\n            target { color: red !important; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D1 Same specificity, all !important|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { target { color: green !important; } }\n            @layer { target { color: red !important; } }\n            target { color: red !important; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D2 Same specificity, all !important|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { target { color: green !important; } }\n            target { color: red !important; }\n            @layer { target { color: red !important; } }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D2 Same specificity, all !important|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { target { color: green !important; } }\n            target { color: red !important; }\n            @layer { target { color: red !important; } }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D3 Same specificity, all !important|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            target { color: red !important; }\n            @layer { target { color: green !important; } }\n            @layer { target { color: red !important; } }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D3 Same specificity, all !important|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            target { color: red !important; }\n            @layer { target { color: green !important; } }\n            @layer { target { color: red !important; } }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D4 Same specificity, all !important|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A, B;\n            @layer B { target { color: red !important; } }\n            @layer A { target { color: green !important; } }\n            target { color: red !important; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D4 Same specificity, all !important|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A, B;\n            @layer B { target { color: red !important; } }\n            @layer A { target { color: green !important; } }\n            target { color: red !important; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E1 Different specificity, all !important|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { target { color: green !important; } }\n            @layer { target { color: red !important; } }\n            target.first { color: red !important; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E1 Different specificity, all !important|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { target { color: green !important; } }\n            @layer { target { color: red !important; } }\n            target.first { color: red !important; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E2 Different specificity, all !important|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { target { color: green !important; } }\n            @layer { target.first { color: red !important; } }\n            target { color: red !important; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E2 Different specificity, all !important|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { target { color: green !important; } }\n            @layer { target.first { color: red !important; } }\n            target { color: red !important; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  }
+ ]
+}

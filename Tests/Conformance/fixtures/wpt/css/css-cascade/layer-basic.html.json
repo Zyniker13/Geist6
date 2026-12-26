@@ -1,0 +1,821 @@
+{
+ "file": "css/css-cascade/layer-basic.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "A1 Anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { }\n            target { color: green; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A1 Anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer { }\n            target { color: green; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A2 Anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            target { color: green; }\n            @layer {\n                target { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A2 Anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            target { color: green; }\n            @layer {\n                target { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A3 Anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                target { color: red; }\n            }\n            target { color: green; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A3 Anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                target { color: red; }\n            }\n            target { color: green; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A4 Anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                target { color: red; }\n            }\n            @layer {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A4 Anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                target { color: red; }\n            }\n            @layer {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A5 Anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                target { color: green; }\n                @layer {\n                    target { color: red; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A5 Anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                target { color: green; }\n                @layer {\n                    target { color: red; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A6 Anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                @layer {\n                    target { color: red; }\n                }\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A6 Anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                @layer {\n                    target { color: red; }\n                }\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A7 Anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                @layer {\n                    target { color: red; }\n                }\n                target { color: red; }\n            }\n            @layer {\n                @layer {\n                    target { color: red; }\n                }\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A7 Anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                @layer {\n                    target { color: red; }\n                }\n                target { color: red; }\n            }\n            @layer {\n                @layer {\n                    target { color: red; }\n                }\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A8 Anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                @layer {\n                    @layer {\n                        target { color: red; }\n                    }\n                }\n                target { color: red; }\n            }\n            @layer {\n                @layer {\n                    target { color: red; }\n                }\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A8 Anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                @layer {\n                    @layer {\n                        target { color: red; }\n                    }\n                }\n                target { color: red; }\n            }\n            @layer {\n                @layer {\n                    target { color: red; }\n                }\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A9 Anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                @layer {\n                    target { color: red; }\n                }\n                target { color: red; }\n            }\n            @layer {\n                @layer {\n                    @layer {\n                        target { color: red; }\n                    }\n                }\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "A9 Anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                @layer {\n                    target { color: red; }\n                }\n                target { color: red; }\n            }\n            @layer {\n                @layer {\n                    @layer {\n                        target { color: red; }\n                    }\n                }\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B1 Named layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n            }\n            target { color: green; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B1 Named layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n            }\n            target { color: green; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B2 Named layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: red; }\n            }\n            target { color: green; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B2 Named layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: red; }\n            }\n            target { color: green; }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B3 Named layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: red; }\n            }\n            @layer A {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B3 Named layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: red; }\n            }\n            @layer A {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B4 Named layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: red; }\n            }\n            @layer B {\n                target { color: green; }\n            }\n            @layer A {\n                target { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B4 Named layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: red; }\n            }\n            @layer B {\n                target { color: green; }\n            }\n            @layer A {\n                target { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B5 Named layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: green; }\n                @layer A {\n                    target { color: red; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B5 Named layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: green; }\n                @layer A {\n                    target { color: red; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B6 Named layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer A {\n                @layer A {\n                    target { color: green; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B6 Named layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer A {\n                @layer A {\n                    target { color: green; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B7 Named layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: red; }\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B {\n                target { color: green; }\n            }\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B7 Named layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: red; }\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B {\n                target { color: green; }\n            }\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B8 Named layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B {\n                @layer A {\n                    target { color: green; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B8 Named layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B {\n                @layer A {\n                    target { color: green; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B9 Named layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B {\n                @layer A {\n                    target.first { color: green; }\n                }\n            }\n           @layer A {\n                @layer A {\n                    target.first { color: red; }\n                    target.second { color: green; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B9 Named layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B {\n                @layer A {\n                    target.first { color: green; }\n                }\n            }\n           @layer A {\n                @layer A {\n                    target.first { color: red; }\n                    target.second { color: green; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B10 Named layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B {\n                @layer A {\n                    target.first { color: green; }\n                }\n            }\n           @layer A {\n                @layer B {\n                    target.first { color: red; }\n                    target.second { color: green; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "B10 Named layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B {\n                @layer A {\n                    target.first { color: green; }\n                }\n            }\n           @layer A {\n                @layer B {\n                    target.first { color: red; }\n                    target.second { color: green; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C1 Named layers shorthand|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A.A {\n                target { color: red; }\n            }\n            @layer B.A {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C1 Named layers shorthand|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A.A {\n                target { color: red; }\n            }\n            @layer B.A {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C2 Named layers shorthand|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A.A {\n                target { color: red; }\n            }\n            @layer B.A {\n                target.first { color: green; }\n            }\n            @layer A.A {\n                target.first { color: red; }\n                target.second { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C2 Named layers shorthand|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A.A {\n                target { color: red; }\n            }\n            @layer B.A {\n                target.first { color: green; }\n            }\n            @layer A.A {\n                target.first { color: red; }\n                target.second { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C3 Named layers shorthand|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A.A {\n                target { color: red; }\n            }\n            @layer B.A {\n                target.first { color: green; }\n            }\n            @layer A.B {\n                target.first { color: red; }\n                target.second { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C3 Named layers shorthand|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A.A {\n                target { color: red; }\n            }\n            @layer B.A {\n                target.first { color: green; }\n            }\n            @layer A.B {\n                target.first { color: red; }\n                target.second { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C4 Named layers shorthand|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B.A {\n                target { color: green; }\n            }\n            @layer A.A\n                target { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C4 Named layers shorthand|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B.A {\n                target { color: green; }\n            }\n            @layer A.A\n                target { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C5 Named layers shorthand|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B.A {\n                target { color: green; }\n            }\n            @layer A.B {\n                target { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "C5 Named layers shorthand|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer B.A {\n                target { color: green; }\n            }\n            @layer A.B {\n                target { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D1 Mixed named and anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: red; }\n            }\n            @layer {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D1 Mixed named and anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                target { color: red; }\n            }\n            @layer {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D2 Mixed named and anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer {\n                    target { color: red; }\n                }\n            }\n            @layer A {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D2 Mixed named and anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer {\n                    target { color: red; }\n                }\n            }\n            @layer A {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D3 Mixed named and anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer {\n                    target { color: red; }\n                }\n            }\n            @layer A {\n                @layer {\n                    target { color: green; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D3 Mixed named and anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer {\n                    target { color: red; }\n                }\n            }\n            @layer A {\n                @layer {\n                    target { color: green; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D4 Mixed named and anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer {\n                    target { color: red; }\n                }\n            }\n            @layer {\n                target { color: green; }\n            }\n            @layer A {\n                @layer {\n                    target { color: red; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D4 Mixed named and anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A {\n                @layer {\n                    target { color: red; }\n                }\n            }\n            @layer {\n                target { color: green; }\n            }\n            @layer A {\n                @layer {\n                    target { color: red; }\n                }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D5 Mixed named and anonymous layers|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "D5 Mixed named and anonymous layers|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer {\n                @layer A {\n                    target { color: red; }\n                }\n            }\n            @layer {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E1 Statement syntax|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A, B, C;\n            @layer A {\n                target.first { color: red; }\n                target.second { color: red; }\n            }\n            @layer B {\n                target.first { color: red; }\n            }\n            @layer C {\n                target.first { color: green; }\n                target.second { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E1 Statement syntax|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A, B, C;\n            @layer A {\n                target.first { color: red; }\n                target.second { color: red; }\n            }\n            @layer B {\n                target.first { color: red; }\n            }\n            @layer C {\n                target.first { color: green; }\n                target.second { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E2 Statement syntax|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A, C, B;\n            @layer A {\n                target.first { color: red; }\n                target.second { color: red; }\n            }\n            @layer B {\n                target.first { color: green; }\n            }\n            @layer C {\n                target.first { color: red; }\n                target.second { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E2 Statement syntax|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A, C, B;\n            @layer A {\n                target.first { color: red; }\n                target.second { color: red; }\n            }\n            @layer B {\n                target.first { color: green; }\n            }\n            @layer C {\n                target.first { color: red; }\n                target.second { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E3 Statement syntax|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer C, B, A;\n            @layer A {\n                target.first { color: green; }\n                target.second { color: green; }\n            }\n            @layer B {\n                target.first { color: red; }\n            }\n            @layer C {\n                target.first { color: red; }\n                target.second { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E3 Statement syntax|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer C, B, A;\n            @layer A {\n                target.first { color: green; }\n                target.second { color: green; }\n            }\n            @layer B {\n                target.first { color: red; }\n            }\n            @layer C {\n                target.first { color: red; }\n                target.second { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E4 Statement syntax|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer B, A.B, A.A;\n            @layer A {\n                @layer A {\n                    target.first { color: green; }\n                }\n                @layer B {\n                    target.first { color: red; }\n                    target.second { color: green; }\n                }\n            }\n            @layer B {\n                target { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E4 Statement syntax|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer B, A.B, A.A;\n            @layer A {\n                @layer A {\n                    target.first { color: green; }\n                }\n                @layer B {\n                    target.first { color: red; }\n                    target.second { color: green; }\n                }\n            }\n            @layer B {\n                target { color: red; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E5 Statement syntax|color|rgb(0, 128, 0)|first",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A.B, B, A.A;\n            @layer A {\n                @layer A {\n                    target.first { color: red; }\n                }\n                @layer B {\n                    target.first { color: red; }\n                    target.second { color: red; }\n                }\n            }\n            @layer B {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "first"
+   ]
+  },
+  {
+   "kind": "cascade",
+   "input": "E5 Statement syntax|color|rgb(0, 128, 0)|second",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"children\": [{\"id\": null, \"tag\": \"target\", \"classes\": [\"first\"], \"children\": []}, {\"id\": null, \"tag\": \"target\", \"classes\": [\"second\"], \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"children\": []}]}]}]}",
+   "style": "\n            @layer A.B, B, A.A;\n            @layer A {\n                @layer A {\n                    target.first { color: red; }\n                }\n                @layer B {\n                    target.first { color: red; }\n                    target.second { color: red; }\n                }\n            }\n            @layer B {\n                target { color: green; }\n            }\n        ",
+   "targetSelector": "target",
+   "targetClasses": [
+    "second"
+   ]
+  }
+ ]
+}

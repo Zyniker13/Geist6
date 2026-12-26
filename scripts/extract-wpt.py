@@ -1586,6 +1586,165 @@ def expand_matching(js, html, col):
         })
 
 
+# --------------------------------------------------------------------------
+# Cascade cases: a getComputedStyle file whose computed value needs no layout
+# --------------------------------------------------------------------------
+
+# A property whose computed value needs no layout: a color, a keyword, a
+# number, a custom property, or a length in an absolute unit or em/rem against
+# a known font size. Anything that needs a box size, a font's metrics, CSSOM
+# mutation, shadow DOM, or timing stays out of scope with that reason.
+NO_LAYOUT_PROPERTY_RE = re.compile(
+    r"^(color|background-color|border-color|border-top-color|"
+    r"border-right-color|border-bottom-color|border-left-color|"
+    r"outline-color|fill|stroke|caret-color|accent-color|"
+    r"--[A-Za-z0-9_-]+)$",
+    re.IGNORECASE)
+
+
+def cascade_test_cases(js):
+    """The `testCases` array of a cascade file: a list of {title, style}
+    dicts, or None when the file does not declare one statically. The array
+    is a JS literal of object literals with template-literal style strings,
+    which eval_literal parses."""
+    vm = re.search(r"(?:let|const|var)\s+testCases\s*=\s*", js)
+    if not vm:
+        return None
+    lb = js.find("[", vm.end())
+    if lb < 0:
+        return None
+    arr = balanced_literal(js, lb)
+    if arr is None:
+        return None
+    try:
+        val = eval_literal(arr)
+    except Dynamic:
+        return None
+    if not isinstance(val, list):
+        return None
+    out = []
+    for item in val:
+        if not isinstance(item, dict):
+            return None
+        title = item.get("title")
+        style = item.get("style")
+        if not isinstance(title, str) or not isinstance(style, str):
+            return None
+        out.append((title, style))
+    return out
+
+
+def cascade_assertions(js):
+    """The (property, expected) pairs of a cascade file's getComputedStyle
+    assertions: `assert_equals(window.getComputedStyle(target).<prop>,
+    <expected>, ...)`. Returns a list of (property, expected) or None when
+    the file has no statically extractable such assertion."""
+    out = []
+    for args, _, _ in find_call(js, "assert_equals"):
+        parts = split_top(args)
+        if len(parts) < 2:
+            continue
+        subj = parts[0].strip()
+        gm = re.match(
+            r"window\.getComputedStyle\(\s*[\w$]+\s*\)\s*\.\s*([\w-]+)",
+            subj)
+        if not gm:
+            continue
+        prop = gm.group(1)
+        try:
+            expected = eval_literal(parts[1].strip())
+        except Dynamic:
+            continue
+        if not isinstance(expected, str):
+            continue
+        out.append((prop, expected))
+    return out
+
+
+def expand_cascade(js, html, col):
+    """Extract cascade cases from a getComputedStyle file whose computed
+    value needs no layout. The file declares a `testCases` array of
+    {title, style}; each case appends its style to the document and asserts
+    `getComputedStyle(target).<prop> == <expected>` for the file's target
+    elements. A case is in scope when its property's computed value needs no
+    layout (a color, a keyword, a number, a custom property, or a length in
+    an absolute unit or em/rem against a known font size); anything that
+    needs a box size, a font's metrics, CSSOM mutation, shadow DOM, or timing
+    stays out of scope with that reason, per case.
+
+    Emits one "cascade" case per (testCase, target) pair, carrying the file's
+    static markup tree, the testCase's style sheet, the target selector, the
+    property, and the expected value."""
+    test_cases = cascade_test_cases(js)
+    if test_cases is None:
+        return
+    assertions = cascade_assertions(js)
+    if not assertions:
+        return
+    # The target elements: the file's static markup. The assertion loops over
+    # `document.querySelectorAll('<selector>')`; the selector is the target
+    # tag (layer-basic uses `target`). Find the selector from the
+    # querySelectorAll call.
+    qm = re.search(r"querySelectorAll\(\s*['\"]([^'\"]+)['\"]\s*\)", js)
+    target_selector = qm.group(1) if qm else None
+    if target_selector is None:
+        col.skip("cascade", "no static target selector")
+        return
+    # Parse the static markup tree.
+    tree = parse_html_tree(html)
+    if tree is None:
+        col.skip("cascade", "could not parse the static tree")
+        return
+    # The target nodes: every node matching the target selector (by tag).
+    # layer-basic's targets are `<target class="first">` and
+    # `<target class="second">`; the assertion runs for each.
+    targets = []
+
+    def find_targets(node):
+        if node.get("tag") == target_selector.lower():
+            targets.append(node)
+        for child in node.get("children", []):
+            find_targets(child)
+    find_targets(tree)
+    if not targets:
+        col.skip("cascade", f"no <{target_selector}> elements in the markup")
+        return
+    # Encode the tree once (the harness builds it per case).
+    tree_json = json.dumps(encode_node(tree), ensure_ascii=False)
+    # The file's static <style> blocks (layer-basic has none; its styles come
+    # from the testCases), prepended to each testCase's style.
+    static_styles = "\n".join(style_blocks(html))
+    for title, style in test_cases:
+        sheet = (static_styles + "\n" + style) if static_styles else style
+        for prop, expected in assertions:
+            # In scope only when the property's computed value needs no
+            # layout. A color, a keyword, a number, a custom property, or a
+            # length in an absolute unit or em/rem against a known font size.
+            if not NO_LAYOUT_PROPERTY_RE.match(prop):
+                col.skip("cascade",
+                         f"property {prop} needs layout or metrics")
+                continue
+            for target in targets:
+                target_id = target.get("id")
+                target_classes = target.get("classes", [])
+                key = ("cascade", title, prop, expected,
+                       json.dumps(target_classes))
+                if key in col.seen:
+                    continue
+                col.seen.add(key)
+                col.cases.append({
+                    "kind": "cascade",
+                    "input": f"{title}|{prop}|{expected}|"
+                             + " ".join(target_classes),
+                    "property": prop,
+                    "expected": expected,
+                    "tree": tree_json,
+                    "style": sheet,
+                    "targetSelector": target_selector,
+                    "targetClasses": target_classes,
+                })
+
+
 def extract_file(path, relpath):
     col = Collector(relpath)
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -1604,6 +1763,7 @@ def extract_file(path, relpath):
     expand_match_media(js, col)
     expand_replace_sync(js, col)
     expand_matching(js, html, col)
+    expand_cascade(js, html, col)
     # currentcolor context set in a <style> block rather than in script:
     # attach it to cases that use the keyword and have no per-case color,
     # so the harness resolves the keyword the way the browser would.

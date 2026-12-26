@@ -37,14 +37,11 @@ css/css-cascade/initial-color-background-001-ref.html	file	no inline script, not
 css/css-cascade/initial-color-background-001.html	file	no inline script, not a test
 css/css-cascade/inline-style-background.html	file	no statically extractable assertion calls
 css/css-cascade/inline-style-revert-layer-crash.html	file	contains no test() calls
-css/css-cascade/layer-basic.html	file	asserts through computed style or layout
 css/css-cascade/layer-counter-style-override.html	file	asserts through computed style or layout
 css/css-cascade/layer-cssom-insert-after-style.html	file	asserts through computed style or layout
 css/css-cascade/layer-cssom-order-reverse-at-property.html	file	asserts through computed style or layout
 css/css-cascade/layer-cssom-order-reverse.html	file	asserts through computed style or layout
 css/css-cascade/layer-font-face-override.html	file	asserts through computed style or layout
-css/css-cascade/layer-import.html	file	asserts through computed style or layout
-css/css-cascade/layer-important.html	file	asserts through computed style or layout
 css/css-cascade/layer-keyframes-override.html	file	asserts through computed style or layout
 css/css-cascade/layer-media-query.html	file	asserts through computed style or layout
 css/css-cascade/layer-media-toggle.html	file	asserts through computed style or layout
