@@ -450,6 +450,7 @@ css/css-color/opacity-overlapping-letters-ref.html	file	no inline script, not a 
 css/css-color/opacity-overlapping-letters.html	file	no inline script, not a test
 css/css-color/out-of-gamut-legacy-rgb-ref.html	file	no inline script, not a test
 css/css-color/out-of-gamut-legacy-rgb.html	file	no inline script, not a test
+css/css-color/parsing/color-computed-color-function.html	test_computed_value	container query units need layout
 css/css-color/parsing/color-computed-color-function.html	value_computed color(a98-rgb none none none / none)	duplicate of an earlier case
 css/css-color/parsing/color-computed-color-function.html	value_computed color(a98-rgb none none none)	duplicate of an earlier case
 css/css-color/parsing/color-computed-color-function.html	value_computed color(display-p3 none none none / none)	duplicate of an earlier case
@@ -464,10 +465,14 @@ css/css-color/parsing/color-computed-color-function.html	value_computed color(sr
 css/css-color/parsing/color-computed-color-function.html	value_computed color(srgb none none none)	duplicate of an earlier case
 css/css-color/parsing/color-computed-color-function.html	value_computed color(srgb-linear none none none / none)	duplicate of an earlier case
 css/css-color/parsing/color-computed-color-function.html	value_computed color(srgb-linear none none none)	duplicate of an earlier case
+css/css-color/parsing/color-computed-hsl.html	fuzzy_test_computed_color	container query units need layout
 css/css-color/parsing/color-computed-hsl.html	fuzzy_test_computed_color	dynamic arguments (list index out of range)
 css/css-color/parsing/color-computed-hsl.html	value_computed hsl(300, 50%, 50%)	duplicate of an earlier case
 css/css-color/parsing/color-computed-hsl.html	value_computed hsl(60, 100%, 37.5%)	duplicate of an earlier case
+css/css-color/parsing/color-computed-hwb.html	test_computed_value	container query units need layout
 css/css-color/parsing/color-computed-hwb.html	test_computed_value	dynamic arguments (list index out of range)
+css/css-color/parsing/color-computed-lab.html	file	contains no test() calls
+css/css-color/parsing/color-computed-lab.html	test_computed_value	container query units need layout
 css/css-color/parsing/color-computed-lab.html	test_computed_value	dynamic arguments (list index out of range)
 css/css-color/parsing/color-computed-named-color.html	value_computed aliceblue	duplicate of an earlier case
 css/css-color/parsing/color-computed-named-color.html	value_computed antiquewhite	duplicate of an earlier case
@@ -619,12 +624,14 @@ css/css-color/parsing/color-computed-named-color.html	value_computed yellow	dupl
 css/css-color/parsing/color-computed-named-color.html	value_computed yellowgreen	duplicate of an earlier case
 css/css-color/parsing/color-computed-relative-color.html	fuzzy_test_computed_color	dynamic arguments (0.8/255)
 css/css-color/parsing/color-computed-relative-color.html	fuzzy_test_computed_color	dynamic arguments (1/255)
+css/css-color/parsing/color-computed-rgb.html	fuzzy_test_computed_color	container query units need layout
 css/css-color/parsing/color-computed-rgb.html	fuzzy_test_computed_color	dynamic arguments (list index out of range)
 css/css-color/parsing/color-valid-color-mix-function.html	file	contains no test() calls
 css/css-color/parsing/color-valid-hsl.html	file	contains no test() calls
 css/css-color/parsing/color-valid-hwb.html	file	contains no test() calls
 css/css-color/parsing/color-valid-relative-color.html	file	contains no test() calls
 css/css-color/parsing/color-valid-rgb.html	file	contains no test() calls
+css/css-color/parsing/contrast-color-function-calc-container.html	test_computed_value	container query units need layout
 css/css-color/predefined-001.html	file	no inline script, not a test
 css/css-color/predefined-002.html	file	no inline script, not a test
 css/css-color/predefined-005.html	file	no inline script, not a test

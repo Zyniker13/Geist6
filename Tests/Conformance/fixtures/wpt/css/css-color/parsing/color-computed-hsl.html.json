@@ -25977,20 +25977,6 @@
    "property": "color",
    "expected": "rgba(215, 167, 167, 0)",
    "fuzzy": true
-  },
-  {
-   "kind": "value_computed",
-   "input": "hsla(calc(50deg + (sign(2cqw - 10px) * 10deg)), 100%, 37.5%, 51%)",
-   "property": "color",
-   "expected": "rgba(191, 191, 0, 0.51)",
-   "fuzzy": true
-  },
-  {
-   "kind": "value_computed",
-   "input": "hsla(calc(50deg + (sign(2cqw - 10px) * 10deg)), 100%, 37.5%, 52%)",
-   "property": "color",
-   "expected": "rgba(191, 128, 0, 0.52)",
-   "fuzzy": true
   }
  ]
 }

@@ -434,20 +434,6 @@
    "property": "color",
    "expected": "rgb(0, 64, 128)",
    "fuzzy": true
-  },
-  {
-   "kind": "value_computed",
-   "input": "rgba(calc(50% + (sign(2cqw - 10px) * 10%)), 0%, 0%, 51%)",
-   "property": "color",
-   "expected": "rgba(153, 0, 0, 0.51)",
-   "fuzzy": true
-  },
-  {
-   "kind": "value_computed",
-   "input": "rgba(calc(50% + (sign(2cqw - 10px) * 10%)), 0%, 0%, 52%)",
-   "property": "color",
-   "expected": "rgba(102, 0, 0, 0.52)",
-   "fuzzy": true
   }
  ],
  "vars": {

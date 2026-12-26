@@ -2274,18 +2274,6 @@
    "input": "color(srgb 1 1 1 / -0.2)",
    "property": "color",
    "expected": "color(srgb 1 1 1 / 0)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "color(srgb calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0 0 / 0.51)",
-   "property": "color",
-   "expected": "color(srgb 0.6 0 0 / 0.51)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "color(srgb calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0 0 / 0.52)",
-   "property": "color",
-   "expected": "color(srgb 0.4 0 0 / 0.52)"
   }
  ]
 }

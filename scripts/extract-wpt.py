@@ -106,6 +106,16 @@ MAX_STATEMENTS = 100000
 # style block actually involves currentcolor.
 CURRENTCOLOR_RE = re.compile(r"(?<![\w-])currentcolor(?![\w-])", re.IGNORECASE)
 
+# Container-query length units (cqw, cqh, cqi, cqb, cqmin, cqmax) resolve
+# against the layout engine's query container, so a computed value that uses
+# one needs layout. The ROADMAP extracts computed-value fixtures only where
+# the computation needs no layout, so such cases are skipped here and listed
+# in out-of-scope.txt instead of landing in a fixture. Parsing cases
+# (test_valid_value / test_invalid_value) are not affected: recognizing a
+# unit needs no layout.
+CONTAINER_QUERY_UNIT_RE = re.compile(
+    r"(?i)\d(?:cqw|cqh|cqi|cqb|cqmin|cqmax)(?![\w-])")
+
 
 # --------------------------------------------------------------------------
 # JavaScript scraping
@@ -878,6 +888,9 @@ def call_to_case(helper, values, fuzzy, col, current_color=None):
             expected = str(expected)
         if not isinstance(value, str):
             return col.skip(helper, "value is not a string")
+        if helper in ("test_computed_value", "test_computed_serialization") \
+                and CONTAINER_QUERY_UNIT_RE.search(value):
+            return col.skip(helper, "container query units need layout")
         col.add(kind, value, expected, prop, fuzzy,
                 current_color=current_color)
     elif helper in ("fuzzy_test_computed_color",
@@ -907,6 +920,8 @@ def call_to_case(helper, values, fuzzy, col, current_color=None):
         expected = values[1] if len(values) > 1 else None
         if not isinstance(values[0], str):
             return col.skip(helper, "input is not a string")
+        if CONTAINER_QUERY_UNIT_RE.search(values[0]):
+            return col.skip(helper, "container query units need layout")
         col.add("value_computed", values[0], expected, "color", True,
                 epsilon_at(2), current_color=current_color)
 

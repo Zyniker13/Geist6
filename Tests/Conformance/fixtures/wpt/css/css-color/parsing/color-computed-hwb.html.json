@@ -192,18 +192,6 @@
    "input": "hwb(90 50% 50% / 1)",
    "property": "color",
    "expected": "rgb(128, 128, 128)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "hwb(calc(110deg + (sign(2cqw - 10px) * 10deg)) 30 50 / 51%)",
-   "property": "color",
-   "expected": "rgba(77, 128, 77, 0.51)"
-  },
-  {
-   "kind": "value_computed",
-   "input": "hwb(calc(110deg + (sign(2cqw - 10px) * 10deg)) 30 50 / 52%)",
-   "property": "color",
-   "expected": "rgba(94, 128, 77, 0.52)"
   }
  ]
 }
