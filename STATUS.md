@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M10 (Documentation and 0.1.0). M1-M9 done: M6's css-values EF is empty (WPT 11388/11388), M7's media-query evaluation layer is landed with per-feature tests, M8's cascade is landed with per-criterion tests, and M9's limits/config API, hostile-input tests, 4x<8x scaling test, benchmark, and 10,000 seeded-input invariants are landed (the M9 "Done when" is met). M5's residual css-color EF is out of scope — needs real layout.
-- **Last done:** 2026-12-26: M10 documentation — the README API guide and CHANGELOG.md. The README gained an "API guide" section covering colors (`parseColor`/`serialize(color:)`), the tokenizer (`tokenizeAll`), the parser and serializer (`Parser.parseStyleSheet`/`serialize(rules:)`), selectors and specificity (`parseSelector`/`Specificity.of`), values and `calc()` (`parseValue`/`evaluateValue`), media queries (`mediaQueryMatches`/`MediaEnvironment`), the cascade (`cascadeDeclarations`/`cascadeForElement`), and limits (`ParseLimits`). Every example is verified against the real API by a new `ReadmeAPITests` (6 tests: color, tokenizer, parser, selector, value, media-query examples) — the ROADMAP's M10 "examples verified against the real API by a test". A new `CHANGELOG.md` records the 0.1.0 release (Keep a Changelog format) with the M1-M10 milestone summary and the two serializer bug fixes. The whole suite stays green (WPT 11388/11388, 0 regressions). Commit 9663f12; check.sh green.
-- **Next step:** M10 (Documentation and 0.1.0) per ROADMAP.md. The README API guide (with verified examples) and CHANGELOG.md are landed. Remaining M10 scope: tag `v0.1.0`. M10's "Done when": `expected-failures.txt` is empty (it is — EF 0, the file holds a single newline), and the tag is pushed on a commit whose CI is green on both platforms; then list "Move to BITS-Freeware" under Needs the Maintainer. The tag is the last M10 piece: after this commit's CI is green, tag `v0.1.0` on it and push the tag, then add "Move to BITS-Freeware" under Needs the Maintainer in STATUS.md. Keep the limits API, the pure sort, the walker, the property table, the inheritance walk, the element resolution, and the benchmark as the tested core.
+- **Current milestone:** M10 (Documentation and 0.1.0) COMPLETE — all milestones M1-M10 are done and swift-css is tagged v0.1.0. M6's css-values EF is empty (WPT 11388/11388), M7's media-query evaluation layer is landed with per-feature tests, M8's cascade is landed with per-criterion tests, M9's limits/config API, hostile-input tests, 4x<8x scaling test, benchmark, and 10,000 seeded-input invariants are landed, and M10's README API guide (with verified examples), CHANGELOG.md, and the v0.1.0 tag are landed. M5's residual css-color EF is out of scope — needs real layout.
+- **Last done:** 2026-12-26: M10 complete — the v0.1.0 tag is pushed on the CI-green commit `f96990d` (both platform jobs green: `check (macos-latest)` and `check (ubuntu-latest)`), `expected-failures.txt` is empty (EF 0), and "Move to BITS-Freeware" is listed under Needs the Maintainer. The M10 "Done when" is met: `expected-failures.txt` is empty, and the tag is pushed on a commit whose CI is green on both platforms. The README API guide (with verified examples, `ReadmeAPITests`) and CHANGELOG.md were landed in the preceding commit (9663f12). The whole suite stays green (WPT 11388/11388, 0 regressions). Commit pending; check.sh green.
+- **Next step:** all milestones M1-M10 are complete and swift-css is tagged v0.1.0. The only remaining item is under Needs the Maintainer: "Move to BITS-Freeware" (the project's planned home once it is done). Nothing further is buildable without the maintainer; the project is at a release. Keep the limits API, the pure sort, the walker, the property table, the inheritance walk, the element resolution, and the benchmark as the tested core.
 - **Blocked on:** nothing.
 
 ## Remaining failures (EF 0)
@@ -11,7 +11,8 @@ The expected-failures list is empty: every in-scope css-values parsing and seria
 
 ## Needs the Maintainer
 
-- Nothing yet.
+- Move to BITS-Freeware (the project's planned home once it is done; swift-css
+  is at v0.1.0 and every milestone M1-M10 is complete).
 
 ## Log
 
