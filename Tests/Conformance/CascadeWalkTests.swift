@@ -1,0 +1,155 @@
+import XCTest
+@testable import CSS
+
+/// M8 cascade-wiring tests: the stylesheet walker flattens a parsed rule tree
+/// into the cascade input declarations the sort consumes. The walker walks the
+/// rules in order, tracks the current layer (an `@layer` block sets it for its
+/// contents), resolves each qualified rule's selector to its specificity, and
+/// emits one CascadeInputDeclaration per declaration with its order of
+/// appearance. A declaration inside an `@media` block is emitted when the media
+/// query matches the environment (an unmatched @media contributes nothing).
+final class CascadeWalkTests: XCTestCase {
+
+    private func walk(_ css: String, environment: MediaEnvironment = MediaEnvironment())
+        -> [CascadeInputDeclaration] {
+        return cascadeDeclarations(Parser.parseStyleSheet(css),
+                                   environment: environment)
+    }
+
+    private func names(_ decls: [CascadeInputDeclaration]) -> [String] {
+        decls.map { $0.declaration.name }
+    }
+
+    /// The last non-whitespace component's raw text — the declaration value's
+    /// final token (the value keeps trailing whitespace, so `.last` alone is
+    /// whitespace, not the value).
+    private func lastValueToken(_ decl: CascadeInputDeclaration) -> String {
+        let values = decl.declaration.value
+        for value in values.reversed() {
+            if case .token(.whitespace) = value { continue }
+            return componentRawText(value)
+        }
+        return ""
+    }
+
+    // MARK: - Order of appearance
+
+    func testDeclarationsKeepSourceOrder() {
+        let result = walk("a { color: red; background: blue; }")
+        XCTAssertEqual(result.count, 2)
+        XCTAssertEqual(result[0].order, 0)
+        XCTAssertEqual(result[1].order, 1)
+        XCTAssertEqual(names(result), ["color", "background"])
+    }
+
+    func testLaterRuleWinsForEqualSpecificity() {
+        // Two rules with the same (zero) specificity for the same property:
+        // the later one wins (order of appearance).
+        let result = walk("a { color: red; } b { color: blue; }")
+        let winner = cascadeWinner(result)
+        XCTAssertEqual(lastValueToken(winner!), "blue")
+    }
+
+    // MARK: - Specificity from the selector
+
+    func testHigherSpecificitySelectorWins() {
+        // `#id` (a=1) beats `div` (c=1) regardless of order.
+        let result = walk("div { color: red; } #id { color: blue; }")
+        let winner = cascadeWinner(result)
+        XCTAssertEqual(lastValueToken(winner!), "blue")
+        XCTAssertEqual(winner!.specificity, Specificity(a: 1, b: 0, c: 0))
+    }
+
+    func testClassBeatsType() {
+        let result = walk("div { color: red; } .class { color: blue; }")
+        let winner = cascadeWinner(result)
+        XCTAssertEqual(lastValueToken(winner!), "blue")
+    }
+
+    // MARK: - Importance
+
+    func testImportantBeatsNormal() {
+        let result = walk("a { color: red !important; } b { color: blue; }")
+        let winner = cascadeWinner(result)
+        XCTAssertTrue(winner!.declaration.important)
+        XCTAssertEqual(lastValueToken(winner!), "red")
+    }
+
+    // MARK: - Layers
+
+    func testUnlayeredBeatsLayeredForNormal() {
+        // An unlayered declaration beats a layered one for normal declarations
+        // (layer-basic A1-A4): the layered rule comes first here, the unlayered
+        // rule second, and the unlayered one wins.
+        let result = walk("""
+            @layer base { a { color: red; } }
+            b { color: blue; }
+            """)
+        let winner = cascadeWinner(result)
+        XCTAssertEqual(winner!.layer, nil)
+        XCTAssertEqual(lastValueToken(winner!), "blue")
+    }
+
+    func testLayeredDeclarationCarriesItsLayerName() {
+        let result = walk("@layer base { a { color: red; } }")
+        XCTAssertEqual(result.count, 1)
+        XCTAssertEqual(result[0].layer, "base")
+    }
+
+    func testLaterLayerWinsForImportant() {
+        // For !important declarations the layer order is reversed: a
+        // later-declared layer wins (layer-important D1-D3).
+        let result = walk("""
+            @layer first { a { color: red !important; } }
+            @layer second { b { color: blue !important; } }
+            """)
+        let winner = cascadeWinner(result)
+        XCTAssertEqual(winner!.layer, "second")
+        XCTAssertEqual(lastValueToken(winner!), "blue")
+    }
+
+    // MARK: - @media
+
+    func testMatchingMediaQueryContributes() {
+        // The environment is 800x600; a matching min-width query contributes.
+        let env = MediaEnvironment(width: 800, height: 600)
+        let result = walk(
+            "@media (min-width: 100px) { a { color: red; } }",
+            environment: env)
+        XCTAssertEqual(result.count, 1)
+    }
+
+    func testNonMatchingMediaQueryContributesNothing() {
+        let env = MediaEnvironment(width: 800, height: 600)
+        let result = walk(
+            "@media (min-width: 1000px) { a { color: red; } }",
+            environment: env)
+        XCTAssertEqual(result.count, 0)
+    }
+
+    func testMediaInsideLayerKeepsLayer() {
+        // A qualified rule inside an @media inside an @layer keeps the layer
+        // name and the media gate.
+        let env = MediaEnvironment(width: 800, height: 600)
+        let result = walk("""
+            @layer base {
+              @media (min-width: 100px) { a { color: red; } }
+            }
+            """, environment: env)
+        XCTAssertEqual(result.count, 1)
+        XCTAssertEqual(result[0].layer, "base")
+    }
+
+    // MARK: - Nested rules
+
+    func testNestedQualifiedRuleContributes() {
+        // A child rule inside a qualified rule contributes its declarations
+        // with the same layer and origin.
+        let result = walk("a { color: red; b { color: blue; } }")
+        XCTAssertEqual(result.count, 2)
+        // The inner rule's selector is `b` (a type selector, c=1), same as the
+        // outer `a`; the inner comes later so it wins.
+        let winner = cascadeWinner(result)
+        XCTAssertEqual(lastValueToken(winner!), "blue")
+    }
+}
