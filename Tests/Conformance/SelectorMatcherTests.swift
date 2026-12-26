@@ -307,6 +307,36 @@ final class ScalingTests: XCTestCase {
         recordPerf(":nth-child(n) on a chain", depths: depths, times: times)
     }
 
+    /// The M9 scaling test: 4 times the input takes less than 8 times the
+    /// time (the ROADMAP's "A scaling test that 4 times the input takes less
+    /// than 8 times the time"). This is a sub-quadratic bound on a linear
+    /// operation: matching a type selector against a chain of n elements is
+    /// O(n), so quadrupling n should at worst double the time, well under the
+    /// 8x the ROADMAP allows. The bound is checked on the ratio of the
+    /// 4x-input time to the 1x-input time.
+    func testFourTimesInputTakesLessThanEightTimesTheTime() {
+        // A linear operation: matching `div` (a type selector) against a
+        // chain of n elements is O(n). Quadruple the input (n -> 4n) and the
+        // time should stay under 8x (in practice ~4x for linear).
+        let base = 2000
+        let root1 = makeChain(depth: base)
+        let root4 = makeChain(depth: base * 4)
+        let selector = parseSelector("div")!
+        let start1 = Date()
+        _ = querySelectorAll(selector, from: root1)
+        let time1 = Date().timeIntervalSince(start1)
+        let start4 = Date()
+        _ = querySelectorAll(selector, from: root4)
+        let time4 = Date().timeIntervalSince(start4)
+        let ratio = time4 / max(time1, 1e-9)
+        XCTAssertLessThan(
+            ratio, 8.0,
+            "4x input took \(ratio)x the time (>= 8x): base n=\(base), "
+            + "times \(time1) -> \(time4)")
+        recordPerf("4x input (type selector on a chain)",
+                   depths: [base, base * 4], times: [time1, time4])
+    }
+
     /// recordPerf must write only when asked: an ordinary `swift test` run
     /// leaves the tracked docs/PERF.md alone. This is the gate that keeps the
     /// working tree clean.
