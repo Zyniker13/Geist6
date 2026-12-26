@@ -165,6 +165,25 @@ final class ValueMathTests: XCTestCase {
         XCTAssertNil(evaluateCalc("10px + 1deg"))
     }
 
+    func testLengthUnitsCombineAcrossUnits() {
+        // Two length dimensions of different units combine as-is, keeping the
+        // left operand's unit (Values 4 §10.2): the WPT
+        // contrast-color-function-calc-container case pins sign(20cqw - 10px)
+        // inside a color() component. Every length unit is a <length>, so no
+        // conversion is defined between them and the result stays a <length>.
+        XCTAssertEqual(evaluateCalc("20cqw - 10px"), "10cqw")
+        XCTAssertEqual(evaluateCalc("10px - 5cqh"), "5px")
+        // A percentage, a unitless number, an angle, or a time is not a
+        // length dimension: it does not combine with a length under this
+        // rule. The WPT color-invalid-relative-color cases pin calc(r + 1%)
+        // and calc(h + 1%) as invalid, and 10px + 1deg stays invalid.
+        XCTAssertNil(evaluateCalc("1px + 1%"))
+        XCTAssertNil(evaluateCalc("1% + 1px"))
+        XCTAssertNil(evaluateCalc("1px + 1"))
+        XCTAssertNil(evaluateCalc("10px + 1deg"))
+        XCTAssertNil(evaluateCalc("1px + 1s"))
+    }
+
     func testAngleDivisionCancelsUnits() {
         // angle / angle is a unitless number: the ratio in a common unit.
         // 50deg * (180 / pi) is 2864.79deg, the same angle as 50rad, so

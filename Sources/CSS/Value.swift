@@ -464,6 +464,24 @@ func dimensionCategory(_ unit: String) -> String {
     }
 }
 
+/// Whether two calc operand units can be added or subtracted without a
+/// defined conversion (Values 4 §10.2). Two operands combine as-is, keeping
+/// the left operand's type, when both are length dimensions of different units
+/// (`20cqw - 10px`, `1em + 1px`): every length unit is a <length>, so their
+/// sum or difference is a <length> with no conversion defined between the
+/// units. Nothing else mixes here: a percentage, a unitless number, an angle,
+/// or a time is not a length dimension, so it does not combine with a length
+/// under this rule (angles convert to a common unit in the caller, and a
+/// number or percentage mixed with a length, or with each other, stays
+/// invalid — the WPT color-invalid-relative-color cases pin calc(r + 1%) and
+/// calc(h + 1%) as invalid).
+func calcAdditiveUnitsCompatible(_ lhsUnit: String, _ rhsUnit: String) -> Bool {
+    if lhsUnit == rhsUnit { return true }
+    if lhsUnit.isEmpty || rhsUnit.isEmpty { return false }
+    return dimensionCategory(lhsUnit) == "length-percentage"
+        && dimensionCategory(rhsUnit) == "length-percentage"
+}
+
 /// The type category of a trig argument: "angle" (deg/grad/rad/turn), "number" (no
 /// unit), or nil for a length, percentage, or anything else (invalid for trig).
 func trigArgumentKind(_ group: [ComponentValue]) -> String? {
@@ -1766,8 +1784,11 @@ struct CalcParser {
             skipWhitespace()
             guard let (rhs, rhsUnit) = parseTerm() else { return nil }
             // + and - require compatible units (Values 4 §10.2): both
-            // unitless, the same unit, or two angles, which convert to a
-            // common unit and serialize in degrees.
+            // unitless, the same unit, two angles (which convert to a common
+            // unit and serialize in degrees), or a length and a percentage of
+            // the same dimension category (which combine without conversion
+            // and keep the left operand's type — the WPT calc(1px + 1%),
+            // calc(25% + 10px), and calc(20cqw - 10px) cases pin it).
             if unit != rhsUnit {
                 if value.isNaN || rhs.isNaN || value.isInfinite || rhs.isInfinite {
                     // NaN and +/-infinity propagate through arithmetic per IEEE
@@ -1781,6 +1802,11 @@ struct CalcParser {
                           let rhsDeg = calcAngleToDegrees(rhs, rhsUnit) {
                     value = c == "+" ? lhsDeg + rhsDeg : lhsDeg - rhsDeg
                     unit = "deg"
+                } else if calcAdditiveUnitsCompatible(unit, rhsUnit) {
+                    // A length and a percentage, or two length units: the
+                    // values combine as-is and the result keeps the left
+                    // operand's unit (no conversion is defined between them).
+                    value = c == "+" ? value + rhs : value - rhs
                 } else {
                     return nil
                 }
