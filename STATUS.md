@@ -1,31 +1,31 @@
 # STATUS
 
-M13 (No blanket reasons, 0.3.1).
+M13 done; v0.3.1 tagged on green CI (2026-12-27).
 
 ## Counts
 
-- WPT cases: 12114/12114 passed across 348 fixture files (2026-12-27).
+- WPT cases: 12114/12114 passed across 348 fixture files.
 - expected-failures.txt: empty (0 lines).
-- Out-of-scope entries: 3231 (reftests + document-tree matching; no blanket reason).
-- The "matches against a document tree" blanket reason is gone: every
-  scripted .xml/.xht/.xhtml file is classified or extracted.
+- Out-of-scope entries: 3231 (reftests + document-tree matching; no blanket
+  reason). The "matches against a document tree" blanket reason is gone:
+  every scripted .xml/.xht/.xhtml file is classified or extracted.
+- CI on main: green (runs 52118764278, 52118755376).
 
-## Done this push (M13 step 5, continued)
+## v0.3.1 contents (M12 + M13)
 
-- `6022ac5` :root matches the element under the fixture's synthetic root
-  (the synthetic #root is transparent to the parent chain).
-- `45f1c18` :lang stops at the nearest language declaration (a nearer
-  lang fixes the language even when it does not match the query).
-- `f55d792` nth-of-type counts hidden siblings in the sequence.
-- `3232ea8` an unstyled property computes to its initial value (the
-  cascade keeps its contract; the harness fills the initial values).
-- `302349c` :target follows the fragment identifier (hashTargetId);
-  unstyled computed values read the initial values.
+- M12: XML/XHTML/matchMedia/computed-style files extracted; the
+  document-tree reason removed; the extractor test over the M13-named
+  files; @scope walking; currentcolor/light-dark nesting; border !important;
+  XML case sensitivity; sequence backtracking; prefixed-attribute namespaces.
+- M13: :root under the synthetic root; :lang stops at the nearest language;
+  nth-of-type counts hidden siblings; unstyled reads the initial value;
+  :target follows the fragment identifier (hashTargetId).
 
-## Next step
+## Next milestone
 
-- Tag v0.3.1 on the green commit (stop condition: expected-failures.txt
-  empty + tag). Check CI on main first.
+- M14 (per ROADMAP.md): the remaining out-of-scope files are reftests and
+  document-tree matching — a rendering engine's job. Look at what M14
+  names in ROADMAP.md.
 
 ## Blocked on
 
