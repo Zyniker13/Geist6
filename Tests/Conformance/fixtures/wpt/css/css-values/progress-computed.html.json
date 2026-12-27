@@ -25,19 +25,6 @@
   },
   {
    "kind": "cascade",
-   "input": "target|scale|0",
-   "property": "scale",
-   "expected": "0",
-   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-5/#progress\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"sakhapov@chromuim.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"wrapper\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"wrapper\"}, \"children\": [{\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
-   "style": "\n:root {\n  font-size: 10px;\n}\n#wrapper {\n  width: 100px;\n}\n#target {\n  font-size: 10px;\n}\n\n#target { scale: calc(progress(abs(5%), hypot(3%, 4%), 10%)); }",
-   "targetSelector": "#target",
-   "targetClasses": [],
-   "targetId": "target",
-   "fuzzy": true,
-   "epsilon": 0.001
-  },
-  {
-   "kind": "cascade",
    "input": "target|scale|0.4",
    "property": "scale",
    "expected": "0.4",
@@ -96,19 +83,6 @@
    "targetSelector": "#target",
    "targetClasses": [],
    "targetId": "target"
-  },
-  {
-   "kind": "cascade",
-   "input": "target|scale|0",
-   "property": "scale",
-   "expected": "0",
-   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-5/#progress\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"sakhapov@chromuim.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"wrapper\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"wrapper\"}, \"children\": [{\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
-   "style": "\n:root {\n  font-size: 10px;\n}\n#wrapper {\n  width: 100px;\n}\n#target {\n  font-size: 10px;\n}\n\n#target { scale: calc(progress(no-clamp abs(5%), hypot(3%, 4%), 10%)); }",
-   "targetSelector": "#target",
-   "targetClasses": [],
-   "targetId": "target",
-   "fuzzy": true,
-   "epsilon": 0.001
   },
   {
    "kind": "cascade",

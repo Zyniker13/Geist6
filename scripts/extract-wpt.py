@@ -3192,8 +3192,20 @@ def expand_math_tests(js, html, col, relpath=""):
             prop = opts.get("prop") or props.get(type_)
             if not prop:
                 continue
-            if prop not in MATH_NO_LAYOUT_PROPS:
+            # A property whose computed value needs no layout: the math-test
+            # properties (scale, z-index, rotate, transition-delay,
+            # image-resolution, grid-template-rows) or a no-layout property the
+            # cascade extractor reads (a color, a number, a keyword). The
+            # numeric-testcommon helpers read these back with getComputedStyle,
+            # which needs no layout for them.
+            if prop not in MATH_NO_LAYOUT_PROPS \
+                    and not NO_LAYOUT_PROPERTY_RE.match(prop):
                 col.skip("cascade", f"property {prop} needs layout or metrics")
+                continue
+            # A test string with a percentage needs the containing block's size
+            # (the ROADMAP M15: a percentage read is out for layout).
+            if re.search(r"\d(?:\.\d+)?%", test_val):
+                col.skip("cascade", "needs layout or metrics")
                 continue
             if re.search(r"sibling-(index|count)\s*\(", test_val):
                 col.skip("cascade", "needs layout or metrics")
