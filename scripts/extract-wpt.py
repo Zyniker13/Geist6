@@ -3351,6 +3351,18 @@ def dynamic_script_reason(js, html):
     # step_func): the assertion needs the script to run.
     if re.search(r"async_test\s*\(|onload\s*=|step_func", js):
         return "uses await or a fetch; needs a running script"
+    # A used-value math helper (test_math_used) or a layout check
+    # (checkLayout): the assertion needs the box's used values.
+    if re.search(r"test_math_used|checkLayout|test_used", js):
+        return "needs layout or metrics"
+    # An animatability helper (test_not_animatable, test_animatable): the
+    # assertion depends on timing.
+    if re.search(r"test_not_animatable|test_animatable", js):
+        return "uses an animation; the computed value depends on timing"
+    # A CSS.registerProperty / CSSOM registration: the assertion needs the
+    # live stylesheet model.
+    if re.search(r"CSS\.registerProperty|registerProperty", js):
+        return "uses CSSOM mutation; needs a live stylesheet"
     if re.search(r"offsetWidth|offsetHeight|innerText\s*=|textContent\s*="
                  r"|\.media\s*=", js):
         return "mutates the tree or listens for events; needs dynamic behavior"

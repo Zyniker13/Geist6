@@ -774,7 +774,7 @@ css/css-color/rec2020-gamma-010.html	file	no inline script, not a test
 css/css-color/reference/system-color-hightlights-vs-getSelection-001-ref.html	file	no inline script, not a test
 css/css-color/reference/system-color-hightlights-vs-getSelection-002-ref.html	file	no inline script, not a test
 css/css-color/relative-color-with-system-color.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-color/relative-color-with-zoom.html	file	contains no test() calls
+css/css-color/relative-color-with-zoom.html	file	needs layout or metrics
 css/css-color/relative-currentcolor-a98rgb-01.html	file	no inline script, not a test
 css/css-color/relative-currentcolor-displayp3-01.html	file	no inline script, not a test
 css/css-color/relative-currentcolor-hsl-01.html	file	no inline script, not a test
@@ -1037,7 +1037,7 @@ css/css-syntax/whitespace.html	cascade	mutates the tree or listens for events; n
 css/css-syntax/whitespace.html	file	no statically extractable assertion calls
 css/css-values/absolute-length-units-001.html	file	needs layout or metrics
 css/css-values/absolute-length-units-manual.html	file	no inline script, not a test
-css/css-values/acos-asin-atan-atan2-computed.html	file	contains no test() calls
+css/css-values/acos-asin-atan-atan2-computed.html	file	needs layout or metrics
 css/css-values/acos-asin-atan-atan2-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/acos-asin-atan-atan2-serialize.html	file	contains no test() calls
 css/css-values/angle-units-001.html	file	no inline script, not a test
@@ -1195,7 +1195,7 @@ css/css-values/calc-min-height.html	file	no inline script, not a test
 css/css-values/calc-min-width-block-1.html	file	no inline script, not a test
 css/css-values/calc-min-width-block-intrinsic-1-ref.html	file	no inline script, not a test
 css/css-values/calc-min-width-block-intrinsic-1.html	file	no inline script, not a test
-css/css-values/calc-mix-computed.tentative.html	file	contains no test() calls
+css/css-values/calc-mix-computed.tentative.html	file	needs layout or metrics
 css/css-values/calc-mix-invalid.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/calc-mix-serialize.tentative.html	test_computed_serialization	needs layout
 css/css-values/calc-nesting-002.html	file	mutates the tree or listens for events; needs dynamic behavior
@@ -1216,7 +1216,7 @@ css/css-values/calc-padding-block-1-ref.html	file	no inline script, not a test
 css/css-values/calc-padding-block-1.html	file	no inline script, not a test
 css/css-values/calc-parentheses.html	file	no statically extractable assertion calls
 css/css-values/calc-parenthesis-stack.html	file	no inline script, not a test
-css/css-values/calc-percentage-in-number-functions.html	file	contains no test() calls
+css/css-values/calc-percentage-in-number-functions.html	file	needs layout or metrics
 css/css-values/calc-percentage-position.html	file	no statically extractable assertion calls
 css/css-values/calc-positive-fraction-001.html	file	no inline script, not a test
 css/css-values/calc-rem-lang-ref.html	file	no inline script, not a test
@@ -1243,7 +1243,7 @@ css/css-values/calc-size/animation/calc-size-width-interpolation.html	file	uses 
 css/css-values/calc-size/animation/calc-size-width-interpolation.html	test_interpolation	dynamic arguments
 css/css-values/calc-size/animation/interpolate-size-height-composition.html	file	uses an animation; the computed value depends on timing
 css/css-values/calc-size/animation/interpolate-size-height-interpolation.html	file	uses an animation; the computed value depends on timing
-css/css-values/calc-size/animation/interpolate-size-interpolation.html	file	contains no test() calls
+css/css-values/calc-size/animation/interpolate-size-interpolation.html	file	uses an animation; the computed value depends on timing
 css/css-values/calc-size/animation/interpolate-size-logical-properties-interpolation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/animation/interpolate-size-logical-properties-interpolation.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/animation/interpolate-size-max-height-composition.html	file	uses an animation; the computed value depends on timing
@@ -1265,7 +1265,7 @@ css/css-values/calc-size/calc-size-aspect-ratio-002.html	file	no inline script, 
 css/css-values/calc-size/calc-size-aspect-ratio-003.html	file	no inline script, not a test
 css/css-values/calc-size/calc-size-aspect-ratio-004.html	file	no inline script, not a test
 css/css-values/calc-size/calc-size-aspect-ratio-005.html	file	no inline script, not a test
-css/css-values/calc-size/calc-size-aspect-ratio-percentage-height-001.html	file	contains no test() calls
+css/css-values/calc-size/calc-size-aspect-ratio-percentage-height-001.html	file	needs layout or metrics
 css/css-values/calc-size/calc-size-flex-001.html	file	no inline script, not a test
 css/css-values/calc-size/calc-size-flex-002.html	file	no inline script, not a test
 css/css-values/calc-size/calc-size-flex-003.html	file	no inline script, not a test
@@ -1324,7 +1324,7 @@ css/css-values/calc-width-table-auto-1.html	file	no inline script, not a test
 css/css-values/calc-width-table-fixed-1-ref.html	file	no inline script, not a test
 css/css-values/calc-width-table-fixed-1.html	file	no inline script, not a test
 css/css-values/calc-z-index-fractions-001.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/calc-zero-percent-height.html	file	contains no test() calls
+css/css-values/calc-zero-percent-height.html	file	uses CSSOM mutation; needs a live stylesheet
 css/css-values/cap-invalidation.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/cap-unit-001.html	file	no inline script, not a test
 css/css-values/ch-empty-pseudo-recalc-on-font-load.html	file	uses await or a fetch; needs a running script
@@ -1370,7 +1370,7 @@ css/css-values/ex-unit-001.html	file	no inline script, not a test
 css/css-values/ex-unit-002.html	file	no inline script, not a test
 css/css-values/ex-unit-003.html	file	no inline script, not a test
 css/css-values/ex-unit-004.html	file	no inline script, not a test
-css/css-values/exp-log-compute.html	file	contains no test() calls
+css/css-values/exp-log-compute.html	file	needs layout or metrics
 css/css-values/exp-log-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/font-relative-length.html	file	needs layout or metrics
 css/css-values/getComputedStyle-border-radius-001.html	file	no statically extractable assertion calls
@@ -1381,7 +1381,7 @@ css/css-values/getComputedStyle-calc-mixed-units-002.html	file	mutates the tree 
 css/css-values/getComputedStyle-calc-mixed-units-003.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/html-attr-case-insensitivity-ref.html	file	no inline script, not a test
 css/css-values/html-attr-case-insensitivity.html	file	no inline script, not a test
-css/css-values/hypot-pow-sqrt-computed.html	file	contains no test() calls
+css/css-values/hypot-pow-sqrt-computed.html	file	needs layout or metrics
 css/css-values/hypot-pow-sqrt-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/ic-unit-001.html	file	no inline script, not a test
 css/css-values/ic-unit-002.html	file	no inline script, not a test
@@ -1451,38 +1451,38 @@ css/css-values/max-length-percent-001.html	file	no inline script, not a test
 css/css-values/max-unitless-zero-invalid.html	file	no inline script, not a test
 css/css-values/min-length-percent-001.html	file	no inline script, not a test
 css/css-values/min-max-percentage-length-interpolation.html	file	no inline script, not a test
-css/css-values/minmax-angle-computed.html	file	contains no test() calls
+css/css-values/minmax-angle-computed.html	file	needs layout or metrics
 css/css-values/minmax-angle-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/minmax-angle-serialize.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/minmax-angle-serialize.html	test_serialization	dynamic arguments
-css/css-values/minmax-integer-computed.html	file	contains no test() calls
+css/css-values/minmax-integer-computed.html	file	needs layout or metrics
 css/css-values/minmax-length-computed.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/minmax-length-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/minmax-length-percent-computed.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/minmax-length-percent-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/minmax-length-percent-serialize.html	file	contains no test() calls
+css/css-values/minmax-length-percent-serialize.html	file	needs layout or metrics
 css/css-values/minmax-length-percent-serialize.html	test_computed_serialization	dynamic arguments
 css/css-values/minmax-length-percent-serialize.html	test_specified_serialization	dynamic arguments
 css/css-values/minmax-length-percent-serialize.html	test_used_serialization	dynamic arguments
-css/css-values/minmax-length-serialize.html	file	contains no test() calls
+css/css-values/minmax-length-serialize.html	file	needs layout or metrics
 css/css-values/minmax-length-serialize.html	test_computed_serialization	dynamic arguments
 css/css-values/minmax-length-serialize.html	test_specified_serialization	dynamic arguments
-css/css-values/minmax-number-computed.html	file	contains no test() calls
+css/css-values/minmax-number-computed.html	file	needs layout or metrics
 css/css-values/minmax-number-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/minmax-percentage-computed.html	file	contains no test() calls
+css/css-values/minmax-percentage-computed.html	file	needs layout or metrics
 css/css-values/minmax-percentage-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/minmax-percentage-serialize.html	file	contains no test() calls
+css/css-values/minmax-percentage-serialize.html	file	needs layout or metrics
 css/css-values/minmax-percentage-serialize.html	test_computed_serialization	dynamic arguments
 css/css-values/minmax-percentage-serialize.html	test_specified_serialization	dynamic arguments
 css/css-values/minmax-percentage-serialize.html	test_used_serialization	dynamic arguments
-css/css-values/minmax-time-computed.html	file	contains no test() calls
+css/css-values/minmax-time-computed.html	file	needs layout or metrics
 css/css-values/minmax-time-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/mod-length-degrees-crash.html	file	no inline script, not a test
 css/css-values/negative-calc-to-non-negative-integer-ref.html	file	no inline script, not a test
 css/css-values/negative-calc-to-non-negative-integer.html	file	no inline script, not a test
 css/css-values/percentage-rem-low.html	file	no inline script, not a test
 css/css-values/premature-comment-crash.html	file	no inline script, not a test
-css/css-values/progress-computed.html	file	contains no test() calls
+css/css-values/progress-computed.html	file	needs layout or metrics
 css/css-values/progress-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/q-unit-case-insensitivity-001.html	file	no inline script, not a test
 css/css-values/q-unit-case-insensitivity-002.html	file	no inline script, not a test
@@ -1578,20 +1578,20 @@ css/css-values/rlh-invalidation.html	file	mutates the tree or listens for events
 css/css-values/rlh-on-root-lengths.html	cascade	needs layout or metrics
 css/css-values/rlh-on-root-lengths.html	file	needs layout or metrics
 css/css-values/rlh-unit-001.html	file	no inline script, not a test
-css/css-values/round-function.html	file	contains no test() calls
+css/css-values/round-function.html	file	needs layout or metrics
 css/css-values/round-length-degrees-crash.html	file	no inline script, not a test
-css/css-values/round-mod-rem-computed.html	file	contains no test() calls
+css/css-values/round-mod-rem-computed.html	file	needs layout or metrics
 css/css-values/round-mod-rem-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/sign-in-keyframes-with-relative-units.html	cascade	uses an animation; the computed value depends on timing
 css/css-values/sign-in-keyframes-with-relative-units.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/signed-zero.html	file	contains no test() calls
+css/css-values/signed-zero.html	file	needs layout or metrics
 css/css-values/signed-zero.html	test_math_used	dynamic arguments
 css/css-values/signs-abs-computed.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/signs-abs-computed.html	test_math_used	dynamic arguments
 css/css-values/signs-abs-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/sin-cos-tan-computed.html	file	contains no test() calls
+css/css-values/sin-cos-tan-computed.html	file	needs layout or metrics
 css/css-values/sin-cos-tan-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/sin-cos-tan-serialize.html	file	contains no test() calls
+css/css-values/sin-cos-tan-serialize.html	file	needs layout or metrics
 css/css-values/support/mixed-units-01.html	file	no inline script, not a test
 css/css-values/support/mixed-units-02.html	file	no inline script, not a test
 css/css-values/support/mixed-units-03.html	file	no inline script, not a test
@@ -1653,7 +1653,7 @@ css/css-values/tree-counting/trig-functions-with-runtime-angle-arguments.html	fi
 css/css-values/typed-arithmetic-different-categories-crash.html	file	no inline script, not a test
 css/css-values/typed-arithmetic-inside-calc-crash.html	file	no inline script, not a test
 css/css-values/typed-arithmetic-mixed-units-crash.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/typed-arithmetic-negated-product.html	file	contains no test() calls
+css/css-values/typed-arithmetic-negated-product.html	file	needs layout or metrics
 css/css-values/typed_arithmetic.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/update-subpixel-rem-unit.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/cross-origin/url-font-cross-origin-anonymous-credentials.sub.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -1824,21 +1824,21 @@ css/css-values/viewport-units-extreme-scale.html	cascade	mutates the tree or lis
 css/css-values/viewport-units-extreme-scale.html	file	needs layout or metrics
 css/css-values/viewport-units-extreme-scale.html	test_computed_value	needs layout
 css/css-values/viewport-units-gutter-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/viewport-units-gutter-001.html	file	mutates the tree or listens for events; needs dynamic behavior
+css/css-values/viewport-units-gutter-001.html	file	needs layout or metrics
 css/css-values/viewport-units-gutter-002.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/viewport-units-gutter-002.html	file	mutates the tree or listens for events; needs dynamic behavior
+css/css-values/viewport-units-gutter-002.html	file	needs layout or metrics
 css/css-values/viewport-units-gutter-003.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/viewport-units-gutter-003.html	file	mutates the tree or listens for events; needs dynamic behavior
+css/css-values/viewport-units-gutter-003.html	file	needs layout or metrics
 css/css-values/viewport-units-gutter-004.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/viewport-units-gutter-004.html	file	mutates the tree or listens for events; needs dynamic behavior
+css/css-values/viewport-units-gutter-004.html	file	needs layout or metrics
 css/css-values/viewport-units-gutter-005.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/viewport-units-gutter-005.html	file	mutates the tree or listens for events; needs dynamic behavior
+css/css-values/viewport-units-gutter-005.html	file	needs layout or metrics
 css/css-values/viewport-units-gutter-006.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/viewport-units-gutter-006.html	file	contains no test() calls
+css/css-values/viewport-units-gutter-006.html	file	needs layout or metrics
 css/css-values/viewport-units-gutter-007.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/viewport-units-gutter-007.html	file	mutates the tree or listens for events; needs dynamic behavior
+css/css-values/viewport-units-gutter-007.html	file	needs layout or metrics
 css/css-values/viewport-units-gutter-008.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/viewport-units-gutter-008.html	file	mutates the tree or listens for events; needs dynamic behavior
+css/css-values/viewport-units-gutter-008.html	file	needs layout or metrics
 css/css-values/viewport-units-invalidation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/viewport-units-invalidation.html	file	needs layout or metrics
 css/css-values/viewport-units-keyframes.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -1858,7 +1858,7 @@ css/css-values/viewport-units-scrollbars-crash.html	file	mutates the tree or lis
 css/css-values/viewport-units-scrollbars-custom-001-ref.html	file	no inline script, not a test
 css/css-values/viewport-units-scrollbars-custom-001.html	file	no inline script, not a test
 css/css-values/viewport-units-scrollbars-dynamic-001.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/viewport-units-scrollbars-mq-001.html	file	contains no test() calls
+css/css-values/viewport-units-scrollbars-mq-001.html	file	needs layout or metrics
 css/css-values/viewport-units-scrollbars-root-properties-001.html	file	no statically extractable assertion calls
 css/css-values/viewport-units-scrollbars-scroll-blank-001-ref.html	file	no inline script, not a test
 css/css-values/viewport-units-scrollbars-scroll-ltr-001-ref.html	file	no inline script, not a test
