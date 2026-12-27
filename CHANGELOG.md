@@ -6,6 +6,56 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-27
+
+The read-the-scripts milestone. The WPT conformance run is green end to
+end: 12353/12353 cases across 369 fixture files, with no expected
+failures. The extractor constant-folds each file's script before reading
+it, so the assertions inside loops and helper functions become
+straight-line code the extractors can read.
+
+### Added
+
+- **Constant folding before extraction** (ROADMAP M14): a C-style for loop
+  with numeric or array-index literal bounds is unrolled into
+  straight-line calls with each template literal folded (under a step
+  budget); `let style = getComputedStyle(<elem>)` bindings fold per test
+  block, resolving a variable-bound element and a `window.` prefix;
+  in-file helper functions whose element argument is a selector expand
+  through `document.querySelector`; a querySelector element binding
+  resolves against the static tree with combinator matching (`>` requires
+  the direct parent to match the previous compound).
+- **documentElement/body computed-style targets**: a case reading
+  `getComputedStyle(document.documentElement)` or `document.body` carries
+  a root-element target the harness finds by tag; a fragment file's
+  synthetic root stands for the document element.
+- **sibling-index() and constant-calc resolution in the cascade**: a
+  cascade case whose property the file computes with sibling-index()
+  resolves the index in the computed value and folds the exposed calc().
+- **rem/em resolution in the cascade**: a cascade case reading a
+  font-relative unit resolves it against the font-size anchor the
+  extractor records, or the 16px default root.
+
+### Changed
+
+- **An `inherit` with no parent value resolves to the initial value**
+  (Cascade 5 §6.3: the root element's parent is the initial value), so
+  the root's `background-color: inherit` computes to transparent and
+  `z-index: inherit` to auto. The initial-value fallback runs only when
+  the parent declares nothing.
+- **The two "no assertion" out-of-scope reasons hold only files that
+  truly have no statically readable assertion** (ROADMAP M14 step 4): a
+  group whose script uses an await or fetch, a timer, a canvas pixel read,
+  a CSSOM rule read, a layout-property read, a getPropertyValue read, an
+  animation, a run-time tree mutation, an async test after load, a
+  used-value math helper, an animatability helper, or a registerProperty
+  registration carries the reason that says so. The two reasons fell from
+  924 files to 277.
+
+### Fixed
+
+- WPT 12353/12353 across 369 files; expected-failures.txt empty.
+
 ## [0.3.0] - 2026-12-27
 
 The scope-gap milestone. The WPT conformance run is green end to end:
