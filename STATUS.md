@@ -20,6 +20,8 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   special floats serialize as calc(infinity)/calc(-infinity)/calc(NaN).
 - Step 2 (expander, cb57ba4): the numeric-testcommon helpers
   (test_math_used/test_math_computed) are read as assertion helpers.
+- Step 3 (library, 37b16d2): inherit(<custom-property>) resolves to the
+  inherited value of the named custom property (CSS Values 5 §inherit).
 - Step 4 (9585366 + 3e92ae3 + 26b2873 + 2f36daa + 21aa1f9 + 57e9d34 + bc5fc7d):
   the expander allows a no-layout property and reads a quoted option key; custom
   properties keep their token form; attr(<name> type(<type>), <fallback>)
