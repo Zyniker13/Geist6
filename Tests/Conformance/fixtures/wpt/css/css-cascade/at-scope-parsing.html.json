@@ -27,7 +27,7 @@
   },
   {
    "kind": "rule_valid",
-   "input": "@scope (.a)to (.b)', '@scope (.a) to (.b)"
+   "input": "@scope (.a)to (.b)"
   },
   {
    "kind": "rule_valid",

@@ -1675,8 +1675,18 @@ def expand_replace_sync(js, col):
         for args, pos, _ in find_call(js, name):
             if inside(spans, pos):
                 continue
+            # A wrapper with an optional second parameter (test_valid's
+            # `expected`, the CSSOM serialization) is called with one or two
+            # string literals. The case is the rule the first argument names;
+            # the second argument is the serialization the harness checks
+            # separately, so a two-argument call does not splice its two
+            # literals into one malformed rule.
+            parts = split_top(args)
+            if not parts:
+                col.skip(name, "dynamic arguments")
+                continue
             try:
-                value = eval_expr(args, {})
+                value = eval_expr(parts[0], {})
             except Dynamic:
                 col.skip(name, "dynamic arguments")
                 continue

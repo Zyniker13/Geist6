@@ -335,8 +335,12 @@ public struct Parser {
             case .semicolon:
                 return .at(AtRule(name: name, prelude: prelude, block: block))
             case .closeBrace:
-                // Not nested: the } is part of the prelude (reconsume
-                // below would loop); treat as end of the at-rule.
+                // A `}` with no matching `{` is not part of the prelude: it
+                // ends the at-rule and stays in the stream, so a strict parse
+                // (`parseRule`) reports the extra input and rejects the rule
+                // (`@scope }` is invalid). The forgiving stylesheet parse keeps
+                // the rule and leaves the `}` for the next rule.
+                reconsume(token)
                 return .at(AtRule(name: name, prelude: prelude, block: block))
             case .openBrace:
                 block = consumeBlock()

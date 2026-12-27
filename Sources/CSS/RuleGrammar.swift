@@ -8,6 +8,11 @@
 /// rejected (rule_invalid). At-rules other than `@custom-media` and `@layer`
 /// are accepted (the WPT does not test their grammar here).
 public func validateRuleGrammar(_ input: String) -> Bool {
+    // The rule must parse as exactly one rule with nothing after it: a stray
+    // `}` or an unclosed `(` that the forgiving stylesheet parser folds into
+    // the rule (`@scope }`, `@scope (.a`) is not a valid rule. parseRule
+    // enforces "one rule and nothing else".
+    guard Parser.parseRule(input) != nil else { return false }
     // Parse the input as a stylesheet and take the single rule.
     let rules = Parser.parseStyleSheet(input)
     guard rules.count == 1, case .at(let atRule) = rules[0] else {
@@ -21,10 +26,30 @@ public func validateRuleGrammar(_ input: String) -> Bool {
     case "layer":
         return validateLayer(atRule)
     case "scope":
+        // The @scope prelude's parens must balance in the ORIGINAL input: the
+        // forgiving parser closes an unclosed `(` at EOF and serializes the
+        // block with a closing paren, so the prelude alone cannot tell
+        // `@scope (.a` (invalid) from `@scope (.a)` (valid).
+        guard hasBalancedParens(input) else { return false }
         return validateScope(atRule)
     default:
         return true
     }
+}
+
+/// Whether a string's parentheses balance: every `(` has a matching `)` and
+/// no `)` appears before its `(`. A string with unbalanced parens (`@scope (.a`,
+/// `@scope )))`) is not a valid rule.
+func hasBalancedParens(_ text: String) -> Bool {
+    var depth = 0
+    for c in text {
+        if c == "(" { depth += 1 }
+        else if c == ")" {
+            depth -= 1
+            if depth < 0 { return false }
+        }
+    }
+    return depth == 0
 }
 
 /// Validate an `@scope` rule (CSS Scoping 1 §scope-at-rule, as the WPT's
@@ -42,9 +67,23 @@ func validateScope(_ atRule: AtRule) -> Bool {
         .trimmingCharacters(in: .whitespaces)
     // A bare `@scope` (empty prelude) is valid.
     guard !text.isEmpty else { return true }
-    // Split on the top-level ` to ` (the scope-end separator). The split is
-    // on the literal " to " so `@scope (.a)to (.b)` (no spaces) is one part.
+    // An unclosed `(` in the prelude (`@scope (.a`) is invalid: the
+    // forgiving parser consumes to EOF, so count the parens — an unbalanced
+    // count means the selector list never closed.
+    var parenDepth = 0
+    for c in text {
+        if c == "(" { parenDepth += 1 }
+        else if c == ")" { parenDepth -= 1 }
+        if parenDepth < 0 { return false }
+    }
+    guard parenDepth == 0 else { return false }
+    // Split on the top-level `to` (the scope-end separator). The `to` keyword
+    // is a bare ident, so it may sit without surrounding spaces
+    // (`@scope (.a)to (.b)`).
     let parts = splitScopePrelude(text)
+    // A `to` with nothing after it (`@scope to`) is invalid: the scope-end
+    // requires a selector list.
+    if parts.end == nil, parts.start == nil { return false }
     // The scope-start: when present it must be a parenthesized selector list.
     // A scope-end without a scope-start (`@scope to (.a)`) has no start.
     if let start = parts.start {
@@ -185,23 +224,65 @@ func isValidRelativeScopeSelector(_ piece: String) -> Bool {
     return true
 }
 
-/// Split an @scope prelude on the top-level ` to ` separator: the scope-start
-/// and the optional scope-end. A leading `to ` (no scope-start) splits with
-/// an empty start; `@scope (.a)to (.b)` (no spaces around `to`) is one part.
+/// Split an @scope prelude on the top-level `to` separator: the scope-start
+/// and the optional scope-end. The `to` keyword is a bare ident token, so it
+/// may sit without surrounding spaces (`@scope (.a)to (.b)`,
+/// `@scope (.a)to(.b)`); the split finds the `to` ident that is not part of a
+/// larger word and is not inside parentheses. A leading `to` (no scope-start)
+/// splits with an empty start.
 func splitScopePrelude(_ text: String)
     -> (start: String?, end: String?) {
     let trimmed = text.trimmingCharacters(in: .whitespaces)
-    if trimmed.lowercased().hasPrefix("to ") {
-        // A scope-end without a scope-start: `@scope to (.a)`.
-        let rest = String(trimmed.dropFirst(3))
+    // Find the top-level `to` ident: a `to` that is not inside parentheses
+    // and is not part of a longer ident (no letter/digit/-/_ before or after).
+    if let range = topLevelToRange(trimmed) {
+        let start = String(trimmed[trimmed.startIndex..<range.lowerBound])
             .trimmingCharacters(in: .whitespaces)
-        return (nil, rest.isEmpty ? nil : rest)
+        let end = String(trimmed[range.upperBound...])
+            .trimmingCharacters(in: .whitespaces)
+        return (start.isEmpty ? nil : start, end.isEmpty ? nil : end)
     }
-    if let toRange = text.range(of: " to ", options: .caseInsensitive) {
-        return (String(text[text.startIndex..<toRange.lowerBound]),
-                String(text[toRange.upperBound...]))
+    return (trimmed, nil)
+}
+
+/// The range of the top-level `to` keyword in a scope prelude: a `to` that is
+/// not inside parentheses and is not part of a longer identifier. Returns nil
+/// when there is no such `to` (the prelude is a single scope-start).
+func topLevelToRange(_ text: String) -> Range<String.Index>? {
+    var depth = 0
+    var index = text.startIndex
+    while index < text.endIndex {
+        let c = text[index]
+        if c == "(" { depth += 1 }
+        else if c == ")" { depth > 0 ? (depth -= 1) : nil }
+        // At depth 0, a `to` ident bounded by non-ident characters is the
+        // separator.
+        if depth == 0, c == "t" || c == "T" {
+            let next = text.index(after: index)
+            if next < text.endIndex, text[next] == "o" || text[next] == "O" {
+                let after = text.index(next, offsetBy: 1)
+                let beforeIsIdentChar = index > text.startIndex
+                    && isIdentChar(text[text.index(before: index)])
+                let afterIsIdentChar = after < text.endIndex
+                    && isIdentChar(text[after])
+                if !beforeIsIdentChar && !afterIsIdentChar {
+                    return index..<after
+                }
+                index = after
+                continue
+            }
+        }
+        index = text.index(after: index)
     }
-    return (text, nil)
+    return nil
+}
+
+/// Whether a character is part of a CSS identifier (a letter, digit, `-`, or
+/// `_`, or a non-ASCII code point).
+func isIdentChar(_ c: Character) -> Bool {
+    if c.isLetter || c.isNumber || c == "-" || c == "_" { return true }
+    // A non-ASCII character (above the ASCII range) is an ident char in CSS.
+    return !c.isASCII
 }
 
 /// Whether a selector list is valid: every comma-separated item parses as a
