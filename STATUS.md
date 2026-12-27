@@ -19,11 +19,12 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   special floats serialize as calc(infinity)/calc(-infinity)/calc(NaN).
 - Step 2 (expander, cb57ba4): the numeric-testcommon helpers
   (test_math_used/test_math_computed) are read as assertion helpers.
-- Step 4 (partial, 9585366 + 3e92ae3 + 26b2873 + 2f36daa): the expander allows
-  a no-layout property and reads a quoted option key; custom properties keep
-  their token form; attr(<name> type(<type>), <fallback>) resolves to the
-  attribute's value when present; percentage reads, container-query files, and
-  typed arithmetic stay out with a specific reason.
+- Step 4 (partial, 9585366 + 3e92ae3 + 26b2873 + 2f36daa + 21aa1f9): the expander
+  allows a no-layout property and reads a quoted option key; custom properties
+  keep their token form; attr(<name> type(<type>), <fallback>) resolves to the
+  attribute's value when present; custom properties always inherit (a revert-rule
+  cycle resolves to unset, inheriting from the parent); percentage reads,
+  container-query files, and typed arithmetic stay out with a specific reason.
 
 ## Step 3 (template trees): attempted and reverted
 
@@ -32,21 +33,20 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   resolve yet (@scope scoping, inherit() with a var(), registered custom
   properties). The expander returns once those are fixed.
 
-## Step 4 (getPropertyValue): attempted twice and reverted
+## Step 4 (getPropertyValue): attempted three times and reverted
 
-- The getPropertyValue custom-property extraction was built twice and REVERTED:
-  it exposes run-time edge cases the static tree cannot model (a test that sets
-  the attribute at run time via setAttributeNS before reading the custom
-  property, and a revert-rule cycle). The blanket reason stays until those are
-  resolved.
+- The getPropertyValue custom-property extraction was built three times and
+  REVERTED: the remaining failures are run-time mutations the static tree cannot
+  model (a removed stylesheet, a run-time setAttributeNS, run-time attr values).
+  A broad .remove() mutation signal was too aggressive (it dropped benign layer
+  fixtures). The blanket reason stays until per-block run-time analysis lands.
 
 ## Next step
 
 - Step 3 (template trees): fix the cascade's @scope/inherit()/var() resolution
   for template-cloned trees, then rebuild the template expander.
-- Step 4 (rest): resolve the run-time attribute mutations and revert-rule cycles
-  in the getPropertyValue files, then rebuild the extraction; review the
-  "mutates the tree" (573) group's inline-style subset.
+- Step 4 (rest): per-block run-time analysis to skip the mutating getPropertyValue
+  cases; review the "mutates the tree" (573) group's inline-style subset.
 - Step 5: fix every new failure, largest group first.
 - CHANGELOG 0.3.3 entry; tag v0.3.3 on a green commit.
 
