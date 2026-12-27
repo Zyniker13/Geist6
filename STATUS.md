@@ -19,10 +19,10 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   special floats serialize as calc(infinity)/calc(-infinity)/calc(NaN).
 - Step 2 (expander, cb57ba4): the numeric-testcommon helpers
   (test_math_used/test_math_computed) are read as assertion helpers.
-- Step 4 (partial, 9585366 + 3e92ae3): the expander allows a no-layout property
-  the cascade extractor reads (a color) and reads a quoted option key
-  ({"prop": "color"}), so the color files yield cases; a percentage read, a
-  container-query file, and typed arithmetic stay out with a specific reason.
+- Step 4 (partial, 9585366 + 3e92ae3 + 26b2873): the expander allows a no-layout
+  property and reads a quoted option key; custom properties keep their token
+  form (--a: green computes to "green", not rgb(0, 128, 0)); percentage reads,
+  container-query files, and typed arithmetic stay out with a specific reason.
 
 ## Step 3 (template trees): attempted and reverted
 
@@ -31,12 +31,20 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   resolve yet (@scope scoping, inherit() with a var(), registered custom
   properties). The expander returns once those are fixed.
 
+## Step 4 (getPropertyValue): attempted and reverted
+
+- The getPropertyValue custom-property extraction was built and REVERTED: it
+  exposed custom-property edge cases the cascade does not resolve yet (attr() in
+  a custom property, a revert-rule cycle, a removed sheet). The blanket reason
+  stays until those are fixed.
+
 ## Next step
 
 - Step 3 (template trees): fix the cascade's @scope/inherit()/var() resolution
   for template-cloned trees, then rebuild the template expander.
-- Step 4 (rest): review the "mutates the tree" (573) and "uses CSSOM mutation"
-  (201) groups; take back any whose reason isn't true.
+- Step 4 (rest): fix the custom-property edge cases (attr(), revert-rule cycles,
+  removed sheets), then rebuild the getPropertyValue extraction; review the
+  "mutates the tree" (573) group's inline-style subset.
 - Step 5: fix every new failure, largest group first.
 - CHANGELOG 0.3.3 entry; tag v0.3.3 on a green commit.
 
