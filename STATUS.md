@@ -6,23 +6,22 @@ v0.3.2 tagged on green CI (2026-12-27). M14 (Read the scripts) done.
 
 - WPT cases: 12353/12353 passed across 369 fixture files.
 - expected-failures.txt: empty (0 lines).
-- Out-of-scope: 3245 files. The two "no assertion" file reasons: 277
+- Out-of-scope: 3245 files. The two "no assertion" file reasons: 245
   (under the 300 target); before M14: 924.
+- The 245: 155 "no statically extractable assertion calls" (119
+  getComputedStyle — 58 in the invalidation/ directory, 31 with no oos
+  reason but run-time expected values, the rest dynamic; 36 test()-no-
+  assertion-shape) + 90 "contains no test() calls" (helper/local-var
+  scripts with no test() wrapper).
 - CHANGELOG.md has the 0.3.2 entry.
 
-## v0.3.2 contents (M14)
+## Done (M14 + follow-ups)
 
-- Constant fold before extraction: numeric/array loops, template literals,
-  style bindings (window. prefix, variable-bound elements, per test block),
-  in-file selector helpers, sibling-index in cascade, constant-calc fold.
-- documentElement/body targets; inherit resolves to the initial value;
-  rem/em resolution in cascade; selector-resolved targets with combinator
-  matching.
-- The two "no assertion" reasons renamed to precise reasons (await/fetch,
-  timer, canvas, CSSOM-rule, layout, getPropertyValue, animation,
-  run-time-mutation, async-after-load, used-value-math, animatability,
-  registerProperty): 924 -> 277 files.
-- WPT 12353/12353 across 369 files; expected-failures.txt empty.
+- Steps 1-4 (9ecd7e8 .. bdcc81e): constant fold, the named files in the
+  sample, the reason renames.
+- Follow-ups (f026936, c55bf7d, 52ce831): renamed the run-time-tree-build,
+  live-layout/timing/style-mutation, and referrer-policy groups; the two
+  reasons fell 277 -> 245.
 
 ## Needs the Maintainer
 
@@ -31,9 +30,9 @@ v0.3.2 tagged on green CI (2026-12-27). M14 (Read the scripts) done.
 
 ## Next milestone
 
-- M15 (per ROADMAP.md): read what it names. The remaining out-of-scope
-  files are reftests, document-tree matching, and the groups renamed in
-  M14 — a rendering engine's job. Look at ROADMAP.md for M15.
+- ROADMAP.md has no M15 yet. The remaining out-of-scope files are reftests,
+  document-tree matching, and the running-script groups — a rendering
+  engine's job. The next wakeup picks up M15 when the maintainer adds it.
 
 ## Blocked on
 
