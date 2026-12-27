@@ -162,18 +162,21 @@ final class CascadeSortTests: XCTestCase {
         // A parent layer's declarations beat its nested child's for normal
         // declarations (WPT layer-basic B5: "@layer A { green; @layer A {
         // red; } }" — green in the parent A wins over red in the child A.A).
-        // The layer key is a path: depth dominates (parent/shallower wins),
-        // then first appearance (later sibling wins).
+        // The layer key is the post-order index the walker's pre-pass assigns:
+        // a layer's index is ABOVE all of its descendants' (the ancestor beats
+        // the descendant for normal), so the parent's index is larger and it
+        // wins. The test builds the layers with the indices the pre-pass would
+        // assign (A=1, A.A=0: the child closes first, the parent after).
         let parent = CascadeInputDeclaration(
             declaration: decl("color", "green"), origin: .author,
-            layer: CascadeLayer(names: ["A"], depth: 0, firstOrder: 0),
+            layer: CascadeLayer(names: ["A"], depth: 0, firstOrder: 1),
             specificity: nil, order: 0)
         let child = CascadeInputDeclaration(
             declaration: decl("color", "red"), origin: .author,
-            layer: CascadeLayer(names: ["A", "A"], depth: 1, firstOrder: 1),
+            layer: CascadeLayer(names: ["A", "A"], depth: 1, firstOrder: 0),
             specificity: nil, order: 1)
         let sorted = cascadeSorted([parent, child])
-        // The parent (depth 0) wins over the child (depth 1) for normal.
+        // The parent (index 1) wins over the child (index 0) for normal.
         XCTAssertEqual(sorted.last?.layer?.names, ["A"])
         XCTAssertEqual(lastValueOf(sorted.last!), "green")
     }
@@ -199,19 +202,22 @@ final class CascadeSortTests: XCTestCase {
     func testNestedChildBeatsParentForImportant() {
         // For !important declarations the layer order is reversed: a nested
         // child beats its parent (the reverse of normal). This is the
-        // layer-important reversal applied to nesting.
+        // layer-important reversal applied to nesting: the post-order index is
+        // negated, so the child's SMALLER index (0) sorts later (wins) and the
+        // parent's larger index (1) sorts earlier (loses).
         let parent = CascadeInputDeclaration(
             declaration: decl("color", "green", important: true),
             origin: .author,
-            layer: CascadeLayer(names: ["A"], depth: 0, firstOrder: 0),
+            layer: CascadeLayer(names: ["A"], depth: 0, firstOrder: 1),
             specificity: nil, order: 0)
         let child = CascadeInputDeclaration(
             declaration: decl("color", "red", important: true),
             origin: .author,
-            layer: CascadeLayer(names: ["A", "A"], depth: 1, firstOrder: 1),
+            layer: CascadeLayer(names: ["A", "A"], depth: 1, firstOrder: 0),
             specificity: nil, order: 1)
         let sorted = cascadeSorted([parent, child])
-        // The child (depth 1) wins over the parent (depth 0) for important.
+        // The child (index 0, negated to -0) wins over the parent (index 1,
+        // negated to -1) for important.
         XCTAssertEqual(sorted.last?.layer?.names, ["A", "A"])
         XCTAssertEqual(lastValueOf(sorted.last!), "red")
     }

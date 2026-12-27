@@ -59,6 +59,24 @@ struct CascadeWalker {
     var layerPath: [String?] = [nil]
     /// The counter that gives each anonymous `@layer { }` block a unique marker.
     var anonLayerCounter = 0
+    /// The post-order index counter state for the pre-pass.
+    struct PostOrderState {
+        var counter = 0
+    }
+
+    /// The anonymous-marker assignments recorded by the post-order pre-pass
+    /// (`assignLayerPostOrder`): one entry per anonymous `@layer { }` block, in
+    /// the order the pre-pass pushed them. The main walk assigns its own
+    /// markers by counting the anonymous blocks it pushes (in the same rule
+    /// order), so the two passes agree on which block gets which marker without
+    /// either pass looking up a key the other has not built yet (a nested
+    /// anonymous block's path key depends on its parent's marker, so a
+    /// key-based lookup cannot break the dependency).
+    var prePassAnonCount = 0
+    /// The anonymous markers the pre-pass recorded, in push order. The main
+    /// walk reads the marker for the Nth anonymous block it pushes from this
+    /// list, so the two passes agree on which block gets which marker.
+    var prePassAnonMarkers: [String] = []
     /// The counter that gives each qualified rule a unique rule id, so the
     /// cascade can group the declarations of one rule together for the
     /// `revert-rule` rollback (Cascade 5 §6.4).
@@ -76,18 +94,208 @@ struct CascadeWalker {
     /// the joined name components (an anonymous component is ""), so two
     /// distinct layers never collide.
     var layerFirstOrder: [String: Int] = [:]
+    /// The layer post-order index map (layer PATH -> post-order index), filled
+    /// by the pre-pass (`assignLayerPostOrder`) before the main walk emits any
+    /// declaration. The cascade layer order for NORMAL declarations is the
+    /// layer tree's POST-ORDER traversal (CSS Cascade 5 §6.4): a layer is
+    /// visited AFTER all of its descendants, so a layer's index is above its
+    /// descendants' (the ancestor beats the descendant), and among unrelated
+    /// layers (cousins) the index follows declaration order (a later-declared
+    /// cousin wins). The pre-pass builds the layer tree (merging shared
+    /// ancestors) and assigns each layer its index, so every declaration the
+    /// main walk emits reads a finished index and a re-opened layer keeps it.
+    var layerPostOrder: [String: Int] = [:]
 
     init(environment: MediaEnvironment) {
         self.environment = environment
     }
 
-    /// Walk the rules and return the cascade input declarations.
+    /// Walk the rules and return the cascade input declarations. A pre-pass
+    /// builds the layer tree and assigns each layer its post-order index
+    /// (below), then the main walk emits the declarations.
     mutating func walk(_ rules: [Rule]) -> [CascadeInputDeclaration] {
+        assignLayerPostOrder(rules)
         var result: [CascadeInputDeclaration] = []
         for rule in rules {
             result.append(contentsOf: walkRule(rule))
         }
         return result
+    }
+
+    /// A node in the layer tree the pre-pass builds. A node is one layer,
+    /// identified by its path of names from the root (an anonymous component is
+    /// a unique marker). `children` are the INDICES of the node's child layers
+    /// in declaration order (indices into the pre-pass's `nodes` array, not
+    /// copies — a value-type copy would not see later mutations to the child's
+    /// own children); a layer that appears in multiple statements or blocks is
+    /// ONE node (its children are merged in declaration order), so a shared
+    /// ancestor (e.g. A in `@layer A.B, B, A.A;`) is established once and its
+    /// children are ordered by first appearance.
+    struct LayerTreeNode {
+        /// The node's path of names from the root (the joined key is the path).
+        var path: [String]
+        /// The indices of the node's child layers, in declaration order.
+        var children: [Int]
+        /// The node's post-order index (assigned by the traversal).
+        var postOrder: Int?
+    }
+
+    /// Pre-pass: build the layer tree and assign each layer its post-order
+    /// index. The tree is built by walking the rules and recording each layer's
+    /// path under its parent, merging shared ancestors (a layer that appears in
+    /// multiple statements or blocks is one node). The post-order index is then
+    /// assigned by traversing the tree: a layer's index is above all of its
+    /// descendants' (the ancestor beats the descendant for normal), and among
+    /// siblings an earlier-declared sibling gets a lower index.
+    ///
+    /// This handles the statement form's shared ancestors correctly: `@layer
+    /// A.B, B, A.A;` builds the tree A -> {A.B, A.A}, B (A is one node with two
+    /// children), so the post-order indices are A.B=0, A.A=1, A=2, B=3 — the
+    /// ancestor A is above both its children, and B (declared after A's
+    /// children) is above A.
+    ///
+    /// The anonymous markers are RECORDED here (`prePassAnonMarkers`, in push
+    /// order) and read by the main walk, so the two passes never assign
+    /// different markers to the same block (independent counters desynchronized
+    /// the passes' layer path keys and anonymous-layer declarations fell back
+    /// to the composite first-order).
+    mutating func assignLayerPostOrder(_ rules: [Rule]) {
+        // Build the tree: a map from the joined path key to the node's index in
+        // the tree, plus the tree itself (a list of root nodes). Children are
+        // stored as INDICES (not copies) so a node's children list sees later
+        // mutations to the child's own children.
+        var nodes: [LayerTreeNode] = []
+        var indexByKey: [String: Int] = [:]
+        // Walk the rules, recording each layer's path under its parent. The
+        // path starts with the root nil (the unlayered bucket), matching
+        // `layerPathKey()` (which joins the path with a leading "" for the
+        // root), so the tree-building's keys match the keys `currentLayer()`
+        // reads from `layerPostOrder`.
+        var path: [String?] = [nil]
+        var anonCounter = 0
+        func recordLayer(_ path: [String?]) {
+            // Ensure the node exists and link it to its parent. The node's path
+            // is the joined key (with the leading "" for the root), matching
+            // `layerPathKey()`.
+            let key = path.map { $0 ?? "" }.joined(separator: ".")
+            if indexByKey[key] == nil {
+                indexByKey[key] = nodes.count
+                nodes.append(LayerTreeNode(path: path.map { $0 ?? "" }, children: []))
+            }
+            // Link the node to its parent (if any). The root (empty path) has
+            // no parent.
+            if path.count > 1 {
+                let parentPath = path.dropLast()
+                let parentKey = parentPath.map { $0 ?? "" }.joined(separator: ".")
+                if let parentIndex = indexByKey[parentKey] {
+                    let childKey = key
+                    guard let childIndex = indexByKey[childKey],
+                          parentIndex != childIndex else { return }
+                    // Avoid duplicate children (a layer established twice under
+                    // the same parent keeps its first position).
+                    guard !nodes[parentIndex].children.contains(childIndex) else { return }
+                    nodes[parentIndex].children.append(childIndex)
+                }
+            }
+        }
+        func walkRules(_ rules: [Rule]) {
+            for rule in rules {
+                switch rule {
+                case .qualified(let q):
+                    walkRules(q.childRules)
+                case .at(let a):
+                    switch a.name.lowercased() {
+                    case "layer":
+                        if a.block == nil {
+                            // Statement form: each part is independent; its
+                            // components are pushed onto the path and recorded,
+                            // then popped. A shared ancestor (e.g. A in "A.B"
+                            // and "A.A") is one node with merged children.
+                            let text = preludeText(a.prelude)
+                                .trimmingCharacters(in: .whitespaces)
+                            guard !text.isEmpty else { continue }
+                            for part in text.split(separator: ",") {
+                                let name = part.trimmingCharacters(in: .whitespaces)
+                                guard !name.isEmpty else { continue }
+                                let components = name.split(separator: ".",
+                                                            omittingEmptySubsequences: false)
+                                var partPath = path
+                                for component in components {
+                                    partPath.append(String(component))
+                                    recordLayer(partPath)
+                                }
+                            }
+                        } else {
+                            // Block form: push the layer name(s), walk the
+                            // block, then pop.
+                            let layerName = layerNameFromPrelude(a.prelude)
+                            var pushed = 0
+                            if layerName == nil {
+                                anonCounter += 1
+                                let marker = "#anon\(anonCounter)"
+                                path.append(marker)
+                                pushed = 1
+                                // Record the marker in push order so the main
+                                // walk reads the SAME marker for this block.
+                                prePassAnonMarkers.append(marker)
+                                recordLayer(path)
+                            } else {
+                                for component in layerName!.split(separator: ".",
+                                                                omittingEmptySubsequences: false) {
+                                    path.append(String(component))
+                                    pushed += 1
+                                    recordLayer(path)
+                                }
+                            }
+                            if let block = a.block {
+                                walkBlock(block)
+                            }
+                            path.removeLast(pushed)
+                        }
+                    default:
+                        if let block = a.block {
+                            walkBlock(block)
+                        }
+                    }
+                }
+            }
+        }
+        func walkBlock(_ block: [BlockContent]) {
+            for content in block {
+                switch content {
+                case .rule(let r):
+                    walkRules([r])
+                case .declarations:
+                    break
+                }
+            }
+        }
+        walkRules(rules)
+        // Assign post-order indices by traversing the tree. A layer's index is
+        // above all of its descendants' (the ancestor beats the descendant for
+        // normal), and among siblings an earlier-declared sibling gets a lower
+        // index. The root (empty path) is the unlayered bucket; it is not a
+        // layer, so it is skipped. The top-level layers (depth 1) are the
+        // traversal roots.
+        var postOrderCounter = 0
+        func assignPostOrder(_ nodeIndex: Int) -> Int {
+            var index = postOrderCounter - 1
+            for childIndex in nodes[nodeIndex].children {
+                index = assignPostOrder(childIndex)
+            }
+            // The node's index is above all its children's.
+            let assigned = index + 1
+            postOrderCounter = assigned + 1
+            let key = nodes[nodeIndex].path.joined(separator: ".")
+            nodes[nodeIndex].postOrder = assigned
+            layerPostOrder[key] = assigned
+            return assigned
+        }
+        for (nodeIndex, node) in nodes.enumerated() where node.path.count == 2 {
+            if node.postOrder == nil {
+                _ = assignPostOrder(nodeIndex)
+            }
+        }
     }
 
     /// Walk one rule. A qualified rule emits its declarations (with the
@@ -193,7 +401,14 @@ struct CascadeWalker {
         var pushed = 0
         if layerName == nil {
             anonLayerCounter += 1
-            layerPath.append("#anon\(anonLayerCounter)")
+            // Read the marker the pre-pass recorded for this anonymous block
+            // (the pre-pass runs first and records one marker per anonymous
+            // block in push order); fall back to this pass's own counter when
+            // the pre-pass did not run (a caller walking rules directly).
+            let marker = anonLayerCounter <= prePassAnonMarkers.count
+                ? prePassAnonMarkers[anonLayerCounter - 1]
+                : "#anon\(anonLayerCounter)"
+            layerPath.append(marker)
             pushed = 1
             recordLayerFirstOrder()
             // Each layer consumes an order slot, so an empty block (`@layer A {
@@ -351,7 +566,17 @@ struct CascadeWalker {
             return component.hasPrefix("#anon") ? nil : component
         }
         let depth = layerPath.count - 1  // the initial nil is the root
-        let firstOrder = layerFirstOrder[layerPathKey()] ?? order
+        // The layer's rank is its POST-ORDER index in the layer tree (assigned
+        // by the pre-pass before the main walk), not its declaration order: a
+        // layer's post-order index is above all of its descendants' (the
+        // ancestor beats the descendant for normal), and among unrelated layers
+        // it follows declaration order (a later-declared cousin wins). The
+        // pre-pass finishes every index before the main walk emits any
+        // declaration, so a re-opened layer keeps its index and all of its
+        // declarations rank the same. A layer with no recorded index (a layer
+        // the pre-pass did not see, which cannot happen for a well-formed
+        // stylesheet) falls back to its declaration order.
+        let firstOrder = layerPostOrder[layerPathKey()] ?? layerFirstOrder[layerPathKey()] ?? order
         return CascadeLayer(names: names, depth: depth, firstOrder: firstOrder)
     }
 

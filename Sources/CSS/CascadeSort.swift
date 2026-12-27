@@ -216,8 +216,11 @@ public func declarationRevertKeyword(_ declaration: Declaration) -> String? {
 func cascadeLayerRank(layer: CascadeLayer?, important: Bool,
                       layerFirstOrder: [String: Int]) -> (Int, Int) {
     guard let layer = layer else {
-        // The unlayered bucket: last for normal, first for important.
-        return important ? (0, 0) : (Int.max, Int.max)
+        // The unlayered bucket: last for normal, first for important. For
+        // important its rank is below every layered layer's (a layered layer's
+        // rank is -firstOrder, and firstOrder >= 0, so -firstOrder <= 0; the
+        // unlayered bucket's rank is Int.min, below all of them).
+        return important ? (Int.min, 0) : (Int.max, Int.max)
     }
     // Resolve a bare-name layer's firstOrder from the map; an explicit
     // firstOrder (not the sentinel) is used as-is.
@@ -229,14 +232,18 @@ func cascadeLayerRank(layer: CascadeLayer?, important: Bool,
     }
     if important {
         // Reversed: a deeper (nested) layer wins and an earlier-declared
-        // sibling wins. A deeper layer sorts later, so depth is used as-is
-        // (not negated); an earlier firstOrder sorts later, so it is negated.
-        return (layer.depth, -firstOrder)
+        // sibling wins. The post-order index already encodes the tree
+        // structure (a layer's index is above its descendants'), so the
+        // reversed order is simply the negated index: an earlier index sorts
+        // later (wins) for important. The unlayered bucket is FIRST (loses):
+        // its rank is below every layered layer's, so it sorts first.
+        return (-firstOrder, 0)
     }
-    // Normal: a shallower (parent) layer wins and a later-declared sibling
-    // wins. Depth dominates, so negate depth (shallower sorts later); within
-    // equal depth, a larger firstOrder sorts later.
-    return (-layer.depth, firstOrder)
+    // Normal: a layer's post-order index is its rank — a layer's index is
+    // above all of its descendants' (the ancestor beats the descendant) and
+    // among unrelated layers it follows declaration order (a later-declared
+    // cousin wins). A larger index sorts later (wins).
+    return (firstOrder, 0)
 }
 
 /// The cascade-sort key of one declaration, compared in the order Cascade 5
