@@ -3342,6 +3342,14 @@ def dynamic_script_reason(js, html):
                      r"client\w+|scroll\w+)", p)
             for p in layout_props):
         return "needs layout or metrics"
+    # An animation-interpolation helper (test_composition,
+    # test_interpolation) or a tree/style mutation at run time (offsetWidth
+    # flush, innerText assignment): the assertion needs a running script.
+    if re.search(r"test_composition|test_interpolation|test_animation", js):
+        return "uses an animation; the computed value depends on timing"
+    if re.search(r"offsetWidth|offsetHeight|innerText\s*=|textContent\s*="
+                 r"|\.media\s*=", js):
+        return "mutates the tree or listens for events; needs dynamic behavior"
     # getPropertyValue reads a custom property through the live stylesheet
     # model (the cascade extractor does not resolve a custom property read
     # through getPropertyValue).
