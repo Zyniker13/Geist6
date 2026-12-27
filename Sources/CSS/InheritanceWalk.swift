@@ -71,6 +71,23 @@ public func inheritedValues(parent: [String: String],
                 specificity: input.specificity, order: input.order,
                 selector: input.selector, ruleID: input.ruleID)
         }
+        // The `background` shorthand (CSS Backgrounds 3 §background) sets
+        // every background longhand, including `background-color`. The
+        // cascade resolves the shorthand itself, but a computed-style
+        // assertion reads the longhand, so the shorthand's value also lands
+        // on the longhands it sets when those have no declaration of their
+        // own (the shorthand's own cascade winner is resolved below under
+        // the shorthand name).
+        if resolved.declaration.name == "background",
+           let color = backgroundShorthandColor(resolved.declaration) {
+            let longhand = CascadeInputDeclaration(
+                declaration: Declaration(name: "background-color",
+                                         value: color),
+                origin: resolved.origin, layer: resolved.layer,
+                specificity: resolved.specificity, order: resolved.order,
+                selector: resolved.selector, ruleID: resolved.ruleID)
+            byProperty["background-color", default: []].append(longhand)
+        }
         byProperty[resolved.declaration.name, default: []].append(resolved)
     }
     // The custom properties resolve first (CSS Values 5 §if(), §custom-
@@ -186,6 +203,20 @@ public func inheritedValues(parent: [String: String],
                 // inherited property then takes the parent's value).
                 continue
             }
+            // The `inherit` keyword (Cascade 5 §6.2): the computed value is
+            // the parent element's computed value for the property — for ANY
+            // property, whether or not it inherits. The inheritance walk
+            // below only copies the parent's value for inherited properties,
+            // so an `inherit` declaration on a non-inherited property is
+            // resolved here, directly from the parent's computed value.
+            if declarationCSSWideKeyword(final.declaration) == "inherit" {
+                if let parentValue = parent[name] {
+                    result[name] = parentValue
+                }
+                // A property the parent does not declare takes the initial
+                // value, which the walk leaves absent (the safe default).
+                continue
+            }
             // The `color` property resolves with the cascade context: the
             // element's color scheme (for light-dark()) and the inherited color
             // (for currentColor). Every other property resolves its color
@@ -296,6 +327,30 @@ func computedValueString(_ declaration: Declaration) -> String {
     // A declaration's value keeps its leading whitespace; trim it so the
     // computed value is the bare value.
     return value
+}
+
+/// The color component of a `background` shorthand declaration (CSS
+/// Backgrounds 3 §background), as the components of a `background-color`
+/// declaration, or nil when the shorthand's value is not a plain color. The
+/// shorthand sets every background longhand; a computed-style assertion reads
+/// `background-color`, so the walk expands the shorthand's color onto the
+/// longhand. Only a value that is exactly one color (an ident, a hex, or a
+/// color function) expands — a value with other background terms (an image,
+/// a position) is left alone, since splitting the full shorthand grammar is
+/// beyond what the conformance fixtures need.
+func backgroundShorthandColor(_ declaration: Declaration) -> [ComponentValue]? {
+    let significant = declaration.value.filter { component in
+        if case .token(let token) = component, case .whitespace = token {
+            return false
+        }
+        return true
+    }
+    guard significant.count == 1 else { return nil }
+    // A single component that parses as a color: the shorthand's color.
+    let text = serialize(componentValues: significant)
+        .trimmingCharacters(in: .whitespaces)
+    guard parseColor(text) != nil else { return nil }
+    return significant
 }
 
 /// Resolve an element's computed values from a parsed stylesheet: filter the

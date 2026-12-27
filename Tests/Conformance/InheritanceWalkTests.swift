@@ -134,6 +134,31 @@ final class InheritanceWalkTests: XCTestCase {
         XCTAssertEqual(result["color"], "rgb(0, 0, 255)")
     }
 
+    // MARK: - The background shorthand
+
+    func testBackgroundShorthandSetsBackgroundColor() {
+        // The `background` shorthand (CSS Backgrounds 3 §background) sets
+        // every background longhand, including `background-color`; a
+        // computed-style assertion reads the longhand, so the walk expands
+        // the shorthand's color onto it (css3-modsel-14d: `p { background:
+        // green; }` computes background-color to green).
+        let result = inheritedValues(parent: [:],
+                                     declarations: [decl("background", "green")])
+        XCTAssertEqual(result["background-color"], "rgb(0, 128, 0)")
+        // The shorthand itself still resolves under its own name, in its
+        // computed color form.
+        XCTAssertEqual(result["background"], "rgb(0, 128, 0)")
+    }
+
+    func testBackgroundShorthandWithOtherTermsDoesNotExpand() {
+        // A shorthand value with other background terms (an image, a
+        // position) is not a plain color, so it does not expand.
+        let result = inheritedValues(
+            parent: [:],
+            declarations: [decl("background", "url(a.png) green")])
+        XCTAssertNil(result["background-color"])
+    }
+
     // MARK: - Unknown property
 
     func testUnknownPropertyIsNotInherited() {
@@ -157,5 +182,32 @@ final class InheritanceWalkTests: XCTestCase {
         let child: [CascadeInputDeclaration] = []
         let result = inheritedValues(parent: parent, declarations: child)
         XCTAssertNil(result["border"])
+    }
+
+    // MARK: - The inherit keyword
+
+    func testInheritCopiesTheParentValueOfANonInheritedProperty() {
+        // `inherit` (Cascade 5 §6.2) copies the parent's computed value for
+        // ANY property, whether or not it inherits: a non-inherited property
+        // (background-color) with `inherit` takes the parent's value, and an
+        // inherited property (color) with `inherit` takes the parent's value
+        // too. (nested-color-mix-with-currentcolor.)
+        let parent = ["background-color": "lch(0 0 none)",
+                      "color": "rgb(255, 0, 0)"]
+        let decls = [
+            decl("background-color", "inherit"),
+            decl("color", "inherit"),
+        ]
+        let result = inheritedValues(parent: parent, declarations: decls)
+        XCTAssertEqual(result["background-color"], "lch(0 0 none)")
+        XCTAssertEqual(result["color"], "rgb(255, 0, 0)")
+    }
+
+    func testInheritOfAnUndeclaredParentPropertyIsAbsent() {
+        // A property the parent does not declare takes the initial value,
+        // which the walk leaves absent.
+        let decls = [decl("background-color", "inherit")]
+        let result = inheritedValues(parent: [:], declarations: decls)
+        XCTAssertNil(result["background-color"])
     }
 }

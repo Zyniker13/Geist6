@@ -1,0 +1,19 @@
+{
+ "file": "css/selectors/old-tests/css3-modsel-14d.xml",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|background-color|rgb(0, 128, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Ian Hickson\", \"href\": \"mailto:ian@hixie.ch\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"target\", \"tag\": \"p\", \"classes\": [\"t1\", \"t2\"], \"attributes\": {\"class\": \"t1 t2\", \"id\": \"target\"}, \"children\": []}, {\"id\": \"log\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"log\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}]}",
+   "style": "\np { background: green; color: white; }\n.t1:not(.t2) { background: red; color: yellow; }\n:not(.t2).t1 { background: red; color: yellow; }\n.t2:not(.t1) { background: red; color: yellow; }\n:not(.t1).t2 { background: red; color: yellow; }\n",
+   "targetSelector": "#target",
+   "targetClasses": [
+    "t1",
+    "t2"
+   ],
+   "targetId": "target"
+  }
+ ]
+}

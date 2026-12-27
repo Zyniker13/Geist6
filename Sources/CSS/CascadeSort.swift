@@ -193,6 +193,26 @@ public func declarationRevertKeyword(_ declaration: Declaration) -> String? {
     return (lower == "revert-rule" || lower == "revert-layer") ? lower : nil
 }
 
+/// The CSS-wide keyword a declaration's value is, or nil when the value is
+/// not exactly one of `initial`, `inherit`, `unset`, `revert`, `revert-layer`,
+/// or `revert-rule` (Cascade 5 §6.2). The value must be exactly the keyword —
+/// a value that contains it (e.g. `calc(inherit)`) is not a CSS-wide keyword
+/// declaration.
+public func declarationCSSWideKeyword(_ declaration: Declaration) -> String? {
+    let significant = declaration.value.filter { component in
+        if case .token(let token) = component, case .whitespace = token {
+            return false
+        }
+        return true
+    }
+    guard significant.count == 1, case .token(let token) = significant[0],
+          case .ident(let name) = token else { return nil }
+    let lower = name.lowercased()
+    let keywords: Set<String> = ["initial", "inherit", "unset", "revert",
+                                 "revert-layer", "revert-rule"]
+    return keywords.contains(lower) ? lower : nil
+}
+
 /// The layer-order key for one declaration within its importance class. The
 /// layer order depends on importance (Cascade 5 §6.4, and the WPT layer-basic
 /// and layer-important fixtures):

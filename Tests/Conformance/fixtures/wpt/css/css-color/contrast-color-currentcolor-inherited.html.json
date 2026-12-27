@@ -1,0 +1,27 @@
+{
+ "file": "css/css-color/contrast-color-currentcolor-inherited.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "outer|background-color|rgb(255, 255, 255)",
+   "property": "background-color",
+   "expected": "rgb(255, 255, 255)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-color-5/#contrast-color\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": \"outer\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"outer\"}, \"children\": [{\"id\": \"inner\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"inner\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}",
+   "style": "\n  #outer { color: black; background-color: contrast-color(currentcolor); }\n  #inner { color: white; background-color: inherit; }\n",
+   "targetSelector": "#outer",
+   "targetClasses": [],
+   "targetId": "outer"
+  },
+  {
+   "kind": "cascade",
+   "input": "inner|background-color|rgb(0, 0, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 0, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-color-5/#contrast-color\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": \"outer\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"outer\"}, \"children\": [{\"id\": \"inner\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"inner\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}",
+   "style": "\n  #outer { color: black; background-color: contrast-color(currentcolor); }\n  #inner { color: white; background-color: inherit; }\n",
+   "targetSelector": "#inner",
+   "targetClasses": [],
+   "targetId": "inner"
+  }
+ ]
+}

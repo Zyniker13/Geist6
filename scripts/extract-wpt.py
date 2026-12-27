@@ -75,6 +75,10 @@ OUT_OF_SCOPE_REASONS = frozenset({
     "mutates the tree or listens for events; needs dynamic behavior",
     "tests dynamic re-matching",
     "matches against a document tree, not a parsing assertion",
+    # The file is a reftest: it compares its rendering against a reference
+    # page (a rel="match"/rel="mismatch" link, a -ref page, or a file under
+    # reference/), which the harness cannot do.
+    "reftest: compares rendering",
     # The extractor could not evaluate the case statically.
     "dynamic arguments",
     "dynamic condition",
@@ -1823,6 +1827,18 @@ def cascade_out_of_scope_reason(js, html, relpath):
         return "uses an animation; the computed value depends on timing"
     if re.search(r"\brandom-item\s*\(", html):
         return "uses random-item(); the computed value is not deterministic"
+    # A dynamic pseudo-class: the computed value depends on interaction
+    # state (the pointer, focus, or the visited link's history) the static
+    # harness cannot model, and the element re-matches when the state
+    # changes.
+    if re.search(r":hover|:active\b|:focus|:visited", html):
+        return "tests dynamic re-matching"
+    # A template-driven tree: the file builds the tree under test from a
+    # <template> at run time (the @scope files clone template content into
+    # the document through their test helper), so the static markup is not
+    # the tree the assertions run against.
+    if "<template" in html.lower() or "cloneNode" in js:
+        return "mutates the tree or listens for events; needs dynamic behavior"
     return None
 
 
@@ -2111,6 +2127,10 @@ def expand_cascade_elements(js, html, col, relpath=""):
     tree_json = json.dumps(encode_node(tree), ensure_ascii=False)
     sheet = "\n".join(styles)
     for elem, prop, expected in assertions:
+        # getComputedStyle exposes a property as a camelCase member
+        # (backgroundColor); the cascade and the fixtures use the CSS
+        # property name (background-color). Normalize before the checks.
+        prop = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "-", prop).lower()
         # In scope only when the property's computed value needs no layout.
         if not NO_LAYOUT_PROPERTY_RE.match(prop):
             col.skip("cascade", f"property {prop} needs layout or metrics")
@@ -2139,6 +2159,22 @@ def expand_cascade_elements(js, html, col, relpath=""):
         })
 
 
+def is_reftest(html, relpath=""):
+    """Whether a file is a reftest: it compares its rendering against a
+    reference page. The signals (WPT's own reftest conventions): a
+    rel="match"/rel="mismatch" link, a file under a reference/ directory, or
+    a -ref file name."""
+    if "/reference/" in relpath or relpath.startswith("reference/"):
+        return True
+    if re.search(r'rel\s*=\s*["\'](?:match|mismatch)["\']', html, re.I):
+        return True
+    base = os.path.basename(relpath).lower()
+    if base.endswith(("-ref.html", "-ref.htm", "-ref.xht", "-ref.xml",
+                      "-ref.xhtml", "-mismatch.html")):
+        return True
+    return False
+
+
 def extract_file(path, relpath):
     col = Collector(relpath)
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -2146,9 +2182,22 @@ def extract_file(path, relpath):
     col.vars = collect_custom_properties(html)
     ext = os.path.splitext(path)[1].lower()
     if ext in (".xml", ".xht", ".xhtml", ".htm"):
-        col.skip("file", "matches against a document tree (M4), "
-                         "not a parsing assertion")
-        return col
+        # M12 step 2: classify by what the file is. A reftest compares its
+        # rendering against a reference page, which the harness cannot do, so
+        # it stays out with that reason. A file with script assertions on the
+        # static tree becomes fixtures like any other: the lenient HTML parser
+        # builds the same tree for XHTML and XML markup, and the CDATA
+        # wrappers the XML dialect puts around script and style bodies are
+        # stripped before the bodies are read.
+        if is_reftest(html, relpath):
+            col.skip("file", "reftest: compares rendering")
+            return col
+        # Strip the CDATA markers from script and style bodies so the
+        # extractors read the JavaScript and CSS inside.
+        html = re.sub(r"(?i)(<script\b[^>]*>)\s*<!\[CDATA\[(.*?)\]\]>\s*(</script\s*>)",
+                      r"\1\2\3", html, flags=re.S)
+        html = re.sub(r"(?i)(<style\b[^>]*>)\s*<!\[CDATA\[(.*?)\]\]>\s*(</style\s*>)",
+                      r"\1\2\3", html, flags=re.S)
     js = "\n".join(strip_comments(b) for b in script_blocks(html))
     if not js.strip():
         return col
@@ -2226,7 +2275,11 @@ def file_reason(path, has_cases):
         return None
     ext = os.path.splitext(path)[1].lower()
     if ext in (".xml", ".xht", ".xhtml"):
-        return "matches against a document tree (M4), not a parsing assertion"
+        with open(path, encoding="utf-8", errors="replace") as f:
+            html = f.read()
+        if is_reftest(html, path):
+            return "reftest: compares rendering"
+        return "matches against a document tree, not a parsing assertion"
     with open(path, encoding="utf-8", errors="replace") as f:
         html = f.read()
     js = "\n".join(strip_comments(b) for b in script_blocks(html))

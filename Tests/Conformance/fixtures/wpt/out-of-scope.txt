@@ -100,7 +100,7 @@ css/css-cascade/presentational-hints-cascade.html	file	asserts through computed 
 css/css-cascade/presentational-hints-rollback.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/presentational-hints-rollback.html	file	contains no test() calls
 css/css-cascade/reference/all-green.html	file	no inline script, not a test
-css/css-cascade/reference/ref-filled-green-100px-square.xht	file	matches against a document tree, not a parsing assertion
+css/css-cascade/reference/ref-filled-green-100px-square.xht	file	reftest: compares rendering
 css/css-cascade/reference/ref-green-text.html	file	no inline script, not a test
 css/css-cascade/revert-layer-001.html	file	no inline script, not a test
 css/css-cascade/revert-layer-002.html	file	no inline script, not a test
@@ -126,7 +126,6 @@ css/css-cascade/revert-rule-basic.html	cascade	needs layout or metrics
 css/css-cascade/revert-rule-custom-property.html	cascade	needs layout or metrics
 css/css-cascade/revert-rule-custom-property.html	file	asserts through computed style or layout
 css/css-cascade/revert-rule-cycle.tentative.html	cascade	needs layout or metrics
-css/css-cascade/revert-rule-revert-layer.html	cascade	needs layout or metrics
 css/css-cascade/revert-rule-shadow.html	cascade	uses shadow DOM; needs a shadow tree
 css/css-cascade/revert-rule-shadow.html	file	asserts through computed style or layout
 css/css-cascade/revert-val-001.html	file	no inline script, not a test
@@ -153,23 +152,24 @@ css/css-cascade/scope-declarations.html	cascade	uses CSSOM mutation; needs a liv
 css/css-cascade/scope-declarations.html	file	asserts through computed style or layout
 css/css-cascade/scope-deep.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-deep.html	file	asserts through computed style or layout
+css/css-cascade/scope-evaluation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-evaluation.html	file	asserts through computed style or layout
 css/css-cascade/scope-evaluation.html	test_scope	dynamic arguments
 css/css-cascade/scope-featureless-ref.html	file	no inline script, not a test
 css/css-cascade/scope-featureless.html	file	no inline script, not a test
-css/css-cascade/scope-focus.html	cascade	needs layout or metrics
+css/css-cascade/scope-focus.html	cascade	tests dynamic re-matching
 css/css-cascade/scope-focus.html	file	asserts through computed style or layout
 css/css-cascade/scope-has-crash.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-has-crash.html	file	asserts through computed style or layout
 css/css-cascade/scope-has-inner-crash.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-has-inner-crash.html	file	contains no test() calls
-css/css-cascade/scope-hover.html	cascade	needs layout or metrics
+css/css-cascade/scope-hover.html	cascade	tests dynamic re-matching
 css/css-cascade/scope-hover.html	file	asserts through computed style or layout
 css/css-cascade/scope-implicit-001-print.html	file	no inline script, not a test
 css/css-cascade/scope-implicit-002-print.html	file	no inline script, not a test
 css/css-cascade/scope-implicit-003-print-ref.html	file	no inline script, not a test
 css/css-cascade/scope-implicit-003-print.html	file	no inline script, not a test
-css/css-cascade/scope-implicit-004-print.xhtml	file	matches against a document tree, not a parsing assertion
+css/css-cascade/scope-implicit-004-print.xhtml	file	reftest: compares rendering
 css/css-cascade/scope-implicit-005-print.html	file	no inline script, not a test
 css/css-cascade/scope-implicit-006-print.html	file	no inline script, not a test
 css/css-cascade/scope-implicit-constructed-document.html	cascade	uses CSSOM mutation; needs a live stylesheet
@@ -181,7 +181,7 @@ css/css-cascade/scope-implicit-external.html	test_external	dynamic arguments
 css/css-cascade/scope-implicit-remove-sheet.html	cascade	needs layout or metrics
 css/css-cascade/scope-implicit-remove-sheet.html	file	asserts through computed style or layout
 css/css-cascade/scope-implicit-sibling-mutations.html	file	asserts through computed style or layout
-css/css-cascade/scope-implicit.html	cascade	needs layout or metrics
+css/css-cascade/scope-implicit.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-implicit.html	file	asserts through computed style or layout
 css/css-cascade/scope-import-implicit.html	cascade	needs layout or metrics
 css/css-cascade/scope-import-implicit.html	file	asserts through computed style or layout
@@ -204,8 +204,10 @@ css/css-cascade/scope-invalidation.html	cascade	uses CSSOM mutation; needs a liv
 css/css-cascade/scope-invalidation.html	file	asserts through computed style or layout
 css/css-cascade/scope-invalidation.html	test_scope_invalidation	dynamic arguments
 css/css-cascade/scope-layer.html	cascade	needs layout or metrics
+css/css-cascade/scope-layer.html	cascade	no target element
 css/css-cascade/scope-layer.html	file	asserts through computed style or layout
 css/css-cascade/scope-media.html	cascade	needs layout or metrics
+css/css-cascade/scope-media.html	cascade	no target element
 css/css-cascade/scope-media.html	file	asserts through computed style or layout
 css/css-cascade/scope-name-defining-rules.html	cascade	uses an animation; the computed value depends on timing
 css/css-cascade/scope-name-defining-rules.html	file	asserts through computed style or layout
@@ -213,15 +215,13 @@ css/css-cascade/scope-nested-declarations-invalidation-crash.html	cascade	uses C
 css/css-cascade/scope-nested-declarations-invalidation-crash.html	file	asserts through computed style or layout
 css/css-cascade/scope-nesting.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-cascade/scope-nesting.html	file	asserts through computed style or layout
-css/css-cascade/scope-overlapping-has.html	cascade	needs layout or metrics
-css/css-cascade/scope-overlapping-has.html	file	asserts through computed style or layout
 css/css-cascade/scope-part-ref.html	file	no inline script, not a test
 css/css-cascade/scope-part.html	cascade	uses shadow DOM; needs a shadow tree
 css/css-cascade/scope-part.html	file	contains no test() calls
 css/css-cascade/scope-placeholder-ref.html	file	no inline script, not a test
 css/css-cascade/scope-placeholder.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-placeholder.html	file	contains no test() calls
-css/css-cascade/scope-proximity.html	cascade	needs layout or metrics
+css/css-cascade/scope-proximity.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-proximity.html	file	asserts through computed style or layout
 css/css-cascade/scope-proximity.html	test_scope	dynamic arguments
 css/css-cascade/scope-pseudo-element-matching.html	file	asserts through computed style or layout
@@ -245,14 +245,15 @@ css/css-cascade/scope-start-mixed-case-type-selector.html	cascade	needs layout o
 css/css-cascade/scope-start-mixed-case-type-selector.html	file	asserts through computed style or layout
 css/css-cascade/scope-starting-style.html	cascade	needs layout or metrics
 css/css-cascade/scope-starting-style.html	file	asserts through computed style or layout
-css/css-cascade/scope-style-sharing-001.html	cascade	needs layout or metrics
+css/css-cascade/scope-style-sharing-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-style-sharing-001.html	file	asserts through computed style or layout
-css/css-cascade/scope-style-sharing-002.html	cascade	needs layout or metrics
+css/css-cascade/scope-style-sharing-002.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-style-sharing-002.html	file	asserts through computed style or layout
 css/css-cascade/scope-supports.html	cascade	needs layout or metrics
+css/css-cascade/scope-supports.html	cascade	no target element
 css/css-cascade/scope-supports.html	file	asserts through computed style or layout
 css/css-cascade/scope-ua-shadow-host.html	file	no inline script, not a test
-css/css-cascade/scope-visited-cssom.html	cascade	needs layout or metrics
+css/css-cascade/scope-visited-cssom.html	cascade	tests dynamic re-matching
 css/css-cascade/scope-visited-cssom.html	file	asserts through computed style or layout
 css/css-cascade/scope-visited-ref.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-visited-ref.html	file	contains no test() calls
@@ -272,6 +273,7 @@ css/css-color/a98rgb-003.html	file	no inline script, not a test
 css/css-color/a98rgb-004-ref.html	file	no inline script, not a test
 css/css-color/a98rgb-004.html	file	no inline script, not a test
 css/css-color/animation/color-composition.html	file	contains no test() calls
+css/css-color/animation/color-interpolation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-color/animation/color-interpolation.html	file	contains no test() calls
 css/css-color/animation/contrast-color-interpolation.html	file	no inline script, not a test
 css/css-color/animation/opacity-animation-ending-correctly-001-ref.html	file	no inline script, not a test
@@ -299,13 +301,13 @@ css/css-color/background-color-rgb-003.html	file	no inline script, not a test
 css/css-color/blacksquare-ref.html	file	no inline script, not a test
 css/css-color/blacktext-ref.html	file	no inline script, not a test
 css/css-color/body-opacity-0-to-1-stacking-context.html	file	contains no test() calls
-css/css-color/border-bottom-color.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/border-bottom-color.xht	file	reftest: compares rendering
 css/css-color/border-color-currentcolor-ref.html	file	no inline script, not a test
 css/css-color/border-color-currentcolor.html	file	no inline script, not a test
-css/css-color/border-color-ref.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/border-left-color.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/border-right-color.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/border-top-color.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/border-color-ref.xht	file	reftest: compares rendering
+css/css-color/border-left-color.xht	file	reftest: compares rendering
+css/css-color/border-right-color.xht	file	reftest: compares rendering
+css/css-color/border-top-color.xht	file	reftest: compares rendering
 css/css-color/canvas-change-opacity.html	file	contains no test() calls
 css/css-color/canvas-display-p3-gamut-mapping.html	file	no statically extractable assertion calls
 css/css-color/canvas-srgb-gamut-mapping.html	file	no statically extractable assertion calls
@@ -333,6 +335,7 @@ css/css-color/color-mix-currentcolor-nested-for-color-property-ref.html	file	no 
 css/css-color/color-mix-currentcolor-nested-for-color-property.html	file	no inline script, not a test
 css/css-color/color-mix-currentcolor-parent-change.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-color/color-mix-currentcolor-parent-change.html	file	asserts through computed style or layout
+css/css-color/color-mix-currentcolor-visited-getcomputedstyle.html	cascade	tests dynamic re-matching
 css/css-color/color-mix-currentcolor-visited-ref.html	file	no inline script, not a test
 css/css-color/color-mix-currentcolor-visited.html	file	no inline script, not a test
 css/css-color/color-mix-non-srgb-001-ref.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -349,13 +352,10 @@ css/css-color/color-svg-visited-ref.html	file	no inline script, not a test
 css/css-color/color-svg-visited.html	file	no inline script, not a test
 css/css-color/composited-filters-under-opacity-ref.html	file	no inline script, not a test
 css/css-color/composited-filters-under-opacity.html	file	no inline script, not a test
-css/css-color/computed-color.html	cascade	needs layout or metrics
 css/css-color/computed-color.html	cascade	no target element
 css/css-color/computed-color.html	file	asserts through computed style or layout
 css/css-color/contrast-color-001-ref.html	file	no inline script, not a test
 css/css-color/contrast-color-001.html	file	no inline script, not a test
-css/css-color/contrast-color-currentcolor-inherited.html	cascade	needs layout or metrics
-css/css-color/contrast-color-currentcolor-inherited.html	file	asserts through computed style or layout
 css/css-color/contrast-color-style-query.html	file	no inline script, not a test
 css/css-color/crashtests/firefox-bug-2072488.html	file	no inline script, not a test
 css/css-color/crashtests/light-dark-animation-crash.html	file	no inline script, not a test
@@ -501,8 +501,6 @@ css/css-color/light-dark-image.html	file	asserts through computed style or layou
 css/css-color/light-dark-inheritance.html	file	no inline script, not a test
 css/css-color/mossgreensquare-ref.html	file	no inline script, not a test
 css/css-color/named-001.html	file	no inline script, not a test
-css/css-color/nested-color-mix-with-currentcolor.html	cascade	needs layout or metrics
-css/css-color/nested-color-mix-with-currentcolor.html	file	asserts through computed style or layout
 css/css-color/none-components-treated-as-zero.html	file	no statically extractable assertion calls
 css/css-color/oklab-001.html	file	no inline script, not a test
 css/css-color/oklab-002.html	file	no inline script, not a test
@@ -805,6 +803,7 @@ css/css-color/relative-currentcolor-rec2020-01.html	file	no inline script, not a
 css/css-color/relative-currentcolor-rec2020-02.html	file	no inline script, not a test
 css/css-color/relative-currentcolor-rgb-01.html	file	no inline script, not a test
 css/css-color/relative-currentcolor-rgb-02.html	file	no inline script, not a test
+css/css-color/relative-currentcolor-visited-getcomputedstyle.html	cascade	tests dynamic re-matching
 css/css-color/relative-currentcolor-xyzd50-01.html	file	no inline script, not a test
 css/css-color/relative-currentcolor-xyzd65-01.html	file	no inline script, not a test
 css/css-color/relative-green-ref.html	file	no inline script, not a test
@@ -838,72 +837,72 @@ css/css-color/system-color-hightlights-vs-getSelection-002.html	file	contains no
 css/css-color/system-color-support.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-color/system-color-support.html	file	asserts through computed style or layout
 css/css-color/t31-color-currentColor-b-ref.html	file	no inline script, not a test
-css/css-color/t31-color-currentColor-b.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t31-color-text-a-ref.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t31-color-text-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t31-color-currentColor-b.xht	file	reftest: compares rendering
+css/css-color/t31-color-text-a-ref.xht	file	reftest: compares rendering
+css/css-color/t31-color-text-a.xht	file	reftest: compares rendering
 css/css-color/t32-opacity-basic-0.0-a-ref.html	file	no inline script, not a test
-css/css-color/t32-opacity-basic-0.0-a.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t32-opacity-basic-0.6-a-ref.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t32-opacity-basic-0.6-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t32-opacity-basic-0.0-a.xht	file	reftest: compares rendering
+css/css-color/t32-opacity-basic-0.6-a-ref.xht	file	reftest: compares rendering
+css/css-color/t32-opacity-basic-0.6-a.xht	file	reftest: compares rendering
 css/css-color/t32-opacity-basic-1.0-a-ref.html	file	no inline script, not a test
-css/css-color/t32-opacity-basic-1.0-a.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t32-opacity-clamping-0.0-b.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t32-opacity-basic-1.0-a.xht	file	reftest: compares rendering
+css/css-color/t32-opacity-clamping-0.0-b.xht	file	reftest: compares rendering
 css/css-color/t32-opacity-clamping-1.0-b-ref.html	file	no inline script, not a test
-css/css-color/t32-opacity-clamping-1.0-b.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t32-opacity-clamping-1.0-b.xht	file	reftest: compares rendering
 css/css-color/t32-opacity-offscreen-b-ref.html	file	no inline script, not a test
-css/css-color/t32-opacity-offscreen-b.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t32-opacity-offscreen-b.xht	file	reftest: compares rendering
 css/css-color/t32-opacity-offscreen-multiple-boxes-1-c-ref.html	file	no inline script, not a test
-css/css-color/t32-opacity-offscreen-multiple-boxes-1-c.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t32-opacity-offscreen-multiple-boxes-1-c.xht	file	reftest: compares rendering
 css/css-color/t32-opacity-offscreen-multiple-boxes-2-c-ref.html	file	no inline script, not a test
-css/css-color/t32-opacity-offscreen-multiple-boxes-2-c.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t32-opacity-offscreen-multiple-boxes-2-c.xht	file	reftest: compares rendering
 css/css-color/t32-opacity-offscreen-with-alpha-c-ref.html	file	no inline script, not a test
-css/css-color/t32-opacity-offscreen-with-alpha-c.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t32-opacity-offscreen-with-alpha-c.xht	file	reftest: compares rendering
 css/css-color/t32-opacity-zorder-c-ref.html	file	no inline script, not a test
-css/css-color/t32-opacity-zorder-c.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t32-opacity-zorder-c.xht	file	reftest: compares rendering
 css/css-color/t41-html4-keywords-a-ref.html	file	no inline script, not a test
-css/css-color/t41-html4-keywords-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t41-html4-keywords-a.xht	file	reftest: compares rendering
 css/css-color/t421-rgb-clip-outside-gamut-b-ref.html	file	no inline script, not a test
-css/css-color/t421-rgb-clip-outside-gamut-b.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t421-rgb-func-int-a.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t421-rgb-func-no-mixed-f.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t421-rgb-func-pct-a.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t421-rgb-func-whitespace-b.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t421-rgb-hex-parsing-f.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t421-rgb-hex3-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t421-rgb-clip-outside-gamut-b.xht	file	reftest: compares rendering
+css/css-color/t421-rgb-func-int-a.xht	file	reftest: compares rendering
+css/css-color/t421-rgb-func-no-mixed-f.xht	file	reftest: compares rendering
+css/css-color/t421-rgb-func-pct-a.xht	file	reftest: compares rendering
+css/css-color/t421-rgb-func-whitespace-b.xht	file	reftest: compares rendering
+css/css-color/t421-rgb-hex-parsing-f.xht	file	reftest: compares rendering
+css/css-color/t421-rgb-hex3-a.xht	file	reftest: compares rendering
 css/css-color/t421-rgb-hex3-expand-b-ref.html	file	no inline script, not a test
-css/css-color/t421-rgb-hex3-expand-b.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t421-rgb-hex6-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t421-rgb-hex3-expand-b.xht	file	reftest: compares rendering
+css/css-color/t421-rgb-hex6-a.xht	file	reftest: compares rendering
 css/css-color/t421-rgb-values-meaning-b-ref.html	file	no inline script, not a test
-css/css-color/t421-rgb-values-meaning-b.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t422-rgba-a0.0-a.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t422-rgba-a0.6-a-ref.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t422-rgba-a0.6-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t421-rgb-values-meaning-b.xht	file	reftest: compares rendering
+css/css-color/t422-rgba-a0.0-a.xht	file	reftest: compares rendering
+css/css-color/t422-rgba-a0.6-a-ref.xht	file	reftest: compares rendering
+css/css-color/t422-rgba-a0.6-a.xht	file	reftest: compares rendering
 css/css-color/t422-rgba-a1.0-a-ref.html	file	no inline script, not a test
-css/css-color/t422-rgba-a1.0-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t422-rgba-a1.0-a.xht	file	reftest: compares rendering
 css/css-color/t422-rgba-clamping-a0.0-b-ref.html	file	no inline script, not a test
-css/css-color/t422-rgba-clamping-a0.0-b.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t422-rgba-clamping-a0.0-b.xht	file	reftest: compares rendering
 css/css-color/t422-rgba-clamping-a1.0-b-ref.html	file	no inline script, not a test
-css/css-color/t422-rgba-clamping-a1.0-b.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t422-rgba-clamping-a1.0-b.xht	file	reftest: compares rendering
 css/css-color/t422-rgba-clip-outside-device-gamut-b-ref.html	file	no inline script, not a test
-css/css-color/t422-rgba-clip-outside-device-gamut-b.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t422-rgba-clip-outside-device-gamut-b.xht	file	reftest: compares rendering
 css/css-color/t422-rgba-func-int-a-ref.html	file	no inline script, not a test
-css/css-color/t422-rgba-func-int-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t422-rgba-func-int-a.xht	file	reftest: compares rendering
 css/css-color/t422-rgba-func-no-mixed-f-ref.html	file	no inline script, not a test
-css/css-color/t422-rgba-func-no-mixed-f.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t422-rgba-func-pct-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t422-rgba-func-no-mixed-f.xht	file	reftest: compares rendering
+css/css-color/t422-rgba-func-pct-a.xht	file	reftest: compares rendering
 css/css-color/t422-rgba-func-whitespace-b-ref.html	file	no inline script, not a test
-css/css-color/t422-rgba-func-whitespace-b.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t422-rgba-func-whitespace-b.xht	file	reftest: compares rendering
 css/css-color/t422-rgba-values-meaning-b-ref.html	file	no inline script, not a test
-css/css-color/t422-rgba-values-meaning-b.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t423-transparent-1-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t422-rgba-values-meaning-b.xht	file	reftest: compares rendering
+css/css-color/t423-transparent-1-a.xht	file	reftest: compares rendering
 css/css-color/t423-transparent-2-a-ref.html	file	no inline script, not a test
-css/css-color/t423-transparent-2-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t423-transparent-2-a.xht	file	reftest: compares rendering
 css/css-color/t424-hsl-basic-a-ref.html	file	no inline script, not a test
-css/css-color/t424-hsl-basic-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t424-hsl-basic-a.xht	file	reftest: compares rendering
 css/css-color/t424-hsl-h-rotating-b-ref.html	file	no inline script, not a test
-css/css-color/t424-hsl-h-rotating-b.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t424-hsl-h-rotating-b.xht	file	reftest: compares rendering
 css/css-color/t424-hsl-parsing-f-ref.html	file	no inline script, not a test
-css/css-color/t424-hsl-parsing-f.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t424-hsl-parsing-f.xht	file	reftest: compares rendering
 css/css-color/t424-hsl-values-b-1-ref.html	file	no inline script, not a test
 css/css-color/t424-hsl-values-b-1.html	file	no inline script, not a test
 css/css-color/t424-hsl-values-b-10-ref.html	file	no inline script, not a test
@@ -934,21 +933,21 @@ css/css-color/t424-hsl-values-b-8-ref.html	file	no inline script, not a test
 css/css-color/t424-hsl-values-b-8.html	file	no inline script, not a test
 css/css-color/t424-hsl-values-b-9-ref.html	file	no inline script, not a test
 css/css-color/t424-hsl-values-b-9.html	file	no inline script, not a test
-css/css-color/t425-hsla-basic-a-ref.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t425-hsla-basic-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t425-hsla-basic-a-ref.xht	file	reftest: compares rendering
+css/css-color/t425-hsla-basic-a.xht	file	reftest: compares rendering
 css/css-color/t425-hsla-h-rotating-b-ref.html	file	no inline script, not a test
-css/css-color/t425-hsla-h-rotating-b.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t425-hsla-parsing-f.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t425-hsla-h-rotating-b.xht	file	reftest: compares rendering
+css/css-color/t425-hsla-parsing-f.xht	file	reftest: compares rendering
 css/css-color/t425-hsla-values-b-ref.html	file	no inline script, not a test
-css/css-color/t425-hsla-values-b.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t425-hsla-values-b.xht	file	reftest: compares rendering
 css/css-color/t43-svg-keywords-a-ref.html	file	no inline script, not a test
-css/css-color/t43-svg-keywords-a.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t43-svg-keywords-a.xht	file	reftest: compares rendering
 css/css-color/t44-currentcolor-background-b-ref.html	file	no inline script, not a test
-css/css-color/t44-currentcolor-background-b.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t44-currentcolor-background-b.xht	file	reftest: compares rendering
 css/css-color/t44-currentcolor-border-b-ref.html	file	no inline script, not a test
-css/css-color/t44-currentcolor-border-b.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t44-currentcolor-inherited-c-ref.xht	file	matches against a document tree, not a parsing assertion
-css/css-color/t44-currentcolor-inherited-c.xht	file	matches against a document tree, not a parsing assertion
+css/css-color/t44-currentcolor-border-b.xht	file	reftest: compares rendering
+css/css-color/t44-currentcolor-inherited-c-ref.xht	file	reftest: compares rendering
+css/css-color/t44-currentcolor-inherited-c.xht	file	reftest: compares rendering
 css/css-color/tagged-images-001.html	file	no inline script, not a test
 css/css-color/tagged-images-002.html	file	no inline script, not a test
 css/css-color/tagged-images-003.html	file	no inline script, not a test
@@ -1057,6 +1056,7 @@ css/css-values/angle-units-002.html	file	no inline script, not a test
 css/css-values/angle-units-003.html	file	no inline script, not a test
 css/css-values/angle-units-004.html	file	no inline script, not a test
 css/css-values/angle-units-005.html	file	no inline script, not a test
+css/css-values/animations/calc-interpolation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/animations/calc-interpolation.html	file	asserts through computed style or layout
 css/css-values/animations/line-height-lh-transition.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/animations/line-height-lh-transition.html	file	asserts through computed style or layout
@@ -1091,13 +1091,14 @@ css/css-values/attr-length-specified.html	file	asserts through computed style or
 css/css-values/attr-length-valid-zero-nofallback.html	file	no inline script, not a test
 css/css-values/attr-length-valid-zero.html	file	no inline script, not a test
 css/css-values/attr-length-valid.html	file	no inline script, not a test
-css/css-values/attr-namespace-case-sensitivity-ref.xhtml	file	matches against a document tree, not a parsing assertion
-css/css-values/attr-namespace-case-sensitivity.xhtml	file	matches against a document tree, not a parsing assertion
+css/css-values/attr-namespace-case-sensitivity-ref.xhtml	file	reftest: compares rendering
+css/css-values/attr-namespace-case-sensitivity.xhtml	file	reftest: compares rendering
 css/css-values/attr-namespace-non-existing.html	file	no inline script, not a test
-css/css-values/attr-namespace-valid.xhtml	file	matches against a document tree, not a parsing assertion
+css/css-values/attr-namespace-valid.xhtml	file	reftest: compares rendering
 css/css-values/attr-namespace-wildcard.html	file	no inline script, not a test
 css/css-values/attr-notype-fallback-ref.html	file	no inline script, not a test
 css/css-values/attr-notype-fallback.html	file	no inline script, not a test
+css/css-values/attr-null-namespace.xhtml	cascade	needs layout or metrics
 css/css-values/attr-null-namespace.xhtml	file	matches against a document tree, not a parsing assertion
 css/css-values/attr-number-invalidation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-number-invalidation.html	file	asserts through computed style or layout
@@ -1171,8 +1172,8 @@ css/css-values/calc-height-table-1-ref.html	file	no inline script, not a test
 css/css-values/calc-height-table-1.html	file	no inline script, not a test
 css/css-values/calc-in-calc.html	file	no inline script, not a test
 css/css-values/calc-in-color-001.html	file	asserts through computed style or layout
-css/css-values/calc-in-counter-001-ref.xhtml	file	matches against a document tree, not a parsing assertion
-css/css-values/calc-in-counter-001.xhtml	file	matches against a document tree, not a parsing assertion
+css/css-values/calc-in-counter-001-ref.xhtml	file	reftest: compares rendering
+css/css-values/calc-in-counter-001.xhtml	file	reftest: compares rendering
 css/css-values/calc-in-font-feature-settings.html	file	asserts through computed style or layout
 css/css-values/calc-in-max.html	file	no inline script, not a test
 css/css-values/calc-in-media-queries-001.html	file	no inline script, not a test
@@ -1246,8 +1247,10 @@ css/css-values/calc-size/animation/calc-size-width-interpolation.html	file	conta
 css/css-values/calc-size/animation/interpolate-size-height-composition.html	file	contains no test() calls
 css/css-values/calc-size/animation/interpolate-size-height-interpolation.html	file	contains no test() calls
 css/css-values/calc-size/animation/interpolate-size-interpolation.html	file	contains no test() calls
+css/css-values/calc-size/animation/interpolate-size-logical-properties-interpolation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/animation/interpolate-size-logical-properties-interpolation.html	file	contains no test() calls
 css/css-values/calc-size/animation/interpolate-size-max-height-composition.html	file	contains no test() calls
+css/css-values/calc-size/animation/interpolate-size-max-height-interpolation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/animation/interpolate-size-max-height-interpolation.html	file	contains no test() calls
 css/css-values/calc-size/animation/interpolate-size-max-width-composition.html	file	contains no test() calls
 css/css-values/calc-size/animation/interpolate-size-max-width-interpolation.html	file	contains no test() calls
@@ -1258,6 +1261,7 @@ css/css-values/calc-size/animation/interpolate-size-min-width-interpolation.html
 css/css-values/calc-size/animation/interpolate-size-which-value.html	cascade	uses an animation; the computed value depends on timing
 css/css-values/calc-size/animation/interpolate-size-which-value.html	file	asserts through computed style or layout
 css/css-values/calc-size/animation/interpolate-size-width-composition.html	file	contains no test() calls
+css/css-values/calc-size/animation/interpolate-size-width-interpolation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/animation/interpolate-size-width-interpolation.html	file	contains no test() calls
 css/css-values/calc-size/calc-size-aspect-ratio-001.html	file	no inline script, not a test
 css/css-values/calc-size/calc-size-aspect-ratio-002.html	file	no inline script, not a test
@@ -1398,9 +1402,9 @@ css/css-values/if-media-invalidation.html	file	asserts through computed style or
 css/css-values/if-range-with-attr-crash.html	file	no inline script, not a test
 css/css-values/if-style-invalidation.html	file	asserts through computed style or layout
 css/css-values/if-supports-quirks.html	file	asserts through computed style or layout
-css/css-values/inherit-function-basic.html	cascade	needs layout or metrics
+css/css-values/inherit-function-basic.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/inherit-function-basic.html	file	asserts through computed style or layout
-css/css-values/inherit-function-invalidation.html	cascade	needs layout or metrics
+css/css-values/inherit-function-invalidation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/inherit-function-invalidation.html	file	asserts through computed style or layout
 css/css-values/inherit-function-rule-recovery.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/inherit-function-rule-recovery.html	file	no statically extractable assertion calls
@@ -1534,8 +1538,8 @@ css/css-values/reference/ic-unit-012-ref.html	file	no inline script, not a test
 css/css-values/reference/ic-unit-013-ref.html	file	no inline script, not a test
 css/css-values/reference/ic-unit-014-ref.html	file	no inline script, not a test
 css/css-values/reference/ic-unit-016-ref.html	file	no inline script, not a test
-css/css-values/reference/vh-support-atviewport-ref.htm	file	matches against a document tree, not a parsing assertion
 css/css-values/reference/vh-support-atviewport-ref.htm	file	no inline script, not a test
+css/css-values/reference/vh-support-atviewport-ref.htm	file	reftest: compares rendering
 css/css-values/reference/vh-update-and-transition-in-subframe-iframe-ref.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/reference/vh-update-and-transition-in-subframe-iframe-ref.html	file	asserts through computed style or layout
 css/css-values/reference/vh-update-and-transition-in-subframe-ref.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -1842,7 +1846,7 @@ css/mediaqueries/media-queries-002.xht	file	matches against a document tree, not
 css/mediaqueries/media-queries-003.xht	file	matches against a document tree, not a parsing assertion
 css/mediaqueries/media-query-matches-in-iframe.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/mediaqueries/media-query-matches-in-iframe.html	file	asserts through computed style or layout
-css/mediaqueries/min-width-001.xht	file	matches against a document tree, not a parsing assertion
+css/mediaqueries/min-width-001.xht	file	reftest: compares rendering
 css/mediaqueries/min-width-tables-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/mediaqueries/min-width-tables-001.html	file	contains no test() calls
 css/mediaqueries/mq-calc-001.html	file	no inline script, not a test
@@ -1914,7 +1918,7 @@ css/mediaqueries/prefers-contrast.html	file	needs media query evaluation against
 css/mediaqueries/prefers-reduced-data.html	file	needs media query evaluation against a device
 css/mediaqueries/prefers-reduced-motion.html	file	needs media query evaluation against a device
 css/mediaqueries/prefers-reduced-transparency.html	file	needs media query evaluation against a device
-css/mediaqueries/reference/ref-green-body.xht	file	matches against a document tree, not a parsing assertion
+css/mediaqueries/reference/ref-green-body.xht	file	reftest: compares rendering
 css/mediaqueries/relative-units-001.html	file	contains no test() calls
 css/mediaqueries/relative-units-002.html	file	contains no test() calls
 css/mediaqueries/relative-units-003.html	file	contains no test() calls
@@ -1935,6 +1939,7 @@ css/mediaqueries/test_media_queries.html	file	asserts through computed style or 
 css/mediaqueries/update-media-feature.html	file	needs media query evaluation against a device
 css/mediaqueries/viewport-script-dynamic-ref.html	file	no inline script, not a test
 css/mediaqueries/viewport-script-dynamic.html	file	no inline script, not a test
+css/selectors/active-after-relayouts.html	cascade	tests dynamic re-matching
 css/selectors/active-after-relayouts.html	file	no statically extractable assertion calls
 css/selectors/active-display-none-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/active-display-none-001.html	file	no statically extractable assertion calls
@@ -1963,7 +1968,9 @@ css/selectors/attribute-selectors/attribute-case/xhtml-mixed-case-attribute-ance
 css/selectors/attribute-selectors/style-attribute-selector.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/attribute-selectors/style-attribute-selector.html	file	asserts through computed style or layout
 css/selectors/backdrop-input-crash.html	file	contains no test() calls
+css/selectors/caret-color-visited-inheritance-ref.html	cascade	tests dynamic re-matching
 css/selectors/caret-color-visited-inheritance-ref.html	file	contains no test() calls
+css/selectors/caret-color-visited-inheritance.html	cascade	tests dynamic re-matching
 css/selectors/caret-color-visited-inheritance.html	file	contains no test() calls
 css/selectors/child-indexed-during-parse.html	file	no statically extractable assertion calls
 css/selectors/child-indexed-no-parent-ref.html	file	no inline script, not a test
@@ -2075,7 +2082,7 @@ css/selectors/focus-visible-007.html	file	asserts through computed style or layo
 css/selectors/focus-visible-008.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/focus-visible-008.html	file	asserts through computed style or layout
 css/selectors/focus-visible-008.html	if	dynamic condition
-css/selectors/focus-visible-009.html	cascade	needs layout or metrics
+css/selectors/focus-visible-009.html	cascade	tests dynamic re-matching
 css/selectors/focus-visible-009.html	file	asserts through computed style or layout
 css/selectors/focus-visible-010.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/focus-visible-010.html	file	asserts through computed style or layout
@@ -2101,9 +2108,9 @@ css/selectors/focus-visible-021.html	cascade	mutates the tree or listens for eve
 css/selectors/focus-visible-022.tentative.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/focus-visible-022.tentative.html	file	no statically extractable assertion calls
 css/selectors/focus-visible-023.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/focus-visible-024.html	cascade	needs layout or metrics
-css/selectors/focus-visible-025.html	cascade	needs layout or metrics
-css/selectors/focus-visible-026.html	cascade	needs layout or metrics
+css/selectors/focus-visible-024.html	cascade	tests dynamic re-matching
+css/selectors/focus-visible-025.html	cascade	tests dynamic re-matching
+css/selectors/focus-visible-026.html	cascade	tests dynamic re-matching
 css/selectors/focus-visible-027.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/focus-visible-027.html	file	no statically extractable assertion calls
 css/selectors/focus-visible-028.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -2165,6 +2172,7 @@ css/selectors/focus-within-013.html	cascade	mutates the tree or listens for even
 css/selectors/focus-within-013.html	file	contains no test() calls
 css/selectors/focus-within-display-none-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/focus-within-display-none-001.html	file	no statically extractable assertion calls
+css/selectors/focus-within-focus-move.html	cascade	tests dynamic re-matching
 css/selectors/focus-within-focus-move.html	file	no statically extractable assertion calls
 css/selectors/focus-within-removal.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/focus-within-removal.html	file	no statically extractable assertion calls
@@ -2188,6 +2196,7 @@ css/selectors/focus-within-shadow-007.html	if	dynamic condition
 css/selectors/focus-within-shadow-008.html	cascade	uses shadow DOM; needs a shadow tree
 css/selectors/focus-within-shadow-008.html	file	contains no test() calls
 css/selectors/focus-within-shadow-008.html	if	dynamic condition
+css/selectors/focus-within-toplayer-001.html	cascade	tests dynamic re-matching
 css/selectors/focus-within-toplayer-001.html	file	no statically extractable assertion calls
 css/selectors/focus-within.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/focus-within.html	file	no statically extractable assertion calls
@@ -2203,6 +2212,7 @@ css/selectors/has-basic.html	test_selector_all	dynamic arguments
 css/selectors/has-display-none-checked-ref.html	file	no inline script, not a test
 css/selectors/has-display-none-checked.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/has-display-none-checked.html	file	contains no test() calls
+css/selectors/has-focus-display-change.html	cascade	tests dynamic re-matching
 css/selectors/has-focus-display-change.html	file	asserts through computed style or layout
 css/selectors/has-matches-to-uninserted-elements.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/has-matches-to-uninserted-elements.html	file	no statically extractable assertion calls
@@ -2244,14 +2254,14 @@ css/selectors/has-style-sharing-pseudo-008-ref.html	file	no inline script, not a
 css/selectors/has-style-sharing-pseudo-008.html	file	no inline script, not a test
 css/selectors/has-visited-ref.html	file	no inline script, not a test
 css/selectors/has-visited.html	file	no inline script, not a test
-css/selectors/has-where-computed.html	cascade	needs layout or metrics
+css/selectors/has-where-computed.html	cascade	no target element
 css/selectors/has-where-computed.html	file	asserts through computed style or layout
 css/selectors/hash-collision-cssom.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/selectors/hash-collision-cssom.html	file	asserts through computed style or layout
 css/selectors/hash-collision.html	file	asserts through computed style or layout
 css/selectors/heading-prefixed.html	file	no statically extractable assertion calls
 css/selectors/heading.html	file	no statically extractable assertion calls
-css/selectors/historical-xmlid.xht	file	matches against a document tree, not a parsing assertion
+css/selectors/historical-xmlid.xht	file	reftest: compares rendering
 css/selectors/hover-001-manual.html	file	no inline script, not a test
 css/selectors/hover-002.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/hover-002.html	file	asserts through computed style or layout
@@ -2497,7 +2507,7 @@ css/selectors/invalidation/lang-pseudo-class-in-has-document-element.html	cascad
 css/selectors/invalidation/lang-pseudo-class-in-has-document-element.html	file	contains no test() calls
 css/selectors/invalidation/lang-pseudo-class-in-has-multiple-document-elements.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/lang-pseudo-class-in-has-multiple-document-elements.html	file	contains no test() calls
-css/selectors/invalidation/lang-pseudo-class-in-has-xhtml.xhtml	file	matches against a document tree, not a parsing assertion
+css/selectors/invalidation/lang-pseudo-class-in-has-xhtml.xhtml	file	reftest: compares rendering
 css/selectors/invalidation/lang-pseudo-class-in-has.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/lang-pseudo-class-in-has.html	file	contains no test() calls
 css/selectors/invalidation/link-pseudo-class-in-has.html	cascade	tests dynamic re-matching
@@ -2687,6 +2697,7 @@ css/selectors/invalidation/state-in-has.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/state-in-has.html	file	asserts through computed style or layout
 css/selectors/invalidation/subject-has-invalidation-with-display-none-anchor-element.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/subject-has-invalidation-with-display-none-anchor-element.html	file	asserts through computed style or layout
+css/selectors/invalidation/svg-mixed-case-attribute-xml.xhtml	cascade	tests dynamic re-matching
 css/selectors/invalidation/svg-mixed-case-attribute-xml.xhtml	file	matches against a document tree, not a parsing assertion
 css/selectors/invalidation/svg-mixed-case-attribute.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/svg-mixed-case-attribute.html	file	asserts through computed style or layout
@@ -2741,6 +2752,7 @@ css/selectors/media/sound-state.html	cascade	mutates the tree or listens for eve
 css/selectors/media/sound-state.html	file	no statically extractable assertion calls
 css/selectors/missing-right-token.html	file	no statically extractable assertion calls
 css/selectors/modal-pseudo-class.html	file	no statically extractable assertion calls
+css/selectors/not-complex.html	cascade	tests dynamic re-matching
 css/selectors/not-complex.html	file	no statically extractable assertion calls
 css/selectors/not-complex.html	test_selector	dynamic arguments
 css/selectors/not-default-ns-001.html	file	no inline script, not a test
@@ -2817,66 +2829,65 @@ css/selectors/nth-of-invalid.html	file	no inline script, not a test
 css/selectors/nth-of-selector-before.html	file	no inline script, not a test
 css/selectors/nth-of-type-namespace.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/nth-of-type-namespace.html	file	asserts through computed style or layout
-css/selectors/of-type-selectors-ref.xhtml	file	matches against a document tree, not a parsing assertion
-css/selectors/of-type-selectors.xhtml	file	matches against a document tree, not a parsing assertion
+css/selectors/of-type-selectors-ref.xhtml	file	reftest: compares rendering
+css/selectors/of-type-selectors.xhtml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-1.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-10.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-100.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-100b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-101.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-101b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-102.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-101.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-101b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-102.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-102b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-103.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-103b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-103.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-103b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-104.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-104b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-105.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-105b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-106.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-106b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-105.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-105b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-106.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-106b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-107.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-107b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-108.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-108b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-109.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-109b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-108.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-108b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-109.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-109b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-11.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-110.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-110b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-110.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-110b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-111.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-111b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-112.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-112b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-112.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-112b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-113.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-113b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-114.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-114b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-115.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-115b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-116.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-116b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-117.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-117b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-115.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-115b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-116.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-116b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-117.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-117b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-118.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-119.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-120.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-121.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-122.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-122.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-123.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-123b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-124.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-124b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-125.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-125b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-126.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-126b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-127.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-127b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-128.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-128b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-129.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-129b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-125.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-125b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-126.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-126b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-127.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-127b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-128.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-128b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-129.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-129b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-13.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-130.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-130b.xml	file	matches against a document tree, not a parsing assertion
@@ -2886,27 +2897,29 @@ css/selectors/old-tests/css3-modsel-132.xml	file	matches against a document tree
 css/selectors/old-tests/css3-modsel-132b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-133.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-133b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-134.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-134b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-135.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-135b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-136.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-136b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-134.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-134b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-135.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-135b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-136.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-136b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-137.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-137b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-138.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-138b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-139.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-139b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-14.xml	cascade	needs layout or metrics
+css/selectors/old-tests/css3-modsel-14.xml	cascade	no target element
 css/selectors/old-tests/css3-modsel-14.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-140.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-140b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-141.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-141b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-142.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-142b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-143.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-143b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-141.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-141b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-142.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-142b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-143.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-143b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-144.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-145a.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-145b.xml	file	matches against a document tree, not a parsing assertion
@@ -2914,83 +2927,90 @@ css/selectors/old-tests/css3-modsel-146a.xml	file	matches against a document tre
 css/selectors/old-tests/css3-modsel-146b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-147a.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-147b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-148.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-149.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-149b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-14b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-148.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-149.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-149b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-14b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-14c.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-14d.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-14e.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-15.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-150.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-151.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-152.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-151.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-152.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-153.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-154.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-155.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-155a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-155b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-155c.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-155d.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-156.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-156b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-156c.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-157.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-158.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-154.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-155.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-155a.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-155b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-155c.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-155d.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-156.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-156b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-156c.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-157.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-158.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-159.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-15b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-15b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-16.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-160.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-160.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-161.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-166.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-166a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-167.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-167a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-168.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-168a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-169.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-169a.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-166.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-166a.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-167.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-167a.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-168.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-168a.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-169.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-169a.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-17.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-170.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-170a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-170b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-170c.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-170d.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-170.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-170a.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-170b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-170c.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-170d.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-171.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-172a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-172b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-173a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-173b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-172a.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-172b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-173a.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-173b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-174a.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-174b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-175a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-175b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-175c.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-176.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-175a.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-175b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-175c.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-176.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-177a.xml	cascade	uses CSSOM mutation; needs a live stylesheet
 css/selectors/old-tests/css3-modsel-177a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-177b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-178.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-179.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-179a.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-177b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-178.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-179.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-179a.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-18.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-18.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-180a.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-180a.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-181.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-182.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-183.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-184-ref.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-184a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-184b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-184c.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-184d.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-184e.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-184f.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-184-ref.xht	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-184a.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-184b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-184c.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-184d.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-184e.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-184f.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-18a.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-18a.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-18b.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-18b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-18c.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-18c.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-19.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-19.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-19b.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-19b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-2.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-20.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-20.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-21.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-21.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-21b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-21c.xml	file	matches against a document tree, not a parsing assertion
@@ -2998,13 +3018,13 @@ css/selectors/old-tests/css3-modsel-22.xml	file	matches against a document tree,
 css/selectors/old-tests/css3-modsel-25.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-27.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-27a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-27b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-28.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-28b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-29.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-29b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-3.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-30.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-31.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-31.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-32.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-33.xml	file	matches against a document tree, not a parsing assertion
@@ -3018,7 +3038,6 @@ css/selectors/old-tests/css3-modsel-39a.xml	file	matches against a document tree
 css/selectors/old-tests/css3-modsel-39b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-39c.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-3a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-4.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-41.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-41a.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-42.xml	file	matches against a document tree, not a parsing assertion
@@ -3035,25 +3054,27 @@ css/selectors/old-tests/css3-modsel-45c.xml	file	matches against a document tree
 css/selectors/old-tests/css3-modsel-46.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-46b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-47.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-48.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-49.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-48.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-49.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-5.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-50.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-51.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-52.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-53.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-54.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-55.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-56.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-54.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-55.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-56.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-57.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-57b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-59.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-6.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-60.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-59.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-60.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-61.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-62.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-63.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-63.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-64.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-64.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-65.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-65.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-66.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-66b.xml	file	matches against a document tree, not a parsing assertion
@@ -3068,6 +3089,7 @@ css/selectors/old-tests/css3-modsel-74.xml	file	matches against a document tree,
 css/selectors/old-tests/css3-modsel-74b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-75.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-75b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-76.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-76.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-76b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-77.xml	file	matches against a document tree, not a parsing assertion
@@ -3075,24 +3097,24 @@ css/selectors/old-tests/css3-modsel-77b.xml	file	matches against a document tree
 css/selectors/old-tests/css3-modsel-78.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-78b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-79.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-7b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-7b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-8.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-80.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-81.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-81b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-82.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-82b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-83-ref.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-83.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-83-ref.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-83.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-86.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-87.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-87b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-87.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-87b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-88.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-88b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-89.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-9.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-90.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-90b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-90.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-90b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-91.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-92.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-93.xml	file	matches against a document tree, not a parsing assertion
@@ -3105,33 +3127,37 @@ css/selectors/old-tests/css3-modsel-97.xml	file	matches against a document tree,
 css/selectors/old-tests/css3-modsel-97b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-98.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-98b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-99.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-99b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-99.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-99b.xml	file	reftest: compares rendering
+css/selectors/old-tests/css3-modsel-d1.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-d1.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-d1b.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-d1b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-d2.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-d2.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-d3.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-d3.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-d4.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/bq-u-u-u-green.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/br-this-line-green-color.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/br4em-this-line-green-color.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/first-letter-lime-background.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/first-line-lime-background.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/lime-bg-paras-g-u-g-g-u.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/lime-bg-paras-g-u-g-u-u.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/lime-bg-paras-g-u-g-u.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/lime-bg-paras-g-u-u-g-g.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/lime-bg-paras-u-g-g-u-u-g.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/lime-bg-paras-u-g-u-g-g.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/seven-green-divs.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/this-address-p-p-p-lime-background.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/this-line-green-background.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/this-line-green-color.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/this-line-lime-background-offset.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/this-line-lime-background.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/this-test-has-passed-desc.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/three-p-lime-background-except-middle.xht	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/reference/three-paragraph-lime-characters.xht	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/reference/bq-u-u-u-green.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/br-this-line-green-color.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/br4em-this-line-green-color.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/first-letter-lime-background.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/first-line-lime-background.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/lime-bg-paras-g-u-g-g-u.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/lime-bg-paras-g-u-g-u-u.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/lime-bg-paras-g-u-g-u.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/lime-bg-paras-g-u-u-g-g.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/lime-bg-paras-u-g-g-u-u-g.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/lime-bg-paras-u-g-u-g-g.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/seven-green-divs.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/this-address-p-p-p-lime-background.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/this-line-green-background.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/this-line-green-color.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/this-line-lime-background-offset.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/this-line-lime-background.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/this-test-has-passed-desc.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/three-p-lime-background-except-middle.xht	file	reftest: compares rendering
+css/selectors/old-tests/reference/three-paragraph-lime-characters.xht	file	reftest: compares rendering
 css/selectors/only-child.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/only-child.html	file	no statically extractable assertion calls
 css/selectors/only-of-type.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -3139,10 +3165,17 @@ css/selectors/only-of-type.html	file	no statically extractable assertion calls
 css/selectors/open-pseudo.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/open-pseudo.html	file	asserts through computed style or layout
 css/selectors/parsing/parse-anplusb.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/selectors/parsing/parse-class-prefix.tentative.html	cascade	tests dynamic re-matching
+css/selectors/parsing/parse-focus-visible.html	cascade	tests dynamic re-matching
+css/selectors/parsing/parse-has-slotted.tentative.html	cascade	tests dynamic re-matching
+css/selectors/parsing/parse-has.html	cascade	tests dynamic re-matching
 css/selectors/parsing/parse-is-where.html	cascade	uses shadow DOM; needs a shadow tree
+css/selectors/parsing/parse-is.html	cascade	tests dynamic re-matching
+css/selectors/parsing/parse-not.html	cascade	tests dynamic re-matching
 css/selectors/parsing/parse-part.html	cascade	uses shadow DOM; needs a shadow tree
 css/selectors/parsing/parse-slotted.html	cascade	uses shadow DOM; needs a shadow tree
 css/selectors/parsing/parse-state.html	cascade	uses shadow DOM; needs a shadow tree
+css/selectors/parsing/parse-where.html	cascade	tests dynamic re-matching
 css/selectors/partitioned-visited-manual.tentative.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/partitioned-visited-manual.tentative.html	file	contains no test() calls
 css/selectors/popover-open-with-has-sibling-selector.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -3235,10 +3268,10 @@ css/selectors/selectors-attr-white-space-001-ref.html	file	no inline script, not
 css/selectors/selectors-attr-white-space-001.html	file	no inline script, not a test
 css/selectors/selectors-case-sensitive-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/selectors-case-sensitive-001.html	file	no statically extractable assertion calls
-css/selectors/selectors-empty-001-ref.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/selectors-empty-001.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/selectors-namespace-001-ref.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/selectors-namespace-001.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/selectors-empty-001-ref.xml	file	reftest: compares rendering
+css/selectors/selectors-empty-001.xml	file	reftest: compares rendering
+css/selectors/selectors-namespace-001-ref.xml	file	reftest: compares rendering
+css/selectors/selectors-namespace-001.xml	file	reftest: compares rendering
 css/selectors/sharing-in-svg-use-ref.html	file	no inline script, not a test
 css/selectors/sharing-in-svg-use.html	file	no inline script, not a test
 css/selectors/spurious-brace-crash.html	file	no inline script, not a test
@@ -3274,6 +3307,7 @@ css/selectors/webkit-pseudo-element.html	cascade	uses CSSOM mutation; needs a li
 css/selectors/webkit-pseudo-element.html	file	asserts through computed style or layout
 css/selectors/x-pseudo-element.html	cascade	no target element
 css/selectors/x-pseudo-element.html	file	asserts through computed style or layout
+css/selectors/xml-class-selector-combinators.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/xml-class-selector-combinators.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/xml-class-selector-ref.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/xml-class-selector.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/xml-class-selector-ref.xml	file	reftest: compares rendering
+css/selectors/xml-class-selector.xml	file	reftest: compares rendering
