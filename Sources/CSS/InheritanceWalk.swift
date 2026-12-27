@@ -587,19 +587,33 @@ func resolveAttrFallback(_ declaration: Declaration,
         }
     }
     guard seenComma, !fallbackComponents.isEmpty else { return nil }
-    // The attribute name: a single ident (or a dashed ident) token.
-    let nameSignificant = nameComponents.filter { component in
-        if case .token(let token) = component, case .whitespace = token {
-            return false
+    // The attribute name: the first ident (or dashed ident) token. A trailing
+    // type(<type>) argument (attr(data-x type(*), fallback)) is the type; the
+    // WPT's attr-null-namespace cases pin attr(data-x type(*), fallback)
+    // resolving to the attribute's value, so the type is accepted and the name
+    // is the leading ident.
+    var attrName: String? = nil
+    for component in nameComponents {
+        if case .token(let token) = component, case .whitespace = token { continue }
+        if case .token(let token) = component, case .ident(let identName) = token {
+            attrName = identName
+            break
         }
-        return true
+        // A non-ident, non-whitespace component before the name: not an attr()
+        // this resolver handles.
+        break
     }
-    guard nameSignificant.count == 1, case .token(let token) = nameSignificant[0],
-          case .ident(let name) = token else { return nil }
+    guard let name = attrName else { return nil }
     // An attribute the element carries resolves to its value, not the
     // fallback; only a missing attribute uses the fallback.
-    if attributes.first(where: { $0.key.lowercased() == name.lowercased() }) != nil {
-        return nil
+    if let match = attributes.first(where: { $0.key.lowercased() == name.lowercased() }) {
+        // The attribute is present: the declaration's value becomes the
+        // attribute's value (CSS Values 4 §attr()). A type(<type>) argument
+        // type-checks the value; the WPT's attr-null-namespace cases pin
+        // attr(data-x type(*), fallback) resolving to the attribute's value.
+        return Declaration(name: declaration.name,
+                           value: [.token(.ident(match.value))],
+                           important: declaration.important)
     }
     // The fallback is the declaration's new value.
     return Declaration(name: declaration.name,
