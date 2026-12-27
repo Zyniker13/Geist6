@@ -1169,12 +1169,17 @@ class Interpreter:
     recognized helpers and file-local wrapper functions. Anything it cannot
     evaluate statically is recorded as skipped, never dropped silently."""
 
-    def __init__(self, js, col):
+    def __init__(self, js, col, imported_helpers=None):
         self.js = js
         self.col = col
         self.env = {}
         self.funcs = {}  # name -> (params, body)
         self.steps = 0
+        # The names of the functions a loaded local helper script defines
+        # (old-tests/common.js and the like). A call to one of these is the
+        # imported helper, not a file-local redefinition, so the shadow check
+        # below does not skip it.
+        self.imported_helpers = imported_helpers or set()
         # The element color the last style color assignment set, which
         # currentcolor resolves against. Persists across calls the way the
         # element's computed color does; a dynamic assignment clears it.
@@ -1433,7 +1438,8 @@ class Interpreter:
         # test_computed_value(value, expected) that builds an iframe and
         # measures with getComputedStyle; it is not the W3C helper and needs
         # layout, so these calls are out of scope, not mis-mapped.
-        if name in DIRECT_KINDS and name in self.funcs:
+        if name in DIRECT_KINDS and name in self.funcs \
+                and name not in self.imported_helpers:
             self.col.skip(name, "file redefines " + name
                           + "; the local form needs layout")
             return
@@ -2521,7 +2527,13 @@ def extract_file(path, relpath):
         return col
     helpers = helper_assertion_bodies(js)
     js = expand_helper_calls(js, helpers)
-    interp = Interpreter(js, col)
+    # The functions a loaded local helper script defines: a call to one is
+    # the imported helper, not a file-local redefinition.
+    imported_helpers = set()
+    for h in helpers_src:
+        for fm in re.finditer(r"function\s+([\w$]+)\s*\(", h):
+            imported_helpers.add(fm.group(1))
+    interp = Interpreter(js, col, imported_helpers=imported_helpers)
     interp.run()
     expand_match_media(js, col)
     expand_match_media_grammar(js, col)

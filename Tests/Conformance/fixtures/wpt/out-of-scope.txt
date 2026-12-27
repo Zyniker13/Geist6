@@ -1039,8 +1039,6 @@ css/css-values/absolute-length-units-001.html	file	no statically extractable ass
 css/css-values/absolute-length-units-manual.html	file	no inline script, not a test
 css/css-values/acos-asin-atan-atan2-computed.html	file	contains no test() calls
 css/css-values/acos-asin-atan-atan2-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/acos-asin-atan-atan2-invalid.html	file	contains no test() calls
-css/css-values/acos-asin-atan-atan2-invalid.html	test_invalid_value	needs layout
 css/css-values/acos-asin-atan-atan2-serialize.html	file	contains no test() calls
 css/css-values/angle-units-001.html	file	no inline script, not a test
 css/css-values/angle-units-002.html	file	no inline script, not a test
@@ -1127,8 +1125,6 @@ css/css-values/attr-security-transition.html	cascade	needs layout or metrics
 css/css-values/attr-security-transition.html	file	no statically extractable assertion calls
 css/css-values/attr-security.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-security.html	file	no statically extractable assertion calls
-css/css-values/attr-serialization.html	file	contains no test() calls
-css/css-values/attr-serialization.html	test_computed_serialization	needs layout
 css/css-values/attr-style-sharing-1-ref.html	file	no inline script, not a test
 css/css-values/attr-style-sharing-1.html	file	no inline script, not a test
 css/css-values/attr-style-sharing-2-ref.html	file	no inline script, not a test
@@ -1158,9 +1154,6 @@ css/css-values/calc-catch-divide-by-0.html	file	contains no test() calls
 css/css-values/calc-ch-ex-lang-ref.html	file	no inline script, not a test
 css/css-values/calc-ch-ex-lang.html	file	no inline script, not a test
 css/css-values/calc-complex-sign-function-crash.html	file	no inline script, not a test
-css/css-values/calc-complex-unresolved-serialize.html	file	contains no test() calls
-css/css-values/calc-complex-unresolved-serialize.html	test_computed_serialization	needs layout
-css/css-values/calc-complex-unresolved-serialize.html	test_specified_serialization	needs layout
 css/css-values/calc-dimension-serialization-order.html	file	no statically extractable assertion calls
 css/css-values/calc-height-block-1-ref.html	file	no inline script, not a test
 css/css-values/calc-height-block-1.html	file	no inline script, not a test
@@ -1183,8 +1176,6 @@ css/css-values/calc-infinity-nan-serialize-resolution.html	file	contains no test
 css/css-values/calc-infinity-nan-serialize-time.html	file	contains no test() calls
 css/css-values/calc-integer.html	file	no statically extractable assertion calls
 css/css-values/calc-invalid-parsing.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/calc-invalid-parsing.html	file	contains no test() calls
-css/css-values/calc-invalid-parsing.html	test_invalid_value	needs layout
 css/css-values/calc-invalid-range-clamping.html	file	no inline script, not a test
 css/css-values/calc-letter-spacing.html	file	no statically extractable assertion calls
 css/css-values/calc-linear-radial-conic-gradient-001.html	file	no statically extractable assertion calls
@@ -1203,11 +1194,7 @@ css/css-values/calc-min-width-block-intrinsic-1-ref.html	file	no inline script, 
 css/css-values/calc-min-width-block-intrinsic-1.html	file	no inline script, not a test
 css/css-values/calc-mix-computed.tentative.html	file	contains no test() calls
 css/css-values/calc-mix-invalid.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/calc-mix-invalid.tentative.html	file	contains no test() calls
-css/css-values/calc-mix-invalid.tentative.html	test_invalid_value	needs layout
-css/css-values/calc-mix-serialize.tentative.html	file	contains no test() calls
 css/css-values/calc-mix-serialize.tentative.html	test_computed_serialization	needs layout
-css/css-values/calc-mix-serialize.tentative.html	test_specified_serialization	needs layout
 css/css-values/calc-nesting-002.html	file	no statically extractable assertion calls
 css/css-values/calc-nesting.html	cascade	needs layout or metrics
 css/css-values/calc-numbers.html	file	no statically extractable assertion calls
@@ -1306,9 +1293,6 @@ css/css-values/calc-size/calc-size-no-body-height-quirk-001.html	file	no inline 
 css/css-values/calc-size/calc-size-out-of-flow.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/calc-size-out-of-flow.html	file	no statically extractable assertion calls
 css/css-values/calc-size/calc-size-parsing.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/calc-size/calc-size-parsing.html	file	contains no test() calls
-css/css-values/calc-size/calc-size-parsing.html	test_invalid_value	needs layout
-css/css-values/calc-size/calc-size-parsing.html	test_valid_value	needs layout
 css/css-values/calc-size/calc-size-replaced-element.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/calc-size-replaced-element.html	file	no statically extractable assertion calls
 css/css-values/calc-size/calc-size-svg-001-crash.html	file	no inline script, not a test
@@ -1359,30 +1343,16 @@ css/css-values/ch-unit-019.html	file	no inline script, not a test
 css/css-values/chrome-interpolation-crash.html	file	no inline script, not a test
 css/css-values/chrome-typed-arithmetic-crash.html	file	no inline script, not a test
 css/css-values/clamp-color-computed.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/clamp-color-computed.html	file	contains no test() calls
-css/css-values/clamp-color-computed.html	test_computed_value	needs layout
 css/css-values/clamp-color-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/clamp-color-invalid.html	file	contains no test() calls
-css/css-values/clamp-color-invalid.html	test_invalid_value	needs layout
 css/css-values/clamp-integer-computed.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/clamp-integer-computed.html	file	contains no test() calls
-css/css-values/clamp-integer-computed.html	test_computed_value	needs layout
 css/css-values/clamp-integer-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/clamp-integer-invalid.html	file	contains no test() calls
-css/css-values/clamp-integer-invalid.html	test_invalid_value	needs layout
 css/css-values/clamp-length-computed.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/clamp-length-computed.html	file	contains no test() calls
-css/css-values/clamp-length-computed.html	test_computed_value	needs layout
+css/css-values/clamp-length-computed.html	test_computed_value	dynamic arguments
 css/css-values/clamp-length-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/clamp-length-invalid.html	file	contains no test() calls
-css/css-values/clamp-length-invalid.html	test_invalid_value	needs layout
 css/css-values/clamp-length-serialize.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/clamp-length-serialize.html	file	contains no test() calls
-css/css-values/clamp-length-serialize.html	test_valid_value	needs layout
 css/css-values/clamp-none-whitespace.html	file	no statically extractable assertion calls
 css/css-values/clamp-partial-serialize.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/clamp-partial-serialize.tentative.html	file	contains no test() calls
-css/css-values/clamp-partial-serialize.tentative.html	test_valid_value	needs layout
 css/css-values/crashtests/calc-with-percent-and-number-in-line-height.html	file	no inline script, not a test
 css/css-values/crashtests/chrome-405422528-crash.html	file	no inline script, not a test
 css/css-values/crashtests/chrome-bug-492735384.html	file	contains no test() calls
@@ -1399,11 +1369,6 @@ css/css-values/ex-unit-003.html	file	no inline script, not a test
 css/css-values/ex-unit-004.html	file	no inline script, not a test
 css/css-values/exp-log-compute.html	file	contains no test() calls
 css/css-values/exp-log-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/exp-log-invalid.html	file	contains no test() calls
-css/css-values/exp-log-invalid.html	test_invalid_value	needs layout
-css/css-values/exp-log-serialize.html	file	contains no test() calls
-css/css-values/exp-log-serialize.html	test_computed_serialization	needs layout
-css/css-values/exp-log-serialize.html	test_specified_serialization	needs layout
 css/css-values/font-relative-length.html	file	no statically extractable assertion calls
 css/css-values/getComputedStyle-border-radius-001.html	file	no statically extractable assertion calls
 css/css-values/getComputedStyle-border-radius-002.html	file	no statically extractable assertion calls
@@ -1415,11 +1380,6 @@ css/css-values/html-attr-case-insensitivity-ref.html	file	no inline script, not 
 css/css-values/html-attr-case-insensitivity.html	file	no inline script, not a test
 css/css-values/hypot-pow-sqrt-computed.html	file	contains no test() calls
 css/css-values/hypot-pow-sqrt-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/hypot-pow-sqrt-invalid.html	file	contains no test() calls
-css/css-values/hypot-pow-sqrt-invalid.html	test_invalid_value	needs layout
-css/css-values/hypot-pow-sqrt-serialize.html	file	contains no test() calls
-css/css-values/hypot-pow-sqrt-serialize.html	test_computed_serialization	needs layout
-css/css-values/hypot-pow-sqrt-serialize.html	test_specified_serialization	needs layout
 css/css-values/ic-unit-001.html	file	no inline script, not a test
 css/css-values/ic-unit-002.html	file	no inline script, not a test
 css/css-values/ic-unit-003.html	file	no inline script, not a test
@@ -1489,48 +1449,30 @@ css/css-values/min-length-percent-001.html	file	no inline script, not a test
 css/css-values/min-max-percentage-length-interpolation.html	file	no inline script, not a test
 css/css-values/minmax-angle-computed.html	file	contains no test() calls
 css/css-values/minmax-angle-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/minmax-angle-invalid.html	file	contains no test() calls
-css/css-values/minmax-angle-invalid.html	test_invalid_value	needs layout
 css/css-values/minmax-angle-serialize.html	file	contains no test() calls
 css/css-values/minmax-angle-serialize.html	test_serialization	dynamic arguments
 css/css-values/minmax-integer-computed.html	file	contains no test() calls
 css/css-values/minmax-length-computed.html	file	contains no test() calls
 css/css-values/minmax-length-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/minmax-length-invalid.html	file	contains no test() calls
-css/css-values/minmax-length-invalid.html	test_invalid_value	needs layout
 css/css-values/minmax-length-percent-computed.html	file	contains no test() calls
 css/css-values/minmax-length-percent-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/minmax-length-percent-invalid.html	file	contains no test() calls
-css/css-values/minmax-length-percent-invalid.html	test_invalid_value	needs layout
 css/css-values/minmax-length-percent-serialize.html	file	contains no test() calls
-css/css-values/minmax-length-percent-serialize.html	test_computed_serialization	needs layout
-css/css-values/minmax-length-percent-serialize.html	test_specified_serialization	needs layout
-css/css-values/minmax-length-percent-serialize.html	test_used_serialization	needs layout
+css/css-values/minmax-length-percent-serialize.html	test_computed_serialization	dynamic arguments
+css/css-values/minmax-length-percent-serialize.html	test_specified_serialization	dynamic arguments
+css/css-values/minmax-length-percent-serialize.html	test_used_serialization	dynamic arguments
 css/css-values/minmax-length-serialize.html	file	contains no test() calls
-css/css-values/minmax-length-serialize.html	test_computed_serialization	needs layout
-css/css-values/minmax-length-serialize.html	test_specified_serialization	needs layout
+css/css-values/minmax-length-serialize.html	test_computed_serialization	dynamic arguments
+css/css-values/minmax-length-serialize.html	test_specified_serialization	dynamic arguments
 css/css-values/minmax-number-computed.html	file	contains no test() calls
 css/css-values/minmax-number-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/minmax-number-invalid.html	file	contains no test() calls
-css/css-values/minmax-number-invalid.html	test_invalid_value	needs layout
-css/css-values/minmax-number-serialize.html	file	contains no test() calls
-css/css-values/minmax-number-serialize.html	test_computed_serialization	needs layout
-css/css-values/minmax-number-serialize.html	test_specified_serialization	needs layout
 css/css-values/minmax-percentage-computed.html	file	contains no test() calls
 css/css-values/minmax-percentage-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/minmax-percentage-invalid.html	file	contains no test() calls
-css/css-values/minmax-percentage-invalid.html	test_invalid_value	needs layout
 css/css-values/minmax-percentage-serialize.html	file	contains no test() calls
-css/css-values/minmax-percentage-serialize.html	test_computed_serialization	needs layout
-css/css-values/minmax-percentage-serialize.html	test_specified_serialization	needs layout
-css/css-values/minmax-percentage-serialize.html	test_used_serialization	needs layout
+css/css-values/minmax-percentage-serialize.html	test_computed_serialization	dynamic arguments
+css/css-values/minmax-percentage-serialize.html	test_specified_serialization	dynamic arguments
+css/css-values/minmax-percentage-serialize.html	test_used_serialization	dynamic arguments
 css/css-values/minmax-time-computed.html	file	contains no test() calls
 css/css-values/minmax-time-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/minmax-time-invalid.html	file	contains no test() calls
-css/css-values/minmax-time-invalid.html	test_invalid_value	needs layout
-css/css-values/minmax-time-serialize.html	file	contains no test() calls
-css/css-values/minmax-time-serialize.html	test_computed_serialization	needs layout
-css/css-values/minmax-time-serialize.html	test_specified_serialization	needs layout
 css/css-values/mod-length-degrees-crash.html	file	no inline script, not a test
 css/css-values/negative-calc-to-non-negative-integer-ref.html	file	no inline script, not a test
 css/css-values/negative-calc-to-non-negative-integer.html	file	no inline script, not a test
@@ -1538,11 +1480,6 @@ css/css-values/percentage-rem-low.html	file	no inline script, not a test
 css/css-values/premature-comment-crash.html	file	no inline script, not a test
 css/css-values/progress-computed.html	file	contains no test() calls
 css/css-values/progress-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/progress-invalid.html	file	contains no test() calls
-css/css-values/progress-invalid.html	test_invalid_value	needs layout
-css/css-values/progress-serialize.html	file	contains no test() calls
-css/css-values/progress-serialize.html	test_computed_serialization	needs layout
-css/css-values/progress-serialize.html	test_specified_serialization	needs layout
 css/css-values/q-unit-case-insensitivity-001.html	file	no inline script, not a test
 css/css-values/q-unit-case-insensitivity-002.html	file	no inline script, not a test
 css/css-values/random-alias-property.tentative.html	cascade	uses random(); the computed value is not deterministic
@@ -1567,8 +1504,6 @@ css/css-values/random-in-media.tentative.html	cascade	uses random(); the compute
 css/css-values/random-in-shorthand.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/random-in-shorthand.html	file	no statically extractable assertion calls
 css/css-values/random-invalid.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/random-invalid.tentative.html	file	contains no test() calls
-css/css-values/random-invalid.tentative.html	test_invalid_value	needs layout
 css/css-values/random-item-attr-taint.tentative.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/random-item-attr-taint.tentative.html	file	no statically extractable assertion calls
 css/css-values/random-item-computed.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -1588,8 +1523,6 @@ css/css-values/random-item-unresolvable-argument.html	cascade	uses random-item()
 css/css-values/random-item-unresolvable-argument.html	file	no statically extractable assertion calls
 css/css-values/random-item-valid.html	cascade	uses random-item(); the computed value is not deterministic
 css/css-values/random-serialize.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/random-serialize.tentative.html	file	contains no test() calls
-css/css-values/random-serialize.tentative.html	test_valid_value	needs layout
 css/css-values/random-ua-ident-custom-property.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/random-ua-ident-custom-property.html	file	no statically extractable assertion calls
 css/css-values/random-unresolvable-argument.tentative.html	cascade	uses random(); the computed value is not deterministic
@@ -1641,11 +1574,6 @@ css/css-values/round-function.html	file	contains no test() calls
 css/css-values/round-length-degrees-crash.html	file	no inline script, not a test
 css/css-values/round-mod-rem-computed.html	file	contains no test() calls
 css/css-values/round-mod-rem-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/round-mod-rem-invalid.html	file	contains no test() calls
-css/css-values/round-mod-rem-invalid.html	test_invalid_value	needs layout
-css/css-values/round-mod-rem-serialize.html	file	contains no test() calls
-css/css-values/round-mod-rem-serialize.html	test_computed_serialization	needs layout
-css/css-values/round-mod-rem-serialize.html	test_specified_serialization	needs layout
 css/css-values/sign-in-keyframes-with-relative-units.html	cascade	uses an animation; the computed value depends on timing
 css/css-values/sign-in-keyframes-with-relative-units.html	file	no statically extractable assertion calls
 css/css-values/signed-zero.html	file	contains no test() calls
@@ -1653,14 +1581,8 @@ css/css-values/signed-zero.html	test_math_used	dynamic arguments
 css/css-values/signs-abs-computed.html	file	contains no test() calls
 css/css-values/signs-abs-computed.html	test_math_used	dynamic arguments
 css/css-values/signs-abs-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/signs-abs-invalid.html	file	contains no test() calls
-css/css-values/signs-abs-invalid.html	test_invalid_value	needs layout
-css/css-values/signs-abs-serialize.html	file	contains no test() calls
-css/css-values/signs-abs-serialize.html	test_specified_serialization	needs layout
 css/css-values/sin-cos-tan-computed.html	file	contains no test() calls
 css/css-values/sin-cos-tan-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/sin-cos-tan-invalid.html	file	contains no test() calls
-css/css-values/sin-cos-tan-invalid.html	test_invalid_value	needs layout
 css/css-values/sin-cos-tan-serialize.html	file	contains no test() calls
 css/css-values/support/mixed-units-01.html	file	no inline script, not a test
 css/css-values/support/mixed-units-02.html	file	no inline script, not a test
@@ -1725,8 +1647,6 @@ css/css-values/typed-arithmetic-inside-calc-crash.html	file	no inline script, no
 css/css-values/typed-arithmetic-mixed-units-crash.html	file	contains no test() calls
 css/css-values/typed-arithmetic-negated-product.html	file	contains no test() calls
 css/css-values/typed_arithmetic.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/typed_arithmetic.html	file	contains no test() calls
-css/css-values/typed_arithmetic.html	test_invalid_value	needs layout
 css/css-values/update-subpixel-rem-unit.html	file	no statically extractable assertion calls
 css/css-values/urls/cross-origin/url-font-cross-origin-anonymous-credentials.sub.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/cross-origin/url-font-cross-origin-anonymous-credentials.sub.html	file	contains no test() calls
@@ -3163,8 +3083,6 @@ css/selectors/only-of-type.html	file	no statically extractable assertion calls
 css/selectors/open-pseudo.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/open-pseudo.html	file	no statically extractable assertion calls
 css/selectors/parsing/invalid-pseudos.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/selectors/parsing/invalid-pseudos.html	file	contains no test() calls
-css/selectors/parsing/invalid-pseudos.html	test_invalid_selector	needs layout
 css/selectors/parsing/parse-anplusb.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/selectors/parsing/parse-class-prefix.tentative.html	cascade	tests dynamic re-matching
 css/selectors/parsing/parse-focus-visible.html	cascade	tests dynamic re-matching

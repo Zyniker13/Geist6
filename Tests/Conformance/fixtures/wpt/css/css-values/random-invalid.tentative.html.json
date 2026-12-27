@@ -1,0 +1,200 @@
+{
+ "file": "css/css-values/random-invalid.tentative.html",
+ "cases": [
+  {
+   "kind": "value_invalid",
+   "input": "random()",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random( )",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(,)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(1px, )",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(,1px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(1px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(1px,2px,)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(1px,2px,1px,)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(1px,2px,1px foo)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(foo, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(\"foo\", 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(\"--foo\", 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(element-shared foo, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(element-shared 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(1px, 2px, 1px, element-shared)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(--foo --bar, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(fixed 0.5 element-shared, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(fixed 0.5 auto, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(fixed 0.5 --foo, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(fixed 0.5px, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(fixed 0.5%, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(fixed -1, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(10deg, 20deg)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(element-scoped --foo --bar, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(element-scoped uawidth, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(foo element-scoped, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(element-scoped 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(--foo element-scoped element-scoped, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(property-scoped --foo ua-width, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(property-scoped ua-width-1, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(--foo element-scoped property-scoped element-scoped, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(foo property-scoped, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(property-scoped 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(property-scoped property-index-scoped, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(property-index-scoped --foo property-scoped, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(property-index-scoped ua-width-1, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(foo property-index-scoped, 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(property-index-scoped 1px, 2px)",
+   "property": "width"
+  },
+  {
+   "kind": "value_invalid",
+   "input": "random(property-index-scoped property-scoped, 1px, 2px)",
+   "property": "width"
+  }
+ ]
+}
