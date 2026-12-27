@@ -419,7 +419,8 @@ func backgroundShorthandColor(_ declaration: Declaration) -> [ComponentValue]? {
 public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
                               parent: [String: String] = [:],
                               environment: MediaEnvironment = MediaEnvironment(),
-                              mode: DocumentMode = .html)
+                              mode: DocumentMode = .html,
+                              scopeRoot: SelectorElement? = nil)
     -> [String: String] {
     // Flatten the stylesheet into cascade input declarations, keeping the
     // media gate and layer context.
@@ -428,15 +429,88 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
     // declaration with no selector (the style attribute or a bare declaration
     // list) does not match an element by selector, so it is excluded here; a
     // caller that needs the style attribute resolves it separately.
+    //
+    // A declaration inside an @scope block carries its scope-start selector
+    // (CSS Scoping 1 §scope-at-rule). Its `:scope` matches the element the
+    // scope-start selector matches — the scope root. The caller that knows the
+    // document tree (the WPT harness) resolves each declaration's scope-start
+    // against the tree and passes the scope root in `scopeStart`; without it,
+    // `:scope` falls back to matching a parentless element.
     let matching = all.filter { input in
         guard let selector = input.selector else { return false }
-        return matches(selector, element, mode: mode)
+        // @scope containment (CSS Scoping 1 §scope-at-rule): a declaration
+        // inside an @scope block applies only within the scope — the element
+        // must be the scope root or a descendant of it, and no scope-end
+        // element may sit between the scope root and the element. When the
+        // scope-start resolves to nothing (no element in the element's
+        // ancestor chain matches it), the scope is empty and the declaration
+        // applies to nothing.
+        if let scopeStartText = input.scopeStart, !scopeStartText.isEmpty {
+            let root = scopeRoot ?? resolveScopeRoot(scopeStartText, element)
+            guard let root else { return false }
+            if element !== root && !isDescendant(of: root, element) {
+                return false
+            }
+            if let scopeEndText = input.scopeEnd, !scopeEndText.isEmpty,
+               let scopeEnd = parseSelector(scopeEndText),
+               crossesScopeEnd(scopeEnd, from: element, to: root) {
+                return false
+            }
+            return matches(selector, element, mode: mode, scopeRoot: root)
+        }
+        return matches(selector, element, mode: mode, scopeRoot: scopeRoot)
     }
     // Resolve the computed values with the inheritance walk. The element's
     // attributes drive attr() resolution (a declaration whose attribute the
     // element does not carry resolves to its fallback value).
     return inheritedValues(parent: parent, declarations: matching,
                            attributes: element.attributes)
+}
+
+/// Resolve a scope-start selector's root: the element matching the
+/// scope-start selector text, or nil when it parses to nothing or matches
+/// nothing. The scope-start text comes from the @scope prelude (a selector
+/// or selector list); matching it against the element itself finds the scope
+/// root when the element is the scope start, and the walk up the parent chain
+/// finds an enclosing scope root.
+func resolveScopeRoot(_ scopeStartText: String,
+                      _ element: SelectorElement) -> SelectorElement? {
+    guard let selector = parseSelector(scopeStartText) else { return nil }
+    // The scope root is the element the scope-start selector matches. The
+    // element the cascade resolves may itself be the scope root (a direct
+    // match) or live inside the scope (an ancestor matches).
+    if matches(selector, element) { return element }
+    var ancestor = element.parentElement
+    while let current = ancestor {
+        if matches(selector, current) { return current }
+        ancestor = current.parentElement
+    }
+    return nil
+}
+
+/// Whether `element` is a descendant of `root` (not the root itself).
+func isDescendant(of root: SelectorElement, _ element: SelectorElement) -> Bool {
+    var ancestor = element.parentElement
+    while let current = ancestor {
+        if current === root { return true }
+        ancestor = current.parentElement
+    }
+    return false
+}
+
+/// Whether a scope-end element sits on the path from `element` up to (and
+/// including) the scope `root`: the scope ends at the scope-end element, so
+/// the declaration does not apply to the element or anything below a
+/// scope-end match inside the scope.
+func crossesScopeEnd(_ scopeEnd: Selector, from element: SelectorElement,
+                     to root: SelectorElement) -> Bool {
+    var current: SelectorElement? = element
+    while let node = current {
+        if matches(scopeEnd, node) { return true }
+        if node === root { return false }
+        current = node.parentElement
+    }
+    return false
 }
 
 // MARK: - The if() function (CSS Values 5 §if())

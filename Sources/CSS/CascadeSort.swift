@@ -155,10 +155,24 @@ public struct CascadeInputDeclaration: Sendable {
     /// declarations before it in the same rule. nil when the declaration has
     /// no rule (the style attribute or a bare declaration list).
     public var ruleID: Int?
+    /// The scope-start selector of the innermost `@scope (...)` block that
+    /// encloses the declaration (CSS Scoping 1 §scope-at-rule), or nil when
+    /// no @scope encloses it. The element-level cascade matches `:scope`
+    /// against the element the scope-start selector matches, and the
+    /// declaration applies only within the scope (between the scope-start
+    /// and the scope-end elements).
+    public var scopeStart: String?
+    /// The scope-end selector of the same @scope block, or nil when the block
+    /// has no `to <scope-end>` part. The declaration applies only to elements
+    /// inside the scope root (the element the scope-start matches), and does
+    /// not apply past the scope-end element (the element the scope-end
+    /// matches).
+    public var scopeEnd: String?
 
     public init(declaration: Declaration, origin: CascadeOrigin,
                 layer: CascadeLayer?, specificity: Specificity?, order: Int,
-                selector: Selector? = nil, ruleID: Int? = nil) {
+                selector: Selector? = nil, ruleID: Int? = nil,
+                scopeStart: String? = nil, scopeEnd: String? = nil) {
         self.declaration = declaration
         self.origin = origin
         self.layer = layer
@@ -166,6 +180,8 @@ public struct CascadeInputDeclaration: Sendable {
         self.order = order
         self.selector = selector
         self.ruleID = ruleID
+        self.scopeStart = scopeStart
+        self.scopeEnd = scopeEnd
     }
 }
 

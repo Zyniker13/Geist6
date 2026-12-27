@@ -68,13 +68,17 @@ public func matches(_ selector: Selector, _ element: SelectorElement) -> Bool {
 /// Match a selector against an element in a document mode. The mode controls
 /// attribute name and value case sensitivity (Selectors 4 §3.3.3).
 public func matches(_ selector: Selector, _ element: SelectorElement,
-                    mode: DocumentMode) -> Bool {
+                    mode: DocumentMode = .html,
+                    scopeRoot: SelectorElement? = nil) -> Bool {
     switch selector {
     case .list(let selectors):
         // A selector list matches when any of its selectors matches.
-        return selectors.contains { matches($0, element, mode: mode) }
+        return selectors.contains {
+            matches($0, element, mode: mode, scopeRoot: scopeRoot)
+        }
     case .sequence(let compounds, let combinators):
-        return matchesSequence(compounds, combinators, element, mode: mode)
+        return matchesSequence(compounds, combinators, element, mode: mode,
+                               scopeRoot: scopeRoot)
     }
 }
 
@@ -82,10 +86,11 @@ public func matches(_ selector: Selector, _ element: SelectorElement,
 func matchesSequence(_ compounds: [CompoundSelector],
                      _ combinators: [Combinator],
                      _ element: SelectorElement,
-                     mode: DocumentMode = .html) -> Bool {
+                     mode: DocumentMode = .html,
+                     scopeRoot: SelectorElement? = nil) -> Bool {
     // The rightmost compound must match the element.
     guard matchesCompound(compounds[compounds.count - 1], element,
-                          mode: mode) else {
+                          mode: mode, scopeRoot: scopeRoot) else {
         return false
     }
     // Walk the combinators right to left. A leading combinator (a relative
@@ -102,7 +107,8 @@ func matchesSequence(_ compounds: [CompoundSelector],
             var sibling = candidate.previousElementSibling
             var matched = false
             while let s = sibling {
-                if matchesCompound(compounds[compoundIndex], s, mode: mode) {
+                if matchesCompound(compounds[compoundIndex], s, mode: mode,
+                                   scopeRoot: scopeRoot) {
                     candidate = s
                     matched = true
                     break
@@ -120,7 +126,8 @@ func matchesSequence(_ compounds: [CompoundSelector],
             var ancestorCandidate = candidate.parentElement
             var matched = false
             while let a = ancestorCandidate {
-                if matchesCompound(compounds[compoundIndex], a, mode: mode) {
+                if matchesCompound(compounds[compoundIndex], a, mode: mode,
+                                   scopeRoot: scopeRoot) {
                     candidate = a
                     matched = true
                     break
@@ -145,7 +152,7 @@ func matchesSequence(_ compounds: [CompoundSelector],
         }
         guard let stepped = next else { return false }
         guard matchesCompound(compounds[compoundIndex], stepped,
-                              mode: mode) else {
+                              mode: mode, scopeRoot: scopeRoot) else {
             return false
         }
         candidate = stepped
@@ -173,9 +180,11 @@ func previousSiblings(of element: SelectorElement) -> SelectorElement? {
 /// the compound must match.
 func matchesCompound(_ compound: CompoundSelector,
                      _ element: SelectorElement,
-                     mode: DocumentMode = .html) -> Bool {
+                     mode: DocumentMode = .html,
+                     scopeRoot: SelectorElement? = nil) -> Bool {
     for simple in compound.simples {
-        guard matchesSimple(simple, element, mode: mode) else { return false }
+        guard matchesSimple(simple, element, mode: mode,
+                            scopeRoot: scopeRoot) else { return false }
     }
     return true
 }
@@ -183,7 +192,8 @@ func matchesCompound(_ compound: CompoundSelector,
 /// Match a simple selector against an element.
 func matchesSimple(_ simple: SimpleSelector,
                    _ element: SelectorElement,
-                   mode: DocumentMode = .html) -> Bool {
+                   mode: DocumentMode = .html,
+                   scopeRoot: SelectorElement? = nil) -> Bool {
     // Type or universal.
     if let typeName = simple.typeName {
         guard element.typeName?.lowercased() == typeName.lowercased() else {
@@ -222,7 +232,8 @@ func matchesSimple(_ simple: SimpleSelector,
     }
     // Pseudo-classes.
     for pseudo in simple.pseudoClasses {
-        guard matchesPseudoClass(pseudo, element, mode: mode) else {
+        guard matchesPseudoClass(pseudo, element, mode: mode,
+                                 scopeRoot: scopeRoot) else {
             return false
         }
     }
@@ -297,7 +308,8 @@ func compare(_ attr: AttributeSelector, _ value: String,
 /// Match a pseudo-class against an element.
 func matchesPseudoClass(_ pseudo: PseudoClass,
                         _ element: SelectorElement,
-                        mode: DocumentMode = .html) -> Bool {
+                        mode: DocumentMode = .html,
+                        scopeRoot: SelectorElement? = nil) -> Bool {
     switch pseudo.name.lowercased() {
     case "first-child":
         return element.previousElementSibling == nil
@@ -315,28 +327,36 @@ func matchesPseudoClass(_ pseudo: PseudoClass,
     case "root":
         return element.parentElement == nil
     case "scope":
-        // :scope matches the root of the query. Matched directly (without a
-        // query root), it matches an element with no parent.
+        // :scope matches the root of the query. Inside an @scope block the
+        // cascade threads the scope root (the element the scope-start
+        // selector matches) as `scopeRoot`, and :scope matches that element
+        // (CSS Scoping 1 §scope-at-rule). Matched directly (without a scope
+        // root), it matches an element with no parent.
+        if let scopeRoot { return element === scopeRoot }
         return element.parentElement == nil
     case "empty":
         return element.children.isEmpty
     case "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type":
-        return matchesNth(pseudo, element)
+        return matchesNth(pseudo, element, scopeRoot: scopeRoot)
     case "not":
         // :not(S) matches when the element does NOT match S.
         if case .selectorList(let list, _)? = pseudo.argument {
-            return !list.contains { matches($0, element) }
+            return !list.contains {
+                matches($0, element, mode: mode, scopeRoot: scopeRoot)
+            }
         }
         return false
     case "is", "where", "matches", "matches-selector":
         // :is(S), :where(S), :matches(S) match when the element matches S.
         if case .selectorList(let list, _)? = pseudo.argument {
-            return list.contains { matches($0, element) }
+            return list.contains {
+                matches($0, element, mode: mode, scopeRoot: scopeRoot)
+            }
         }
         return false
     case "has":
         // :has(S) matches when the element has a matching relative selector.
-        return matchesHas(pseudo, element)
+        return matchesHas(pseudo, element, scopeRoot: scopeRoot)
     case "lang":
         // :lang(x) (Selectors 4 §8.3): the element matches when its language
         // is x — the element's own `lang` (HTML) or `xml:lang` (XML) attribute,
@@ -401,7 +421,8 @@ func lastOfType(_ element: SelectorElement) -> SelectorElement? {
 }
 
 /// Match an nth-* pseudo-class against an element.
-func matchesNth(_ pseudo: PseudoClass, _ element: SelectorElement) -> Bool {
+func matchesNth(_ pseudo: PseudoClass, _ element: SelectorElement,
+                scopeRoot: SelectorElement? = nil) -> Bool {
     let anb: ANPlusB
     var ofS: [Selector]? = nil
     switch pseudo.argument {
@@ -416,13 +437,16 @@ func matchesNth(_ pseudo: PseudoClass, _ element: SelectorElement) -> Bool {
     // :nth-child(An+B of S): the element must also match S, and the index
     // is among the S-matching siblings.
     if let selectors = ofS {
-        let matchedS = selectors.contains { matches($0, element) }
+        let matchedS = selectors.contains {
+            matches($0, element, scopeRoot: scopeRoot)
+        }
         if !matchedS { return false }
         // The S-matching siblings of the element's parent.
         guard let parent = element.parentElement else { return false }
         let sSiblings = parent.children.filter { child in
-            selectors.contains { matches($0, child) }
+            selectors.contains { matches($0, child, scopeRoot: scopeRoot) }
         }
+
         let index: Int
         switch pseudo.name.lowercased() {
         case "nth-child":
@@ -519,7 +543,8 @@ func typeCount(_ element: SelectorElement) -> Int {
 
 /// Match a :has() pseudo-class against an element: the element has a
 /// matching relative selector among its descendants or siblings.
-func matchesHas(_ pseudo: PseudoClass, _ element: SelectorElement) -> Bool {
+func matchesHas(_ pseudo: PseudoClass, _ element: SelectorElement,
+                scopeRoot: SelectorElement? = nil) -> Bool {
     guard case .selectorList(let list, _)? = pseudo.argument else {
         return false
     }
@@ -534,7 +559,9 @@ func matchesHas(_ pseudo: PseudoClass, _ element: SelectorElement) -> Bool {
             selectors = [selector]
         }
         for s in selectors {
-            if matchesRelative(s, element) { return true }
+            if matchesRelative(s, element, scopeRoot: scopeRoot) {
+                return true
+            }
         }
     }
     return false
@@ -543,9 +570,10 @@ func matchesHas(_ pseudo: PseudoClass, _ element: SelectorElement) -> Bool {
 /// Match a relative selector against an element: the relative selector's
 /// first compound is matched against a descendant or sibling, and the rest
 /// of the sequence against the element.
-func matchesRelative(_ selector: Selector, _ element: SelectorElement) -> Bool {
+func matchesRelative(_ selector: Selector, _ element: SelectorElement,
+                     scopeRoot: SelectorElement? = nil) -> Bool {
     guard case .sequence(let compounds, let combinators) = selector else {
-        return matches(selector, element)
+        return matches(selector, element, scopeRoot: scopeRoot)
     }
     // A relative selector with a leading combinator has one more combinator
     // than the gap between its compounds: compounds.count == combinators.count.
@@ -582,12 +610,13 @@ func matchesRelative(_ selector: Selector, _ element: SelectorElement) -> Bool {
     if !hadLeading {
         let restCompounds = Array(compounds.dropFirst())
         for descendant in descendants(of: element) {
-            guard matchesCompound(compounds[0], descendant) else { continue }
+            guard matchesCompound(compounds[0], descendant,
+                                  scopeRoot: scopeRoot) else { continue }
             if restCompounds.isEmpty {
                 return true
             }
             if matchesSequenceForward(restCompounds, combinators,
-                                      from: descendant) {
+                                      from: descendant, scopeRoot: scopeRoot) {
                 return true
             }
         }
@@ -599,12 +628,13 @@ func matchesRelative(_ selector: Selector, _ element: SelectorElement) -> Bool {
     let restCompounds = Array(compounds.dropFirst())
     let restCombinators = Array(combinators.dropFirst())
     for candidate in candidates {
-        guard matchesCompound(compounds[0], candidate) else { continue }
+        guard matchesCompound(compounds[0], candidate,
+                              scopeRoot: scopeRoot) else { continue }
         if restCompounds.isEmpty {
             return true
         }
         if matchesSequenceForward(restCompounds, restCombinators,
-                                  from: candidate) {
+                                  from: candidate, scopeRoot: scopeRoot) {
             return true
         }
     }
@@ -619,7 +649,8 @@ func matchesRelative(_ selector: Selector, _ element: SelectorElement) -> Bool {
 /// compounds[1], and so on.
 func matchesSequenceForward(_ compounds: [CompoundSelector],
                             _ combinators: [Combinator],
-                            from start: SelectorElement) -> Bool {
+                            from start: SelectorElement,
+                            scopeRoot: SelectorElement? = nil) -> Bool {
     guard compounds.count == combinators.count else { return false }
     var current: SelectorElement = start
     for i in 0..<combinators.count {
@@ -627,21 +658,23 @@ func matchesSequenceForward(_ compounds: [CompoundSelector],
         let compound = compounds[i]
         switch combinator {
         case .descendant:
-            guard let found = firstDescendantMatching(compound, current)
+            guard let found = firstDescendantMatching(compound, current,
+                                                      scopeRoot: scopeRoot)
             else { return false }
             current = found
         case .child:
             guard let child = current.children.first(where: {
-                matchesCompound(compound, $0)
+                matchesCompound(compound, $0, scopeRoot: scopeRoot)
             }) else { return false }
             current = child
         case .nextSibling:
             guard let sib = current.nextElementSibling,
-                  matchesCompound(compound, sib) else { return false }
+                  matchesCompound(compound, sib, scopeRoot: scopeRoot)
+            else { return false }
             current = sib
         case .subsequentSibling:
             guard let sib = subsequentSiblings(of: current).first(where: {
-                matchesCompound(compound, $0)
+                matchesCompound(compound, $0, scopeRoot: scopeRoot)
             }) else { return false }
             current = sib
         }
@@ -651,16 +684,23 @@ func matchesSequenceForward(_ compounds: [CompoundSelector],
 
 /// Whether `element` has a descendant matching `compound`.
 func hasDescendantMatching(_ compound: CompoundSelector,
-                           _ element: SelectorElement) -> Bool {
-    return firstDescendantMatching(compound, element) != nil
+                           _ element: SelectorElement,
+                           scopeRoot: SelectorElement? = nil) -> Bool {
+    return firstDescendantMatching(compound, element, scopeRoot: scopeRoot)
+        != nil
 }
 
 /// The first descendant of `element` matching `compound`, or nil.
 func firstDescendantMatching(_ compound: CompoundSelector,
-                             _ element: SelectorElement) -> SelectorElement? {
+                             _ element: SelectorElement,
+                             scopeRoot: SelectorElement? = nil)
+    -> SelectorElement? {
     for child in element.children {
-        if matchesCompound(compound, child) { return child }
-        if let found = firstDescendantMatching(compound, child) {
+        if matchesCompound(compound, child, scopeRoot: scopeRoot) {
+            return child
+        }
+        if let found = firstDescendantMatching(compound, child,
+                                               scopeRoot: scopeRoot) {
             return found
         }
     }
@@ -672,9 +712,11 @@ func firstDescendantMatching(_ compound: CompoundSelector,
 func matchesSequenceFrom(_ compounds: [CompoundSelector],
                          _ combinators: [Combinator],
                          _ element: SelectorElement,
-                         startingAt candidate: SelectorElement) -> Bool {
+                         startingAt candidate: SelectorElement,
+                         scopeRoot: SelectorElement? = nil) -> Bool {
     // The sequence's rightmost compound must match the element.
-    guard matchesCompound(compounds[compounds.count - 1], element) else {
+    guard matchesCompound(compounds[compounds.count - 1], element,
+                          scopeRoot: scopeRoot) else {
         return false
     }
     // Walk the combinators right to left from the candidate.
@@ -694,7 +736,8 @@ func matchesSequenceFrom(_ compounds: [CompoundSelector],
             next = previousSiblings(of: current)
         }
         guard let stepped = next else { return false }
-        guard matchesCompound(compounds[compoundIndex], stepped) else {
+        guard matchesCompound(compounds[compoundIndex], stepped,
+                              scopeRoot: scopeRoot) else {
             return false
         }
         current = stepped

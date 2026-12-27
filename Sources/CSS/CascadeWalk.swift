@@ -105,6 +105,14 @@ struct CascadeWalker {
     /// ancestors) and assigns each layer its index, so every declaration the
     /// main walk emits reads a finished index and a re-opened layer keeps it.
     var layerPostOrder: [String: Int] = [:]
+    /// The @scope stack (CSS Scoping 1 §scope-at-rule): each entry carries the
+    /// scope-start selector TEXT and the scope-end selector TEXT of one
+    /// enclosing `@scope (...)` block. A declaration inside an @scope block
+    /// carries the innermost scope-start and scope-end, and the element-level
+    /// cascade matches `:scope` against the element the scope-start selector
+    /// matches (the scope root). An empty stack means no @scope encloses the
+    /// declaration.
+    var scopeStack: [(scopeStart: String, scopeEnd: String?)] = []
 
     init(environment: MediaEnvironment) {
         self.environment = environment
@@ -334,7 +342,9 @@ struct CascadeWalker {
                     specificity: specificity,
                     order: order,
                     selector: selector,
-                    ruleID: ruleID
+                    ruleID: ruleID,
+                    scopeStart: scopeStack.last?.scopeStart,
+                    scopeEnd: scopeStack.last?.scopeEnd
                 ))
                 order += 1
             }
@@ -355,6 +365,8 @@ struct CascadeWalker {
             return walkLayerRule(a)
         case "media":
             return walkMediaRule(a)
+        case "scope":
+            return walkScopeRule(a)
         default:
             // Other at-rules (@supports, @container, @font-face, @keyframes,
             // etc.): recurse into their block if any, keeping the current
@@ -364,6 +376,56 @@ struct CascadeWalker {
             }
             return []
         }
+    }
+
+    /// Walk an @scope rule (CSS Scoping 1 §scope-at-rule): push the
+    /// scope-start selector onto the scope stack, walk the block, then pop.
+    /// The scope-start is the prelude's first selector (before an optional
+    /// `to <scope-end>`); a declaration inside the block carries it, and the
+    /// element-level cascade matches `:scope` against the element the
+    /// scope-start selector matches.
+    mutating func walkScopeRule(_ a: AtRule) -> [CascadeInputDeclaration] {
+        let text = serialize(componentValues: a.prelude)
+            .trimmingCharacters(in: .whitespaces)
+        // The scope-start is the text before an optional ` to ` (the
+        // scope-end). A bare `@scope (selector)` has no scope-end.
+        let scopeStart: String
+        let scopeEnd: String?
+        if let toRange = text.range(of: " to ", options: .caseInsensitive) {
+            scopeStart = String(text[text.startIndex..<toRange.lowerBound])
+                .trimmingCharacters(in: .whitespaces)
+            scopeEnd = String(text[toRange.upperBound...])
+                .trimmingCharacters(in: .whitespaces)
+        } else {
+            scopeStart = text
+            scopeEnd = nil
+        }
+        // The prelude's parens are the CSS Scoping 1 grammar's grouping
+        // around the selector(s): `@scope (<selector>)` and
+        // `@scope (<selector>) to (<selector>)`. Strip one layer of them so
+        // the stored scope-start is the selector text itself.
+        scopeStack.append((unparenthesized(scopeStart),
+                           scopeEnd.map(unparenthesized)))
+        var result: [CascadeInputDeclaration] = []
+        if let block = a.block {
+            result.append(contentsOf: walkBlockContents(block))
+        }
+        scopeStack.removeLast()
+        return result
+    }
+
+    /// Strip one layer of wrapping parentheses from a scope selector's text:
+    /// `(SECTION)` becomes `SECTION`. A selector list keeps its inner
+    /// structure (`(.a, .b)` becomes `.a, .b`); text that is not wrapped is
+    /// returned unchanged.
+    func unparenthesized(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix("("), trimmed.hasSuffix(")"),
+              trimmed.count >= 2 else { return text }
+        let inner = String(trimmed.dropFirst().dropLast())
+        // Only strip when the closing paren is the last character (not a
+        // nested close like `:not(.a))`).
+        return inner.trimmingCharacters(in: .whitespaces)
     }
 
     /// Walk an @layer rule: push the layer name onto the path stack, walk the
