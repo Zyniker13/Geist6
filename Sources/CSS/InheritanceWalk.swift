@@ -535,7 +535,8 @@ public func inheritedValues(parent: [String: String],
                 ? parentFontSize : elementFontSize
             result[name] = computedValueString(
                 final.declaration, fontSize: fontSizeForProperty,
-                isCustomProperty: name.hasPrefix("--"))
+                isCustomProperty: name.hasPrefix("--"),
+                parentValues: parent)
         }
     }
 
@@ -745,7 +746,8 @@ func splitVarArgs(_ args: String) -> (String, String?) {
 /// computed value depends on the `color` property, which the caller resolves).
 func computedValueString(_ declaration: Declaration,
                          fontSize: Double? = nil,
-                         isCustomProperty: Bool = false) -> String {
+                         isCustomProperty: Bool = false,
+                         parentValues: [String: String] = [:]) -> String {
     var value = serialize(componentValues: declaration.value)
         .trimmingCharacters(in: .whitespaces)
     // Resolve a color to its computed form. The declaration's value is a
@@ -774,6 +776,20 @@ func computedValueString(_ declaration: Declaration,
         if let parsed = parseValue(value),
            let evaluated = evaluateValue(parsed) {
             value = evaluated
+        }
+    }
+    // Resolve inherit(<custom-property>) to the inherited value of that custom
+    // property (CSS Values 5 §inherit: inherit(<custom-property>) computes to
+    // the inherited value of the named custom property). The inherited value
+    // is the parent's computed value of the custom property.
+    if value.lowercased().hasPrefix("inherit("), value.hasSuffix(")"),
+       let openParen = value.firstIndex(of: "(") {
+        let innerStart = value.index(after: openParen)
+        let innerEnd = value.index(before: value.endIndex)
+        let inner = String(value[innerStart..<innerEnd])
+            .trimmingCharacters(in: .whitespaces)
+        if let inherited = parentValues[inner] {
+            value = inherited
         }
     }
     // A declaration's value keeps its leading whitespace; trim it so the
