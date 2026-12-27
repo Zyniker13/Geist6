@@ -1,0 +1,159 @@
+{
+ "file": "css/css-values/minmax-number-computed.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|scale|1",
+   "property": "scale",
+   "expected": "1",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: min(1); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|1",
+   "property": "scale",
+   "expected": "1",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: max(1); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.15",
+   "property": "scale",
+   "expected": "0.15",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: min(0.2, max(0.1, 0.15)); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.15",
+   "property": "scale",
+   "expected": "0.15",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: max(0.1, min(0.2, 0.15)); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.15",
+   "property": "scale",
+   "expected": "0.15",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: calc(min(0.1, 0.2) + 0.05); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.05",
+   "property": "scale",
+   "expected": "0.05",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: calc(min(0.1, 0.2) - 0.05); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.2",
+   "property": "scale",
+   "expected": "0.2",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: calc(min(0.1, 0.2) * 2); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.05",
+   "property": "scale",
+   "expected": "0.05",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: calc(min(0.1, 0.2) / 2); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.25",
+   "property": "scale",
+   "expected": "0.25",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: calc(max(0.1, 0.2) + 0.05); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.15",
+   "property": "scale",
+   "expected": "0.15",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: calc(max(0.1, 0.2) - 0.05); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.4",
+   "property": "scale",
+   "expected": "0.4",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: calc(max(0.1, 0.2) * 2); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.1",
+   "property": "scale",
+   "expected": "0.1",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: calc(max(0.1, 0.2) / 2); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0.2",
+   "property": "scale",
+   "expected": "0.2",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: calc(min(0.1, 0.2) + max(0.1, 0.05)); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|0",
+   "property": "scale",
+   "expected": "0",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#comp-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#numbers\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#calc-type-checking\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Xiaocheng Hu\", \"href\": \"mailto:xiaochengh@chromium.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: calc(min(0.1, 0.2) - max(0.1, 0.05)); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  }
+ ]
+}

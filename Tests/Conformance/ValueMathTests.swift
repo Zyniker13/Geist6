@@ -72,9 +72,10 @@ final class ValueMathTests: XCTestCase {
         XCTAssertEqual(evaluateCalc("log(1)"), "0")
         XCTAssertEqual(evaluateCalc("log(100, 10)"), "2")
         XCTAssertEqual(evaluateCalc("log(1, 2)"), "0")
-        // log(0) is negative infinity, which the evaluator passes through;
+        // log(0) is negative infinity, which serializes as calc(-infinity)
+        // (the WPT's value_valid cases pin calc(log(0)) as calc(-infinity));
         // properties clamp it (the WPT opacity case).
-        XCTAssertEqual(evaluateCalc("log(0)"), "-inf")
+        XCTAssertEqual(evaluateCalc("log(0)"), "calc(-infinity)")
     }
 
     // MARK: - Hypotenuse, mod, and rem
@@ -285,9 +286,10 @@ final class ValueMathTests: XCTestCase {
         XCTAssertEqual(topLevel("hypot(1)"), "1")
         XCTAssertEqual(topLevel("exp(0)"), "1")
         XCTAssertEqual(topLevel("log(1)"), "0")
-        // A zero divisor is NaN (the WPT pins calc(mod(1,0)) as NaN); at the top
-        // level the NaN serializes as "nan", like sqrt(-1) already does there.
-        XCTAssertEqual(topLevel("mod(1, 0)"), "nan")
+        // A zero divisor is NaN (the WPT pins calc(mod(1,0)) as NaN); the NaN
+        // serializes as calc(NaN) (the WPT's numeric-testcommon cases pin the
+        // calc() keyword form).
+        XCTAssertEqual(topLevel("mod(1, 0)"), "calc(NaN)")
     }
 
     // MARK: - Number serialization sign

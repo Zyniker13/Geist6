@@ -1,0 +1,38 @@
+{
+ "file": "css/css-values/round-function.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|z-index|2",
+   "property": "z-index",
+   "expected": "2",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"name\": \"author\", \"content\": \"Tab Atkins-Bittner\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#round-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { z-index: round(1.5); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|z-index|-1",
+   "property": "z-index",
+   "expected": "-1",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"name\": \"author\", \"content\": \"Tab Atkins-Bittner\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#round-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { z-index: round(-1.5); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|scale|2",
+   "property": "scale",
+   "expected": "2",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"../support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"name\": \"author\", \"content\": \"Tab Atkins-Bittner\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-4/#round-func\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "#target { scale: round(down, (7 - 1) / 3, 1); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  }
+ ]
+}

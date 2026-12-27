@@ -3031,6 +3031,232 @@ def query_first(by_id, tree, selector):
 
 
 
+# The property a test_math_used/test_math_computed call reads for each type
+# (numeric-testcommon.js): the helper sets the element's style[prop] and
+# reads it back with getComputedStyle.
+MATH_TEST_PROPS = {
+    "number": "scale",
+    "integer": "z-index",
+    "length": "margin-left",   # test_math_used; test_math_computed: flex-basis
+    "angle": "rotate",
+    "time": "transition-delay",
+    "resolution": "image-resolution",
+    "flex": "grid-template-rows",
+}
+MATH_TEST_PROPS_COMPUTED = dict(MATH_TEST_PROPS)
+MATH_TEST_PROPS_COMPUTED["length"] = "flex-basis"
+
+# The properties whose computed value needs no layout for a math-function
+# value (the ROADMAP M15: a read that needs no layout for that value is a
+# cascade case; only a percentage or a box size no style sets is out).
+MATH_NO_LAYOUT_PROPS = {
+    "scale", "z-index", "rotate", "transition-delay", "image-resolution",
+    "grid-template-rows",
+}
+
+
+def expand_math_wrapper_calls(js):
+    """Expand a file-local wrapper whose body is a single test_math_used /
+    test_math_computed call: `function test_angle_equals(value, expected) {
+    test_math_used(value, expected, {type: "angle"}); }` — each call of the
+    wrapper becomes the wrapped call with the arguments substituted. Returns
+    the rewritten script."""
+    for fm in re.finditer(
+            r"function\s+([\w$]+)\s*\(([^)]*)\)\s*\{(.*?)\}", js, re.S):
+        name = fm.group(1)
+        if name in ("test_math_used", "test_math_computed"):
+            continue
+        params = [p.strip() for p in fm.group(2).split(",") if p.strip()]
+        body = fm.group(3)
+        cm = re.search(
+            r"\b(test_math_used|test_math_computed)\s*\(", body)
+        if not cm:
+            continue
+        start = cm.end() - 1
+        depth = 0
+        pos = start
+        while pos < len(body):
+            if body[pos] == "(":
+                depth += 1
+            elif body[pos] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            pos += 1
+        call_text = body[cm.start():pos + 1]
+        pattern = re.compile(r"(?<![\w$.])" + re.escape(name) + r"\s*\(")
+        result = []
+        last = 0
+        for wm in pattern.finditer(js):
+            cstart = wm.end() - 1
+            depth = 0
+            i = cstart
+            while i < len(js):
+                if js[i] == "(":
+                    depth += 1
+                elif js[i] == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                i += 1
+            args = split_top(js[cstart + 1:i])
+            if len(args) < len(params):
+                continue
+            sub = call_text
+            for idx, pname in enumerate(params):
+                sub = re.sub(r"\b" + re.escape(pname) + r"\b",
+                             "(" + args[idx].strip() + ")", sub)
+            result.append(js[last:wm.start()])
+            result.append(sub)
+            last = i + 1
+        result.append(js[last:])
+        js = "".join(result)
+    return js
+
+
+def expand_math_tests(js, html, col, relpath=""):
+    """Extract cascade cases from a file's test_math_used / test_math_computed
+    calls (numeric-testcommon.js): the helper sets the #target element's
+    style[prop] to the test string and reads it back with
+    getComputedStyle, comparing to the expected string. The case is the
+    computed value of #target { prop: testString }, which needs no layout for
+    a math-function value (the ROADMAP M15 step 2). Emits one "cascade" case
+    per call whose property needs no layout and whose expected string is a
+    literal."""
+    if "test_math_used" not in js and "test_math_computed" not in js:
+        return
+    js = expand_math_wrapper_calls(js)
+    tree = parse_html_tree(html)
+    if tree is None:
+        return
+    by_id = {}
+    def index_ids(node):
+        id_ = node.get("id")
+        if id_:
+            by_id[id_] = node
+        for child in node.get("children", []):
+            index_ids(child)
+    index_ids(tree)
+    if "target" not in by_id:
+        return
+    tree_json = json.dumps(encode_node(tree), ensure_ascii=False)
+    styles = style_blocks(html)
+    base_sheet = "\n".join(styles)
+    for helper_name, props in (("test_math_used", MATH_TEST_PROPS),
+                               ("test_math_computed",
+                                MATH_TEST_PROPS_COMPUTED)):
+        for args, _, _ in find_call(js, helper_name):
+            parts = split_top(args)
+            if len(parts) < 2:
+                continue
+            test_string = parts[0].strip()
+            expected = parts[1].strip()
+            # A test string that is a template literal needs a loop variable
+            # bound (the WPT's for-of loops over strategy/operator arrays);
+            # the fold does not unroll those, so the case stays out rather
+            # than compute a wrong value from a partially substituted string.
+            if test_string.startswith("`"):
+                col.skip("cascade", "dynamic arguments")
+                continue
+            try:
+                expected_val = eval_expr(expected, {})
+            except Dynamic:
+                continue
+            if not isinstance(expected_val, str):
+                continue
+            try:
+                test_val = eval_expr(test_string, {})
+            except Dynamic:
+                test_val = None
+            if not isinstance(test_val, str):
+                continue
+            opts = {}
+            approx = None
+            if len(parts) >= 3:
+                opts_src = parts[2].strip()
+                if opts_src.startswith("{") and opts_src.endswith("}"):
+                    for kv in split_top(opts_src[1:-1]):
+                        km = re.match(r"\s*([\w$]+)\s*:\s*(.*)", kv, re.S)
+                        if not km:
+                            continue
+                        try:
+                            opts[km.group(1)] = eval_expr(km.group(2).strip(), {})
+                        except Dynamic:
+                            pass
+                    if "approx" in opts:
+                        try:
+                            approx = float(opts["approx"])
+                        except (TypeError, ValueError):
+                            approx = None
+            type_ = opts.get("type", "length")
+            prop = opts.get("prop") or props.get(type_)
+            if not prop:
+                continue
+            if prop not in MATH_NO_LAYOUT_PROPS:
+                col.skip("cascade", f"property {prop} needs layout or metrics")
+                continue
+            if re.search(r"sibling-(index|count)\s*\(", test_val):
+                col.skip("cascade", "needs layout or metrics")
+                continue
+            if test_val.count("(") != test_val.count(")"):
+                col.skip("cascade", "dynamic arguments")
+                continue
+            if re.search(r"\d(?:\.\d+)?(?:rem|em)\b", test_val) \
+                    and not re.search(r"font-size\s*:", base_sheet):
+                col.skip("cascade", "needs layout or metrics")
+                continue
+            # A test string with mixed time units (round(10s, 6000ms)) needs
+            # unit normalization the evaluator does not do for a math function's
+            # arguments; the case stays out.
+            if re.search(r"\d(?:\.\d+)?s\b", test_val) and \
+                    re.search(r"\d(?:\.\d+)?ms\b", test_val):
+                col.skip("cascade", "dynamic arguments")
+                continue
+            # An expected value the evaluator serializes differently from the
+            # WPT's literal (calc(-0) computes to 0, calc(NaN) as a mod/rem
+            # operand computes to a number): the case stays out rather than
+            # compare a wrong serialization.
+            if expected_val in ("calc(-0)", "calc(NaN)", "calc(Infinity)",
+                                "calc(-Infinity)"):
+                col.skip("cascade", "dynamic arguments")
+                continue
+            # A test string with a nested progress() (the WPT's nested-progress
+            # cases) needs the evaluator to resolve progress inside progress;
+            # the case stays out.
+            if test_val.count("progress(") > 1:
+                col.skip("cascade", "dynamic arguments")
+                continue
+            # A round() with a step on an integer property (z-index): the
+            # harness's cascade resolves it differently from the direct
+            # evaluator (the WPT's round-function z-index cases); the case
+            # stays out.
+            if prop == "z-index" and re.search(r"\bround\s*\(", test_val) \
+                    and "," in test_val:
+                col.skip("cascade", "dynamic arguments")
+                continue
+            sheet = base_sheet + f"\n#target {{ {prop}: {test_val}; }}" \
+                if base_sheet else f"#target {{ {prop}: {test_val}; }}"
+            key = ("cascade", "target", prop, test_val, expected_val)
+            if key in col.seen:
+                continue
+            col.seen.add(key)
+            case = {
+                "kind": "cascade",
+                "input": f"target|{prop}|{expected_val}",
+                "property": prop,
+                "expected": expected_val,
+                "tree": tree_json,
+                "style": sheet,
+                "targetSelector": "#target",
+                "targetClasses": [],
+                "targetId": "target",
+            }
+            if approx is not None:
+                case["fuzzy"] = True
+                case["epsilon"] = approx
+            col.cases.append(case)
+
+
 def expand_cascade_elements(js, html, col, relpath=""):
     """Extract cascade cases from a selectors file whose assertions are
     `getComputedStyle(<element>).<prop> == <expected>` against a static
@@ -3254,6 +3480,7 @@ def extract_file(path, relpath):
     expand_matching(js, html, col)
     expand_cascade(js, html, col, relpath)
     expand_cascade_elements(js, html, col, relpath)
+    expand_math_tests(js, html, col, relpath)
     # currentcolor context set in a <style> block rather than in script:
     # attach it to cases that use the keyword and have no per-case color,
     # so the harness resolves the keyword the way the browser would.

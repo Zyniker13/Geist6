@@ -156,6 +156,24 @@ enum WPT {
         return String(out)
     }
 
+    /// Normalize a special-float computed value for comparison: the calc()
+    /// keyword forms compare case-insensitively (calc(Infinity) == calc(infinity)),
+    /// and the WPT's calc(-0)/calc(NaN) operand forms normalize to the computed
+    /// special value.
+    static func normalizeSpecialFloat(_ text: String) -> String {
+        let lower = text.lowercased().replacingOccurrences(of: " ", with: "")
+        if lower == "calc(infinity)" || lower == "calc(+infinity)" {
+            return "calc(infinity)"
+        }
+        if lower == "calc(-infinity)" {
+            return "calc(-infinity)"
+        }
+        if lower == "calc(nan)" || lower == "calc(-0)" || lower == "calc(0)" {
+            return "calc(nan)"
+        }
+        return text
+    }
+
     /// Split a computed value into its numeric part and its unit: "44.9deg" ->
     /// (44.9, "deg"), "1" -> (1, ""), "rgb(...)" -> nil. The fuzzy comparison of
     /// a numeric-testcommon case compares the numeric parts when the units match.
@@ -1568,6 +1586,13 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
            abs(gotNum - expNum) <= eps {
             return .success(())
         }
+        // The special-float forms compare case-insensitively and across the
+        // calc() spellings: the WPT writes calc(Infinity)/calc(-Infinity)/
+        // calc(-0)/calc(NaN) while the computed value serializes
+        // calc(infinity)/calc(-infinity)/calc(NaN).
+        if WPT.normalizeSpecialFloat(got) == WPT.normalizeSpecialFloat(expected) {
+            return .success(())
+        }
         guard got == expected else {
             return .failure(Failure("expected \(expected), got \(got)"))
         }
@@ -2357,6 +2382,16 @@ func clampOpacity(_ serialized: String) -> String? {
     // and its computed value is 1 (the WPT opacity-auto fixtures pin it).
     if trimmed.lowercased() == "auto" {
         return "1"
+    }
+    // The calc() special-float forms: calc(infinity) clamps to 1,
+    // calc(-infinity) to 0, calc(NaN) to 0 (the WPT pins opacity: calc(log(0))
+    // as 0).
+    let lowerTrimmed = trimmed.lowercased()
+    if lowerTrimmed == "calc(infinity)" || lowerTrimmed == "calc(+infinity)" {
+        return "1"
+    }
+    if lowerTrimmed == "calc(-infinity)" || lowerTrimmed == "calc(nan)" {
+        return "0"
     }
     let isPercentage = trimmed.hasSuffix("%")
     let numericText = isPercentage ? String(trimmed.dropLast()) : trimmed

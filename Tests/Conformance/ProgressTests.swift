@@ -45,14 +45,12 @@ final class ProgressTests: XCTestCase {
         // unclamped infinity (clamped, it stays 0).
         XCTAssertEqual(topLevel("progress(0, 0, 0)"), "0")
         XCTAssertEqual(topLevel("progress(1, 0, 0)"), "0")
-        guard let serialized = topLevel("progress(no-clamp 1, 0, 0)") else {
-            return XCTFail("progress(no-clamp 1, 0, 0) did not evaluate")
-        }
-        XCTAssertEqual(Double(serialized), .infinity)
-        guard let negative = topLevel("progress(no-clamp -1, 0, 0)") else {
-            return XCTFail("progress(no-clamp -1, 0, 0) did not evaluate")
-        }
-        XCTAssertEqual(Double(negative), -.infinity)
+        // The unclamped infinity serializes as calc(infinity) / calc(-infinity)
+        // (the WPT's numeric-testcommon cases pin the calc() keyword form).
+        XCTAssertEqual(topLevel("progress(no-clamp 1, 0, 0)"),
+                       "calc(infinity)")
+        XCTAssertEqual(topLevel("progress(no-clamp -1, 0, 0)"),
+                       "calc(-infinity)")
     }
 
     // MARK: - Validation

@@ -954,10 +954,16 @@ func numberText(_ v: Double, sign: Sign?) -> String {
     if let sign, v >= 0 {
         prefix = sign == .plus ? "+" : "-"
     }
-    // An infinite or NaN value has no integer form; serialize it as a decimal
-    // (converting it to Int would trap).
+    // An infinite or NaN value serializes as the calc() keyword form
+    // (calc(infinity), calc(-infinity), calc(NaN)): the computed value of an
+    // infinite or NaN number keeps the keyword (the WPT's numeric-testcommon
+    // cases pin abs(infinity) as calc(infinity), and the opacity clamp handles
+    // the calc() forms). Converting it to Int would trap.
     if v.isInfinite || v.isNaN {
-        return prefix + String(v)
+        if v.isNaN {
+            return "calc(NaN)"
+        }
+        return v > 0 ? "calc(infinity)" : "calc(-infinity)"
     }
     let value = roundForSerialization(v)
     if value == value.rounded() {
@@ -2351,23 +2357,56 @@ func applyMathFunction(_ name: String, _ args: [(Double, String)],
         func roundTowardsZero(_ v: Double) -> Double {
             v < 0 ? -(-v).rounded(.down) : v.rounded(.down)
         }
+        // The default "nearest" strategy rounds ties toward positive infinity
+        // (round(2.5) = 3, round(-1.5) = -1), per the WPT's round-function
+        // cases; .toNearestOrAwayFromZero rounds -1.5 to -2, so ties-up is
+        // applied manually for the default.
+        func roundNearestTiesUp(_ v: Double) -> Double {
+            let floor = v.rounded(.down)
+            let frac = v - floor
+            if frac > 0.5 { return floor + 1 }
+            if frac < 0.5 { return floor }
+            return floor + 1  // a tie rounds up
+        }
+        let useTiesUp = (strategy == nil || strategy == "nearest")
         if args.count >= 2 {
             let (step, _) = args[1]
             guard step != 0 else { return (Double.nan, unit) }
-            // An infinite step: the result is the step's sign for a non-zero
-            // value, 0 for a zero value (the WPT's round-mod-rem comment pins
-            // round(up, 1, Infinity) as +∞ and round(up, 0, Infinity) as 0).
+            // An infinite step: the result is the nearest multiple of the
+            // infinite step to the value, with the strategy's direction (the
+            // WPT's round-mod-rem cases pin round(up, 1, Infinity) as +∞,
+            // round(up, -1, Infinity) as -0, round(down, 1, Infinity) as -0,
+            // and round(down, -1, Infinity) as -∞; the step's own sign does
+            // not change the result).
             if step.isInfinite {
                 if value == 0 { return (0, unit) }
-                return (step > 0 ? Double.infinity : -Double.infinity, unit)
+                let towardPositiveInf = (strategy == nil || strategy == "nearest"
+                                         || strategy == "up")
+                if value > 0 {
+                    return towardPositiveInf
+                        ? (Double.infinity, unit) : (-0.0, unit)
+                }
+                return towardPositiveInf
+                    ? (-0.0, unit) : (-Double.infinity, unit)
             }
             let scaled = value / step
-            let rounded = towardZero ? roundTowardsZero(scaled)
-                                     : scaled.rounded(rule)
+            let rounded: Double
+            if towardZero {
+                rounded = roundTowardsZero(scaled)
+            } else if useTiesUp {
+                rounded = roundNearestTiesUp(scaled)
+            } else {
+                rounded = scaled.rounded(rule)
+            }
             return (rounded * step, unit)
         }
-        return (towardZero ? roundTowardsZero(value) : value.rounded(rule),
-                unit)
+        if towardZero {
+            return (roundTowardsZero(value), unit)
+        }
+        if useTiesUp {
+            return (roundNearestTiesUp(value), unit)
+        }
+        return (value.rounded(rule), unit)
     case "floor":
         guard let (value, unit) = args.first else { return nil }
         return (value.rounded(.down), unit)
