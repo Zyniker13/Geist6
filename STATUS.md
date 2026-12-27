@@ -46,12 +46,14 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
 ## The @scope gap (the getPropertyValue and template blocker)
 
-- A declaration directly inside `@scope { --matches-scope: true; }` (an implicit
-  scope root, no prelude) is emitted by the cascade walk with no scopeStart and no
-  selector, so it resolves to nothing. Resolving an implicit-@scope declaration
-  (CSS Scoping 1: the declaration applies to the scope root's subtree) is the
-  next substantial task; it unblocks both the getPropertyValue extraction and the
-  template expander.
+- A declaration directly inside an `@scope` block is now carried with the enclosing
+  scope's scope-start/scope-end, and the cascade's containment check applies it to
+  the scope root's subtree (57e9d34): `@scope (.a) { color: red; }` resolves for an
+  element in `.a`'s subtree. Previously the matching filter rejected a declaration
+  with no selector, so it resolved to nothing.
+- An implicit `@scope` (no prelude) still needs the harness to pass the scope root
+  (the `<style>`'s tree position), which the cascade API does not carry; that stays
+  for the getPropertyValue and template work.
 
 ## Next step
 
