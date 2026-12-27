@@ -930,10 +930,12 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
                 return true
             }
             // An implicit @scope (empty scope-start): the scope root is the
-            // element's parent (the implicit scope root); the declaration
-            // applies to the parent and its descendants, which includes the
-            // element only when the element is the parent or a descendant.
-            // Without a scope-start, a bare declaration applies to nothing.
+            // parent of the @scope's location in the tree, which the harness
+            // resolves (the <style>'s parent) and passes in `scopeRoot`. The
+            // declaration applies to the scope root and its descendants.
+            if let root = scopeRoot {
+                return element === root || isDescendant(of: root, element)
+            }
             return false
         }
         guard let selector = input.selector else { return false }

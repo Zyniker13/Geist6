@@ -172,8 +172,6 @@ css/css-cascade/scope-implicit-crash-print.html	file	no inline script, not a tes
 css/css-cascade/scope-implicit-external.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-implicit-external.html	file	uses await or a fetch; needs a running script
 css/css-cascade/scope-implicit-external.html	test_external	dynamic arguments
-css/css-cascade/scope-implicit-remove-sheet.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-cascade/scope-implicit-remove-sheet.html	file	no statically extractable assertion calls
 css/css-cascade/scope-implicit-sibling-mutations.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-implicit.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-implicit.html	file	mutates the tree or listens for events; needs dynamic behavior

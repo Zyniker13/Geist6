@@ -36,6 +36,11 @@ struct WPTCase: Hashable {
     /// `:target` matches that element while the cascade runs. A harness
     /// parameter, not part of the identity.
     var hashTargetId: String? = nil
+    /// A "cascade" case's implicit-@scope root: the element id that is the
+    /// parent of the <style> containing an implicit @scope (no prelude), so a
+    /// declaration inside it applies to the scope root's subtree (CSS Scoping
+    /// 1 §scope-at-rule). A harness parameter, not part of the identity.
+    var scopeRoot: String? = nil
     /// A case's sibling-index() resolution (the extractor records the target
     /// element's position among its element siblings): a computed value that
     /// still carries sibling-index() resolves to this number the way the
@@ -733,6 +738,7 @@ enum WPT {
                 item.targetClasses = (raw["targetClasses"] as? [String]) ?? []
                 item.targetId = raw["targetId"] as? String
                 item.hashTargetId = raw["hashTargetId"] as? String
+                item.scopeRoot = raw["scopeRoot"] as? String
                 item.siblingIndex = raw["siblingIndex"] as? Int
                 item.rootElementTarget = raw["rootElementTarget"] as? String
                 item.fontSize = raw["fontSize"] as? String
@@ -1217,7 +1223,8 @@ func resolveColorWithSchemeForHarness(_ value: String,
 
 func cascadeForElementInTree(_ rules: [Rule], root: MatchingTree,
                              target: MatchingTree,
-                             mode: DocumentMode = .html) -> [String: String] {
+                             mode: DocumentMode = .html,
+                             scopeRoot: MatchingTree? = nil) -> [String: String] {
     // The path from the root to the target (inclusive), so each element is
     // resolved with its parent's computed values.
     var path: [MatchingTree] = []
@@ -1231,14 +1238,15 @@ func cascadeForElementInTree(_ rules: [Rule], root: MatchingTree,
         return false
     }
     guard findPath(root, []) else {
-        return cascadeForElement(rules, element: target, mode: mode)
+        return cascadeForElement(rules, element: target, mode: mode,
+                                 scopeRoot: scopeRoot)
     }
     // Resolve each element down the path with its parent's computed values.
     var parentValues: [String: String] = [:]
     var values: [String: String] = [:]
     for node in path {
         values = cascadeForElement(rules, element: node, parent: parentValues,
-                                   mode: mode)
+                                   mode: mode, scopeRoot: scopeRoot)
         parentValues = values
     }
     return values
@@ -1495,8 +1503,16 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         let mode: DocumentMode = item.file.lowercased().hasSuffix(".xhtml")
             || item.file.lowercased().hasSuffix(".xht")
             || item.file.lowercased().hasSuffix(".xml") ? .xml : .html
+        // An implicit @scope's scope root: the element id the extractor
+        // recorded (the parent of the <style> containing the @scope). Resolve
+        // it in the tree so a declaration inside the @scope applies to the
+        // scope root's subtree.
+        let scopeRootNode: MatchingTree? = item.scopeRoot.flatMap { id in
+            findTargetById(element, id: id)
+        }
         let cascadeValues = cascadeForElementInTree(rules, root: element,
-                                                    target: target, mode: mode)
+                                                    target: target, mode: mode,
+                                                    scopeRoot: scopeRootNode)
         // Resolve a computed value that still carries currentcolor or
         // light-dark() against the target's own color (Color 5
         // §contrast-color, §light-dark): the computed value of a color

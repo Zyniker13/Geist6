@@ -2155,12 +2155,6 @@ def cascade_out_of_scope_reason(js, html, relpath):
     # the tree the assertions run against.
     if "<template" in html.lower() or "cloneNode" in js:
         return "mutates the tree or listens for events; needs dynamic behavior"
-    # A getPropertyValue custom-property read defined inside an implicit @scope
-    # (no prelude) needs the harness to pass the scope root (the <style>'s tree
-    # position), which the cascade API does not carry; the read stays out. The
-    # @scope is in the file's <style>, so check the whole html.
-    if "getPropertyValue" in js and re.search(r"@scope\s*\{", html):
-        return "uses CSSOM mutation; needs a live stylesheet"
     # A getPropertyValue read whose custom property has a transition: the computed
     # value depends on the transition's timing, which the harness cannot model.
     if "getPropertyValue" in js and re.search(r"transition\s*:", html):
@@ -3342,6 +3336,41 @@ def expand_math_tests(js, html, col, relpath=""):
             col.cases.append(case)
 
 
+
+def implicit_scope_root_id(html, tree):
+    """The id of the element that is the implicit @scope's scope root: the parent
+    of the <style> element containing an implicit @scope (no prelude). Returns
+    None when there is no implicit @scope or its <style> has no id-bearing
+    parent."""
+    # Find the <style> element containing an implicit @scope.
+    for m in re.finditer(r"<style\b[^>]*>(.*?)</style>", html, re.S | re.I):
+        if not re.search(r"@scope\s*\{", m.group(1)):
+            continue
+        # Find the <style>'s position in the tree and its parent.
+        style_tag = m.group(0)
+        parent_id = find_style_parent_id(html, tree, style_tag)
+        if parent_id:
+            return parent_id
+    return None
+
+
+def find_style_parent_id(html, tree, style_tag):
+    """The id of the element containing the given <style> tag, found by walking
+    the tree for a <style> child whose parent has an id."""
+    # Walk the tree for a <style> element; its parent is the scope root.
+    def walk(node, parent):
+        for child in node.get("children", []):
+            if child.get("tag") == "style":
+                # This <style> is a candidate; check if its parent has an id.
+                if parent and parent.get("id"):
+                    return parent["id"]
+            result = walk(child, child)
+            if result:
+                return result
+        return None
+    return walk(tree, None)
+
+
 def expand_cascade_elements(js, html, col, relpath=""):
     """Extract cascade cases from a selectors file whose assertions are
     `getComputedStyle(<element>).<prop> == <expected>` against a static
@@ -3480,6 +3509,13 @@ def expand_cascade_elements(js, html, col, relpath=""):
             "targetClasses": target_classes,
             "targetId": target_id,
         }
+        # An implicit @scope (no prelude): the scope root is the parent of the
+        # <style> containing the @scope. Emit it so the harness passes it to the
+        # cascade (CSS Scoping 1 §scope-at-rule).
+        if prop.startswith("--") and re.search(r"@scope\s*\{", html):
+            scope_root = implicit_scope_root_id(html, tree)
+            if scope_root:
+                case["scopeRoot"] = scope_root
         # Record the fragment-identifier target whenever a hash is in effect
         # at the assertion (even when it names the element being read, so
         # :target matches it): the harness applies :target to it.
