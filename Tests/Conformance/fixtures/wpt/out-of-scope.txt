@@ -199,10 +199,6 @@ css/css-cascade/scope-insert-rule.html	file	uses CSSOM mutation; needs a live st
 css/css-cascade/scope-invalidation.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-cascade/scope-invalidation.html	file	uses CSSOM mutation; needs a live stylesheet
 css/css-cascade/scope-invalidation.html	test_scope_invalidation	dynamic arguments
-css/css-cascade/scope-layer.html	cascade	no target element
-css/css-cascade/scope-layer.html	file	no statically extractable assertion calls
-css/css-cascade/scope-media.html	cascade	no target element
-css/css-cascade/scope-media.html	file	no statically extractable assertion calls
 css/css-cascade/scope-name-defining-rules.html	cascade	uses an animation; the computed value depends on timing
 css/css-cascade/scope-name-defining-rules.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-nested-declarations-invalidation-crash.html	cascade	uses CSSOM mutation; needs a live stylesheet
@@ -235,14 +231,12 @@ css/css-cascade/scope-slotted.html	file	uses shadow DOM; needs a shadow tree
 css/css-cascade/scope-specificity.html	cascade	no target element
 css/css-cascade/scope-specificity.html	file	no statically extractable assertion calls
 css/css-cascade/scope-specificity.html	test_scope_specificity	dynamic arguments
-css/css-cascade/scope-starting-style.html	cascade	no target element
+css/css-cascade/scope-starting-style.html	cascade	needs layout or metrics
 css/css-cascade/scope-starting-style.html	file	needs layout or metrics
 css/css-cascade/scope-style-sharing-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-style-sharing-001.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-style-sharing-002.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-style-sharing-002.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-cascade/scope-supports.html	cascade	no target element
-css/css-cascade/scope-supports.html	file	no statically extractable assertion calls
 css/css-cascade/scope-ua-shadow-host.html	file	no inline script, not a test
 css/css-cascade/scope-visited-cssom.html	cascade	tests dynamic re-matching
 css/css-cascade/scope-visited-cssom.html	file	mutates the tree or listens for events; needs dynamic behavior

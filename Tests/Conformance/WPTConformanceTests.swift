@@ -993,6 +993,151 @@ func findTarget(_ root: MatchingTree, classes: [String]) -> MatchingTree? {
     return nil
 }
 
+/// Find the first element in the tree a simple selector matches (a type
+/// and/or class compounds, the shapes the scope files' querySelector
+/// bindings use: `main > .a`, `.a > .b`). The last compound after the final
+/// combinator names the target; the earlier compounds constrain the
+/// ancestor, which the walk approximates by scanning all descendants.
+func findTargetBySelector(_ root: MatchingTree, selector: String) -> MatchingTree? {
+    // Parse the selector into compounds and the combinators between them.
+    // A combinator is `>`, `+`, `~`, or whitespace; the compounds are the
+    // type/class/id chains between them.
+    var compounds: [String] = []
+    var combinators: [Character] = []
+    var current = ""
+    var i = selector.startIndex
+    while i < selector.endIndex {
+        let c = selector[i]
+        if c == " " || c == ">" || c == "+" || c == "~" {
+            if !current.isEmpty {
+                compounds.append(current)
+                current = ""
+            }
+            // A run of combinators: the first non-whitespace one wins (a
+            // space around `>` is the same as `>`).
+            if c != " " {
+                if combinators.isEmpty || combinators.last != c {
+                    combinators.append(c)
+                }
+            } else if !combinators.isEmpty && combinators.last != " " {
+                combinators.append(" ")
+            }
+        } else {
+            current.append(c)
+        }
+        i = selector.index(after: i)
+    }
+    if !current.isEmpty { compounds.append(current) }
+    guard let last = compounds.last else { return nil }
+    // Parse the last compound: type, .classes, #id.
+    var typeName: String?
+    var classes: [String] = []
+    var id: String?
+    var k = last.startIndex
+    while k < last.endIndex {
+        let c = last[k]
+        if c == "." {
+            k = last.index(after: k)
+            let start = k
+            while k < last.endIndex, last[k] != ".", last[k] != "#", last[k] != " " {
+                k = last.index(after: k)
+            }
+            classes.append(String(last[start..<k]))
+        } else if c == "#" {
+            k = last.index(after: k)
+            let start = k
+            while k < last.endIndex, last[k] != ".", last[k] != "#", last[k] != " " {
+                k = last.index(after: k)
+            }
+            id = String(last[start..<k])
+        } else {
+            let start = k
+            while k < last.endIndex, last[k] != ".", last[k] != "#", last[k] != " " {
+                k = last.index(after: k)
+            }
+            typeName = String(last[start..<k])
+        }
+    }
+    func matchesCompound(_ node: MatchingTree, _ compound: String) -> Bool {
+        var t: String?
+        var cs: [String] = []
+        var is_: String?
+        var k = compound.startIndex
+        while k < compound.endIndex {
+            let c = compound[k]
+            if c == "." {
+                k = compound.index(after: k)
+                let start = k
+                while k < compound.endIndex, compound[k] != ".", compound[k] != "#", compound[k] != " " {
+                    k = compound.index(after: k)
+                }
+                cs.append(String(compound[start..<k]))
+            } else if c == "#" {
+                k = compound.index(after: k)
+                let start = k
+                while k < compound.endIndex, compound[k] != ".", compound[k] != "#", compound[k] != " " {
+                    k = compound.index(after: k)
+                }
+                is_ = String(compound[start..<k])
+            } else {
+                let start = k
+                while k < compound.endIndex, compound[k] != ".", compound[k] != "#", compound[k] != " " {
+                    k = compound.index(after: k)
+                }
+                t = String(compound[start..<k])
+            }
+        }
+        if let t, (node.typeName ?? "").lowercased() != t.lowercased() { return false }
+        for c in cs where !node.classNames.contains(c) { return false }
+        if let is_, node.identifier != is_ { return false }
+        return true
+    }
+    func matchesLast(_ node: MatchingTree) -> Bool {
+        if let typeName, (node.typeName ?? "").lowercased() != typeName.lowercased() {
+            return false
+        }
+        for c in classes where !node.classNames.contains(c) { return false }
+        if let id, node.identifier != id { return false }
+        return true
+    }
+    // Walk the chain backward: the node matches the last compound, and its
+    // ancestors match the previous compounds with the combinators between.
+    // matchesFrom(node, idx): the node matches compounds[idx] (the compound
+    // it is tested against), and for idx > 0 the combinator
+    // combinators[idx-1] links it to an ancestor matching compounds[idx-1],
+    // recursively. idx counts from the last compound (compounds.count - 1)
+    // down to 0; the walk starts at the last compound.
+    func matchesFrom(_ node: MatchingTree, _ idx: Int) -> Bool {
+        if idx == 0 { return matchesCompound(node, compounds[0]) }
+        // The node matches compounds[idx] (checked by the caller's descent);
+        // the combinator between compounds[idx-1] and compounds[idx]
+        // constrains the ancestor matching compounds[idx-1].
+        let comb = combinators[idx - 1]
+        let prev = compounds[idx - 1]
+        if comb == ">" {
+            guard let parent = node.parentElement as? MatchingTree else { return false }
+            return matchesCompound(parent, prev) && matchesFrom(parent, idx - 1)
+        }
+        var ancestor = node.parentElement as? MatchingTree
+        while let a = ancestor {
+            if matchesCompound(a, prev) && matchesFrom(a, idx - 1) { return true }
+            ancestor = a.parentElement as? MatchingTree
+        }
+        return false
+    }
+    func walk(_ node: MatchingTree) -> MatchingTree? {
+        // The node must match the last compound, then the ancestor chain.
+        if matchesLast(node) && matchesFrom(node, compounds.count - 1) {
+            return node
+        }
+        for child in node.childElements {
+            if let found = walk(child) { return found }
+        }
+        return nil
+    }
+    return walk(root)
+}
+
 /// Find the first element in the tree whose tag name is `tag` (a case that
 /// reads getComputedStyle(document.documentElement) or document.body names
 /// the root or body element by tag, since it has no id).
@@ -1277,6 +1422,12 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             // file has no <body>.
             target = findTargetByTag(element, tag: rootTag)
                 ?? (rootTag == "html" || element.isSyntheticRoot ? element : nil)
+        } else if let selector = item.targetSelector, !selector.isEmpty,
+                  !selector.hasPrefix("#") {
+            // A selector-resolved target (the scope files' elements are
+            // addressed by selector, not id): find the first element the
+            // simple selector matches.
+            target = findTargetBySelector(element, selector: selector)
         } else {
             target = findTarget(element, classes: item.targetClasses)
         }

@@ -2932,45 +2932,82 @@ def cascade_element_assertions(js, env):
 
 def query_first(by_id, tree, selector):
     """The first element in the static tree a simple selector matches.
-    Supports the shapes the cascade fixtures use: a descendant chain of
-    type/class/id compounds (`main > .a`, `.a > .b`), resolved by taking
-    the last compound and finding the first descendant element that matches
-    it (the earlier compounds constrain the ancestor, which the tree walk
-    approximates by scanning all descendants). Returns the node or None."""
-    # Take the last compound after the final combinator.
-    parts = re.split(r"\s*(?:>|\+|~|\s)\s*", selector.strip())
-    last = parts[-1] if parts else selector.strip()
-    # Parse the last compound: type, .classes, #id.
-    tm = re.match(r"([\w*-]+)?((?:\.[\w-]+)*)((?:#[\w-]+)*)", last)
-    if not tm:
+    Supports the shapes the cascade fixtures use: a chain of type/class/id
+    compounds joined by combinators (`main > .a`, `.a > .b`, `.a .b`). A
+    `>` combinator requires the element to be a DIRECT child of an element
+    matching the previous compound; a descendant combinator (space) allows
+    any descendant. Returns the node or None."""
+    # Split on combinators, keeping the combinator before each compound.
+    parts = re.split(r"\s*(>|\+|~|\s)\s*", selector.strip())
+    compounds = parts[0::2]
+    combinators = parts[1::2]
+    if not compounds:
         return None
-    type_name = tm.group(1)
-    classes = [c[1:] for c in re.findall(r"\.[\w-]+", tm.group(2) or "")]
-    ids = [i[1:] for i in re.findall(r"#[\w-]+", tm.group(3) or "")]
 
-    def matches(node):
-        if type_name and type_name != "*" \
-                and (node.get("tagAsWritten") or node.get("tag", "")).lower() != type_name.lower():
+    def matches_compound(node, compound):
+        """Whether `node` matches a compound (type/classes/id)."""
+        tm = re.match(r"([\w*-]+)?((?:\.[\w-]+)*)((?:#[\w-]+)*)", compound)
+        if not tm:
             return False
-        node_classes = node.get("classes", [])
-        for c in classes:
-            if c not in node_classes:
+        t = tm.group(1)
+        cs = [c[1:] for c in re.findall(r"\.[\w-]+", tm.group(2) or "")]
+        is_ = [i[1:] for i in re.findall(r"#[\w-]+", tm.group(3) or "")]
+        if t and t != "*" and \
+                (node.get("tagAsWritten") or node.get("tag", "")).lower() != t.lower():
+            return False
+        nc = node.get("classes", [])
+        for c in cs:
+            if c not in nc:
                 return False
-        if ids and node.get("id") not in ids:
+        if is_ and node.get("id") not in is_:
             return False
         return True
 
-    def walk(node):
-        if matches(node):
-            return node
+    # Build a parent map.
+    def link(node, parent):
+        node["parent"] = parent
         for child in node.get("children", []):
-            found = walk(child)
-            if found:
-                return found
-        return None
+            link(child, node)
+    link(tree, None)
 
-    return walk(tree)
+    def ancestors(node):
+        """The node's ancestors, nearest first."""
+        out = []
+        a = node.get("parent")
+        while a is not None:
+            out.append(a)
+            a = a.get("parent")
+        return out
 
+    def matches_chain(node, compound_index):
+        """Whether `node` matches compounds[compound_index] and the
+        compounds after it, walking UP the ancestor chain (compound_index
+        counts from the last compound backward: 0 is the last compound)."""
+        if compound_index == 0:
+            return matches_compound(node, compounds[-1])
+        # The combinator between compounds[-compound_index-1] and
+        # compounds[-compound_index].
+        comb = combinators[-compound_index]
+        prev = compounds[-compound_index - 1]
+        if not matches_compound(node, prev):
+            return False
+        if comb == ">":
+            parent = node.get("parent")
+            return parent is not None and matches_chain(parent, compound_index - 1)
+        for ancestor in ancestors(node):
+            if matches_chain(ancestor, compound_index - 1):
+                return True
+        return False
+
+    # Collect all elements matching the whole chain, in document order.
+    def collect(node, out):
+        if matches_chain(node, 0):
+            out.append(node)
+        for child in node.get("children", []):
+            collect(child, out)
+    out = []
+    collect(tree, out)
+    return out[0] if out else None
 
 
 def expand_cascade_elements(js, html, col, relpath=""):
@@ -3026,10 +3063,14 @@ def expand_cascade_elements(js, html, col, relpath=""):
             # matching element's id.
             _, selector, prop, expected, target_id_assertion = assertion
             node = query_first(by_id, tree, selector)
-            if node is None or not node.get("id"):
+            if node is None:
                 col.skip("cascade", f"no element matches {selector}")
                 continue
-            elem = node["id"]
+            # The element may have no id (the scope files' elements are
+            # addressed by selector). Carry the selector so the harness finds
+            # the target by selector when there is no id.
+            elem = node.get("id") or selector
+            root_elem = None
         elif isinstance(assertion[0], tuple):
             # A documentElement or body reference: ("documentElement",) or
             # ("body",). Mark the case's target as the root or body element;
@@ -3049,8 +3090,15 @@ def expand_cascade_elements(js, html, col, relpath=""):
             continue
         # The element must exist in the tree (its id is a global). A
         # documentElement or body reference has no id: the harness finds the
-        # target by tag name, so the id lookup is skipped.
+        # target by tag name. A selector-resolved target with no id (the
+        # scope files' elements) is found by selector. Only an id reference
+        # needs the id lookup.
         if root_elem:
+            target_id = None
+            target_classes = []
+        elif elem and not elem[0].isdigit() and " " in elem or \
+                (elem and elem.startswith((".", "#", "["))):
+            # A selector-resolved target: the harness finds it by selector.
             target_id = None
             target_classes = []
         else:
@@ -3082,7 +3130,8 @@ def expand_cascade_elements(js, html, col, relpath=""):
             "expected": expected,
             "tree": tree_json,
             "style": sheet,
-            "targetSelector": f"#{target_id}" if target_id else "",
+            "targetSelector": (f"#{target_id}" if target_id
+                                else (elem if root_elem is None else "")),
             "targetClasses": target_classes,
             "targetId": target_id,
         }
