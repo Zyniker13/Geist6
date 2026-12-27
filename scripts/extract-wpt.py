@@ -3675,8 +3675,8 @@ def dynamic_script_reason(js, html, path=""):
     if re.search(r"test_image_referrer_policy|referrer_policy", js):
         return "uses await or a fetch; needs a running script"
     # getPropertyValue reads a custom property through the live stylesheet
-    # model (the cascade extractor does not resolve a custom property read
-    # through getPropertyValue).
+    # model; the cascade extractor does not resolve the custom-property edge
+    # cases (attr(), revert-rule cycles, a removed sheet) yet.
     if "getPropertyValue" in js:
         return "uses CSSOM mutation; needs a live stylesheet"
     return None

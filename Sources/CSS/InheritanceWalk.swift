@@ -310,7 +310,8 @@ public func inheritedValues(parent: [String: String],
         for (name, inputs) in byProperty where name.hasPrefix("--") {
             if let winner = cascadeWinner(inputs),
                declarationRevertKeyword(winner.declaration) == nil {
-                values[name] = computedValueString(winner.declaration)
+                values[name] = computedValueString(winner.declaration,
+                                                   isCustomProperty: true)
             }
         }
         return values
@@ -533,7 +534,8 @@ public func inheritedValues(parent: [String: String],
             let fontSizeForProperty = name == "font-size"
                 ? parentFontSize : elementFontSize
             result[name] = computedValueString(
-                final.declaration, fontSize: fontSizeForProperty)
+                final.declaration, fontSize: fontSizeForProperty,
+                isCustomProperty: name.hasPrefix("--"))
         }
     }
 
@@ -724,13 +726,17 @@ func splitVarArgs(_ args: String) -> (String, String?) {
 /// color serializes unchanged. `currentColor` is kept as the keyword (its
 /// computed value depends on the `color` property, which the caller resolves).
 func computedValueString(_ declaration: Declaration,
-                         fontSize: Double? = nil) -> String {
+                         fontSize: Double? = nil,
+                         isCustomProperty: Bool = false) -> String {
     var value = serialize(componentValues: declaration.value)
         .trimmingCharacters(in: .whitespaces)
     // Resolve a color to its computed form. The declaration's value is a
     // single color component (an ident, a hash, or a color function); when it
-    // parses as a color, serialize the resolved color.
-    if let color = parseColor(value) {
+    // parses as a color, serialize the resolved color. A custom property keeps
+    // its token sequence (CSS Values 5 §custom-properties: the computed value
+    // of a custom property is its token sequence after substitution), so a
+    // custom property whose value parses as a color keeps the token form.
+    if !isCustomProperty, let color = parseColor(value) {
         value = serialize(color: color)
     }
     // Resolve the em/rem dimensions to px at the element's font size (CSS
