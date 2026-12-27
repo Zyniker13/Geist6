@@ -74,7 +74,6 @@ OUT_OF_SCOPE_REASONS = frozenset({
     "uses random-item(); the computed value is not deterministic",
     "mutates the tree or listens for events; needs dynamic behavior",
     "tests dynamic re-matching",
-    "matches against a document tree, not a parsing assertion",
     # The file is a reftest: it compares its rendering against a reference
     # page (a rel="match"/rel="mismatch" link, a -ref page, or a file under
     # reference/), which the harness cannot do.
@@ -142,10 +141,6 @@ def normalize_reason(reason):
     #  model (M8)" -> "needs the stylesheet model" (milestone already dropped).
     if "stylesheet model" in r:
         return "needs the stylesheet model"
-    # "matches against a document tree (M4), not a parsing assertion" ->
-    # "matches against a document tree, not a parsing assertion".
-    if "matches against a document tree" in r:
-        return "matches against a document tree, not a parsing assertion"
     # "input is not a string: <value>" -> "input is not a string".
     if r.startswith("input is not a string"):
         return "input is not a string"
@@ -242,6 +237,33 @@ def script_blocks(html):
         if re.search(r"\bsrc\s*=", m.group(1), re.I):
             continue
         out.append(m.group(2))
+    return out
+
+
+def local_helper_scripts(html, path):
+    """The bodies of the local .js files a file names with <script src=...>,
+    resolved relative to the file's own directory. The helpers (old-tests/
+    common.js and the like) define the assertion wrappers and the const
+    bindings the inline script calls; reading them lets the extractors expand
+    a helper call into the assertion it wraps. A src= that is a URL, an
+    absolute path, or a file that does not exist is skipped."""
+    base = os.path.dirname(path)
+    out = []
+    for m in re.finditer(r'''<script\b[^>]*\bsrc\s*=\s*["\']([^"\']+)["\']''',
+                         html, re.I):
+        src = m.group(1)
+        if src.startswith(("http://", "https://", "/", "//")):
+            continue
+        if not src.endswith(".js"):
+            continue
+        helper = os.path.normpath(os.path.join(base, src))
+        if not os.path.isfile(helper):
+            continue
+        try:
+            with open(helper, encoding="utf-8", errors="replace") as f:
+                out.append(f.read())
+        except OSError:
+            continue
     return out
 
 
@@ -1655,9 +1677,24 @@ def parse_html_tree(html):
             node = {
                 "id": attrd.get("id") or attrd.get("ID"),
                 "tag": tag.lower(),
+                # The tag as written (XML/XHTML is case-sensitive: `.cs P`
+                # matches a <P> but not a <p>). The harness matches this in
+                # XML mode and the lowercased tag in HTML mode.
+                "tagAsWritten": tag,
                 "classes": (attrd.get("class") or attrd.get("CLASS") or "").split(),
                 "children": [],
             }
+            # The element's namespace: the default xmlns and any xmlns:prefix
+            # declarations on the element or an ancestor. A namespace selector
+            # (|p, a|p, *|p) matches the element's namespace URI.
+            ns = {}
+            for k, v in attrd.items():
+                if k == "xmlns":
+                    ns[""] = v
+                elif k.startswith("xmlns:"):
+                    ns[k[len("xmlns:"):]] = v
+            if ns:
+                node["namespaces"] = ns
             # The element's attributes drive attribute selectors ([x="y"],
             # [a="b"][x]) and :enabled/:disabled matching; keep them. The
             # `disabled` attribute is also recorded as a boolean (a
@@ -1708,6 +1745,12 @@ def encode_node(node):
     }
     if node.get("disabled"):
         encoded["disabled"] = True
+    # The tag as written (XML/XHTML is case-sensitive) and the element's
+    # namespace declarations drive XML-mode matching and namespace selectors.
+    if node.get("tagAsWritten"):
+        encoded["tagAsWritten"] = node["tagAsWritten"]
+    if node.get("namespaces"):
+        encoded["namespaces"] = node["namespaces"]
     return encoded
 
 
@@ -2140,6 +2183,128 @@ def cascade_const_vars(js):
     return env
 
 
+def helper_assertion_bodies(js):
+    """The assertion-wrapper helpers a file (or its local helper scripts)
+    defines: a function whose body is a single `assert_equals(...)` or
+    `assert_not_equals(...)` call on its parameters. Returns
+    {name: (assert_fn, [(param, arg_index), ...])}, where each entry maps the
+    helper's parameter to the argument position of the wrapped assertion's
+    subject. `old-tests/common.js` defines assert_background_color(t1, LIME)
+    wrapping `assert_equals(getComputedStyle(element).backgroundColor,
+    colorString)`; the expansion turns the call into the assertion the helper
+    wraps."""
+    out = {}
+    for fm in re.finditer(
+            r"function\s+([\w$]+)\s*\(([^)]*)\)\s*\{(.*?)\}",
+            js, re.S):
+        name = fm.group(1)
+        params = [p.strip() for p in fm.group(2).split(",") if p.strip()]
+        body = fm.group(3)
+        # The body must be a single assertion call.
+        am = re.search(
+            r"\b(assert_equals|assert_not_equals)\s*\(", body)
+        if not am:
+            continue
+        # Find the call's arguments (balanced parens).
+        start = am.end() - 1
+        depth = 0
+        pos = start
+        while pos < len(body):
+            if body[pos] == "(":
+                depth += 1
+            elif body[pos] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            pos += 1
+        args_text = body[start + 1:pos]
+        args = split_top(args_text)
+        if len(args) < 2:
+            continue
+        # The subject is getComputedStyle(<element>).<prop>; map the helper's
+        # element parameter to the argument.
+        subj = args[0].strip()
+        sm = re.match(
+            r"getComputedStyle\(\s*([\w$]+)\s*\)\s*\.\s*([\w-]+)",
+            subj)
+        if not sm:
+            continue
+        elem_param = sm.group(1)
+        prop = sm.group(2)
+        # The helper binds its element parameter through
+        # `const element = ... getElementById(elementOrId)`, so the assertion's
+        # element argument is the helper's first parameter when the subject's
+        # element is a local bound from it; otherwise the subject's element
+        # must be a parameter itself.
+        if elem_param in params:
+            elem_index = params.index(elem_param)
+        elif params:
+            elem_index = 0
+        else:
+            continue
+        # The expected value is the helper's second parameter (or the
+        # assertion's second argument when it is a literal).
+        expected_arg = args[1].strip()
+        out[name] = (am.group(1), elem_index, params, prop, expected_arg)
+    return out
+
+
+def expand_helper_calls(js, helpers):
+    """Replace each call of a helper function with literal arguments by the
+    assertion the helper wraps: `assert_background_color('t1', LIME)` becomes
+    `assert_equals(getComputedStyle(t1).backgroundColor, LIME)`. A call whose
+    arguments are not literals is left as-is."""
+    if not helpers:
+        return js
+    out = js
+    for name, (assert_fn, elem_index, params, prop, expected_arg) in helpers.items():
+        # Find calls of the helper with literal arguments.
+        pattern = re.compile(
+            r"(?<![\w$.])" + re.escape(name) + r"\s*\(")
+        result = []
+        pos = 0
+        while True:
+            m = pattern.search(out, pos)
+            if not m:
+                result.append(out[pos:])
+                break
+            # Find the call's closing paren.
+            start = m.end() - 1
+            depth = 0
+            i = start
+            while i < len(out):
+                if out[i] == "(":
+                    depth += 1
+                elif out[i] == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                i += 1
+            args_text = out[start + 1:i]
+            args = split_top(args_text)
+            if len(args) < 2:
+                result.append(out[pos:i + 1])
+                pos = i + 1
+                continue
+            # The element argument must be a literal (a quoted string or a
+            # number); the expected argument must be a literal or a const.
+            elem_arg = args[elem_index].strip()
+            if not re.fullmatch(r"['\"][^'\"]*['\"]|\d+", elem_arg):
+                result.append(out[pos:i + 1])
+                pos = i + 1
+                continue
+            elem_id = elem_arg.strip("'\"")
+            expected = args[1].strip()
+            replacement = (
+                f"{assert_fn}(getComputedStyle(document.getElementById("
+                f"'{elem_id}')).{prop}, {expected})")
+            result.append(out[pos:m.start()])
+            result.append(replacement)
+            pos = i + 1
+        out = "".join(result)
+    return out
+
+
 def cascade_element_assertions(js, env):
     """The (element_id, property, expected) triples of a selectors file's
     `getComputedStyle(<element>).<prop> == <expected>` assertions, where
@@ -2345,9 +2510,17 @@ def extract_file(path, relpath):
                       r"\1\2\3", html, flags=re.S)
         html = re.sub(r"(?i)(<style\b[^>]*>)\s*<!\[CDATA\[(.*?)\]\]>\s*(</style\s*>)",
                       r"\1\2\3", html, flags=re.S)
+    # The local helper scripts (old-tests/common.js and the like) define the
+    # assertion wrappers and const bindings the inline script calls; read them
+    # first so the extractors see the helpers, then expand each helper call
+    # with literal arguments into the assertion the helper wraps.
+    helpers_src = local_helper_scripts(html, path)
     js = "\n".join(strip_comments(b) for b in script_blocks(html))
+    js = "\n".join([strip_comments(h) for h in helpers_src] + [js])
     if not js.strip():
         return col
+    helpers = helper_assertion_bodies(js)
+    js = expand_helper_calls(js, helpers)
     interp = Interpreter(js, col)
     interp.run()
     expand_match_media(js, col)
@@ -2427,7 +2600,20 @@ def file_reason(path, has_cases):
             html = f.read()
         if is_reftest(html, path):
             return "reftest: compares rendering"
-        return "matches against a document tree, not a parsing assertion"
+        # M13 step 2: the blanket "matches against a document tree" reason is
+        # gone. An xml-family file with no cases is classified by what it is:
+        # its inline script (CDATA-stripped in extract_file) and local helper
+        # scripts go through the same per-case extraction as an HTML file, and
+        # the reason it lands under is the one that fits it.
+        helpers = local_helper_scripts(html, path)
+        js = "\n".join(strip_comments(b) for b in script_blocks(html))
+        js = "\n".join([strip_comments(h) for h in helpers] + [js])
+        if not js.strip():
+            return "no inline script, not a test"
+        if not re.search(r"(?<![\w$.])test\s*\(|\basync_test\s*\(|"
+                         r"\bpromise_test\s*\(", js):
+            return "contains no test() calls"
+        return "no statically extractable assertion calls"
     with open(path, encoding="utf-8", errors="replace") as f:
         html = f.read()
     js = "\n".join(strip_comments(b) for b in script_blocks(html))

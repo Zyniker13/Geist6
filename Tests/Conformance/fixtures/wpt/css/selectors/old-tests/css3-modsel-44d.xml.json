@@ -1,0 +1,16 @@
+{
+ "file": "css/selectors/old-tests/css3-modsel-44d.xml",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|background-color|rgb(0, 128, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Ian Hickson\", \"href\": \"mailto:ian@hixie.ch\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"type\": \"text/javascript\", \"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"type\": \"text/javascript\", \"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"common.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"head\"}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"unstyled\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"unstyled\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": \"target\", \"tag\": \"p\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"p\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"body\"}], \"tagAsWritten\": \"html\", \"namespaces\": {\"\": \"http://www.w3.org/1999/xhtml\"}}]}",
+   "style": "\n  #fail > div { background: red; }\n  p { background: green; }\n",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  }
+ ]
+}

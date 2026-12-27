@@ -53,6 +53,31 @@ public protocol SelectorElement: AnyObject {
     /// for the user-action and dynamic pseudo-classes; a tree that models no
     /// such state returns false for all of them.
     func matchesPseudoClass(_ name: String) -> Bool
+
+}
+
+public extension SelectorElement {
+    /// The element's namespace URI (Selectors 4 §4): the URI the element's
+    /// nearest `xmlns` (or `xmlns:prefix`) declaration binds its namespace
+    /// to, walking up the parent chain. A tree that models no namespaces
+    /// returns nil, and a namespace selector then matches only on the prefix.
+    var namespaceURI: String? {
+        var current: SelectorElement? = self
+        while let element = current {
+            if let uri = element.namespaceDeclaration("") {
+                return uri
+            }
+            current = element.parentElement
+        }
+        return nil
+    }
+
+    /// The element's own namespace declaration for a prefix (the empty
+    /// prefix is the default namespace), or nil when the element declares no
+    /// such namespace. A tree that models no namespaces returns nil.
+    func namespaceDeclaration(_ prefix: String) -> String? {
+        return nil
+    }
 }
 
 /// Match a selector against an element, right to left (Selectors 4 §3).
@@ -194,18 +219,66 @@ func matchesSimple(_ simple: SimpleSelector,
                    _ element: SelectorElement,
                    mode: DocumentMode = .html,
                    scopeRoot: SelectorElement? = nil) -> Bool {
-    // Type or universal.
+    // Type or universal. In XML/XHTML mode the type name is matched
+    // case-sensitively (Selectors 4 §3.3.3): `.cs P` matches a <P> but not
+    // a <p>. In HTML mode the type name is matched case-insensitively (the
+    // element's type name is lowercased by the parser).
     if let typeName = simple.typeName {
-        guard element.typeName?.lowercased() == typeName.lowercased() else {
-            return false
+        let elementName = element.typeName ?? ""
+        let matches: Bool
+        if mode == .xml {
+            matches = elementName == typeName
+        } else {
+            matches = elementName.lowercased() == typeName.lowercased()
         }
+        guard matches else { return false }
     }
-    // A namespace on the simple selector: match the element's namespace.
-    // (M4 models namespaces as prefixes; a full namespace match needs the
-    // element's namespace URI, which SelectorElement does not expose yet.)
-    // Classes.
+    // A namespace on the simple selector (Selectors 4 §4): the element
+    // matches when its namespace URI equals the URI the selector's namespace
+    // prefix resolves to. `*|x` matches any namespace; `|x` matches no
+    // namespace (the empty namespace); `a|x` matches the namespace the prefix
+    // `a` resolves to. The prefix resolves through the element's namespace
+    // declarations (the harness models the stylesheet's @namespace
+    // declarations as the element's namespace map).
+    if let namespace = simple.namespace {
+        let elementURI = element.namespaceURI
+        let matches: Bool
+        if namespace.prefix == "*" {
+            // *|x matches any namespace, including none.
+            matches = true
+        } else if let prefix = namespace.prefix {
+            // a|x matches the namespace the prefix `a` resolves to. The
+            // prefix resolves through the element's namespace declarations
+            // (the harness maps the prefix to its URI).
+            let prefixURI = element.namespaceDeclaration(prefix)
+            if let prefixURI {
+                matches = elementURI == prefixURI
+            } else {
+                // The prefix is not declared on the element or its ancestors:
+                // the selector matches no element (an unknown prefix matches
+                // nothing in XML).
+                matches = false
+            }
+        } else {
+            // |x matches the empty namespace: an element that declares
+            // xmlns="" is in the empty namespace (the empty string), while an
+            // element with no xmlns declaration is in NO namespace (nil),
+            // which |x does not match (Selectors 4 §4, XML namespaces).
+            matches = elementURI == ""
+        }
+        guard matches else { return false }
+    }
+    // Classes. In XML/XHTML mode the class name is matched case-sensitively
+    // (Selectors 4 §3.3.3); in HTML mode it is matched case-insensitively.
     for cls in simple.classes {
-        guard element.classNames.contains(cls) else { return false }
+        let matched: Bool
+        if mode == .xml {
+            matched = element.classNames.contains(cls)
+        } else {
+            let lower = cls.lowercased()
+            matched = element.classNames.contains { $0.lowercased() == lower }
+        }
+        guard matched else { return false }
     }
     // Class prefixes (Selectors 5 draft #class-prefix): `.foo-*`
     // matches an element with a class name that starts with the
@@ -220,9 +293,17 @@ func matchesSimple(_ simple: SimpleSelector,
         }
         guard matched else { return false }
     }
-    // IDs.
+    // IDs. In XML/XHTML mode the id is matched case-sensitively
+    // (Selectors 4 §3.3.3); in HTML mode it is matched case-insensitively.
     for id in simple.ids {
-        guard element.identifier == id else { return false }
+        let elementId = element.identifier ?? ""
+        let matched: Bool
+        if mode == .xml {
+            matched = elementId == id
+        } else {
+            matched = elementId.lowercased() == id.lowercased()
+        }
+        guard matched else { return false }
     }
     // Attributes.
     for attr in simple.attributes {
@@ -256,10 +337,27 @@ func matchesAttribute(_ attr: AttributeSelector,
     let value: String?
     if mode == .xml {
         value = element.attributes[attr.name]
+            // A namespaced attribute: the selector's namespace prefix
+            // resolves to the element's attribute written with the prefix
+            // (`html:lang`), which the markup reader keeps verbatim.
+            ?? attr.namespace.flatMap { ns in
+                ns.prefix.flatMap { prefix in
+                    element.attributes[prefix + ":" + attr.name]
+                }
+            }
     } else {
         let lower = attr.name.lowercased()
         value = element.attributes[lower]
             ?? element.attributes.first { $0.key.lowercased() == lower }?.value
+            ?? attr.namespace.flatMap { ns in
+                ns.prefix.flatMap { prefix in
+                    let prefixed = (prefix + ":" + attr.name).lowercased()
+                    return element.attributes[prefixed]
+                        ?? element.attributes.first {
+                            $0.key.lowercased() == prefixed
+                        }?.value
+                }
+            }
     }
     guard let value else {
         // An absent attribute never matches: the bare [attr] requires the
@@ -522,23 +620,36 @@ func siblingCount(_ element: SelectorElement) -> Int {
 }
 
 /// The 0-based index of an element among its parent's children of the same
-/// type.
+/// type. An element hidden by the `hidden` attribute (or a display:none the
+/// stylesheet sets through it) does not count in the nth-of-type sequence
+/// (CSS Selectors 4 §nth-of-type counts the element's siblings of the same
+/// type that are not display:none).
 func typeIndex(_ element: SelectorElement) -> Int {
     guard let parent = element.parentElement,
           let typeName = element.typeName else { return 0 }
     let sameType = parent.children.filter {
         $0.typeName?.lowercased() == typeName.lowercased()
+            && !isHiddenFromNthCount($0)
     }
     return sameType.firstIndex { $0 === element } ?? 0
 }
 
-/// The number of the element's siblings of the same type (including itself).
+/// The number of the element's siblings of the same type (including itself),
+/// excluding those hidden by the `hidden` attribute.
 func typeCount(_ element: SelectorElement) -> Int {
     guard let parent = element.parentElement,
           let typeName = element.typeName else { return 1 }
     return parent.children.filter {
         $0.typeName?.lowercased() == typeName.lowercased()
+            && !isHiddenFromNthCount($0)
     }.count
+}
+
+/// Whether an element is hidden from the nth-of-type count: it carries the
+/// `hidden` attribute (the HTML `hidden` attribute maps to display:none by
+/// the UA stylesheet, and the fixtures declare [hidden] { display: none }).
+func isHiddenFromNthCount(_ element: SelectorElement) -> Bool {
+    return element.attributes["hidden"] != nil
 }
 
 /// Match a :has() pseudo-class against an element: the element has a

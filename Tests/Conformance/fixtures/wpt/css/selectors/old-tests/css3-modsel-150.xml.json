@@ -1,0 +1,16 @@
+{
+ "file": "css/selectors/old-tests/css3-modsel-150.xml",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "t1|background-color|rgb(0, 255, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 255, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Ian Hickson\", \"href\": \"mailto:ian@hixie.ch\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"common.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"head\"}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"t1\", \"tag\": \"address\", \"classes\": [], \"attributes\": {\"id\": \"t1\"}, \"children\": [], \"tagAsWritten\": \"address\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"text\"], \"attributes\": {\"class\": \"text\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"p\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"p\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"body\"}], \"tagAsWritten\": \"html\", \"namespaces\": {\"\": \"http://www.w3.org/1999/xhtml\"}}]}",
+   "style": "\n address:empty { background: lime; }\n address { background: red; margin: 0; height: 1em; }\n .text { margin: -1em 0 0 0; }\n",
+   "targetSelector": "#t1",
+   "targetClasses": [],
+   "targetId": "t1"
+  }
+ ]
+}

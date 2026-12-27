@@ -993,7 +993,7 @@ css/css-syntax/charset/page-windows-1251-css-http-windows-1250-at-charset-window
 css/css-syntax/charset/page-windows-1251-css-no-decl.html	file	no statically extractable assertion calls
 css/css-syntax/charset/page-windows-1251-css-utf8-bom.html	file	no statically extractable assertion calls
 css/css-syntax/charset/page-windows-1252-http-windows-1251-css-utf8-bom.html	file	no statically extractable assertion calls
-css/css-syntax/charset/xml-stylesheet-page-windows-1251-charset-attribute-windows-1250.xhtml	file	matches against a document tree, not a parsing assertion
+css/css-syntax/charset/xml-stylesheet-page-windows-1251-charset-attribute-windows-1250.xhtml	file	no statically extractable assertion calls
 css/css-syntax/crashtests/atrule-with-escape-character.html	file	no inline script, not a test
 css/css-syntax/crashtests/unclosed-content-attr-bracket.html	file	contains no test() calls
 css/css-syntax/crashtests/unclosed-open-brackets.html	file	contains no test() calls
@@ -1038,6 +1038,9 @@ css/css-syntax/whitespace.html	file	no statically extractable assertion calls
 css/css-values/absolute-length-units-001.html	file	no statically extractable assertion calls
 css/css-values/absolute-length-units-manual.html	file	no inline script, not a test
 css/css-values/acos-asin-atan-atan2-computed.html	file	contains no test() calls
+css/css-values/acos-asin-atan-atan2-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/acos-asin-atan-atan2-invalid.html	file	contains no test() calls
+css/css-values/acos-asin-atan-atan2-invalid.html	test_invalid_value	needs layout
 css/css-values/acos-asin-atan-atan2-serialize.html	file	contains no test() calls
 css/css-values/angle-units-001.html	file	no inline script, not a test
 css/css-values/angle-units-002.html	file	no inline script, not a test
@@ -1087,7 +1090,7 @@ css/css-values/attr-namespace-wildcard.html	file	no inline script, not a test
 css/css-values/attr-notype-fallback-ref.html	file	no inline script, not a test
 css/css-values/attr-notype-fallback.html	file	no inline script, not a test
 css/css-values/attr-null-namespace.xhtml	cascade	needs layout or metrics
-css/css-values/attr-null-namespace.xhtml	file	matches against a document tree, not a parsing assertion
+css/css-values/attr-null-namespace.xhtml	file	no statically extractable assertion calls
 css/css-values/attr-number-invalidation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-number-invalidation.html	file	contains no test() calls
 css/css-values/attr-parse-url.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -1124,6 +1127,8 @@ css/css-values/attr-security-transition.html	cascade	needs layout or metrics
 css/css-values/attr-security-transition.html	file	no statically extractable assertion calls
 css/css-values/attr-security.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-security.html	file	no statically extractable assertion calls
+css/css-values/attr-serialization.html	file	contains no test() calls
+css/css-values/attr-serialization.html	test_computed_serialization	needs layout
 css/css-values/attr-style-sharing-1-ref.html	file	no inline script, not a test
 css/css-values/attr-style-sharing-1.html	file	no inline script, not a test
 css/css-values/attr-style-sharing-2-ref.html	file	no inline script, not a test
@@ -1153,6 +1158,9 @@ css/css-values/calc-catch-divide-by-0.html	file	contains no test() calls
 css/css-values/calc-ch-ex-lang-ref.html	file	no inline script, not a test
 css/css-values/calc-ch-ex-lang.html	file	no inline script, not a test
 css/css-values/calc-complex-sign-function-crash.html	file	no inline script, not a test
+css/css-values/calc-complex-unresolved-serialize.html	file	contains no test() calls
+css/css-values/calc-complex-unresolved-serialize.html	test_computed_serialization	needs layout
+css/css-values/calc-complex-unresolved-serialize.html	test_specified_serialization	needs layout
 css/css-values/calc-dimension-serialization-order.html	file	no statically extractable assertion calls
 css/css-values/calc-height-block-1-ref.html	file	no inline script, not a test
 css/css-values/calc-height-block-1.html	file	no inline script, not a test
@@ -1174,6 +1182,9 @@ css/css-values/calc-infinity-nan-serialize-number.html	file	contains no test() c
 css/css-values/calc-infinity-nan-serialize-resolution.html	file	contains no test() calls
 css/css-values/calc-infinity-nan-serialize-time.html	file	contains no test() calls
 css/css-values/calc-integer.html	file	no statically extractable assertion calls
+css/css-values/calc-invalid-parsing.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/calc-invalid-parsing.html	file	contains no test() calls
+css/css-values/calc-invalid-parsing.html	test_invalid_value	needs layout
 css/css-values/calc-invalid-range-clamping.html	file	no inline script, not a test
 css/css-values/calc-letter-spacing.html	file	no statically extractable assertion calls
 css/css-values/calc-linear-radial-conic-gradient-001.html	file	no statically extractable assertion calls
@@ -1191,7 +1202,12 @@ css/css-values/calc-min-width-block-1.html	file	no inline script, not a test
 css/css-values/calc-min-width-block-intrinsic-1-ref.html	file	no inline script, not a test
 css/css-values/calc-min-width-block-intrinsic-1.html	file	no inline script, not a test
 css/css-values/calc-mix-computed.tentative.html	file	contains no test() calls
+css/css-values/calc-mix-invalid.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/calc-mix-invalid.tentative.html	file	contains no test() calls
+css/css-values/calc-mix-invalid.tentative.html	test_invalid_value	needs layout
+css/css-values/calc-mix-serialize.tentative.html	file	contains no test() calls
 css/css-values/calc-mix-serialize.tentative.html	test_computed_serialization	needs layout
+css/css-values/calc-mix-serialize.tentative.html	test_specified_serialization	needs layout
 css/css-values/calc-nesting-002.html	file	no statically extractable assertion calls
 css/css-values/calc-nesting.html	cascade	needs layout or metrics
 css/css-values/calc-numbers.html	file	no statically extractable assertion calls
@@ -1229,8 +1245,12 @@ css/css-values/calc-serialization.html	file	no statically extractable assertion 
 css/css-values/calc-serialize.html	file	no statically extractable assertion calls
 css/css-values/calc-size/animation/calc-size-height-interpolation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/animation/calc-size-height-interpolation.html	file	contains no test() calls
+css/css-values/calc-size/animation/calc-size-height-interpolation.html	test_interpolation	dynamic arguments
+css/css-values/calc-size/animation/calc-size-height-interpolation.html	test_no_interpolation	dynamic arguments
 css/css-values/calc-size/animation/calc-size-interpolation-expansion.html	file	no statically extractable assertion calls
+css/css-values/calc-size/animation/calc-size-width-interpolation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/animation/calc-size-width-interpolation.html	file	contains no test() calls
+css/css-values/calc-size/animation/calc-size-width-interpolation.html	test_interpolation	dynamic arguments
 css/css-values/calc-size/animation/interpolate-size-height-composition.html	file	contains no test() calls
 css/css-values/calc-size/animation/interpolate-size-height-interpolation.html	file	contains no test() calls
 css/css-values/calc-size/animation/interpolate-size-interpolation.html	file	contains no test() calls
@@ -1285,11 +1305,16 @@ css/css-values/calc-size/calc-size-no-body-height-quirk-001-ref.html	file	no inl
 css/css-values/calc-size/calc-size-no-body-height-quirk-001.html	file	no inline script, not a test
 css/css-values/calc-size/calc-size-out-of-flow.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/calc-size-out-of-flow.html	file	no statically extractable assertion calls
+css/css-values/calc-size/calc-size-parsing.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/calc-size/calc-size-parsing.html	file	contains no test() calls
+css/css-values/calc-size/calc-size-parsing.html	test_invalid_value	needs layout
+css/css-values/calc-size/calc-size-parsing.html	test_valid_value	needs layout
 css/css-values/calc-size/calc-size-replaced-element.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/calc-size-replaced-element.html	file	no statically extractable assertion calls
 css/css-values/calc-size/calc-size-svg-001-crash.html	file	no inline script, not a test
 css/css-values/calc-size/calc-size-table.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/calc-size-table.html	file	no statically extractable assertion calls
+css/css-values/calc-size/calc-size-typed-om.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/calc-size/calc-size-typed-om.html	file	no statically extractable assertion calls
 css/css-values/calc-size/calc-size-width-box-sizing.html	file	no statically extractable assertion calls
 css/css-values/calc-size/calc-size-width.html	file	no statically extractable assertion calls
@@ -1333,9 +1358,31 @@ css/css-values/ch-unit-018.html	file	no inline script, not a test
 css/css-values/ch-unit-019.html	file	no inline script, not a test
 css/css-values/chrome-interpolation-crash.html	file	no inline script, not a test
 css/css-values/chrome-typed-arithmetic-crash.html	file	no inline script, not a test
+css/css-values/clamp-color-computed.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/clamp-color-computed.html	file	contains no test() calls
+css/css-values/clamp-color-computed.html	test_computed_value	needs layout
+css/css-values/clamp-color-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/clamp-color-invalid.html	file	contains no test() calls
+css/css-values/clamp-color-invalid.html	test_invalid_value	needs layout
+css/css-values/clamp-integer-computed.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/clamp-integer-computed.html	file	contains no test() calls
+css/css-values/clamp-integer-computed.html	test_computed_value	needs layout
+css/css-values/clamp-integer-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/clamp-integer-invalid.html	file	contains no test() calls
+css/css-values/clamp-integer-invalid.html	test_invalid_value	needs layout
+css/css-values/clamp-length-computed.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/clamp-length-computed.html	file	contains no test() calls
-css/css-values/clamp-length-computed.html	test_computed_value	dynamic arguments
+css/css-values/clamp-length-computed.html	test_computed_value	needs layout
+css/css-values/clamp-length-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/clamp-length-invalid.html	file	contains no test() calls
+css/css-values/clamp-length-invalid.html	test_invalid_value	needs layout
+css/css-values/clamp-length-serialize.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/clamp-length-serialize.html	file	contains no test() calls
+css/css-values/clamp-length-serialize.html	test_valid_value	needs layout
 css/css-values/clamp-none-whitespace.html	file	no statically extractable assertion calls
+css/css-values/clamp-partial-serialize.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/clamp-partial-serialize.tentative.html	file	contains no test() calls
+css/css-values/clamp-partial-serialize.tentative.html	test_valid_value	needs layout
 css/css-values/crashtests/calc-with-percent-and-number-in-line-height.html	file	no inline script, not a test
 css/css-values/crashtests/chrome-405422528-crash.html	file	no inline script, not a test
 css/css-values/crashtests/chrome-bug-492735384.html	file	contains no test() calls
@@ -1351,6 +1398,12 @@ css/css-values/ex-unit-002.html	file	no inline script, not a test
 css/css-values/ex-unit-003.html	file	no inline script, not a test
 css/css-values/ex-unit-004.html	file	no inline script, not a test
 css/css-values/exp-log-compute.html	file	contains no test() calls
+css/css-values/exp-log-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/exp-log-invalid.html	file	contains no test() calls
+css/css-values/exp-log-invalid.html	test_invalid_value	needs layout
+css/css-values/exp-log-serialize.html	file	contains no test() calls
+css/css-values/exp-log-serialize.html	test_computed_serialization	needs layout
+css/css-values/exp-log-serialize.html	test_specified_serialization	needs layout
 css/css-values/font-relative-length.html	file	no statically extractable assertion calls
 css/css-values/getComputedStyle-border-radius-001.html	file	no statically extractable assertion calls
 css/css-values/getComputedStyle-border-radius-002.html	file	no statically extractable assertion calls
@@ -1361,6 +1414,12 @@ css/css-values/getComputedStyle-calc-mixed-units-003.html	file	no statically ext
 css/css-values/html-attr-case-insensitivity-ref.html	file	no inline script, not a test
 css/css-values/html-attr-case-insensitivity.html	file	no inline script, not a test
 css/css-values/hypot-pow-sqrt-computed.html	file	contains no test() calls
+css/css-values/hypot-pow-sqrt-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/hypot-pow-sqrt-invalid.html	file	contains no test() calls
+css/css-values/hypot-pow-sqrt-invalid.html	test_invalid_value	needs layout
+css/css-values/hypot-pow-sqrt-serialize.html	file	contains no test() calls
+css/css-values/hypot-pow-sqrt-serialize.html	test_computed_serialization	needs layout
+css/css-values/hypot-pow-sqrt-serialize.html	test_specified_serialization	needs layout
 css/css-values/ic-unit-001.html	file	no inline script, not a test
 css/css-values/ic-unit-002.html	file	no inline script, not a test
 css/css-values/ic-unit-003.html	file	no inline script, not a test
@@ -1429,42 +1488,72 @@ css/css-values/max-unitless-zero-invalid.html	file	no inline script, not a test
 css/css-values/min-length-percent-001.html	file	no inline script, not a test
 css/css-values/min-max-percentage-length-interpolation.html	file	no inline script, not a test
 css/css-values/minmax-angle-computed.html	file	contains no test() calls
+css/css-values/minmax-angle-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/minmax-angle-invalid.html	file	contains no test() calls
+css/css-values/minmax-angle-invalid.html	test_invalid_value	needs layout
 css/css-values/minmax-angle-serialize.html	file	contains no test() calls
 css/css-values/minmax-angle-serialize.html	test_serialization	dynamic arguments
 css/css-values/minmax-integer-computed.html	file	contains no test() calls
 css/css-values/minmax-length-computed.html	file	contains no test() calls
+css/css-values/minmax-length-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/minmax-length-invalid.html	file	contains no test() calls
+css/css-values/minmax-length-invalid.html	test_invalid_value	needs layout
 css/css-values/minmax-length-percent-computed.html	file	contains no test() calls
+css/css-values/minmax-length-percent-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/minmax-length-percent-invalid.html	file	contains no test() calls
+css/css-values/minmax-length-percent-invalid.html	test_invalid_value	needs layout
 css/css-values/minmax-length-percent-serialize.html	file	contains no test() calls
-css/css-values/minmax-length-percent-serialize.html	test_computed_serialization	dynamic arguments
-css/css-values/minmax-length-percent-serialize.html	test_specified_serialization	dynamic arguments
-css/css-values/minmax-length-percent-serialize.html	test_used_serialization	dynamic arguments
+css/css-values/minmax-length-percent-serialize.html	test_computed_serialization	needs layout
+css/css-values/minmax-length-percent-serialize.html	test_specified_serialization	needs layout
+css/css-values/minmax-length-percent-serialize.html	test_used_serialization	needs layout
 css/css-values/minmax-length-serialize.html	file	contains no test() calls
-css/css-values/minmax-length-serialize.html	test_computed_serialization	dynamic arguments
-css/css-values/minmax-length-serialize.html	test_specified_serialization	dynamic arguments
+css/css-values/minmax-length-serialize.html	test_computed_serialization	needs layout
+css/css-values/minmax-length-serialize.html	test_specified_serialization	needs layout
 css/css-values/minmax-number-computed.html	file	contains no test() calls
+css/css-values/minmax-number-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/minmax-number-invalid.html	file	contains no test() calls
+css/css-values/minmax-number-invalid.html	test_invalid_value	needs layout
+css/css-values/minmax-number-serialize.html	file	contains no test() calls
+css/css-values/minmax-number-serialize.html	test_computed_serialization	needs layout
+css/css-values/minmax-number-serialize.html	test_specified_serialization	needs layout
 css/css-values/minmax-percentage-computed.html	file	contains no test() calls
+css/css-values/minmax-percentage-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/minmax-percentage-invalid.html	file	contains no test() calls
+css/css-values/minmax-percentage-invalid.html	test_invalid_value	needs layout
 css/css-values/minmax-percentage-serialize.html	file	contains no test() calls
-css/css-values/minmax-percentage-serialize.html	test_computed_serialization	dynamic arguments
-css/css-values/minmax-percentage-serialize.html	test_specified_serialization	dynamic arguments
-css/css-values/minmax-percentage-serialize.html	test_used_serialization	dynamic arguments
+css/css-values/minmax-percentage-serialize.html	test_computed_serialization	needs layout
+css/css-values/minmax-percentage-serialize.html	test_specified_serialization	needs layout
+css/css-values/minmax-percentage-serialize.html	test_used_serialization	needs layout
 css/css-values/minmax-time-computed.html	file	contains no test() calls
+css/css-values/minmax-time-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/minmax-time-invalid.html	file	contains no test() calls
+css/css-values/minmax-time-invalid.html	test_invalid_value	needs layout
+css/css-values/minmax-time-serialize.html	file	contains no test() calls
+css/css-values/minmax-time-serialize.html	test_computed_serialization	needs layout
+css/css-values/minmax-time-serialize.html	test_specified_serialization	needs layout
 css/css-values/mod-length-degrees-crash.html	file	no inline script, not a test
 css/css-values/negative-calc-to-non-negative-integer-ref.html	file	no inline script, not a test
 css/css-values/negative-calc-to-non-negative-integer.html	file	no inline script, not a test
 css/css-values/percentage-rem-low.html	file	no inline script, not a test
 css/css-values/premature-comment-crash.html	file	no inline script, not a test
 css/css-values/progress-computed.html	file	contains no test() calls
+css/css-values/progress-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/progress-invalid.html	file	contains no test() calls
+css/css-values/progress-invalid.html	test_invalid_value	needs layout
+css/css-values/progress-serialize.html	file	contains no test() calls
+css/css-values/progress-serialize.html	test_computed_serialization	needs layout
+css/css-values/progress-serialize.html	test_specified_serialization	needs layout
 css/css-values/q-unit-case-insensitivity-001.html	file	no inline script, not a test
 css/css-values/q-unit-case-insensitivity-002.html	file	no inline script, not a test
 css/css-values/random-alias-property.tentative.html	cascade	uses random(); the computed value is not deterministic
 css/css-values/random-alias-property.tentative.html	file	no statically extractable assertion calls
-css/css-values/random-computed.tentative.html	cascade	mutates the tree or listens for events; needs dynamic behavior
+css/css-values/random-computed.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/random-computed.tentative.html	file	no statically extractable assertion calls
 css/css-values/random-in-animations.tentative.html	cascade	uses random(); the computed value is not deterministic
 css/css-values/random-in-animations.tentative.html	file	no statically extractable assertion calls
 css/css-values/random-in-container-query.tentative.html	cascade	uses a container query; needs the container's size (layout)
 css/css-values/random-in-container-query.tentative.html	file	no statically extractable assertion calls
-css/css-values/random-in-custom-function.tentative.html	cascade	mutates the tree or listens for events; needs dynamic behavior
+css/css-values/random-in-custom-function.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/random-in-custom-function.tentative.html	file	no statically extractable assertion calls
 css/css-values/random-in-descriptors.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/random-in-descriptors.tentative.html	file	no statically extractable assertion calls
@@ -1477,7 +1566,9 @@ css/css-values/random-in-keyframe.html	file	no statically extractable assertion 
 css/css-values/random-in-media.tentative.html	cascade	uses random(); the computed value is not deterministic
 css/css-values/random-in-shorthand.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/random-in-shorthand.html	file	no statically extractable assertion calls
-css/css-values/random-invalid.tentative.html	cascade	uses random(); the computed value is not deterministic
+css/css-values/random-invalid.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/random-invalid.tentative.html	file	contains no test() calls
+css/css-values/random-invalid.tentative.html	test_invalid_value	needs layout
 css/css-values/random-item-attr-taint.tentative.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/random-item-attr-taint.tentative.html	file	no statically extractable assertion calls
 css/css-values/random-item-computed.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -1496,7 +1587,9 @@ css/css-values/random-item-taint-animation.html	file	no statically extractable a
 css/css-values/random-item-unresolvable-argument.html	cascade	uses random-item(); the computed value is not deterministic
 css/css-values/random-item-unresolvable-argument.html	file	no statically extractable assertion calls
 css/css-values/random-item-valid.html	cascade	uses random-item(); the computed value is not deterministic
-css/css-values/random-serialize.tentative.html	cascade	uses random(); the computed value is not deterministic
+css/css-values/random-serialize.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/random-serialize.tentative.html	file	contains no test() calls
+css/css-values/random-serialize.tentative.html	test_valid_value	needs layout
 css/css-values/random-ua-ident-custom-property.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/random-ua-ident-custom-property.html	file	no statically extractable assertion calls
 css/css-values/random-unresolvable-argument.tentative.html	cascade	uses random(); the computed value is not deterministic
@@ -1547,11 +1640,27 @@ css/css-values/rlh-unit-001.html	file	no inline script, not a test
 css/css-values/round-function.html	file	contains no test() calls
 css/css-values/round-length-degrees-crash.html	file	no inline script, not a test
 css/css-values/round-mod-rem-computed.html	file	contains no test() calls
+css/css-values/round-mod-rem-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/round-mod-rem-invalid.html	file	contains no test() calls
+css/css-values/round-mod-rem-invalid.html	test_invalid_value	needs layout
+css/css-values/round-mod-rem-serialize.html	file	contains no test() calls
+css/css-values/round-mod-rem-serialize.html	test_computed_serialization	needs layout
+css/css-values/round-mod-rem-serialize.html	test_specified_serialization	needs layout
 css/css-values/sign-in-keyframes-with-relative-units.html	cascade	uses an animation; the computed value depends on timing
 css/css-values/sign-in-keyframes-with-relative-units.html	file	no statically extractable assertion calls
 css/css-values/signed-zero.html	file	contains no test() calls
+css/css-values/signed-zero.html	test_math_used	dynamic arguments
 css/css-values/signs-abs-computed.html	file	contains no test() calls
+css/css-values/signs-abs-computed.html	test_math_used	dynamic arguments
+css/css-values/signs-abs-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/signs-abs-invalid.html	file	contains no test() calls
+css/css-values/signs-abs-invalid.html	test_invalid_value	needs layout
+css/css-values/signs-abs-serialize.html	file	contains no test() calls
+css/css-values/signs-abs-serialize.html	test_specified_serialization	needs layout
 css/css-values/sin-cos-tan-computed.html	file	contains no test() calls
+css/css-values/sin-cos-tan-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/sin-cos-tan-invalid.html	file	contains no test() calls
+css/css-values/sin-cos-tan-invalid.html	test_invalid_value	needs layout
 css/css-values/sin-cos-tan-serialize.html	file	contains no test() calls
 css/css-values/support/mixed-units-01.html	file	no inline script, not a test
 css/css-values/support/mixed-units-02.html	file	no inline script, not a test
@@ -1615,6 +1724,9 @@ css/css-values/typed-arithmetic-different-categories-crash.html	file	no inline s
 css/css-values/typed-arithmetic-inside-calc-crash.html	file	no inline script, not a test
 css/css-values/typed-arithmetic-mixed-units-crash.html	file	contains no test() calls
 css/css-values/typed-arithmetic-negated-product.html	file	contains no test() calls
+css/css-values/typed_arithmetic.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/typed_arithmetic.html	file	contains no test() calls
+css/css-values/typed_arithmetic.html	test_invalid_value	needs layout
 css/css-values/update-subpixel-rem-unit.html	file	no statically extractable assertion calls
 css/css-values/urls/cross-origin/url-font-cross-origin-anonymous-credentials.sub.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/cross-origin/url-font-cross-origin-anonymous-credentials.sub.html	file	contains no test() calls
@@ -1682,33 +1794,65 @@ css/css-values/urls/integrity/url-svg-filter-integrity-negative.sub.html	cascade
 css/css-values/urls/integrity/url-svg-filter-integrity-negative.sub.html	file	contains no test() calls
 css/css-values/urls/integrity/url-svg-filter-integrity.sub.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/integrity/url-svg-filter-integrity.sub.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/no-referrer-when-downgrade/url-image-referrer-policy-cross-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/no-referrer-when-downgrade/url-image-referrer-policy-cross-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/no-referrer-when-downgrade/url-image-referrer-policy-cross-origin.html	test_image_referrer_policy	dynamic arguments
+css/css-values/urls/referrer-policy/no-referrer-when-downgrade/url-image-referrer-policy-same-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/no-referrer-when-downgrade/url-image-referrer-policy-same-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/no-referrer-when-downgrade/url-image-referrer-policy-same-origin.html	test_image_referrer_policy	dynamic arguments
 css/css-values/urls/referrer-policy/no-referrer/url-font-referrer-policy.sub.html	file	no statically extractable assertion calls
+css/css-values/urls/referrer-policy/no-referrer/url-image-referrer-policy-cross-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/no-referrer/url-image-referrer-policy-cross-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/no-referrer/url-image-referrer-policy-cross-origin.html	test_image_referrer_policy	dynamic arguments
 css/css-values/urls/referrer-policy/no-referrer/url-image-referrer-policy-external-stylesheet.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/no-referrer/url-image-referrer-policy-external-stylesheet.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/no-referrer/url-image-referrer-policy-same-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/no-referrer/url-image-referrer-policy-same-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/no-referrer/url-image-referrer-policy-same-origin.html	test_image_referrer_policy	dynamic arguments
 css/css-values/urls/referrer-policy/no-referrer/url-image-set-referrer-policy.sub.html	file	no inline script, not a test
 css/css-values/urls/referrer-policy/no-referrer/url-import-referrer-policy.html	file	no statically extractable assertion calls
 css/css-values/urls/referrer-policy/no-referrer/url-svg-filter-referrer-policy.sub.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/no-referrer/url-svg-filter-referrer-policy.sub.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/origin-when-cross-origin/url-image-referrer-policy-cross-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/origin-when-cross-origin/url-image-referrer-policy-cross-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/origin-when-cross-origin/url-image-referrer-policy-cross-origin.html	test_image_referrer_policy	dynamic arguments
+css/css-values/urls/referrer-policy/origin-when-cross-origin/url-image-referrer-policy-same-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/origin-when-cross-origin/url-image-referrer-policy-same-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/origin-when-cross-origin/url-image-referrer-policy-same-origin.html	test_image_referrer_policy	dynamic arguments
+css/css-values/urls/referrer-policy/origin/url-image-referrer-policy-cross-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/origin/url-image-referrer-policy-cross-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/origin/url-image-referrer-policy-cross-origin.html	test_image_referrer_policy	dynamic arguments
 css/css-values/urls/referrer-policy/origin/url-image-referrer-policy-external-stylesheet.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/origin/url-image-referrer-policy-external-stylesheet.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/origin/url-image-referrer-policy-same-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/origin/url-image-referrer-policy-same-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/origin/url-image-referrer-policy-same-origin.html	test_image_referrer_policy	dynamic arguments
+css/css-values/urls/referrer-policy/same-origin/url-image-referrer-policy-cross-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/same-origin/url-image-referrer-policy-cross-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/same-origin/url-image-referrer-policy-cross-origin.html	test_image_referrer_policy	dynamic arguments
+css/css-values/urls/referrer-policy/same-origin/url-image-referrer-policy-same-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/same-origin/url-image-referrer-policy-same-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/same-origin/url-image-referrer-policy-same-origin.html	test_image_referrer_policy	dynamic arguments
+css/css-values/urls/referrer-policy/strict-origin-when-cross-origin/url-image-referrer-policy-cross-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/strict-origin-when-cross-origin/url-image-referrer-policy-cross-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/strict-origin-when-cross-origin/url-image-referrer-policy-cross-origin.html	test_image_referrer_policy	dynamic arguments
+css/css-values/urls/referrer-policy/strict-origin-when-cross-origin/url-image-referrer-policy-same-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/strict-origin-when-cross-origin/url-image-referrer-policy-same-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/strict-origin-when-cross-origin/url-image-referrer-policy-same-origin.html	test_image_referrer_policy	dynamic arguments
+css/css-values/urls/referrer-policy/strict-origin/url-image-referrer-policy-cross-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/strict-origin/url-image-referrer-policy-cross-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/strict-origin/url-image-referrer-policy-cross-origin.html	test_image_referrer_policy	dynamic arguments
+css/css-values/urls/referrer-policy/strict-origin/url-image-referrer-policy-same-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/strict-origin/url-image-referrer-policy-same-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/strict-origin/url-image-referrer-policy-same-origin.html	test_image_referrer_policy	dynamic arguments
+css/css-values/urls/referrer-policy/unsafe-url/url-image-referrer-policy-cross-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/unsafe-url/url-image-referrer-policy-cross-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/unsafe-url/url-image-referrer-policy-cross-origin.html	test_image_referrer_policy	dynamic arguments
 css/css-values/urls/referrer-policy/unsafe-url/url-image-referrer-policy-external-stylesheet.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/unsafe-url/url-image-referrer-policy-external-stylesheet.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/unsafe-url/url-image-referrer-policy-same-origin.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/referrer-policy/unsafe-url/url-image-referrer-policy-same-origin.html	file	contains no test() calls
+css/css-values/urls/referrer-policy/unsafe-url/url-image-referrer-policy-same-origin.html	test_image_referrer_policy	dynamic arguments
 css/css-values/urls/resolve-relative-to-base.sub.html	file	no statically extractable assertion calls
 css/css-values/urls/resolve-relative-to-stylesheet.html	file	no statically extractable assertion calls
 css/css-values/urls/support/font-integrity-fallback-ref.html	file	no inline script, not a test
@@ -1817,10 +1961,15 @@ css/mediaqueries/device-aspect-ratio-002.html	file	no inline script, not a test
 css/mediaqueries/device-aspect-ratio-003.html	file	no inline script, not a test
 css/mediaqueries/device-aspect-ratio-004.html	file	no inline script, not a test
 css/mediaqueries/device-aspect-ratio-006.html	file	no inline script, not a test
+css/mediaqueries/display-mode.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/mediaqueries/display-mode.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/duplicate-media-stylesheet-crash.html	file	no inline script, not a test
-css/mediaqueries/media-queries-001.xht	file	matches against a document tree, not a parsing assertion
-css/mediaqueries/media-queries-002.xht	file	matches against a document tree, not a parsing assertion
-css/mediaqueries/media-queries-003.xht	file	matches against a document tree, not a parsing assertion
+css/mediaqueries/dynamic-range.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/mediaqueries/forced-colors.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/mediaqueries/inverted-colors.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/mediaqueries/media-queries-001.xht	file	no inline script, not a test
+css/mediaqueries/media-queries-002.xht	file	no inline script, not a test
+css/mediaqueries/media-queries-003.xht	file	no inline script, not a test
 css/mediaqueries/media-query-matches-in-iframe.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/mediaqueries/media-query-matches-in-iframe.html	file	needs media query evaluation against a device
 css/mediaqueries/min-width-001.xht	file	reftest: compares rendering
@@ -1868,15 +2017,18 @@ css/mediaqueries/mq-non-matching-lazy-load.tentative.html	file	no statically ext
 css/mediaqueries/mq-range-001.html	file	no inline script, not a test
 css/mediaqueries/mq-unknown-feature-custom-property.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/mq-unknown-feature-custom-property.html	file	no statically extractable assertion calls
+css/mediaqueries/navigation-controls.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/negation-001.html	file	no inline script, not a test
 css/mediaqueries/negation-002.html	file	no inline script, not a test
 css/mediaqueries/nested-media-queries.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/nested-media-queries.html	file	no statically extractable assertion calls
+css/mediaqueries/overflow-media-features.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/preferences-colorScheme.tentative.https.html	file	needs media query evaluation against a device
 css/mediaqueries/preferences-contrast.tentative.https.html	file	needs media query evaluation against a device
 css/mediaqueries/preferences-reducedData.tentative.https.html	file	needs media query evaluation against a device
 css/mediaqueries/preferences-reducedMotion.tentative.https.html	file	needs media query evaluation against a device
 css/mediaqueries/preferences-reducedTransparency.tentative.https.html	file	needs media query evaluation against a device
+css/mediaqueries/prefers-bold-text.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/prefers-color-scheme-svg-as-image-ref.html	file	no inline script, not a test
 css/mediaqueries/prefers-color-scheme-svg-as-image.html	file	no inline script, not a test
 css/mediaqueries/prefers-color-scheme-svg-image-normal-ref.html	file	no inline script, not a test
@@ -1887,6 +2039,11 @@ css/mediaqueries/prefers-color-scheme-svg-image-normal-with-meta-light.html	file
 css/mediaqueries/prefers-color-scheme-svg-image-normal.html	file	no inline script, not a test
 css/mediaqueries/prefers-color-scheme-svg-image-ref.html	file	no inline script, not a test
 css/mediaqueries/prefers-color-scheme-svg-image.html	file	no inline script, not a test
+css/mediaqueries/prefers-color-scheme.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/mediaqueries/prefers-contrast.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/mediaqueries/prefers-reduced-data.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/mediaqueries/prefers-reduced-motion.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/mediaqueries/prefers-reduced-transparency.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/reference/ref-green-body.xht	file	reftest: compares rendering
 css/mediaqueries/relative-units-001.html	file	contains no test() calls
 css/mediaqueries/relative-units-002.html	file	contains no test() calls
@@ -1897,12 +2054,14 @@ css/mediaqueries/scripting-print-noscript-ref.html	file	no inline script, not a 
 css/mediaqueries/scripting-print-noscript.html	file	no inline script, not a test
 css/mediaqueries/scripting-print-script-ref.html	file	no inline script, not a test
 css/mediaqueries/scripting-print-script.html	file	no inline script, not a test
+css/mediaqueries/scripting.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/style-media-attribute-change-in-iframe.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/mediaqueries/style-media-attribute-change-in-iframe.html	file	no statically extractable assertion calls
 css/mediaqueries/support/media_queries_iframe.html	file	no inline script, not a test
 css/mediaqueries/support/min-width-tables-001-iframe.html	file	no inline script, not a test
 css/mediaqueries/test_media_queries.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/test_media_queries.html	file	no statically extractable assertion calls
+css/mediaqueries/update-media-feature.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/viewport-script-dynamic-ref.html	file	no inline script, not a test
 css/mediaqueries/viewport-script-dynamic.html	file	no inline script, not a test
 css/selectors/active-after-relayouts.html	cascade	tests dynamic re-matching
@@ -1921,9 +2080,9 @@ css/selectors/attribute-selector-escape.html	file	no statically extractable asse
 css/selectors/attribute-selectors/attribute-case/cssom.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/selectors/attribute-selectors/attribute-case/cssom.html	file	no statically extractable assertion calls
 css/selectors/attribute-selectors/attribute-case/resources/semantics-quirks.html	file	contains no test() calls
-css/selectors/attribute-selectors/attribute-case/resources/semantics-xml.xhtml	file	matches against a document tree, not a parsing assertion
+css/selectors/attribute-selectors/attribute-case/resources/semantics-xml.xhtml	file	contains no test() calls
 css/selectors/attribute-selectors/attribute-case/resources/syntax-quirks.html	file	contains no test() calls
-css/selectors/attribute-selectors/attribute-case/resources/syntax-xml.xhtml	file	matches against a document tree, not a parsing assertion
+css/selectors/attribute-selectors/attribute-case/resources/syntax-xml.xhtml	file	contains no test() calls
 css/selectors/attribute-selectors/attribute-case/semantics.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/selectors/attribute-selectors/attribute-case/semantics.html	file	no statically extractable assertion calls
 css/selectors/attribute-selectors/attribute-case/syntax.html	cascade	uses CSSOM mutation; needs a live stylesheet
@@ -2662,7 +2821,7 @@ css/selectors/invalidation/state-in-has.html	file	no statically extractable asse
 css/selectors/invalidation/subject-has-invalidation-with-display-none-anchor-element.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/subject-has-invalidation-with-display-none-anchor-element.html	file	no statically extractable assertion calls
 css/selectors/invalidation/svg-mixed-case-attribute-xml.xhtml	cascade	tests dynamic re-matching
-css/selectors/invalidation/svg-mixed-case-attribute-xml.xhtml	file	matches against a document tree, not a parsing assertion
+css/selectors/invalidation/svg-mixed-case-attribute-xml.xhtml	file	no statically extractable assertion calls
 css/selectors/invalidation/svg-mixed-case-attribute.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/svg-mixed-case-attribute.html	file	no statically extractable assertion calls
 css/selectors/invalidation/target-pseudo-in-has.html	cascade	tests dynamic re-matching
@@ -2794,51 +2953,31 @@ css/selectors/nth-of-type-namespace.html	cascade	mutates the tree or listens for
 css/selectors/nth-of-type-namespace.html	file	no statically extractable assertion calls
 css/selectors/of-type-selectors-ref.xhtml	file	reftest: compares rendering
 css/selectors/of-type-selectors.xhtml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-100.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-100b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-101.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-101b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-102.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-102b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-103.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-103b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-104.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-104b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-105.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-105b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-106.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-106b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-107.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-107b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-108.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-108b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-109.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-109b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-110.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-110b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-111.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-111b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-112.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-112b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-113.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-113b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-114.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-114b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-115.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-115b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-116.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-116b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-117.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-117b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-118.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-119.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-120.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-121.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-119.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-122.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-123.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-123b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-124.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-124b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-125.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-125b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-126.xml	file	reftest: compares rendering
@@ -2849,49 +2988,28 @@ css/selectors/old-tests/css3-modsel-128.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-128b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-129.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-129b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-130.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-130b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-131.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-131b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-132.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-132b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-133.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-133b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-134.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-134b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-135.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-135b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-136.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-136b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-137.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-137b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-138.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-138b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-139.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-139b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-140.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-140b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-141.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-141b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-142.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-142b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-143.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-143b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-144.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-145a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-145b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-146a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-146b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-147a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-147b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-146a.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-146b.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-147a.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-147b.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-148.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-149.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-149b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-14b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-150.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-151.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-152.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-153.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-154.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-155.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-155a.xml	file	reftest: compares rendering
@@ -2903,11 +3021,10 @@ css/selectors/old-tests/css3-modsel-156b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-156c.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-157.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-158.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-159.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-159.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-15b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-16.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-16.xml	file	no inline script, not a test
 css/selectors/old-tests/css3-modsel-160.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-161.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-166.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-166a.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-167.xml	file	reftest: compares rendering
@@ -2916,35 +3033,29 @@ css/selectors/old-tests/css3-modsel-168.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-168a.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-169.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-169a.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-17.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-17.xml	file	no inline script, not a test
 css/selectors/old-tests/css3-modsel-170.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-170a.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-170b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-170c.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-170d.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-171.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-172a.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-172b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-173a.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-173b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-174a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-174b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-175a.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-175b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-175c.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-176.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-177a.xml	cascade	uses CSSOM mutation; needs a live stylesheet
-css/selectors/old-tests/css3-modsel-177a.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-177a.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-177b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-178.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-179.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-179a.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-18.xml	cascade	tests dynamic re-matching
-css/selectors/old-tests/css3-modsel-18.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-18.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-180a.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-181.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-182.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-183.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-184-ref.xht	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-184a.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-184b.xml	file	reftest: compares rendering
@@ -2953,139 +3064,78 @@ css/selectors/old-tests/css3-modsel-184d.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-184e.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-184f.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-18a.xml	cascade	tests dynamic re-matching
-css/selectors/old-tests/css3-modsel-18a.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-18a.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-18b.xml	cascade	tests dynamic re-matching
-css/selectors/old-tests/css3-modsel-18b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-18b.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-18c.xml	cascade	tests dynamic re-matching
-css/selectors/old-tests/css3-modsel-18c.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-18c.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-19.xml	cascade	tests dynamic re-matching
-css/selectors/old-tests/css3-modsel-19.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-19.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-19b.xml	cascade	tests dynamic re-matching
-css/selectors/old-tests/css3-modsel-19b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-19b.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-20.xml	cascade	tests dynamic re-matching
-css/selectors/old-tests/css3-modsel-20.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-20.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-21.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/old-tests/css3-modsel-21.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-21b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-21c.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-22.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-25.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-27.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-27a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-28.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-28b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-29.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-29b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-30.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-21.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-21c.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-27a.xml	file	no inline script, not a test
+css/selectors/old-tests/css3-modsel-28.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-28b.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-29.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-29b.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-31.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/old-tests/css3-modsel-31.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-32.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-33.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-34.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-35.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-36.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-37.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-38.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-39.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-39a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-39b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-39c.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-41.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-41a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-42.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-42a.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-43.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-43b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-44.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-44b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-44c.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-44d.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-45.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-45b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-45c.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-46.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-46b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-47.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-31.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-38.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-39.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-39a.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-39b.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-39c.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-41.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-41a.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-42.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-42a.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-48.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-49.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-50.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-51.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-52.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-53.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-54.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-55.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-56.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-57.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-57b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-59.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-60.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-61.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-62.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-61.xml	file	no inline script, not a test
+css/selectors/old-tests/css3-modsel-62.xml	file	no inline script, not a test
 css/selectors/old-tests/css3-modsel-63.xml	cascade	tests dynamic re-matching
-css/selectors/old-tests/css3-modsel-63.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-63.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-64.xml	cascade	tests dynamic re-matching
-css/selectors/old-tests/css3-modsel-64.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-64.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-65.xml	cascade	tests dynamic re-matching
-css/selectors/old-tests/css3-modsel-65.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-66.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-66b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-67.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-70.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-72.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-72b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-73.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-73b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-74.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-74b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-75.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-75b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-65.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-73.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-73b.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-74.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-74b.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-75b.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-76.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/old-tests/css3-modsel-76.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-76b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-77.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-77b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-78.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-78b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-79.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-76.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-76b.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-77b.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-7b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-80.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-81.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-81b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-82.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-82b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-83-ref.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-83.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-86.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-87.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-87b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-88.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-88b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-89.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-90.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-90b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-91.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-92.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-93.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-94.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-94b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-95.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-96.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-96b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-97.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-97b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-98.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-98b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-99.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-99b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-d1.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/old-tests/css3-modsel-d1.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-d1.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-d1b.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/old-tests/css3-modsel-d1b.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-d1b.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-d2.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/old-tests/css3-modsel-d2.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-d2.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-d3.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/old-tests/css3-modsel-d3.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-d4.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/old-tests/css3-modsel-d3.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-d4.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/reference/bq-u-u-u-green.xht	file	reftest: compares rendering
 css/selectors/old-tests/reference/br-this-line-green-color.xht	file	reftest: compares rendering
 css/selectors/old-tests/reference/br4em-this-line-green-color.xht	file	reftest: compares rendering
@@ -3112,6 +3162,9 @@ css/selectors/only-of-type.html	cascade	mutates the tree or listens for events; 
 css/selectors/only-of-type.html	file	no statically extractable assertion calls
 css/selectors/open-pseudo.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/open-pseudo.html	file	no statically extractable assertion calls
+css/selectors/parsing/invalid-pseudos.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/selectors/parsing/invalid-pseudos.html	file	contains no test() calls
+css/selectors/parsing/invalid-pseudos.html	test_invalid_selector	needs layout
 css/selectors/parsing/parse-anplusb.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/selectors/parsing/parse-class-prefix.tentative.html	cascade	tests dynamic re-matching
 css/selectors/parsing/parse-focus-visible.html	cascade	tests dynamic re-matching
@@ -3256,6 +3309,6 @@ css/selectors/webkit-pseudo-element.html	file	no statically extractable assertio
 css/selectors/x-pseudo-element.html	cascade	no target element
 css/selectors/x-pseudo-element.html	file	no statically extractable assertion calls
 css/selectors/xml-class-selector-combinators.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/xml-class-selector-combinators.xml	file	matches against a document tree, not a parsing assertion
+css/selectors/xml-class-selector-combinators.xml	file	no statically extractable assertion calls
 css/selectors/xml-class-selector-ref.xml	file	reftest: compares rendering
 css/selectors/xml-class-selector.xml	file	reftest: compares rendering

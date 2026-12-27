@@ -231,7 +231,8 @@ public func inheritedValues(parent: [String: String],
                 for side in ["", "-top", "-right", "-bottom", "-left"] {
                     let longhand = CascadeInputDeclaration(
                         declaration: Declaration(
-                            name: "border\(side)-color", value: color),
+                            name: "border\(side)-color", value: color,
+                            important: resolved.declaration.important),
                         origin: resolved.origin, layer: resolved.layer,
                         specificity: resolved.specificity,
                         order: resolved.order, selector: resolved.selector,
@@ -239,7 +240,8 @@ public func inheritedValues(parent: [String: String],
                     byProperty["border\(side)-color", default: []].append(longhand)
                 }
                 let generic = CascadeInputDeclaration(
-                    declaration: Declaration(name: "border-color", value: color),
+                    declaration: Declaration(name: "border-color", value: color,
+                                             important: resolved.declaration.important),
                     origin: resolved.origin, layer: resolved.layer,
                     specificity: resolved.specificity, order: resolved.order,
                     selector: resolved.selector, ruleID: resolved.ruleID)
@@ -249,7 +251,8 @@ public func inheritedValues(parent: [String: String],
                 for side in ["", "-top", "-right", "-bottom", "-left"] {
                     let longhand = CascadeInputDeclaration(
                         declaration: Declaration(
-                            name: "border\(side)-style", value: style),
+                            name: "border\(side)-style", value: style,
+                            important: resolved.declaration.important),
                         origin: resolved.origin, layer: resolved.layer,
                         specificity: resolved.specificity,
                         order: resolved.order, selector: resolved.selector,
@@ -257,7 +260,8 @@ public func inheritedValues(parent: [String: String],
                     byProperty["border\(side)-style", default: []].append(longhand)
                 }
                 let generic = CascadeInputDeclaration(
-                    declaration: Declaration(name: "border-style", value: style),
+                    declaration: Declaration(name: "border-style", value: style,
+                                             important: resolved.declaration.important),
                     origin: resolved.origin, layer: resolved.layer,
                     specificity: resolved.specificity, order: resolved.order,
                     selector: resolved.selector, ruleID: resolved.ruleID)
@@ -269,7 +273,8 @@ public func inheritedValues(parent: [String: String],
            let color = backgroundShorthandColor(resolved.declaration) {
             let longhand = CascadeInputDeclaration(
                 declaration: Declaration(name: "background-color",
-                                         value: color),
+                                         value: color,
+                                         important: resolved.declaration.important),
                 origin: resolved.origin, layer: resolved.layer,
                 specificity: resolved.specificity, order: resolved.order,
                 selector: resolved.selector, ruleID: resolved.ruleID)

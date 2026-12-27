@@ -783,6 +783,17 @@ final class MatchingTree: SelectorElement {
     /// Whether the element carries the `disabled` attribute (drives
     /// :enabled/:disabled matching).
     var isDisabled: Bool = false
+    /// The tag as written in the markup (XML/XHTML is case-sensitive). The
+    /// matcher uses this in XML mode and the lowercased typeName in HTML.
+    var tagAsWritten: String?
+    /// The element's namespace declarations: prefix to URI, inherited from
+    /// the ancestors (the empty prefix is the default namespace).
+    var namespaces: [String: String] = [:]
+
+    /// The element's own namespace declaration for a prefix.
+    func namespaceDeclaration(_ prefix: String) -> String? {
+        return namespaces[prefix]
+    }
 
     var id: String? { identifier }
 
@@ -802,6 +813,10 @@ final class MatchingTree: SelectorElement {
         let element = MatchingTree(typeName: tag, classes: classes,
                                    identifier: id)
         element.isDisabled = (node["disabled"] as? Bool) ?? false
+        element.tagAsWritten = node["tagAsWritten"] as? String
+        if let ns = node["namespaces"] as? [String: String] {
+            element.namespaces = ns
+        }
         // The element's attributes drive attribute selectors ([x="y"],
         // [a="b"][x]); capture them.
         if let attrs = node["attributes"] as? [String: String] {

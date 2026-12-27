@@ -1,0 +1,16 @@
+{
+ "file": "css/selectors/old-tests/css3-modsel-92.xml",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "t1|background-color|rgb(0, 255, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 255, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Daniel Glazman\", \"href\": \"http://glazman.org/\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"name\": \"flags\", \"content\": \" namespace\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"common.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"head\"}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"myTest\"], \"attributes\": {\"class\": \"myTest\"}, \"children\": [{\"id\": \"t1\", \"tag\": \"testa\", \"classes\": [], \"attributes\": {\"id\": \"t1\", \"xmlns\": \"http://www.example.org/b\"}, \"children\": [], \"tagAsWritten\": \"testa\", \"namespaces\": {\"\": \"http://www.example.org/b\"}}], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"body\"}], \"tagAsWritten\": \"html\", \"namespaces\": {\"\": \"http://www.w3.org/1999/xhtml\"}}]}",
+   "style": "@namespace test url(http://www.example.org/b);\ndiv.myTest * { background-color : red }\ndiv.myTest *|testA { background-color : lime }",
+   "targetSelector": "#t1",
+   "targetClasses": [],
+   "targetId": "t1"
+  }
+ ]
+}
