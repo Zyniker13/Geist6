@@ -3368,6 +3368,15 @@ def dynamic_script_reason(js, html):
     if re.search(r"DOMParser|parseFromString|String\.fromCodePoint"
                  r"|fromCodePoint|new DOMParser", js):
         return "uses await or a fetch; needs a running script"
+    # A live-layout read (getBoundingClientRect, offsetTop/Left) or a timing
+    # read (performance.now): the assertion needs the box's metrics or the
+    # clock.
+    if re.search(r"getBoundingClientRect|performance\.now", js):
+        return "needs layout or metrics"
+    # A style mutation at run time (el.style[property] = value): the
+    # computed value depends on a change the harness cannot model.
+    if re.search(r"\.style\[[^\]]+\]\s*=", js):
+        return "mutates the tree or listens for events; needs dynamic behavior"
     if re.search(r"offsetWidth|offsetHeight|innerText\s*=|textContent\s*="
                  r"|\.media\s*=", js):
         return "mutates the tree or listens for events; needs dynamic behavior"

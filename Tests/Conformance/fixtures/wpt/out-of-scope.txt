@@ -1090,23 +1090,23 @@ css/css-values/attr-notype-fallback.html	file	no inline script, not a test
 css/css-values/attr-null-namespace.xhtml	cascade	needs layout or metrics
 css/css-values/attr-null-namespace.xhtml	file	uses CSSOM mutation; needs a live stylesheet
 css/css-values/attr-number-invalidation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/attr-number-invalidation.html	file	contains no test() calls
+css/css-values/attr-number-invalidation.html	file	needs layout or metrics
 css/css-values/attr-parse-url.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-parse-url.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-percent-invalidation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/attr-percent-invalidation.html	file	contains no test() calls
+css/css-values/attr-percent-invalidation.html	file	needs layout or metrics
 css/css-values/attr-pseudo-elem-invalidation-2.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-pseudo-elem-invalidation-2.html	file	uses CSSOM mutation; needs a live stylesheet
 css/css-values/attr-pseudo-elem-invalidation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/attr-pseudo-elem-invalidation.html	file	uses CSSOM mutation; needs a live stylesheet
+css/css-values/attr-pseudo-elem-invalidation.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-pseudo-element-marker-ref.html	file	no inline script, not a test
 css/css-values/attr-pseudo-element-marker.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/attr-pseudo-element-marker.html	file	contains no test() calls
+css/css-values/attr-pseudo-element-marker.html	file	needs layout or metrics
 css/css-values/attr-pseudo-element-originating.html	cascade	uses shadow DOM; needs a shadow tree
 css/css-values/attr-pseudo-element-originating.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-pseudo-element-placeholder-ref.html	file	no inline script, not a test
 css/css-values/attr-pseudo-element-placeholder.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/attr-pseudo-element-placeholder.html	file	contains no test() calls
+css/css-values/attr-pseudo-element-placeholder.html	file	needs layout or metrics
 css/css-values/attr-security-animation.html	cascade	uses an animation; the computed value depends on timing
 css/css-values/attr-security-animation.html	file	uses CSSOM mutation; needs a live stylesheet
 css/css-values/attr-security-if.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -1217,7 +1217,7 @@ css/css-values/calc-padding-block-1.html	file	no inline script, not a test
 css/css-values/calc-parentheses.html	file	no statically extractable assertion calls
 css/css-values/calc-parenthesis-stack.html	file	no inline script, not a test
 css/css-values/calc-percentage-in-number-functions.html	file	needs layout or metrics
-css/css-values/calc-percentage-position.html	file	no statically extractable assertion calls
+css/css-values/calc-percentage-position.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-positive-fraction-001.html	file	no inline script, not a test
 css/css-values/calc-rem-lang-ref.html	file	no inline script, not a test
 css/css-values/calc-rem-lang.html	file	no inline script, not a test
@@ -1294,7 +1294,7 @@ css/css-values/calc-size/calc-size-min-max-sizes-007.html	file	mutates the tree 
 css/css-values/calc-size/calc-size-no-body-height-quirk-001-ref.html	file	no inline script, not a test
 css/css-values/calc-size/calc-size-no-body-height-quirk-001.html	file	no inline script, not a test
 css/css-values/calc-size/calc-size-out-of-flow.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/calc-size/calc-size-out-of-flow.html	file	no statically extractable assertion calls
+css/css-values/calc-size/calc-size-out-of-flow.html	file	needs layout or metrics
 css/css-values/calc-size/calc-size-parsing.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/calc-size/calc-size-replaced-element.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/calc-size/calc-size-replaced-element.html	file	mutates the tree or listens for events; needs dynamic behavior
@@ -1350,7 +1350,7 @@ css/css-values/clamp-color-invalid.html	cascade	uses CSSOM mutation; needs a liv
 css/css-values/clamp-integer-computed.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/clamp-integer-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/clamp-length-computed.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-values/clamp-length-computed.html	file	contains no test() calls
+css/css-values/clamp-length-computed.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/clamp-length-computed.html	test_computed_value	dynamic arguments
 css/css-values/clamp-length-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/clamp-length-serialize.html	cascade	uses CSSOM mutation; needs a live stylesheet
@@ -1422,7 +1422,7 @@ css/css-values/inline-cache-base-uri-cssom-ref.html	file	no inline script, not a
 css/css-values/inline-cache-base-uri-cssom.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/inline-cache-base-uri-cssom.html	file	uses CSSOM mutation; needs a live stylesheet
 css/css-values/inline-cache-base-uri-ref.html	file	no inline script, not a test
-css/css-values/inline-cache-base-uri.html	file	contains no test() calls
+css/css-values/inline-cache-base-uri.html	file	needs layout or metrics
 css/css-values/inline-cache-base-uri/inner.html	file	no inline script, not a test
 css/css-values/integer_interpolation_round_half_001.html	cascade	uses an animation; the computed value depends on timing
 css/css-values/integer_interpolation_round_half_001.html	file	uses CSSOM mutation; needs a live stylesheet
@@ -1487,7 +1487,7 @@ css/css-values/progress-invalid.html	cascade	uses CSSOM mutation; needs a live s
 css/css-values/q-unit-case-insensitivity-001.html	file	no inline script, not a test
 css/css-values/q-unit-case-insensitivity-002.html	file	no inline script, not a test
 css/css-values/random-alias-property.tentative.html	cascade	uses random(); the computed value is not deterministic
-css/css-values/random-alias-property.tentative.html	file	no statically extractable assertion calls
+css/css-values/random-alias-property.tentative.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/random-computed.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/random-computed.tentative.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/random-in-animations.tentative.html	cascade	uses random(); the computed value is not deterministic
@@ -1819,7 +1819,7 @@ css/css-values/viewport-units-after-font-load.html	file	uses a timer; the assert
 css/css-values/viewport-units-compute.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/viewport-units-compute.html	file	needs layout or metrics
 css/css-values/viewport-units-compute.html	test_computed_value	needs layout
-css/css-values/viewport-units-css2-001.html	file	uses CSSOM mutation; needs a live stylesheet
+css/css-values/viewport-units-css2-001.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/viewport-units-extreme-scale.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/viewport-units-extreme-scale.html	file	needs layout or metrics
 css/css-values/viewport-units-extreme-scale.html	test_computed_value	needs layout
@@ -1859,7 +1859,7 @@ css/css-values/viewport-units-scrollbars-custom-001-ref.html	file	no inline scri
 css/css-values/viewport-units-scrollbars-custom-001.html	file	no inline script, not a test
 css/css-values/viewport-units-scrollbars-dynamic-001.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/viewport-units-scrollbars-mq-001.html	file	needs layout or metrics
-css/css-values/viewport-units-scrollbars-root-properties-001.html	file	no statically extractable assertion calls
+css/css-values/viewport-units-scrollbars-root-properties-001.html	file	needs layout or metrics
 css/css-values/viewport-units-scrollbars-scroll-blank-001-ref.html	file	no inline script, not a test
 css/css-values/viewport-units-scrollbars-scroll-ltr-001-ref.html	file	no inline script, not a test
 css/css-values/viewport-units-scrollbars-scroll-vhw-001.html	file	no inline script, not a test
@@ -1941,7 +1941,7 @@ css/mediaqueries/mq-invalid-media-type-layer-002.html	cascade	uses CSSOM mutatio
 css/mediaqueries/mq-invalid-media-type-layer-002.html	file	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/mq-negative-range-001.html	file	no inline script, not a test
 css/mediaqueries/mq-negative-range-002.html	file	no inline script, not a test
-css/mediaqueries/mq-non-matching-lazy-load.tentative.html	file	no statically extractable assertion calls
+css/mediaqueries/mq-non-matching-lazy-load.tentative.html	file	needs layout or metrics
 css/mediaqueries/mq-range-001.html	file	no inline script, not a test
 css/mediaqueries/mq-unknown-feature-custom-property.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/mediaqueries/mq-unknown-feature-custom-property.html	file	uses CSSOM mutation; needs a live stylesheet
@@ -2082,13 +2082,13 @@ css/selectors/dir-style-01a.html	file	no inline script, not a test
 css/selectors/dir-style-01b.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/dir-style-02-ref.html	file	no inline script, not a test
 css/selectors/dir-style-02a.html	file	no inline script, not a test
-css/selectors/dir-style-02b.html	file	contains no test() calls
+css/selectors/dir-style-02b.html	file	needs layout or metrics
 css/selectors/dir-style-03-ref.html	file	no inline script, not a test
 css/selectors/dir-style-03a.html	file	no inline script, not a test
 css/selectors/dir-style-03b.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/dir-style-04-ref.html	file	no inline script, not a test
 css/selectors/dir-style-04.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/dir-style-04.html	file	contains no test() calls
+css/selectors/dir-style-04.html	file	needs layout or metrics
 css/selectors/eof-right-after-selector-crash.html	file	no inline script, not a test
 css/selectors/eof-some-after-selector-crash.html	file	no inline script, not a test
 css/selectors/featureless-001.html	file	no inline script, not a test
@@ -2404,7 +2404,7 @@ css/selectors/invalidation/dir-pseudo-class-in-has.html	file	uses a timer; the a
 css/selectors/invalidation/empty-pseudo-child-changes.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/empty-pseudo-child-changes.html	file	needs layout or metrics
 css/selectors/invalidation/empty-pseudo-in-has-display-none.html	cascade	tests dynamic re-matching
-css/selectors/invalidation/empty-pseudo-in-has-display-none.html	file	mutates the tree or listens for events; needs dynamic behavior
+css/selectors/invalidation/empty-pseudo-in-has-display-none.html	file	needs layout or metrics
 css/selectors/invalidation/empty-pseudo-in-has.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/empty-pseudo-in-has.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/invalidation/enabled-disabled.html	cascade	tests dynamic re-matching
