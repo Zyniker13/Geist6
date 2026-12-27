@@ -1,0 +1,177 @@
+{
+ "file": "css/css-cascade/at-scope-parsing.html",
+ "cases": [
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a + .b)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a:hover)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a:hover, #b, div)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (:is(div, span))"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a) to (.b)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a)to (.b)', '@scope (.a) to (.b)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a) to (.b:hover, #c, div)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope to (.a)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a) to (&)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a) to (& > &)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a) to (> .b)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a) to (+ .b)"
+  },
+  {
+   "kind": "rule_valid",
+   "input": "@scope (.a) to (~ .b)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope ()"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope to ()"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope () to ()"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.c <> .d)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.a, .c <> .d)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.a <> .b, .c)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (div::before)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (div::after)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (slotted(div))"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.a) to (div::before)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (> &) to (>>)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope div"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.a) unknown (.c)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.a) to unknown (.c)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.a) 1px (.c)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.a) to unknown(c)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope unknown(.a)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope 1px"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope creep"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope )))"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope ("
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope ( {}"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope to"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope }"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.a"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.a to (.b)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope ( to (.b)"
+  },
+  {
+   "kind": "rule_invalid",
+   "input": "@scope (.a) from (.c)"
+  }
+ ]
+}

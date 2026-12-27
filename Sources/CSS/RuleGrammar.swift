@@ -20,9 +20,202 @@ public func validateRuleGrammar(_ input: String) -> Bool {
         return validateCustomMedia(atRule)
     case "layer":
         return validateLayer(atRule)
+    case "scope":
+        return validateScope(atRule)
     default:
         return true
     }
+}
+
+/// Validate an `@scope` rule (CSS Scoping 1 §scope-at-rule, as the WPT's
+/// at-scope-parsing.html tests it): the prelude is empty (a bare `@scope` is
+/// valid), or a parenthesized selector list (the scope-start), optionally
+/// followed by ` to ` and another parenthesized selector list (the
+/// scope-end). A bare ident without parens (`@scope div`, `@scope creep`) is
+/// invalid; `@scope to (.a)` (a scope-end without a scope-start) is valid;
+/// relative selectors (`&`, `> .b`, `+ .b`, `~ .b`) are valid inside the
+/// parens; an empty selector list (`@scope ()`), an invalid selector
+/// (`@scope (.c <> .d)`, `@scope (div::before)`), and unbalanced parens
+/// (`@scope (`, `@scope )))`) are invalid.
+func validateScope(_ atRule: AtRule) -> Bool {
+    let text = scopePreludeText(atRule.prelude)
+        .trimmingCharacters(in: .whitespaces)
+    // A bare `@scope` (empty prelude) is valid.
+    guard !text.isEmpty else { return true }
+    // Split on the top-level ` to ` (the scope-end separator). The split is
+    // on the literal " to " so `@scope (.a)to (.b)` (no spaces) is one part.
+    let parts = splitScopePrelude(text)
+    // The scope-start: when present it must be a parenthesized selector list.
+    // A scope-end without a scope-start (`@scope to (.a)`) has no start.
+    if let start = parts.start {
+        let trimmed = start.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty {
+            // An empty start with a scope-end is invalid (`@scope  to (.a)`).
+            return false
+        }
+        guard let inner = unparenthesizedSelectorList(trimmed) else {
+            return false
+        }
+        if !isValidScopeSelectorList(inner) { return false }
+    }
+    // The scope-end: when present it must be a parenthesized selector list.
+    if let end = parts.end {
+        let trimmed = end.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return false }
+        guard let inner = unparenthesizedSelectorList(trimmed) else {
+            return false
+        }
+        if !isValidScopeSelectorList(inner) { return false }
+    }
+    return true
+}
+
+/// Strip one layer of wrapping parentheses from a scope selector list's text:
+/// `(.a)` becomes `.a`. Returns nil when the text is not wrapped in matching
+/// parentheses (a bare ident, unbalanced parens).
+func unparenthesizedSelectorList(_ text: String) -> String? {
+    guard text.hasPrefix("("), text.hasSuffix(")"), text.count >= 2 else {
+        return nil
+    }
+    let inner = String(text.dropFirst().dropLast())
+    // The closing paren must be the last character (not a nested close like
+    // `:not(.a))`); check the parens balance.
+    var depth = 0
+    for c in text {
+        if c == "(" { depth += 1 }
+        else if c == ")" { depth -= 1 }
+        if depth == 0 && c != text.last { return nil }  // closed early
+        if depth < 0 { return nil }
+    }
+    guard depth == 0 else { return nil }
+    return inner.trimmingCharacters(in: .whitespaces)
+}
+
+/// Whether a scope selector list is valid: every top-level comma-separated
+/// item parses as a selector, allowing the relative-selector forms a
+/// scope-end accepts (`&`, `> .b`, `+ .b`, `~ .b`, and `&` alone). A comma
+/// inside a function (`:is(div, span)`) is not a separator. An empty list is
+/// invalid; a pseudo-element (`div::before`) is invalid (a scope selector
+/// matches an element, not a pseudo-element).
+func isValidScopeSelectorList(_ text: String) -> Bool {
+    let trimmed = text.trimmingCharacters(in: .whitespaces)
+    guard !trimmed.isEmpty else { return false }
+    for item in splitTopLevelCommas(trimmed) {
+        let piece = item.trimmingCharacters(in: .whitespaces)
+        guard !piece.isEmpty else { return false }
+        // A pseudo-element is invalid in a scope selector.
+        if piece.contains("::") { return false }
+        // A relative selector: `&` alone, a leading combinator (>, +, ~)
+        // followed by a selector, or a sequence of `&` and combinators
+        // (`& > &`). The scope-end accepts these.
+        if let first = piece.first, first == "&" || first == ">"
+            || first == "+" || first == "~" {
+            if piece == "&" { continue }
+            if piece.contains("::") { return false }
+            if !isValidRelativeScopeSelector(piece) { return false }
+            continue
+        }
+        if parseSelector(piece) == nil { return false }
+    }
+    return true
+}
+
+
+
+/// The raw text of an @scope prelude. The full serializer (not
+/// componentRawText, which joins a paren block's contents with spaces and
+/// breaks a class selector like ".a" into ". a").
+func scopePreludeText(_ prelude: [ComponentValue]) -> String {
+    return serialize(componentValues: prelude)
+}
+
+/// Whether a piece is a valid relative scope selector: `&` alone, a leading
+/// combinator (>, +, ~) followed by a valid selector, or a sequence of `&`
+/// and combinators (`& > &`, `& + &`). The scope-end accepts these; the
+/// ordinary selector parser does not allow a leading combinator or a bare
+/// `&` compound, so validate the shape directly.
+func isValidRelativeScopeSelector(_ piece: String) -> Bool {
+    // Tokenize into a sequence of & anchors, combinators, and other tokens.
+    // A valid relative scope selector is a non-empty sequence where every
+    // token is either `&`, a combinator (>, +, ~), or whitespace, and the
+    // sequence starts and ends with an & anchor (not a combinator).
+    var tokens: [String] = []
+    var current = ""
+    for c in piece {
+        if c == "&" || c == ">" || c == "+" || c == "~" {
+            if !current.trimmingCharacters(in: .whitespaces).isEmpty {
+                tokens.append(current.trimmingCharacters(in: .whitespaces))
+                current = ""
+            }
+            tokens.append(String(c))
+        } else {
+            current.append(c)
+        }
+    }
+    if !current.trimmingCharacters(in: .whitespaces).isEmpty {
+        tokens.append(current.trimmingCharacters(in: .whitespaces))
+    }
+    guard !tokens.isEmpty else { return false }
+    // The first token is an & anchor or a combinator (the `> .b` form: a
+    // leading combinator with no preceding &); the last token is an & anchor
+    // or a selector fragment (not a combinator).
+    let combinators: Set<String> = [">", "+", "~"]
+    guard let first = tokens.first, first == "&" || combinators.contains(first)
+    else { return false }
+    guard let last = tokens.last, last != ">", last != "+", last != "~"
+    else { return false }
+    // Between anchors, only combinators and whitespace are allowed; a
+    // leading combinator (>, +, ~) with no preceding & is the
+    // `> .b` form, which the first-token check already excludes — so a
+    // token sequence like [&, >, .b] has .b (a selector) after the
+    // combinator, which is valid. Validate: every token is &, a combinator,
+    // or a valid selector fragment.
+    var i = 0
+    while i < tokens.count {
+        let t = tokens[i]
+        if t == "&" || t == ">" || t == "+" || t == "~" {
+            i += 1
+            continue
+        }
+        // A selector fragment: it must parse as a selector (possibly with a
+        // leading combinator already consumed). Validate it parses.
+        if parseSelector(t) == nil { return false }
+        i += 1
+    }
+    return true
+}
+
+/// Split an @scope prelude on the top-level ` to ` separator: the scope-start
+/// and the optional scope-end. A leading `to ` (no scope-start) splits with
+/// an empty start; `@scope (.a)to (.b)` (no spaces around `to`) is one part.
+func splitScopePrelude(_ text: String)
+    -> (start: String?, end: String?) {
+    let trimmed = text.trimmingCharacters(in: .whitespaces)
+    if trimmed.lowercased().hasPrefix("to ") {
+        // A scope-end without a scope-start: `@scope to (.a)`.
+        let rest = String(trimmed.dropFirst(3))
+            .trimmingCharacters(in: .whitespaces)
+        return (nil, rest.isEmpty ? nil : rest)
+    }
+    if let toRange = text.range(of: " to ", options: .caseInsensitive) {
+        return (String(text[text.startIndex..<toRange.lowerBound]),
+                String(text[toRange.upperBound...]))
+    }
+    return (text, nil)
+}
+
+/// Whether a selector list is valid: every comma-separated item parses as a
+/// selector. An empty list is invalid; an item that does not parse makes the
+/// list invalid.
+func isValidSelectorList(_ text: String) -> Bool {
+    let trimmed = text.trimmingCharacters(in: .whitespaces)
+    guard !trimmed.isEmpty else { return false }
+    for item in trimmed.split(separator: ",") {
+        let piece = item.trimmingCharacters(in: .whitespaces)
+        guard !piece.isEmpty else { return false }
+        guard parseSelector(piece) != nil else { return false }
+    }
+    return true
 }
 
 /// Validate an `@custom-media` rule (Media Queries 4 §6): `@custom-media

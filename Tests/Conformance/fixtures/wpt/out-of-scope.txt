@@ -20,7 +20,6 @@ css/css-cascade/all-prop-unset-color.html	file	no inline script, not a test
 css/css-cascade/all-prop-unset-visited-ref.html	file	no inline script, not a test
 css/css-cascade/all-prop-unset-visited.html	file	no inline script, not a test
 css/css-cascade/at-scope-parsing.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-cascade/at-scope-parsing.html	file	no statically extractable assertion calls
 css/css-cascade/at-scope-relative-syntax.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-cascade/at-scope-relative-syntax.html	file	no statically extractable assertion calls
 css/css-cascade/declaration-context.html	cascade	uses CSSOM mutation; needs a live stylesheet

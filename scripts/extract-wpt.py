@@ -1228,6 +1228,16 @@ class Interpreter:
         if lm:
             self.for_loop(t, lm, env)
             return
+        # C-style for (var i = 0; i < arr.length; i++) <body>: unroll over
+        # the literal array the loop variable indexes (absolute-length-units-
+        # 001.html loops over a literal array of ids).
+        cm = re.match(
+            r"for\s*\(\s*(?:const|let|var)\s+([\w$]+)\s*=\s*0\s*;\s*"
+            r"\1\s*<\s*([\w$]+)\.length\s*;\s*\1\s*(?:\+\+|\+=\s*1)\s*\)",
+            t)
+        if cm:
+            self.c_for_loop(t, cm, env)
+            return
         # Control flow: interpret the shapes this corpus uses.
         ifm = re.match(r"if\s*\(", t)
         if ifm:
@@ -1336,6 +1346,53 @@ class Interpreter:
             self.execute(then_body, env)
         elif else_body is not None:
             self.execute(else_body, env)
+
+    def c_for_loop(self, t, cm, env):
+        """A C-style for (var i = 0; i < arr.length; i++) loop over a literal
+        array: bind the loop variable to each item in turn and run the body."""
+        var, arr_name = cm.group(1), cm.group(2)
+        # The array the loop variable indexes: a literal in the environment,
+        # or a literal in the statement.
+        iterable = None
+        if arr_name in env and isinstance(env[arr_name], list):
+            iterable = env[arr_name]
+        else:
+            am = re.search(re.escape(arr_name) + r"\s*=\s*(\[[^\]]*\])", t)
+            if am:
+                try:
+                    iterable = eval_expr(am.group(1), env)
+                except Dynamic:
+                    iterable = None
+        if not isinstance(iterable, list):
+            return
+        # The body: after the closing ")".
+        i = cm.end()
+        while i < len(t) and t[i] in " \t\n":
+            i += 1
+        if i < len(t) and t[i] == "{":
+            depth = 0
+            j = i
+            while j < len(t):
+                c = t[j]
+                if c in "\"'`":
+                    j = skip_string(t, j)
+                    continue
+                if c == "{":
+                    depth += 1
+                elif c == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            body = t[i + 1:j]
+        else:
+            body = t[i:]
+        saved = {k: env.get(k) for k in env if k == var}
+        for row in iterable:
+            env[var] = row
+            self.execute(body, env, in_body=True)
+        for k, v in saved.items():
+            env[k] = v
 
     def for_loop(self, t, lm, env):
         var, kind = lm.group(1), lm.group(2)
@@ -1594,9 +1651,13 @@ def expand_match_media_grammar(js, col):
 
 
 def expand_replace_sync(js, col):
-    """Files whose wrapper does `new CSSStyleSheet().replaceSync(rule)` and
-    checks cssRules.length (at-custom-media-parsing.html)."""
-    if "replaceSync" not in js:
+    """Files whose wrapper checks whether a rule parses through a live
+    stylesheet: `new CSSStyleSheet().replaceSync(rule)` and cssRules.length
+    (at-custom-media-parsing.html), or a style element's sheet.rules.length
+    (at-scope-parsing.html). test_valid(actual) checks the rule parses
+    (rules.length == 1); test_invalid checks it does not (== 0)."""
+    if "replaceSync" not in js and "sheet.rules" not in js \
+            and "cssRules" not in js:
         return
     for name, kind in (("test_valid", "rule_valid"),
                        ("test_invalid", "rule_invalid")):
@@ -1604,7 +1665,8 @@ def expand_replace_sync(js, col):
         for fm in re.finditer(r"function\s+" + name +
                               r"\s*\(([^)]*)\)\s*\{", js):
             body = find_function_body(js, fm)
-            if "replaceSync" in body:
+            if "replaceSync" in body or "sheet.rules" in body \
+                    or "cssRules" in body:
                 wrapper = fm
                 break
         if not wrapper:
