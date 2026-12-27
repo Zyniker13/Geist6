@@ -51,11 +51,21 @@ public func inheritedValues(parent: [String: String],
             : nil }
         .last
     let inheritedColor = parent["color"]
-    // The element's own font-size (its `font-size` declaration, in px), which
-    // the em/rem dimensions of the element's other declarations resolve
-    // against (CSS Values 4 §em: an em is the element's own font size). The
-    // cascade resolves the font-size declaration itself first, so an em in a
-    // later declaration uses the computed font size.
+    // The element's font size, which the em/rem dimensions of the element's
+    // declarations resolve against (CSS Values 4 §em). For a `font-size`
+    // declaration the em resolves against the PARENT's font size (the
+    // inherited value — an em in a font-size does not feed back into itself);
+    // for every other property the em resolves against the element's own
+    // computed font size. The parent's font size is the inherited value the
+    // walk passes down; the element's own is its `font-size` declaration when
+    // that is a plain px length.
+    let parentFontSize: Double? = {
+        guard let text = parent["font-size"], text.hasSuffix("px"),
+              let value = Double(text.dropLast(2)), value.isFinite else {
+            return nil
+        }
+        return value
+    }()
     let elementFontSize: Double? = {
         for input in declarations where input.declaration.name == "font-size" {
             guard let winner = cascadeWinner([input]) else { continue }
@@ -248,8 +258,13 @@ public func inheritedValues(parent: [String: String],
                     continue
                 }
             }
+            // A `font-size` declaration's em resolves against the parent's
+            // font size (the inherited value); every other property's em
+            // resolves against the element's own computed font size.
+            let fontSizeForProperty = name == "font-size"
+                ? parentFontSize : elementFontSize
             result[name] = computedValueString(
-                final.declaration, fontSize: elementFontSize)
+                final.declaration, fontSize: fontSizeForProperty)
         }
     }
 

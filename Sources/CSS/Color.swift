@@ -3383,9 +3383,12 @@ func evaluateAlphaCalc(_ token: String, sourceAlpha: ColorComponent?)
 
 /// Parse contrast-color() (Color 5 §contrast-color): contrast-color(<color>),
 /// which returns the color that contrasts with the argument. The contrast
-/// algorithm is not defined by the spec, so the WPT accepts either black or
-/// white as the computed value; this returns black (a valid choice). The
-/// argument must be a valid color (it is parsed to validate it).
+/// algorithm is UA-defined, but the spec requires the result to be white or
+/// black, whichever produces maximum contrast (the WPT's contrast-color-001
+/// pins this: very light arguments resolve to black, very dark ones to white).
+/// The relative luminance (WCAG 2.x) decides: a light argument (luminance
+/// above the middle) resolves to black, a dark one to white. The argument must
+/// be a valid color (it is parsed to validate it).
 func parseContrastColor(args: String) -> CSSColor? {
     // The argument is a single color.
     let trimmed = cssTrim(args)
@@ -3393,9 +3396,35 @@ func parseContrastColor(args: String) -> CSSColor? {
     // Validate the argument parses as a color (a named color, a function, a
     // hex color, currentcolor, or a system color).
     guard parseColor(trimmed) != nil else { return nil }
-    // The computed value is black (rgb(0, 0, 0)); the WPT accepts black or white.
+    // The luminance decides black or white. A color that does not convert to
+    // sRGB (a `none` component, an unconvertible space) keeps the black
+    // default, which the WPT's list-expected cases accept.
+    if let luminance = relativeLuminance(parseColor(trimmed)!) {
+        // The WCAG middle: 0.179 (the midpoint of the contrast ratio's
+        // perceptual range). Above it the argument is light, so black
+        // contrasts; below it the argument is dark, so white contrasts.
+        if luminance > 0.179 {
+            return CSSColor(space: .sRGB, components: [.number(0), .number(0),
+                                                       .number(0)])
+        }
+        return CSSColor(space: .sRGB, components: [.number(255), .number(255),
+                                                   .number(255)])
+    }
     return CSSColor(space: .sRGB, components: [.number(0), .number(0),
                                                .number(0)])
+}
+
+/// The relative luminance of a color (WCAG 2.x): 0.2126 R + 0.7152 G +
+/// 0.0722 B over linear-light sRGB channels. Returns nil when the color does
+/// not convert to sRGB.
+func relativeLuminance(_ color: CSSColor) -> Double? {
+    guard let channels = srgbComponents(color), channels.count == 3 else {
+        return nil
+    }
+    let r = ccLinearizeSrgb(channels[0])
+    let g = ccLinearizeSrgb(channels[1])
+    let b = ccLinearizeSrgb(channels[2])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
 /// Parse light-dark() (Color 5 §light-dark): light-dark(<light>, <dark>), which
