@@ -3081,6 +3081,7 @@ def expand_cascade_elements(js, html, col, relpath=""):
             # addressed by selector). Carry the selector so the harness finds
             # the target by selector when there is no id.
             elem = node.get("id") or selector
+            selector_resolved = node.get("id") is None
             root_elem = None
         elif isinstance(assertion[0], tuple) and assertion[0][0] == "selector":
             # A querySelector selector subject: ("selector", sel, prop,
@@ -3092,6 +3093,7 @@ def expand_cascade_elements(js, html, col, relpath=""):
                 col.skip("cascade", f"no element matches {selector}")
                 continue
             elem = node.get("id") or selector
+            selector_resolved = node.get("id") is None
             root_elem = None
         elif isinstance(assertion[0], tuple):
             # A documentElement or body reference: ("documentElement",) or
@@ -3102,6 +3104,7 @@ def expand_cascade_elements(js, html, col, relpath=""):
         else:
             elem, prop, expected, target_id_assertion = assertion
             root_elem = None
+            selector_resolved = False
         # getComputedStyle exposes a property as a camelCase member
         # (backgroundColor); the cascade and the fixtures use the CSS
         # property name (background-color). Normalize before the checks.
@@ -3118,8 +3121,7 @@ def expand_cascade_elements(js, html, col, relpath=""):
         if root_elem:
             target_id = None
             target_classes = []
-        elif elem and not elem[0].isdigit() and " " in elem or \
-                (elem and elem.startswith((".", "#", "["))):
+        elif selector_resolved:
             # A selector-resolved target: the harness finds it by selector.
             target_id = None
             target_classes = []

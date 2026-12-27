@@ -1024,8 +1024,6 @@ css/css-syntax/trailing-braces.html	cascade	uses CSSOM mutation; needs a live st
 css/css-syntax/trailing-braces.html	file	uses CSSOM mutation; needs a live stylesheet
 css/css-syntax/unclosed-constructs.html	file	no statically extractable assertion calls
 css/css-syntax/unclosed-url-at-eof.html	file	no statically extractable assertion calls
-css/css-syntax/unicode-range-selector.html	cascade	no target element
-css/css-syntax/unicode-range-selector.html	file	no statically extractable assertion calls
 css/css-syntax/urange-parsing.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-syntax/url-whitespace-consumption.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-syntax/url-whitespace-consumption.html	file	mutates the tree or listens for events; needs dynamic behavior
@@ -3236,8 +3234,6 @@ css/selectors/visited-nested.html	file	no inline script, not a test
 css/selectors/visited-part-crash.html	file	no inline script, not a test
 css/selectors/webkit-pseudo-element.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/selectors/webkit-pseudo-element.html	file	uses CSSOM mutation; needs a live stylesheet
-css/selectors/x-pseudo-element.html	cascade	no target element
-css/selectors/x-pseudo-element.html	file	no statically extractable assertion calls
 css/selectors/xml-class-selector-combinators.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/xml-class-selector-combinators.xml	file	no statically extractable assertion calls
 css/selectors/xml-class-selector-ref.xml	file	reftest: compares rendering

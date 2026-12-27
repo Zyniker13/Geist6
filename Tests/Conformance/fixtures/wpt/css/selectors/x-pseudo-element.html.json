@@ -1,0 +1,16 @@
+{
+ "file": "css/selectors/x-pseudo-element.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "p|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Emilio Cobos Álvarez\", \"href\": \"mailto:emilio@crisal.io\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Mozilla\", \"href\": \"https://www.mozilla.org\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/selectors-4/#pseudo-elements\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"p\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"p\"}]}",
+   "style": "\n  p {\n    color: green;\n  }\n  ::x-something-nobody-would-think-of, p {\n    color: red;\n  }\n",
+   "targetSelector": "p",
+   "targetClasses": [],
+   "targetId": null
+  }
+ ]
+}

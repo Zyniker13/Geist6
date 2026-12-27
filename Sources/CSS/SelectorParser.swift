@@ -90,6 +90,14 @@ struct SelectorParser {
             }
         }
         guard atEOF else { return nil }  // trailing garbage
+        // A selector with an unknown pseudo-element is invalid (Selectors 4
+        // §pseudo-elements), and a rule whose selector list contains an
+        // invalid selector is dropped entirely (x-pseudo-element.html:
+        // `::x-something-nobody-would-think-of, p { color: red }` is invalid,
+        // so p keeps the earlier green).
+        for selector in selectors {
+            if containsUnknownPseudoElement(selector) { return nil }
+        }
         if selectors.count == 1 { return selectors[0] }
         return .list(selectors)
     }
@@ -802,6 +810,57 @@ struct SelectorParser {
         "not", "is", "where", "has", "matches", "matches-selector",
         "dir", "lang", "host", "host-context", "has-slotted",
     ]
+
+    /// The pseudo-elements Selectors 4 and the CSS specs define, plus the
+    /// vendor-prefixed forms engines accept and the shadow DOM ::part() /
+    /// ::slotted() forms. A selector with a pseudo-element outside this set
+    /// is invalid (Selectors 4 §pseudo-elements: an unknown pseudo-element
+    /// makes the selector invalid), and a rule whose selector list contains
+    /// an invalid selector is dropped entirely.
+    static let knownPseudoElements: Set<String> = [
+        // Standard pseudo-elements.
+        "before", "after", "first-line", "first-letter", "selection",
+        "placeholder", "marker", "backdrop", "file-selector-button",
+        "search", "search-button", "search-cancel-button",
+        "search-decoration", "results", "parser-error",
+        // Shadow DOM.
+        "part", "slotted",
+        // Vendor prefixes (the WPT corpus and engines accept these).
+        "-moz-focusring", "-moz-list-bullet", "-moz-list-number",
+        "-moz-placeholder", "-moz-progress-bar", "-moz-scrollbar",
+        "-webkit-file-upload-button", "-webkit-inner-spin-button",
+        "-webkit-outer-spin-button", "-webkit-search-cancel-button",
+        "-webkit-search-decoration", "-webkit-search-results-button",
+        "-webkit-search-results-decoration",
+    ]
+
+    /// Whether a selector contains a pseudo-element that is not in
+    /// knownPseudoElements (used to reject a rule with an unknown
+    /// pseudo-element, which Selectors 4 makes invalid).
+    func containsUnknownPseudoElement(_ selector: Selector) -> Bool {
+        switch selector {
+        case .list(let selectors):
+            return selectors.contains { containsUnknownPseudoElement($0) }
+        case .sequence(let compounds, _):
+            for compound in compounds {
+                for simple in compound.simples {
+                    if let pe = simple.pseudoElement,
+                       !SelectorParser.knownPseudoElements.contains(
+                           pe.name.lowercased()) {
+                        return true
+                    }
+                    for pc in simple.pseudoClasses {
+                        if let argument = pc.argument,
+                           case .selectorList(let list, _) = argument,
+                           containsUnknownPseudoElement(.list(list)) {
+                            return true
+                        }
+                    }
+                }
+            }
+            return false
+        }
+    }
 
     /// Whether a selector contains a pseudo-class that is not in
     /// knownPseudoClasses (used to reject :not(:unknownpseudo)).

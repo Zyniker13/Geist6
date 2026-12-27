@@ -1,0 +1,16 @@
+{
+ "file": "css/css-syntax/unicode-range-selector.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "a|color|rgb(0, 128, 0)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"name\": \"author\", \"title\": \"Emilio Cobos Álvarez\", \"href\": \"mailto:emilio@crisal.io\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-syntax/#urange\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"u\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"u\"}, {\"id\": null, \"tag\": \"a\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"a\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n  a { color: red }\n  u+a { color: green }\n",
+   "targetSelector": "a",
+   "targetClasses": [],
+   "targetId": null
+  }
+ ]
+}
