@@ -195,3 +195,17 @@ Steps, one commit each with `scripts/check.sh` green:
 4. Review the 601 and 323 files that are left in those two reasons by hand in groups, and write in `STATUS.md` what each group does. Rename the reason for any group whose assertions really can't be read without running the script (an `await`, a `step_timeout`, a `fetch`, a value computed at run time), so the two "no assertion" reasons hold only files that truly have none.
 5. Fix every new failure, largest group first. The WPT files are right when they disagree with the code.
 Done when: steps 1 to 5 are committed, `STATUS.md` shows the before and after counts, the two "no assertion" reasons together hold fewer than 300 files, every file named in this milestone yields cases, `expected-failures.txt` is empty, `CHANGELOG.md` has a 0.3.2 entry, and tag `v0.3.2` is pushed on a commit whose CI is green on both platforms. Then list "Move to BITS-Freeware" under Needs the Maintainer again.
+
+## M15: Check the new reasons, 0.3.3
+A review of 0.3.2 found that M14 met its count by renaming more than it took back. The two "no assertion" reasons fell from 924 to 240 files, but the whole out-of-scope list grew from 3,231 to 3,238 lines. "Mutates the tree" grew from 295 to 574, "uses CSSOM mutation" from 115 to 201, and "needs layout or metrics" from 25 to 99. Some of the new reasons aren't true:
+- `css/css-values/acos-asin-atan-atan2-computed.html` and 17 other files that load `css/support/numeric-testcommon.js` are out as "needs layout or metrics". Their `test_math_used` and `test_math_computed` helpers set one property (`rotate`, `scale`, `z-index`, `margin-left`, `flex-basis`, `transition-delay`) and read it back with `getComputedStyle`, which needs no layout unless the value is a percentage.
+- `css/css-values/absolute-length-units-001.html`, named in M14, is out as "needs layout or metrics", but it compares the computed `width` and `height` of boxes sized in absolute units, which needs no layout.
+- `css/css-cascade/scope-evaluation.html`, named in M14, still yields no cases. `test_scope` inserts a `<template>`'s content into `main` before each check, which is a static tree for that test, not a change made while the test runs.
+
+Steps, one commit each with `scripts/check.sh` green:
+1. Record the current counts per directory and per reason in `STATUS.md`, beside M14's.
+2. Read the helpers in `css/support/numeric-testcommon.js`, `computed-testcommon.js`, and `parsing-testcommon.js` as assertion helpers, and treat a read of a computed value that needs no layout for that value as a cascade case. Only a case that reads a percentage or a box size that no style sets is out for layout.
+3. Treat a test that inserts a template's content, or sets `innerHTML` to a literal, before its assertions as a case with that tree.
+4. For each reason that grew in M14, review its new files in groups and write in `STATUS.md` what each group does. Take back every group whose reason isn't true of it.
+5. Fix every new failure, largest group first. The WPT files are right when they disagree with the code.
+Done when: steps 1 to 5 are committed, the three files above and the other numeric-testcommon files yield cases, `out-of-scope.txt` is shorter than M14's 3,238 lines by at least the files taken back, `STATUS.md` shows the before and after counts, `expected-failures.txt` is empty, `CHANGELOG.md` has a 0.3.3 entry, and tag `v0.3.3` is pushed on a commit whose CI is green on both platforms. Then list "Move to BITS-Freeware" under Needs the Maintainer again.
