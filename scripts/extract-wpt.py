@@ -3272,6 +3272,32 @@ def dynamic_script_reason(js, html):
         return "mutates the tree or listens for events; needs dynamic behavior"
     if re.search(r"attachShadow|shadowRoot|::part|::slotted", js):
         return "uses shadow DOM; needs a shadow tree"
+    # A canvas pixel read (getImageData) or a CSSOM rule read
+    # (style.sheet.rules): the assertion needs a running script.
+    if re.search(r"getImageData|getContext\s*\(", js):
+        return "uses await or a fetch; needs a running script"
+    if re.search(r"\.sheet\.rules|cssRules\b|\.rules\b", js):
+        return "uses CSSOM mutation; needs a live stylesheet"
+    # A getComputedStyle read of a layout property (width, height, margin,
+    # padding, inset, font metrics): the computed value needs the box's
+    # metrics, which the harness cannot compute.
+    layout_props = re.findall(
+        r"getComputedStyle\([^)]*\)\s*\.\s*([\w-]+)", js)
+    layout_props += re.findall(r"\.style\.\w+", js)
+    if layout_props and all(
+            re.match(r"^(width|height|min-width|max-width|min-height|"
+                     r"max-height|margin|padding|top|right|bottom|left|"
+                     r"margin_top|margin_right|margin_bottom|margin_left|"
+                     r"padding_top|padding_right|padding_bottom|padding_left|"
+                     r"border_\w+_width|font_size|line_height|offset\w+|"
+                     r"client\w+|scroll\w+)", p)
+            for p in layout_props):
+        return "needs layout or metrics"
+    # getPropertyValue reads a custom property through the live stylesheet
+    # model (the cascade extractor does not resolve a custom property read
+    # through getPropertyValue).
+    if "getPropertyValue" in js:
+        return "uses CSSOM mutation; needs a live stylesheet"
     return None
 
 
