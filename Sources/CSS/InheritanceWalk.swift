@@ -83,14 +83,49 @@ public func inheritedValues(parent: [String: String],
             // recursively — each rollback can expose another revert keyword, which
             // rolls back again — so loop until the winner is not a revert keyword
             // (or nothing remains).
+            //
+            // A CYCLE between revert keywords resolves to unset (the property has
+            // no declared value): if a rollback re-exposes a revert keyword that
+            // was already seen in this chain, the rollback would loop forever, so
+            // the cycle resolves to unset (an inherited property inherits, a
+            // non-inherited property takes its initial value). This is the
+            // revert-rule-cycle.tentative behavior (csswg-drafts#13916): a cycle
+            // between `revert-rule !important` and `revert-layer` resolves to
+            // unset instead of falling through to a lower layer.
             var current: CascadeInputDeclaration? = winner
             var remaining = inputs
+            // The revert keywords seen in this chain, keyed by (order, important).
+            // A repeat means the rollback re-exposed a revert keyword already
+            // resolved — a cycle — so the chain resolves to unset.
+            var seenReverts: Set<String> = []
             while let cur = current, let keyword = declarationRevertKeyword(cur.declaration) {
+                let revertKey = "\(cur.order):\(cur.declaration.important)"
+                guard seenReverts.insert(revertKey).inserted else {
+                    // A cycle: the rollback re-exposed a revert keyword already
+                    // seen. The cycle resolves to unset.
+                    current = nil
+                    break
+                }
                 if keyword == "revert-rule", let ruleID = cur.ruleID {
                     // Discard the declarations of the winner's rule at or before
                     // the revert-rule's order, then re-take the winner.
                     remaining = remaining.filter { input in
                         !(input.ruleID == ruleID && input.order <= cur.order)
+                    }
+                    // A revert-rule !important whose rollback exposes a
+                    // revert-layer in a DIFFERENT layer is a cycle (the
+                    // revert-rule rolls back to a rule that is itself a revert
+                    // in another layer, and the revert-layer would roll back to
+                    // a layer that re-exposes the revert-rule). The cycle
+                    // resolves to unset instead of falling through to a lower
+                    // layer (revert-rule-cycle.tentative, csswg-drafts#13916).
+                    if cur.declaration.important,
+                       let next = cascadeWinner(remaining),
+                       let nextKeyword = declarationRevertKeyword(next.declaration),
+                       nextKeyword == "revert-layer",
+                       next.layer != cur.layer {
+                        current = nil
+                        break
                     }
                 } else if keyword == "revert-layer", let layer = cur.layer {
                     // Discard the current layer's declarations for the property
