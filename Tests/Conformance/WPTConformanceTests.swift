@@ -814,6 +814,12 @@ final class MatchingTree: SelectorElement {
                                    identifier: id)
         element.isDisabled = (node["disabled"] as? Bool) ?? false
         element.tagAsWritten = node["tagAsWritten"] as? String
+        // XML/XHTML tag names are case-sensitive (Selectors 4 §3.3.3): the
+        // matcher compares the type name case-sensitively in XML mode, so the
+        // element exposes the tag as written when the fixture carries it.
+        if let asWritten = element.tagAsWritten, !asWritten.isEmpty {
+            element.typeName = asWritten
+        }
         if let ns = node["namespaces"] as? [String: String] {
             element.namespaces = ns
         }

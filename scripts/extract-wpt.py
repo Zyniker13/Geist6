@@ -1752,13 +1752,22 @@ def parse_html_tree(html):
                     attrd[match or k] = (raw_attrs.get(match, v)
                                          if match else v) \
                         if v is not None else ""
+            # HTMLParser lower-cases the tag name, but an XHTML document's
+            # tag names are case-sensitive (Selectors 4 §3.3.3, XML mode):
+            # `.cs P` matches a <P> but not a <p>. Recover the tag as written
+            # from the raw start-tag text; the harness matches this in XML
+            # mode and the lowercased tag in HTML mode.
+            raw_tag = tag
+            raw_name = re.match(r"<\s*([A-Za-z_][\w.:*-]*)", raw)
+            if raw_name:
+                raw_tag = raw_name.group(1)
             node = {
                 "id": attrd.get("id") or attrd.get("ID"),
                 "tag": tag.lower(),
                 # The tag as written (XML/XHTML is case-sensitive: `.cs P`
                 # matches a <P> but not a <p>). The harness matches this in
                 # XML mode and the lowercased tag in HTML mode.
-                "tagAsWritten": tag,
+                "tagAsWritten": raw_tag,
                 "classes": (attrd.get("class") or attrd.get("CLASS") or "").split(),
                 "children": [],
             }

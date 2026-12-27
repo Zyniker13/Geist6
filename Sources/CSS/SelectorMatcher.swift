@@ -368,32 +368,26 @@ func matchesAttribute(_ attr: AttributeSelector,
     // case-insensitively in HTML (Selectors 4 §3.3.3): an XHTML document's
     // [fooBar] selector matches the fooBar attribute but not foobar. In HTML
     // mode the name is lower-cased on both sides, so [fooBar] matches foobar.
-    let value: String?
+    //
+    // A namespaced attribute selector ([a|title], [*|title]) matches the
+    // element's attribute written with the resolved prefix (`a:title`), which
+    // the markup reader keeps verbatim. The prefix resolves through the
+    // element's namespace declarations and then the stylesheet's @namespace
+    // declarations; a universal prefix (*|) matches an attribute with any
+    // prefix (or no prefix) whose local name matches (Selectors 4 §6.3:
+    // [*|att] matches every att attribute in any namespace, including none).
+    // The attribute value the selector reads: the bare name, the name written
+    // with the resolved prefix (`a:title`), or — for a universal prefix (*|) —
+    // the value of whichever attribute carries the local name with any prefix
+    // (or no prefix). The lookup returns the (key, value) pair so an operator
+    // compares the value the attribute actually carries.
+    let match: (key: String, value: String)?
     if mode == .xml {
-        value = element.attributes[attr.name]
-            // A namespaced attribute: the selector's namespace prefix
-            // resolves to the element's attribute written with the prefix
-            // (`html:lang`), which the markup reader keeps verbatim.
-            ?? attr.namespace.flatMap { ns in
-                ns.prefix.flatMap { prefix in
-                    element.attributes[prefix + ":" + attr.name]
-                }
-            }
+        match = xmlAttributeMatch(attr, element, mode: mode)
     } else {
-        let lower = attr.name.lowercased()
-        value = element.attributes[lower]
-            ?? element.attributes.first { $0.key.lowercased() == lower }?.value
-            ?? attr.namespace.flatMap { ns in
-                ns.prefix.flatMap { prefix in
-                    let prefixed = (prefix + ":" + attr.name).lowercased()
-                    return element.attributes[prefixed]
-                        ?? element.attributes.first {
-                            $0.key.lowercased() == prefixed
-                        }?.value
-                }
-            }
+        match = htmlAttributeMatch(attr, element)
     }
-    guard let value else {
+    guard let (_, value) = match else {
         // An absent attribute never matches: the bare [attr] requires the
         // attribute to be present, and every operator requires a value.
         return false
@@ -416,6 +410,102 @@ func matchesAttribute(_ attr: AttributeSelector,
     case .substring:
         return value.contains(compare(attr, attr.value ?? "", mode: mode))
     }
+}
+
+/// The (key, value) pair an XML-mode attribute selector reads from an
+/// element: the bare attribute name, the attribute written with the
+/// selector's resolved namespace prefix, or — for a universal prefix (*|) —
+/// the attribute carrying the local name with any prefix (or no prefix).
+func xmlAttributeMatch(_ attr: AttributeSelector,
+                       _ element: SelectorElement,
+                       mode: DocumentMode) -> (String, String)? {
+    // The candidates in precedence order: the bare attribute, the attribute
+    // written with the selector's resolved prefix, then — for a universal
+    // prefix — every attribute carrying the local name. An operator is applied
+    // to each candidate in turn, so a bare attribute whose value fails the
+    // comparison does not shadow the prefixed attribute that satisfies it
+    // (`testB[attribute="fail"][test:attribute="pass"]`-style cases).
+    let bare = element.attributes[attr.name].map { (attr.name, $0) }
+    var prefixed: (String, String)?
+    if let ns = attr.namespace, let prefix = ns.prefix, prefix != "*" {
+        prefixed = element.attributes[prefix + ":" + attr.name]
+            .map { (prefix + ":" + attr.name, $0) }
+    }
+    var universal: [(String, String)] = []
+    if attr.namespace?.prefix == "*" {
+        universal = element.attributes.filter { key, _ in
+            key == attr.name || key.hasSuffix(":" + attr.name)
+        }
+    }
+    for candidate in [bare, prefixed] + universal.map { Optional($0) } {
+        guard let (key, value) = candidate else { continue }
+        if attributeOperatorMatches(attr, value, mode: mode) {
+            return (key, value)
+        }
+    }
+    // No candidate satisfies the operator; return the first present candidate
+    // (or nil) so an existence check still sees the attribute.
+    return bare ?? prefixed ?? universal.first
+}
+
+/// Whether an attribute selector's operator matches a value.
+func attributeOperatorMatches(_ attr: AttributeSelector, _ value: String,
+                              mode: DocumentMode) -> Bool {
+    switch attr.op {
+    case nil, .exists:
+        return true
+    case .equals:
+        return compare(attr, value, mode: mode)
+            == compare(attr, attr.value ?? "", mode: mode)
+    case .includes:
+        let words = value.split(separator: " ").map(String.init)
+        return words.contains {
+            compare(attr, $0) == compare(attr, attr.value ?? "", mode: mode)
+        }
+    case .dashMatch:
+        let target = compare(attr, attr.value ?? "", mode: mode)
+        return value == target || value.hasPrefix(target + "-")
+    case .prefix:
+        return value.hasPrefix(compare(attr, attr.value ?? "", mode: mode))
+    case .suffix:
+        return value.hasSuffix(compare(attr, attr.value ?? "", mode: mode))
+    case .substring:
+        return value.contains(compare(attr, attr.value ?? "", mode: mode))
+    }
+}
+
+/// The (key, value) pair an HTML-mode attribute selector reads from an
+/// element, matching names and the universal prefix case-insensitively.
+func htmlAttributeMatch(_ attr: AttributeSelector,
+                        _ element: SelectorElement) -> (String, String)? {
+    let lower = attr.name.lowercased()
+    if let value = element.attributes[lower] {
+        return (lower, value)
+    }
+    if let value = element.attributes.first(where: {
+        $0.key.lowercased() == lower
+    })?.value {
+        return (lower, value)
+    }
+    if let ns = attr.namespace, let prefix = ns.prefix, prefix != "*" {
+        let prefixed = (prefix + ":" + attr.name).lowercased()
+        if let value = element.attributes[prefixed] {
+            return (prefixed, value)
+        }
+        if let value = element.attributes.first(where: {
+            $0.key.lowercased() == prefixed
+        })?.value {
+            return (prefixed, value)
+        }
+        return nil
+    }
+    if attr.namespace?.prefix == "*" {
+        return element.attributes.first { key, _ in
+            key.lowercased() == lower
+                || key.lowercased().hasSuffix(":" + lower)
+        }
+    }
+    return nil
 }
 
 /// Compare an attribute value against the selector's value, applying the
