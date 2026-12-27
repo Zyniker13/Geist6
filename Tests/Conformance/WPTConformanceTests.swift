@@ -839,14 +839,33 @@ final class MatchingTree: SelectorElement {
     /// select, textarea, option, optgroup, fieldset — the elements the
     /// `disabled` attribute applies to) by its `disabled` attribute: a form
     /// control without the attribute is :enabled, one with it is :disabled; a
-    /// non-form-control matches neither. Every other pseudo-class the matcher
-    /// defers here (user-action, dynamic, or language) does not match.
+    /// non-form-control matches neither. :placeholder-shown matches an
+    /// <input> or <textarea> that carries a `placeholder` attribute and is
+    /// empty (no `value` attribute in the static markup; focus is dynamic and
+    /// not modeled). Every other pseudo-class the matcher defers here
+    /// (user-action, dynamic, or language) does not match.
     func matchesPseudoClass(_ name: String) -> Bool {
         switch name.lowercased() {
         case "enabled":
             return Self.isFormControl(typeName) && !isDisabled
         case "disabled":
             return Self.isFormControl(typeName) && isDisabled
+        case "placeholder-shown":
+            return Self.isPlaceholderField(typeName)
+                && attributes["placeholder"] != nil
+                && attributes["value"] == nil
+        default:
+            return false
+        }
+    }
+
+    /// Whether a tag name is an <input> or <textarea>, the elements the
+    /// `placeholder` attribute and :placeholder-shown apply to.
+    static func isPlaceholderField(_ typeName: String?) -> Bool {
+        guard let typeName else { return false }
+        switch typeName.lowercased() {
+        case "input", "textarea":
+            return true
         default:
             return false
         }
