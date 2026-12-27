@@ -36,6 +36,12 @@ struct WPTCase: Hashable {
     /// `:target` matches that element while the cascade runs. A harness
     /// parameter, not part of the identity.
     var hashTargetId: String? = nil
+    /// A case's sibling-index() resolution (the extractor records the target
+    /// element's position among its element siblings): a computed value that
+    /// still carries sibling-index() resolves to this number the way the
+    /// browser does at layout time. A harness parameter, not part of the
+    /// identity.
+    var siblingIndex: Int? = nil
 
     /// The identity used by expected-failures.txt: file, kind, and every
     /// field that names the case, so a case that starts passing can be found
@@ -676,6 +682,7 @@ enum WPT {
                 item.targetClasses = (raw["targetClasses"] as? [String]) ?? []
                 item.targetId = raw["targetId"] as? String
                 item.hashTargetId = raw["hashTargetId"] as? String
+                item.siblingIndex = raw["siblingIndex"] as? Int
             }
             cases.append(item)
         }
@@ -1278,6 +1285,25 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
                                                             ownColor: ownColor) {
                 values[property] = serialize(color: color)
             }
+        }
+        // A cascade case whose property the file computes with sibling-index()
+        // reads the resolved number (calc-sibling-function.html:
+        // z-index: calc(sibling-index()) computes to 2): the cascade returns
+        // the unresolved calc(), so substitute the target's sibling index in
+        // the computed value the way a computed-value case does, then fold
+        // the calc() the substitution exposed (calc(2) -> 2, calc(2 * 2) ->
+        // 4) with the library's constant-calc evaluation.
+        if let property = item.property,
+           let siblingIndex = item.siblingIndex,
+           let value = values[property],
+           value.range(of: "sibling-index", options: .caseInsensitive) != nil {
+            var resolved = WPT.substituteSiblingIndex(value, index: siblingIndex)
+            if resolved.range(of: "calc(", options: .caseInsensitive) != nil,
+               let parsed = parseValue(resolved),
+               let evaluated = evaluateValue(parsed) {
+                resolved = evaluated
+            }
+            values[property] = resolved
         }
         guard let property = item.property else {
             return .failure(Failure("a cascade case carries no property"))

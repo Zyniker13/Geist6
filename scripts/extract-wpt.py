@@ -442,9 +442,11 @@ def target_font_context(html):
     return {"parent": inherited, "own": own}
 
 
-def target_sibling_index(html):
-    """The 1-based position of the #target element among its element
-    siblings, or None when the file has no such element. sibling-index()
+def target_sibling_index(html, target_id=None):
+    """The 1-based position of the target element among its element
+    siblings, or None when the file has no such element. The target is
+    #target by convention, or `target_id` when the file's script reads a
+    different id (calc-sibling-function.html reads #test). sibling-index()
     resolves to this number at layout time; a static fixture states the
     position the browser sees, so the harness can substitute it the way it
     substitutes font sizes. The scan keeps a stack of open tags and counts
@@ -468,9 +470,11 @@ def target_sibling_index(html):
                     break
             continue
         found = tag_id(attrs)
-        if found == "target":
+        if found == "target" or (target_id and found == target_id):
             # The element's position among its parent's children: the parent
-            # has already opened `children` of them, so #target is next.
+            # has already opened `children` of them, so the target is next.
+            # The target is #target by convention, or the id the file's
+            # script reads (calc-sibling-function.html reads #test).
             parent_children = stack[-1][2] if stack else 0
             return parent_children + 1
         if stack:
@@ -2510,14 +2514,57 @@ def fold_style_bindings(js):
         bindings[bm.group(1)] = bm.group(2)
     if not bindings:
         return js
+    # Replace `<name>.<prop>` with `getComputedStyle(<elem>).<prop>` only
+    # inside the test block that bound <name> to a single-argument
+    # getComputedStyle. A block that binds the same name to a
+    # pseudo-element argument (getComputedStyle(el, '::before')) keeps its
+    # `style.<prop>` references untouched: the harness has no pseudo-element
+    # tree, so those assertions stay out of scope.
     out = js
-    for name, elem_expr in bindings.items():
-        # Replace `<name>.<prop>` with `getComputedStyle(<elem>).<prop>`.
-        out = re.sub(
-            r"(?<![\w$.])" + re.escape(name) + r"\s*\.\s*([\w-]+)",
-            lambda m, e=elem_expr: f"getComputedStyle({e}).{m.group(1)}",
-            out)
-    return out
+    # Find each test block's extent and its single-arg bindings.
+    blocks = []
+    for tm in re.finditer(r"\btest\s*\(", js):
+        open_paren = js.index("(", tm.start())
+        depth = 0
+        pos = open_paren
+        while pos < len(js):
+            if js[pos] == "(":
+                depth += 1
+            elif js[pos] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            pos += 1
+        blocks.append((tm.start(), pos + 1))
+    # A block's single-arg bindings: the names bound to a
+    # getComputedStyle(<elem>) with no second argument in this block.
+    def single_arg_bindings(block_text):
+        found = set()
+        for bm in re.finditer(
+                r"(?:const|let|var)\s+([\w$]+)\s*=\s*"
+                r"getComputedStyle\(\s*"
+                r"(document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\))"
+                r"\s*\)\s*;", block_text):
+            found.add(bm.group(1))
+        return found
+    # Replace within each block that has a single-arg binding.
+    result = []
+    last = 0
+    for start, end in blocks:
+        result.append(js[last:start])
+        block_text = js[start:end]
+        names = single_arg_bindings(block_text)
+        for name in names:
+            if name in bindings:
+                elem_expr = bindings[name]
+                block_text = re.sub(
+                    r"(?<![\w$.])" + re.escape(name) + r"\s*\.\s*([\w-]+)",
+                    lambda m, e=elem_expr: f"getComputedStyle({e}).{m.group(1)}",
+                    block_text)
+        result.append(block_text)
+        last = end
+    result.append(js[last:])
+    return "".join(result)
 
 
 def fold_string_concat(js):
@@ -3091,14 +3138,29 @@ def extract_file(path, relpath):
     # resolved value, while a serialization round-trip (value_valid) keeps the
     # original function text. Cases with no resolvable position stay as they
     # are.
-    sibling_index = target_sibling_index(html)
+    # The id the file's script reads (getElementById('<id>')), so the
+    # sibling-index scan finds the element the assertions read even when it
+    # is not #target (calc-sibling-function.html reads #test).
+    script_target_id = None
+    gm = re.search(r"getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)", js)
+    if gm:
+        script_target_id = gm.group(1)
+    sibling_index = target_sibling_index(html, target_id=script_target_id)
     if sibling_index is not None:
+        # Whether the file's <style> computes a property with sibling-index()
+        # (calc-sibling-function.html: z-index: calc(sibling-index())). A
+        # cascade case whose property the file computes with sibling-index()
+        # reads the resolved number, so the harness substitutes the index in
+        # the computed value the way it does for a computed-value case.
+        style_uses_sibling = bool(
+            re.search(r"sibling-index\s*\(", "\n".join(style_blocks(html))))
         for case in col.cases:
-            if case.get("kind") != "value_computed":
-                continue
-            if not SIBLING_INDEX_RE.search(case.get("input", "")):
-                continue
-            case["siblingIndex"] = sibling_index
+            if case.get("kind") == "value_computed":
+                if not SIBLING_INDEX_RE.search(case.get("input", "")):
+                    continue
+                case["siblingIndex"] = sibling_index
+            elif case.get("kind") == "cascade" and style_uses_sibling:
+                case["siblingIndex"] = sibling_index
     # attr() context: the fixture states the #target element's data-*
     # attributes in its markup, and attr(<name>) in its cases resolves
     # against them the way the browser does. Only computed-value cases carry
