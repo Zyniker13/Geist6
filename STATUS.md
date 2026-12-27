@@ -2,8 +2,8 @@
 
 - **Current milestone:** M13 (No blanket reasons, 0.3.1), added after the 0.3.0 review: 169 scripted xml-family files are still out of scope with one reason. Read ROADMAP M13 first.
 - **Last done:** 2026-12-27: M12 step 6 complete plus the take-backs — extractor fixes (border-*-style no-layout, getElementById element bindings resolved per test block) took back computed-color.html and css3-modsel-14.xml; library fixes (border shorthand longhand expansion, bare currentcolor initial resolution, 8-bit hex alpha shortest round-trip serialization, initial/unset keyword resolution) close the last EF cases. WPT 11782/11782 across 238 files; expected-failures.txt empty.
-- **Last done:** 2026-12-27: M13 step 1 — recorded the current counts per reason (below) and per directory for the reasons M13 targets. No code change.
-- **Next step:** M13 step 2 — delete the "matches against a document tree" reason; read old-tests/common.js and other local helpers; turn every scripted .xml/.xht/.xhtml file into fixtures.
+- **Last done:** 2026-12-27: M13 step 2 — the blanket "matches against a document tree" reason is gone; the extractor reads local helper scripts (old-tests/common.js) and expands helper calls into the assertions they wrap; the markup reader records the tag as written and namespace declarations; the matcher matches case-sensitively in XML mode, resolves namespace prefixes, and excludes hidden elements from nth-of-type. WPT 10646/10677 across 310 files; EF 31 (the new xml-family fixtures' failures, to fix in step 5).
+- **Next step:** M13 step 3 — teach the extractor helper functions defined in the file itself and unroll loops over literal arrays.
 
 ## M13 baseline counts (2026-12-27, 3261 out-of-scope entries)
 
