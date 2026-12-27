@@ -423,33 +423,38 @@ func matchesAttribute(_ attr: AttributeSelector,
 func xmlAttributeMatch(_ attr: AttributeSelector,
                        _ element: SelectorElement,
                        mode: DocumentMode) -> (String, String)? {
-    // The candidates in precedence order: the bare attribute, the attribute
-    // written with the selector's resolved prefix, then — for a universal
-    // prefix — every attribute carrying the local name. An operator is applied
-    // to each candidate in turn, so a bare attribute whose value fails the
-    // comparison does not shadow the prefixed attribute that satisfies it
-    // (`testB[attribute="fail"][test:attribute="pass"]`-style cases).
-    let bare = element.attributes[attr.name].map { (attr.name, $0) }
-    var prefixed: (String, String)?
-    if let ns = attr.namespace, let prefix = ns.prefix, prefix != "*" {
-        prefixed = element.attributes[prefix + ":" + attr.name]
-            .map { (prefix + ":" + attr.name, $0) }
-    }
-    var universal: [(String, String)] = []
-    if attr.namespace?.prefix == "*" {
-        universal = element.attributes.filter { key, _ in
-            key == attr.name || key.hasSuffix(":" + attr.name)
+    // A prefixed attribute selector ([a|title]) matches only the attribute
+    // the element writes with that prefix (`a:title`): in XML mode the bare
+    // `title` is in no namespace, not namespace a, so it must not match
+    // (Selectors 4 §6.3). A universal-prefix selector ([*|title]) matches an
+    // attribute carrying the local name with any prefix or none. A bare
+    // selector ([title]) matches the bare attribute only.
+    //
+    // Within the candidates the selector admits, an operator is applied to
+    // each in turn, so a candidate whose value fails the comparison does not
+    // shadow one that satisfies it.
+    let candidates: [(String, String)]
+    if let ns = attr.namespace, let prefix = ns.prefix {
+        if prefix == "*" {
+            candidates = element.attributes.filter { key, _ in
+                key == attr.name || key.hasSuffix(":" + attr.name)
+            }
+        } else {
+            candidates = element.attributes[prefix + ":" + attr.name]
+                .map { [(prefix + ":" + attr.name, $0)] } ?? []
         }
+    } else {
+        candidates = element.attributes[attr.name]
+            .map { [(attr.name, $0)] } ?? []
     }
-    for candidate in [bare, prefixed] + universal.map { Optional($0) } {
-        guard let (key, value) = candidate else { continue }
+    for (key, value) in candidates {
         if attributeOperatorMatches(attr, value, mode: mode) {
             return (key, value)
         }
     }
     // No candidate satisfies the operator; return the first present candidate
     // (or nil) so an existence check still sees the attribute.
-    return bare ?? prefixed ?? universal.first
+    return candidates.first
 }
 
 /// Whether an attribute selector's operator matches a value.
