@@ -1,0 +1,13 @@
+{
+ "file": "css/css-values/random-in-media.tentative.html",
+ "cases": [
+  {
+   "kind": "media_query_unknown",
+   "input": "(width > random(10px, 30px))"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(width > random(--foo, 10px, 30px))"
+  }
+ ]
+}

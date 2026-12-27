@@ -1,0 +1,65 @@
+{
+ "file": "css/mediaqueries/prefers-contrast.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-contrast)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-contrast: no-preference)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-contrast: more)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-contrast: less)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-contrast: custom)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-contrast: increase)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-contrast: none)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-contrast: forced high)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-contrast: forced low)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-contrast > increase)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-increased-contrast)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-decreased-contrast)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-contrast: high)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-contrast: low)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-contrast: forced)"
+  }
+ ]
+}

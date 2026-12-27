@@ -1,0 +1,49 @@
+{
+ "file": "css/mediaqueries/prefers-bold-text.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-bold-text)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-bold-text: no-preference)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-bold-text: bold)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-bold-text: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-bold-text: none)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-bold-text: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-bold-text: no-preference bold)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-bold-text: bolder)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-bold-text: no-preference/bold)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-bold-text = bold)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-bold-text >= bold)"
+  }
+ ]
+}

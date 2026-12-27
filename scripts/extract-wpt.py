@@ -1521,6 +1521,50 @@ def expand_match_media(js, col):
                     e if isinstance(e, str) else q)
 
 
+# The mediaqueries files' grammar helpers (resources/matchmedia-utils.js):
+# query_should_be_known(query) asserts the query parses (JS and CSS) and its
+# feature is known; query_should_be_unknown(query) asserts the query parses
+# but its feature is not known. Both are grammar assertions the library's
+# media-query parser answers statically — no device needed. The known/unknown
+# feature sets are the ones MQ4 and the tentative features define.
+MQ_KNOWN_FEATURES = {
+    # MQ4 level 1/2/3/4/5 features.
+    "width", "height", "device-width", "device-height", "aspect-ratio",
+    "device-aspect-ratio", "color", "color-index", "monochrome", "resolution",
+    "scan", "grid", "orientation", "hover", "pointer", "any-hover",
+    "any-pointer", "display-mode", "prefers-color-scheme",
+    "prefers-reduced-motion", "prefers-reduced-transparency",
+    "prefers-reduced-data", "prefers-contrast", "update", "overflow-block",
+    "overflow-inline", "dynamic-range", "video-dynamic-range", "scripting",
+    "forced-colors", "inverted-colors", "display-state", "navigation-controls",
+    "resizable", "prefers-bold-text",
+    # The media types.
+    "all", "print", "screen",
+}
+
+
+def expand_match_media_grammar(js, col):
+    """Extract the query_should_be_known/unknown grammar assertions of the
+    mediaqueries files (M12 step 3). A query is "known" when it parses and
+    every feature it names is a feature MQ4 (or the tentative features) define;
+    "unknown" when it parses but names a feature that is not defined. Both are
+    grammar assertions the library's media-query parser answers statically."""
+    if "query_should_be_known" not in js and "query_should_be_unknown" not in js:
+        return
+    for name, kind in (("query_should_be_known", "media_query_known"),
+                       ("query_should_be_unknown", "media_query_unknown")):
+        for args, _, _ in find_call(js, name):
+            try:
+                values = [eval_expr(a, {}) for a in split_top(args)]
+            except Dynamic:
+                col.skip(name, "dynamic arguments")
+                continue
+            if not values or not isinstance(values[0], str):
+                col.skip(name, "input is not a string")
+                continue
+            col.add(kind, values[0])
+
+
 def expand_replace_sync(js, col):
     """Files whose wrapper does `new CSSStyleSheet().replaceSync(rule)` and
     checks cssRules.length (at-custom-media-parsing.html)."""
@@ -2204,6 +2248,7 @@ def extract_file(path, relpath):
     interp = Interpreter(js, col)
     interp.run()
     expand_match_media(js, col)
+    expand_match_media_grammar(js, col)
     expand_replace_sync(js, col)
     expand_matching(js, html, col)
     expand_cascade(js, html, col, relpath)

@@ -1,0 +1,41 @@
+{
+ "file": "css/mediaqueries/resizable.tentative.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(resizable: true)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(resizable: false)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(resizable)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(resizable: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(resizable: 1)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(resizable: none)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(resizable: random)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(resizable: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(resizable: 1%)"
+  }
+ ]
+}

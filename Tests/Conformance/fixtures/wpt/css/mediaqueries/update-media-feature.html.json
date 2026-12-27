@@ -1,0 +1,33 @@
+{
+ "file": "css/mediaqueries/update-media-feature.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(update)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(update: none)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(update: slow)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(update: fast)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(update: ?)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(update: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(update: 0)"
+  }
+ ]
+}

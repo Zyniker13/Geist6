@@ -1,0 +1,25 @@
+{
+ "file": "css/mediaqueries/navigation-controls.tentative.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(navigation-controls)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(navigation-controls: none)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(navigation-controls: back-button)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(navigation-controls: none back-button)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(navigation-controls: back-button/none)"
+  }
+ ]
+}

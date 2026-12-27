@@ -1,0 +1,53 @@
+{
+ "file": "css/mediaqueries/dynamic-range.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(dynamic-range: standard)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(dynamic-range: high)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(video-dynamic-range: standard)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(video-dynamic-range: high)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(dynamic-range)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(video-dynamic-range)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(dynamic-range: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(dynamic-range: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(dynamic-range: invalid)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(video-dynamic-range: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(video-dynamic-range: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(video-dynamic-range: invalid)"
+  }
+ ]
+}

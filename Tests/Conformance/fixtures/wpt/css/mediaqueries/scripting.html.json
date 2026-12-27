@@ -1,0 +1,33 @@
+{
+ "file": "css/mediaqueries/scripting.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(scripting)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(scripting: enabled)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(scripting: initial-only)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(scripting: none)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(scripting: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(scripting: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(scripting: invalid)"
+  }
+ ]
+}

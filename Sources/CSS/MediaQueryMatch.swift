@@ -156,6 +156,136 @@ public func mediaQueryMatches(_ input: String,
     return false
 }
 
+/// The value set of an ident-valued feature: the idents MQ4 (and the
+/// tentative features the WPT tests) define for it. A query whose feature
+/// value is not in the feature's value set is not a known query (the WPT's
+/// query_is_known/query_is_unknown distinguish them). Returns nil for a
+/// feature with no fixed value set (a numeric or length feature), whose value
+/// is checked by its type instead.
+func mediaFeatureValueSet(_ name: String) -> Set<String>? {
+    switch name {
+    case "orientation": return ["landscape", "portrait"]
+    case "scan": return ["progressive", "interlace"]
+    case "hover": return ["hover", "none"]
+    case "pointer": return ["none", "coarse", "fine"]
+    case "display-mode":
+        return ["browser", "minimal-ui", "standalone", "fullscreen",
+                "picture-in-picture", "application", "unframed",
+                "window-controls-overlay"]
+    case "prefers-color-scheme": return ["light", "dark"]
+    case "prefers-reduced-motion": return ["no-preference", "reduce"]
+    case "prefers-contrast":
+        // The MQ4 values plus the legacy spellings (normalized by mediaIdent).
+        return ["no-preference", "more", "less", "custom",
+                "standard", "higher", "lower"]
+    case "prefers-reduced-transparency": return ["no-preference", "reduce"]
+    case "prefers-reduced-data": return ["no-preference", "reduce"]
+    case "update": return ["none", "slow", "fast"]
+    case "overflow-block", "overflow-inline":
+        return ["none", "optional", "scroll", "paged"]
+    case "dynamic-range", "video-dynamic-range":
+        return ["standard", "high"]
+    case "scripting": return ["none", "initial-only", "enabled"]
+    case "forced-colors": return ["none", "active"]
+    case "inverted-colors": return ["none", "inverted"]
+    case "display-state":
+        return ["normal", "minimized", "maximized", "fullscreen"]
+    case "navigation-controls":
+        return ["none", "back-button", "forward-button", "reload-button",
+                "stop-button", "home-button", "next-button", "previous-button",
+                "bookmarks-button", "open-search-button", "settings-button",
+                "close-button"]
+    case "resizable": return ["true", "false"]
+    case "prefers-bold-text": return ["no-preference", "bold"]
+    default: return nil
+    }
+}
+
+/// Whether a media query list is "known" (the WPT's query_is_known): every
+/// query in the list parses and every feature it names is a feature MQ4 (or
+/// the tentative features) defines, with a value the feature accepts. A query
+/// that names an unknown feature, or whose feature value is not valid for its
+/// feature, is not known. The answer follows from the query alone — no device
+/// is consulted — so it is a grammar assertion the parser answers.
+public func mediaQueryKnown(_ input: String) -> Bool {
+    let trimmed = input.trimmingCharacters(in: .whitespaces)
+    if trimmed.isEmpty { return false }
+    var sawQuery = false
+    for part in splitMediaQueryList(trimmed) {
+        for sub in splitOnOrKeyword(part) {
+            guard let query = parseMediaQuery(sub) else { return false }
+            // A constant query (true/false) is known.
+            if query.constant != nil {
+                sawQuery = true
+                continue
+            }
+            // The media type must be a known type (or `all`/omitted).
+            if let mediaType = query.mediaType,
+               mediaType != "all",
+               mediaType != "screen", mediaType != "print",
+               mediaType != "tty", mediaType != "tv",
+               mediaType != "embossed", mediaType != "braille",
+               mediaType != "touch", mediaType != "projection",
+               mediaType != "handheld", mediaType != "speech" {
+                return false
+            }
+            for feature in query.features {
+                guard mediaFeatureKnown(feature) else { return false }
+            }
+            sawQuery = true
+        }
+    }
+    return sawQuery
+}
+
+/// Whether one feature constraint names a feature MQ4 (or the tentative
+/// features) defines, with a value the feature accepts.
+func mediaFeatureKnown(_ feature: MediaFeatureConstraint) -> Bool {
+    // The feature name must be one the parser or the evaluator knows.
+    let knownNames: Set<String> = [
+        "width", "height", "device-width", "device-height", "aspect-ratio",
+        "device-aspect-ratio", "color", "color-index", "monochrome",
+        "resolution", "scan", "grid", "orientation", "hover", "pointer",
+        "any-hover", "any-pointer", "display-mode", "prefers-color-scheme",
+        "prefers-reduced-motion", "prefers-reduced-transparency",
+        "prefers-reduced-data", "prefers-contrast", "update", "overflow-block",
+        "overflow-inline", "dynamic-range", "video-dynamic-range", "scripting",
+        "forced-colors", "inverted-colors", "display-state",
+        "navigation-controls", "resizable", "prefers-bold-text",
+    ]
+    guard knownNames.contains(feature.name) else { return false }
+    // An ident-valued feature takes only the boolean or colon form: the range
+    // operators (>=, <=, >, <) and the `=`/`!=` spellings are for numeric and
+    // length features, so an ident feature with a range operator is unknown
+    // (the WPT's prefers-bold-text and prefers-contrast files pin this).
+    if feature.op != .boolean && feature.op != .exact,
+       mediaFeatureValueSet(feature.name) != nil {
+        return false
+    }
+    // The value, when the feature takes one, must be valid for the feature.
+    if let value = feature.value {
+        switch value {
+        case .ident(let ident):
+            // An ident feature: the ident must be in the feature's value set.
+            if let valueSet = mediaFeatureValueSet(feature.name) {
+                guard valueSet.contains(mediaIdent(feature.name, ident))
+                    || valueSet.contains(ident) else {
+                    return false
+                }
+            }
+        case .number:
+            // A numeric feature (color, color-index, monochrome, grid,
+            // aspect-ratio): any number is a valid value shape.
+            break
+        case .length, .relativeLength, .percent, .ratio, .resolution:
+            // A length/ratio/resolution feature: the type was validated at
+            // parse time (parseMediaFeatureValue returned nil otherwise).
+            break
+        }
+    }
+    return true
+}
+
 /// Parse a media query list into its queries. Commas and the `or` keyword
 /// separate queries (they have the same precedence); each query is parsed on
 /// its own, and a query that does not parse is dropped (it contributes no

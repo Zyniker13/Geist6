@@ -1,0 +1,41 @@
+{
+ "file": "css/mediaqueries/prefers-reduced-data.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-reduced-data)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-reduced-data: no-preference)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-reduced-data: reduce)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-reduced-data: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-reduced-data: none)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-reduced-data: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-reduced-data: no-preference reduce)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-reduced-data: reduced)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-reduced-data: no-preference/reduce)"
+  }
+ ]
+}

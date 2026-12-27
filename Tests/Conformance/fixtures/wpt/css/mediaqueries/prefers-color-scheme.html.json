@@ -1,0 +1,45 @@
+{
+ "file": "css/mediaqueries/prefers-color-scheme.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-color-scheme)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-color-scheme: light)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(prefers-color-scheme: dark)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-color-scheme: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-color-scheme: none)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-color-scheme: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-color-scheme: dark 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-color-scheme: dark light)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-color-scheme: light/dark)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(prefers-color-scheme: no-preference)"
+  }
+ ]
+}

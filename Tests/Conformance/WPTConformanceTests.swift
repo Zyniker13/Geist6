@@ -1207,6 +1207,23 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             return .failure(Failure("expected \(expected), got \(serialized)"))
         }
         return .success(())
+    case "media_query_known":
+        // A query the WPT says is known: it parses and every feature it names
+        // is a feature MQ4 (or the tentative features) defines, with a value
+        // the feature accepts (the WPT's query_should_be_known). The answer
+        // follows from the query alone — no device is consulted.
+        if !mediaQueryKnown(item.input) {
+            return .failure(Failure("expected a known query, got an unknown one"))
+        }
+        return .success(())
+    case "media_query_unknown":
+        // A query the WPT says is unknown: it parses but names a feature that
+        // is not defined, or a value the feature does not accept (the WPT's
+        // query_should_be_unknown).
+        if mediaQueryKnown(item.input) {
+            return .failure(Failure("expected an unknown query, got a known one"))
+        }
+        return .success(())
     case "rule_valid":
         // The rule must match its at-rule grammar (@custom-media, @layer, and
         // the others the WPT tests).

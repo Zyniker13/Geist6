@@ -1,0 +1,13 @@
+{
+ "file": "css/css-values/tree-counting/sibling-function-media-query.tentative.html",
+ "cases": [
+  {
+   "kind": "media_query_unknown",
+   "input": "(width > calc(0px * sibling-index()))"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(width > calc(0px * sibling-count()))"
+  }
+ ]
+}

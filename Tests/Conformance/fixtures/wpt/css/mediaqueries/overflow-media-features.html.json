@@ -1,0 +1,65 @@
+{
+ "file": "css/mediaqueries/overflow-media-features.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(overflow-inline)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(overflow-inline: none)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(overflow-inline: scroll)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(overflow-block)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(overflow-block: none)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(overflow-block: scroll)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(overflow-block: paged)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "overflow-inline"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(overflow-inline: ?)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(overflow-inline: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(overflow-inline: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "overflow-block"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(overflow-block: ?)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(overflow-block: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(overflow-block: 0)"
+  }
+ ]
+}

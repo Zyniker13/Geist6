@@ -1,0 +1,37 @@
+{
+ "file": "css/mediaqueries/inverted-colors.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(inverted-colors)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(inverted-colors: none)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(inverted-colors: inverted)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(inverted-colors: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(inverted-colors: no-preference)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(inverted-colors: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(inverted-colors: none inverted)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(inverted-colors: none/inverted)"
+  }
+ ]
+}

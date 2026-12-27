@@ -1,0 +1,13 @@
+{
+ "file": "css/mediaqueries/display-mode.tentative.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(display-mode: unframed)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(display-mode: window-controls-overlay)"
+  }
+ ]
+}

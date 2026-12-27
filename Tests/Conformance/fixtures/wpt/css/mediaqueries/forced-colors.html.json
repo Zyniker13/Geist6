@@ -1,0 +1,41 @@
+{
+ "file": "css/mediaqueries/forced-colors.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(forced-colors)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(forced-colors: none)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(forced-colors: active)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(forced-colors: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(forced-colors: no-preference)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(forced-colors: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(forced-colors: active 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(forced-colors: none active)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(forced-colors: active/none)"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "file": "css/mediaqueries/display-mode.html",
+ "cases": [
+  {
+   "kind": "media_query_known",
+   "input": "(display-mode)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(display-mode: standalone)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(display-mode: browser)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(display-mode: minimal-ui)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(display-mode: fullscreen)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(display-mode: picture-in-picture)"
+  },
+  {
+   "kind": "media_query_known",
+   "input": "(display-mode: application)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(display-mode: 0)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(display-mode: none)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(display-mode: random)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(display-mode: 10px)"
+  },
+  {
+   "kind": "media_query_unknown",
+   "input": "(display-mode: 1%)"
+  }
+ ]
+}
