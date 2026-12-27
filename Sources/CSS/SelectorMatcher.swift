@@ -140,78 +140,82 @@ func matchesSequence(_ compounds: [CompoundSelector],
                           namespaces: namespaces) else {
         return false
     }
-    // Walk the combinators right to left. A leading combinator (a relative
-    // selector, :has) has one more combinator than the gap between
-    // compounds; it is handled by the caller (:has), not here.
-    var candidate: SelectorElement = element
-    var compoundIndex = compounds.count - 2
-    var combinatorIndex = combinators.count - 1
-    while compoundIndex >= 0, combinatorIndex >= 0 {
-        let combinator = combinators[combinatorIndex]
-        if combinator == .subsequentSibling {
-            // ~ matches any previous sibling that satisfies the compound;
-            // walk previous siblings until one matches.
-            var sibling = candidate.previousElementSibling
-            var matched = false
-            while let s = sibling {
-                if matchesCompound(compounds[compoundIndex], s, mode: mode,
-                                   scopeRoot: scopeRoot,
-                                   namespaces: namespaces) {
-                    candidate = s
-                    matched = true
-                    break
-                }
-                sibling = s.previousElementSibling
-            }
-            guard matched else { return false }
-            compoundIndex -= 1
-            combinatorIndex -= 1
-            continue
-        }
-        if combinator == .descendant {
-            // The descendant combinator matches any ancestor; walk up until
-            // one matches the compound.
-            var ancestorCandidate = candidate.parentElement
-            var matched = false
-            while let a = ancestorCandidate {
-                if matchesCompound(compounds[compoundIndex], a, mode: mode,
-                                   scopeRoot: scopeRoot,
-                                   namespaces: namespaces) {
-                    candidate = a
-                    matched = true
-                    break
-                }
-                ancestorCandidate = a.parentElement
-            }
-            guard matched else { return false }
-            compoundIndex -= 1
-            combinatorIndex -= 1
-            continue
-        }
-        let next: SelectorElement?
-        switch combinator {
-        case .descendant:
-            next = nil  // handled above
-        case .child:
-            next = candidate.parentElement
-        case .nextSibling:
-            next = candidate.previousElementSibling
-        case .subsequentSibling:
-            next = nil  // handled above
-        }
-        guard let stepped = next else { return false }
-        guard matchesCompound(compounds[compoundIndex], stepped,
-                              mode: mode, scopeRoot: scopeRoot,
-                              namespaces: namespaces) else {
-            return false
-        }
-        candidate = stepped
-        compoundIndex -= 1
-        combinatorIndex -= 1
+    // Walk the combinators right to left with backtracking: a descendant or
+    // subsequent-sibling step offers several candidates (every ancestor, or
+    // every previous sibling, matching the compound), and the nearest one is
+    // not always the one a later combinator can reach — `blockquote > div p`
+    // needs the `div` to be the blockquote's child, not the nearest div. The
+    // search tries each candidate in turn and recurses; it is bounded by the
+    // tree size per step.
+    return matchesSequenceFromCompound(compounds, combinators,
+                                       element, compoundIndex: compounds.count - 2,
+                                       combinatorIndex: combinators.count - 1,
+                                       mode: mode, scopeRoot: scopeRoot,
+                                       namespaces: namespaces)
+}
+
+/// The backtracking step of the right-to-left sequence match: `candidate`
+/// matched `compounds[compoundIndex + 1]`; find a candidate for
+/// `compounds[compoundIndex]` related to it by `combinators[combinatorIndex]`
+/// and recurse.
+func matchesSequenceFromCompound(_ compounds: [CompoundSelector],
+                                 _ combinators: [Combinator],
+                                 _ candidate: SelectorElement,
+                                 compoundIndex: Int,
+                                 combinatorIndex: Int,
+                                 mode: DocumentMode,
+                                 scopeRoot: SelectorElement?,
+                                 namespaces: [String: String]?) -> Bool {
+    guard compoundIndex >= 0 else {
+        // Every compound is matched; the sequence is complete.
+        return true
     }
-    // If there are compounds left but no combinators, the sequence is
-    // malformed; treat it as no match.
-    return compoundIndex < 0
+    guard combinatorIndex >= 0 else {
+        // Compounds left but no combinators: the sequence is malformed.
+        return false
+    }
+    let combinator = combinators[combinatorIndex]
+    let compound = compounds[compoundIndex]
+    // The candidates the combinator relates to the current candidate, in the
+    // order the combinator reaches them.
+    let candidates: [SelectorElement]
+    switch combinator {
+    case .descendant:
+        // Any ancestor, nearest first.
+        var result: [SelectorElement] = []
+        var ancestor = candidate.parentElement
+        while let a = ancestor {
+            result.append(a)
+            ancestor = a.parentElement
+        }
+        candidates = result
+    case .child:
+        candidates = candidate.parentElement.map { [$0] } ?? []
+    case .nextSibling:
+        candidates = candidate.previousElementSibling.map { [$0] } ?? []
+    case .subsequentSibling:
+        // Any previous sibling, nearest first.
+        var result: [SelectorElement] = []
+        var sibling = candidate.previousElementSibling
+        while let s = sibling {
+            result.append(s)
+            sibling = s.previousElementSibling
+        }
+        candidates = result
+    }
+    for stepped in candidates {
+        guard matchesCompound(compound, stepped, mode: mode,
+                              scopeRoot: scopeRoot,
+                              namespaces: namespaces) else { continue }
+        if matchesSequenceFromCompound(compounds, combinators, stepped,
+                                       compoundIndex: compoundIndex - 1,
+                                       combinatorIndex: combinatorIndex - 1,
+                                       mode: mode, scopeRoot: scopeRoot,
+                                       namespaces: namespaces) {
+            return true
+        }
+    }
+    return false
 }
 
 /// The ancestor chain of an element, outermost-last (for the descendant
