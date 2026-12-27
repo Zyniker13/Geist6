@@ -167,3 +167,16 @@ Steps, one commit each with `scripts/check.sh` green:
 6. Fix every new failure, largest group first. The WPT files are right when they disagree with the code.
 
 Done when: steps 1 to 6 are committed, no `.xml`, `.xht`, or `.xhtml` file is out of scope except as a reftest or for a per-case reason, `STATUS.md` shows the before and after counts, `expected-failures.txt` is empty again, `CHANGELOG.md` has a 0.3.0 entry, and tag `v0.3.0` is pushed on a commit whose CI is green on both platforms. Then list "Move to BITS-Freeware" under Needs the Maintainer again.
+
+## M13: No blanket reasons, 0.3.1
+A review of 0.3.0 found that M12's "Done when" isn't met:
+- 169 `.xml`, `.xht`, and `.xhtml` files are still out of scope as "matches against a document tree, not a parsing assertion", 160 of them in `css/selectors/old-tests`. Those are `testharness.js` tests: `css3-modsel-100.xml` asserts `assert_background_color('t1', LIME)` through the helpers in `old-tests/common.js`, which wrap `getComputedStyle(...)` in `assert_equals` and `assert_not_equals`. `scripts/extract-wpt.py` still maps every such file to the old reason (lines 77 and 147). M12 step 2 took back only `css3-modsel-14.xml`.
+- 552 files are out as "no statically extractable assertion calls" and 321 as "contains no test() calls". A sample shows assertions the extractor can read but doesn't: `css/css-cascade/at-scope-parsing.html` defines `test_valid` and `test_invalid` in the file and calls them with literal strings, `css/css-cascade/scope-evaluation.html` wraps its checks in `assert_green(selector)`, and `css/css-values/absolute-length-units-001.html` loops over a literal array of ids.
+
+Steps, one commit each with `scripts/check.sh` green:
+1. Record the current counts per directory and per reason in `STATUS.md`.
+2. Delete the "matches against a document tree" reason from `scripts/extract-wpt.py`. Read the assertion helpers a file loads (`old-tests/common.js` and any other local `.js` it names) as helpers, add XML namespaces to the markup reader where a file needs them, and turn every scripted `.xml`, `.xht`, and `.xhtml` file into fixtures. Only a reftest or a per-case reason may keep one out.
+3. Teach the extractor helper functions defined in the file itself: a function whose body is assertion calls on its parameters is expanded at each call with literal arguments, and a `for` loop or `forEach` over a literal array is unrolled. Re-run and record how many files each reason lost.
+4. Extend the extractor test from M12 step 5 with `css3-modsel-100.xml`, `at-scope-parsing.html`, `scope-evaluation.html`, `absolute-length-units-001.html`, and ten more files from the two "no assertion" reasons, naming the cases each must yield. Add a check that fails if any reason in `out-of-scope.txt` isn't in the extractor's list of per-case reasons.
+5. Fix every new failure, largest group first. The WPT files are right when they disagree with the code.
+Done when: steps 1 to 5 are committed, no reason in `out-of-scope.txt` names a whole file type, `STATUS.md` shows the before and after counts, `expected-failures.txt` is empty, `CHANGELOG.md` has a 0.3.1 entry, and tag `v0.3.1` is pushed on a commit whose CI is green on both platforms. Then list "Move to BITS-Freeware" under Needs the Maintainer again.
