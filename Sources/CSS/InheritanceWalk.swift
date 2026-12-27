@@ -72,6 +72,17 @@ func keepsCurrentColorKeyword(_ value: String) -> Bool {
     return false
 }
 
+/// The properties whose initial value the walk fills when an element neither
+/// declares nor inherits them (the properties the computed-style fixtures
+/// read). A property outside this set stays absent when unstyled.
+let propertyInitialValuesTracked: Set<String> = [
+    "background-color", "border-top-color", "border-right-color",
+    "border-bottom-color", "border-left-color", "border-color",
+    "outline-color", "color", "border-top-style", "border-right-style",
+    "border-bottom-style", "border-left-style", "border-style",
+    "outline-style",
+]
+
 /// The initial value of a property (Cascade 5 §6.1), for the properties the
 /// computed-style fixtures read. Returns nil for a property with no known
 /// initial value (the walk leaves it absent, and the inheritance walk fills
@@ -514,6 +525,17 @@ public func inheritedValues(parent: [String: String],
     for (name, parentValue) in parent {
         if result[name] == nil, cssPropertyInherits[name] == true {
             result[name] = parentValue
+        }
+    }
+
+    // A property the element neither declares nor inherits takes its INITIAL
+    // value (CSS Cascade 5 §6.1): getComputedStyle returns the initial value
+    // for an unstyled property (an element no rule matches reads
+    // background-color: transparent, color: black). Fill the properties the
+    // computed-style fixtures read whose initial value is known.
+    for name in propertyInitialValuesTracked {
+        if result[name] == nil, let initial = propertyInitialValue(name) {
+            result[name] = initial
         }
     }
 
