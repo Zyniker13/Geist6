@@ -3347,6 +3347,10 @@ def dynamic_script_reason(js, html):
     # flush, innerText assignment): the assertion needs a running script.
     if re.search(r"test_composition|test_interpolation|test_animation", js):
         return "uses an animation; the computed value depends on timing"
+    # An async test whose assertion runs after load (async_test, onload,
+    # step_func): the assertion needs the script to run.
+    if re.search(r"async_test\s*\(|onload\s*=|step_func", js):
+        return "uses await or a fetch; needs a running script"
     if re.search(r"offsetWidth|offsetHeight|innerText\s*=|textContent\s*="
                  r"|\.media\s*=", js):
         return "mutates the tree or listens for events; needs dynamic behavior"

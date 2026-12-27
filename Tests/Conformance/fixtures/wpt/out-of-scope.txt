@@ -975,23 +975,23 @@ css/css-syntax/charset/page-utf16-css-bomless-utf16.html	file	no inline script, 
 css/css-syntax/charset/page-utf16-css-bomless-utf16be.html	file	no inline script, not a test
 css/css-syntax/charset/page-utf16-css-no-decl-ascii-only.html	file	no inline script, not a test
 css/css-syntax/charset/page-utf16-css-no-decl.html	file	no inline script, not a test
-css/css-syntax/charset/page-windows-1251-charset-attribute-bogus.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-charset-attribute-empty.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-at-charset-1250-charset-attribute-windows-1253.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-at-charset-bogus-charset-attribute-windows-1250.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-at-charset-bogus.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-at-charset-utf16-ascii-only.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-at-charset-utf16.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-at-charset-utf16be.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-at-charset-windows-1250-in-utf16.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-at-charset-windows-1250-in-utf16be.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-http-bogus-at-charset-windows-1250.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-http-bogus.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-http-windows-1250-at-charset-windows-1253.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-no-decl.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1251-css-utf8-bom.html	file	no statically extractable assertion calls
-css/css-syntax/charset/page-windows-1252-http-windows-1251-css-utf8-bom.html	file	no statically extractable assertion calls
-css/css-syntax/charset/xml-stylesheet-page-windows-1251-charset-attribute-windows-1250.xhtml	file	no statically extractable assertion calls
+css/css-syntax/charset/page-windows-1251-charset-attribute-bogus.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-charset-attribute-empty.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-at-charset-1250-charset-attribute-windows-1253.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-at-charset-bogus-charset-attribute-windows-1250.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-at-charset-bogus.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-at-charset-utf16-ascii-only.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-at-charset-utf16.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-at-charset-utf16be.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-at-charset-windows-1250-in-utf16.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-at-charset-windows-1250-in-utf16be.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-http-bogus-at-charset-windows-1250.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-http-bogus.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-http-windows-1250-at-charset-windows-1253.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-no-decl.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1251-css-utf8-bom.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/page-windows-1252-http-windows-1251-css-utf8-bom.html	file	uses await or a fetch; needs a running script
+css/css-syntax/charset/xml-stylesheet-page-windows-1251-charset-attribute-windows-1250.xhtml	file	uses await or a fetch; needs a running script
 css/css-syntax/crashtests/atrule-with-escape-character.html	file	no inline script, not a test
 css/css-syntax/crashtests/unclosed-content-attr-bracket.html	file	contains no test() calls
 css/css-syntax/crashtests/unclosed-open-brackets.html	file	contains no test() calls
@@ -1065,7 +1065,7 @@ css/css-values/attr-css-wide-keywords.html	file	mutates the tree or listens for 
 css/css-values/attr-cycle.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-cycle.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-dynamic-marker-content.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/attr-dynamic-marker-content.html	file	contains no test() calls
+css/css-values/attr-dynamic-marker-content.html	file	uses await or a fetch; needs a running script
 css/css-values/attr-in-max.html	file	no inline script, not a test
 css/css-values/attr-in-slotted-ref.html	file	no inline script, not a test
 css/css-values/attr-in-slotted.html	file	no inline script, not a test
@@ -1327,8 +1327,8 @@ css/css-values/calc-z-index-fractions-001.html	file	mutates the tree or listens 
 css/css-values/calc-zero-percent-height.html	file	contains no test() calls
 css/css-values/cap-invalidation.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/cap-unit-001.html	file	no inline script, not a test
-css/css-values/ch-empty-pseudo-recalc-on-font-load.html	file	no statically extractable assertion calls
-css/css-values/ch-pseudo-recalc-on-font-load.html	file	no statically extractable assertion calls
+css/css-values/ch-empty-pseudo-recalc-on-font-load.html	file	uses await or a fetch; needs a running script
+css/css-values/ch-pseudo-recalc-on-font-load.html	file	uses await or a fetch; needs a running script
 css/css-values/ch-recalc-on-font-load.html	file	needs layout or metrics
 css/css-values/ch-unit-001.html	file	no inline script, not a test
 css/css-values/ch-unit-002.html	file	no inline script, not a test
@@ -1695,16 +1695,16 @@ css/css-values/urls/cross-origin/url-svg-filter-cross-origin-use-credentials.sub
 css/css-values/urls/empty.html	file	no statically extractable assertion calls
 css/css-values/urls/fragment-only.html	file	no statically extractable assertion calls
 css/css-values/urls/integrity/url-font-integrity-after-load-without-integrity-negative.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/urls/integrity/url-font-integrity-after-load-without-integrity-negative.html	file	contains no test() calls
+css/css-values/urls/integrity/url-font-integrity-after-load-without-integrity-negative.html	file	uses await or a fetch; needs a running script
 css/css-values/urls/integrity/url-font-integrity-negative.sub.html	file	uses await or a fetch; needs a running script
 css/css-values/urls/integrity/url-font-integrity-no-cors-negative.sub.html	file	no inline script, not a test
 css/css-values/urls/integrity/url-font-integrity-same-origin-negative.html	file	no inline script, not a test
 css/css-values/urls/integrity/url-font-integrity-same-origin.html	file	no inline script, not a test
 css/css-values/urls/integrity/url-font-integrity.sub.html	file	uses await or a fetch; needs a running script
 css/css-values/urls/integrity/url-image-integrity-after-load-without-integrity-negative.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/urls/integrity/url-image-integrity-after-load-without-integrity-negative.html	file	contains no test() calls
+css/css-values/urls/integrity/url-image-integrity-after-load-without-integrity-negative.html	file	uses await or a fetch; needs a running script
 css/css-values/urls/integrity/url-image-integrity-after-load-without-integrity.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-values/urls/integrity/url-image-integrity-after-load-without-integrity.html	file	contains no test() calls
+css/css-values/urls/integrity/url-image-integrity-after-load-without-integrity.html	file	uses await or a fetch; needs a running script
 css/css-values/urls/integrity/url-image-integrity-negative.sub.html	file	no inline script, not a test
 css/css-values/urls/integrity/url-image-integrity-no-cors-negative.sub.html	file	no inline script, not a test
 css/css-values/urls/integrity/url-image-integrity-same-origin-negative.html	file	no inline script, not a test
@@ -2023,9 +2023,9 @@ css/selectors/attribute-selectors/style-attribute-selector.html	reset_style	dyna
 css/selectors/attribute-selectors/style-attribute-selector.html	set_style	dynamic arguments
 css/selectors/backdrop-input-crash.html	file	contains no test() calls
 css/selectors/caret-color-visited-inheritance-ref.html	cascade	tests dynamic re-matching
-css/selectors/caret-color-visited-inheritance-ref.html	file	contains no test() calls
+css/selectors/caret-color-visited-inheritance-ref.html	file	uses await or a fetch; needs a running script
 css/selectors/caret-color-visited-inheritance.html	cascade	tests dynamic re-matching
-css/selectors/caret-color-visited-inheritance.html	file	contains no test() calls
+css/selectors/caret-color-visited-inheritance.html	file	uses await or a fetch; needs a running script
 css/selectors/child-indexed-during-parse.html	file	no statically extractable assertion calls
 css/selectors/child-indexed-no-parent-ref.html	file	no inline script, not a test
 css/selectors/child-indexed-no-parent.html	file	no inline script, not a test
@@ -2229,7 +2229,7 @@ css/selectors/focus-within-013.html	file	mutates the tree or listens for events;
 css/selectors/focus-within-display-none-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/focus-within-display-none-001.html	file	uses a timer; the assertion depends on timing
 css/selectors/focus-within-focus-move.html	cascade	tests dynamic re-matching
-css/selectors/focus-within-focus-move.html	file	no statically extractable assertion calls
+css/selectors/focus-within-focus-move.html	file	uses await or a fetch; needs a running script
 css/selectors/focus-within-removal.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/focus-within-removal.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/focus-within-shadow-001-ref.html	file	no inline script, not a test
@@ -2390,7 +2390,7 @@ css/selectors/invalidation/child-indexed-pseudo-classes-in-has.html	cascade	test
 css/selectors/invalidation/child-indexed-pseudo-classes-in-has.html	file	no statically extractable assertion calls
 css/selectors/invalidation/class-id-attr-ref.html	file	no inline script, not a test
 css/selectors/invalidation/class-id-attr.html	cascade	tests dynamic re-matching
-css/selectors/invalidation/class-id-attr.html	file	contains no test() calls
+css/selectors/invalidation/class-id-attr.html	file	uses await or a fetch; needs a running script
 css/selectors/invalidation/crashtests/has-pseudoclass-only-crash.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/crashtests/has-pseudoclass-only-crash.html	file	uses a timer; the assertion depends on timing
 css/selectors/invalidation/crashtests/nth-child-of-attribute-crash.html	cascade	tests dynamic re-matching
@@ -2508,7 +2508,7 @@ css/selectors/invalidation/has-with-not.html	testElementInsertionBefore	dynamic 
 css/selectors/invalidation/has-with-not.html	testTreeInsertionAfter	dynamic arguments
 css/selectors/invalidation/has-with-not.html	testTreeInsertionBefore	dynamic arguments
 css/selectors/invalidation/has-with-nth-child-sibling-remove.html	cascade	tests dynamic re-matching
-css/selectors/invalidation/has-with-nth-child-sibling-remove.html	file	contains no test() calls
+css/selectors/invalidation/has-with-nth-child-sibling-remove.html	file	uses await or a fetch; needs a running script
 css/selectors/invalidation/has-with-nth-child.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/has-with-nth-child.html	file	no statically extractable assertion calls
 css/selectors/invalidation/has-with-pseudo-class.html	cascade	tests dynamic re-matching
@@ -2587,9 +2587,9 @@ css/selectors/invalidation/negated-always-matches-negated-last-of-type-when-ance
 css/selectors/invalidation/negated-always-matches-negated-last-of-type-when-ancestor-changes.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/negated-always-matches-negated-last-of-type-when-ancestor-changes.html	file	uses await or a fetch; needs a running script
 css/selectors/invalidation/negated-first-of-type-in-nonsubject-position.html	cascade	tests dynamic re-matching
-css/selectors/invalidation/negated-first-of-type-in-nonsubject-position.html	file	contains no test() calls
+css/selectors/invalidation/negated-first-of-type-in-nonsubject-position.html	file	uses await or a fetch; needs a running script
 css/selectors/invalidation/negated-has-in-nonsubject-position.html	cascade	tests dynamic re-matching
-css/selectors/invalidation/negated-has-in-nonsubject-position.html	file	contains no test() calls
+css/selectors/invalidation/negated-has-in-nonsubject-position.html	file	uses await or a fetch; needs a running script
 css/selectors/invalidation/negated-is-always-matches-negated-first-of-type-when-ancestor-changes-ref.html	file	no inline script, not a test
 css/selectors/invalidation/negated-is-always-matches-negated-first-of-type-when-ancestor-changes.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/negated-is-always-matches-negated-first-of-type-when-ancestor-changes.html	file	uses await or a fetch; needs a running script
@@ -2603,7 +2603,7 @@ css/selectors/invalidation/negated-is-never-matches-negated-last-of-type-when-an
 css/selectors/invalidation/negated-is-never-matches-negated-last-of-type-when-ancestor-changes.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/negated-is-never-matches-negated-last-of-type-when-ancestor-changes.html	file	uses await or a fetch; needs a running script
 css/selectors/invalidation/negated-last-of-type-invalidation.html	cascade	tests dynamic re-matching
-css/selectors/invalidation/negated-last-of-type-invalidation.html	file	contains no test() calls
+css/selectors/invalidation/negated-last-of-type-invalidation.html	file	uses await or a fetch; needs a running script
 css/selectors/invalidation/negated-negated-first-of-type-when-ancestor-changes-ref.html	file	no inline script, not a test
 css/selectors/invalidation/negated-negated-first-of-type-when-ancestor-changes.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/negated-negated-first-of-type-when-ancestor-changes.html	file	uses await or a fetch; needs a running script
@@ -3128,9 +3128,9 @@ css/selectors/scope-selector.html	cascade	uses shadow DOM; needs a shadow tree
 css/selectors/scope-selector.html	file	uses shadow DOM; needs a shadow tree
 css/selectors/scope-without-scoping.html	file	no inline script, not a test
 css/selectors/selection-image-001-no-selection-noref.html	file	no inline script, not a test
-css/selectors/selection-image-001-noref.html	file	contains no test() calls
-css/selectors/selection-image-001.html	file	contains no test() calls
-css/selectors/selection-image-002.html	file	contains no test() calls
+css/selectors/selection-image-001-noref.html	file	uses await or a fetch; needs a running script
+css/selectors/selection-image-001.html	file	uses await or a fetch; needs a running script
+css/selectors/selection-image-002.html	file	uses await or a fetch; needs a running script
 css/selectors/selector-after-font-family.html	file	no statically extractable assertion calls
 css/selectors/selector-placeholder-shown-emptify-placeholder.html	file	no statically extractable assertion calls
 css/selectors/selector-placeholder-shown-type-change-001-ref.html	file	no inline script, not a test
@@ -3143,13 +3143,13 @@ css/selectors/selector-placeholder-shown-type-change-003-ref.html	file	no inline
 css/selectors/selector-placeholder-shown-type-change-003.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/selector-placeholder-shown-type-change-003.html	file	uses a timer; the assertion depends on timing
 css/selectors/selector-read-write-type-change-001-ref.html	file	no inline script, not a test
-css/selectors/selector-read-write-type-change-001.html	file	contains no test() calls
+css/selectors/selector-read-write-type-change-001.html	file	uses await or a fetch; needs a running script
 css/selectors/selector-read-write-type-change-002-ref.html	file	no inline script, not a test
 css/selectors/selector-read-write-type-change-002.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/selector-read-write-type-change-002.html	file	uses a timer; the assertion depends on timing
 css/selectors/selector-required-ref.html	file	no inline script, not a test
 css/selectors/selector-required-type-change-001-ref.html	file	no inline script, not a test
-css/selectors/selector-required-type-change-001.html	file	contains no test() calls
+css/selectors/selector-required-type-change-001.html	file	uses await or a fetch; needs a running script
 css/selectors/selector-required-type-change-002-ref.html	file	no inline script, not a test
 css/selectors/selector-required-type-change-002.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/selector-required-type-change-002.html	file	uses a timer; the assertion depends on timing
@@ -3227,9 +3227,9 @@ css/selectors/valid-invalid-form-fieldset.html	file	uses await or a fetch; needs
 css/selectors/valid-invalid-pseudo.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/valid-invalid-pseudo.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/visited-in-visited-compound-ref.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/visited-in-visited-compound-ref.html	file	mutates the tree or listens for events; needs dynamic behavior
+css/selectors/visited-in-visited-compound-ref.html	file	uses await or a fetch; needs a running script
 css/selectors/visited-in-visited-compound.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/visited-in-visited-compound.html	file	mutates the tree or listens for events; needs dynamic behavior
+css/selectors/visited-in-visited-compound.html	file	uses await or a fetch; needs a running script
 css/selectors/visited-inheritance-ref.html	file	no inline script, not a test
 css/selectors/visited-inheritance.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/visited-nested-ref.html	file	no inline script, not a test
