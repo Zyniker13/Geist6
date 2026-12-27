@@ -6,6 +6,46 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
+The scope-gap milestone. The WPT conformance run is green end to end:
+11782/11782 cases across 238 fixture files, with no expected failures.
+
+### Added
+
+- **@scope support in the element-level cascade** (CSS Scoping 1
+  §scope-at-rule): the scope stack carries the scope-start and scope-end
+  selector text of each enclosing `@scope (...)` block, declarations carry
+  them, and the matcher threads a scope root so `:scope` matches the element
+  the scope-start selector matches. Containment is enforced: a scoped
+  declaration applies only within the scope root's subtree and not past a
+  scope-end element.
+- **var() substitution at computed-value time** (CSS Values 5
+  §using-css-variables): a `var(--x)` reference resolves to the computed
+  custom property before the value is resolved; a reference with no
+  definition and no fallback invalidates the declaration.
+- **currentcolor/light-dark cascade context** (Color 5 §contrast-color,
+  §color-mix, §light-dark): a color-bearing property whose value contains a
+  currentcolor outside light-dark() keeps the keyword form as its computed
+  value, so an inheriting element re-resolves it against its own color;
+  currentcolor inside a color function resolves to the inherited color before
+  the outer function resolves; light-dark() resolves fully against the
+  element's color scheme.
+- **initial/unset CSS-wide keywords** (Cascade 5 §6.1): `initial` computes to
+  the property's initial value; `unset` inherits for an inherited property.
+- **border shorthand longhand expansion**: the `border` shorthand's color and
+  line-style land on the per-side `border-color`/`border-style` longhands a
+  computed-style assertion reads.
+- **8-bit hex alpha serialization**: an 8-bit hex alpha serializes with the
+  shortest decimal that round-trips to the same 8-bit value (`#00800080` ->
+  `rgba(0, 128, 0, 0.5)`).
+- **WPT scope-gap take-backs**: every `.xml`, `.xht`, and `.xhtml` file is
+  classified (reftests stay out; document-tree matching files stay out;
+  computed-style files with no-layout assertions become fixtures); the
+  matchMedia grammar assertions extract from the query alone; the extractor
+  test over a 42-file sample pins the extraction; the >20-file out-of-scope
+  reasons are reviewed and recorded.
+
 ## [0.1.0] - 2026-12-26
 
 The first release. swift-css is a dependency-free CSS library for Swift that
