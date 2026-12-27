@@ -1,6 +1,6 @@
 # STATUS
 
-M13 done; v0.3.1 tagged on green CI (2026-12-27).
+Current milestone: M14 (Read the scripts, 0.3.2), added after the 0.3.1 review: M13 steps 3 and 4 were not done. Read ROADMAP M14 first. (v0.3.1 is tagged on green CI, 2026-12-27.)
 
 ## Counts
 
@@ -23,9 +23,8 @@ M13 done; v0.3.1 tagged on green CI (2026-12-27).
 
 ## Next milestone
 
-- M14 (per ROADMAP.md): the remaining out-of-scope files are reftests and
-  document-tree matching — a rendering engine's job. Look at what M14
-  names in ROADMAP.md.
+- M14 (per ROADMAP.md): fold the scripts (bindings, loops, helpers) so the
+  "no assertion" files yield their cases; start with step 1.
 
 ## Blocked on
 
