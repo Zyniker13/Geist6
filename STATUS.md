@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M11 (Close the scope gaps, 0.2.0), added 2026-12-26 after a review of 0.1.0. Read ROADMAP M11 first.
+- **Current milestone:** M12 (Finish the scope gaps, 0.3.0), added 2026-12-27 after a review of 0.2.0. Read ROADMAP M12 first.
 - **Last done:** 2026-12-27: M11 COMPLETE — v0.2.0 tagged on 9eed378 (CI green on both platforms; expected-failures.txt empty, 0 bytes; WPT 11535/11535 across 187 files). The last fix (ea4ae2d): the if() function resolves against computed custom properties — inheritedValues resolves each --* custom property's cascade winner FIRST, substitutes the if() branch whose style(--x: <value>) condition matches before the revert loop (the chosen branch may itself be a revert keyword), and no matching branch with no else is invalid at computed-value time.
-- **Next step:** nothing — M11 is done. Post-tag maintainer action: move the repository to BITS-Freeware (see Needs the Maintainer).
+- **Next step:** M12 step 1: record the current counts per directory and per reason.
 
 
 ## M11 baseline counts (before the scope-gap change)
@@ -62,7 +62,7 @@ The expected-failures list is empty: every in-scope css-values parsing and seria
 
 ## Needs the Maintainer
 
-- **Move the repository to BITS-Freeware** (the post-tag action for v0.2.0, ROADMAP M11): the move is Mahler's — record it here, do not perform it.
+- **Move the repository to BITS-Freeware** (after M12 and `v0.3.0`): the move is the maintainer's; record it here, do not perform it.
 
 ## Log
 
