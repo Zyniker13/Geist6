@@ -740,9 +740,44 @@ func computedValueString(_ declaration: Declaration,
     if let fontSize, value.range(of: "em", options: .caseInsensitive) != nil {
         value = resolveFontRelativeUnits(value, pxPerEm: fontSize)
     }
+    // Evaluate a math function to its computed value (CSS Values 4
+    // §math-functions: a math function computes to its resolved value at
+    // computed-value time). acos(1) computes to 0deg; calc(asin(sin(pi/2)))
+    // to 90deg. A value the evaluator cannot resolve (an unresolvable
+    // argument, a percentage in a context that needs a box size) keeps its
+    // written form.
+    if containsMathFunction(value) {
+        if let parsed = parseValue(value),
+           let evaluated = evaluateValue(parsed) {
+            value = evaluated
+        }
+    }
     // A declaration's value keeps its leading whitespace; trim it so the
     // computed value is the bare value.
     return value
+}
+
+/// The math functions whose computed value the walk resolves (CSS Values 4
+/// §math-functions). A value containing one of these (followed by an open
+/// paren) computes to the function's resolved value.
+func containsMathFunction(_ value: String) -> Bool {
+    let lowered = value.lowercased()
+    for name in ["acos", "asin", "atan2", "atan", "cos", "sin", "tan",
+                 "sqrt", "pow", "log", "exp", "mod", "rem", "abs", "sign",
+                 "round", "floor", "ceil", "hypot", "calc"] {
+        if let range = lowered.range(of: name + "(") {
+            // The name must start at an identifier boundary (not part of a
+            // longer name like my-abs()).
+            let before = lowered.index(range.lowerBound, offsetBy: -1,
+                                       limitedBy: lowered.startIndex)
+            if before == nil
+                || !(lowered[before!].isLetter || lowered[before!].isNumber
+                     || lowered[before!] == "-" || lowered[before!] == "_") {
+                return true
+            }
+        }
+    }
+    return false
 }
 
 /// The color component of a `background` shorthand declaration (CSS
