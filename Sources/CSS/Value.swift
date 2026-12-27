@@ -1694,6 +1694,47 @@ func groupContainsNaNIdent(_ values: [ComponentValue]) -> Bool {
 /// Evaluate a component value group to a constant (number, value) pair: a number or a
 /// dimension. "none" evaluates to (0, "none"). Returns nil for anything else.
 func evaluateConstantNumber(_ group: [ComponentValue]) -> (Double, String)? {
+    // An expression with an operator ((7 - 1) / 3): evaluate the whole group
+    // as a calc expression. A single operand falls through to the per-token
+    // loop below.
+    let meaningful = group.filter { value in
+        if case .token(.whitespace) = value { return false }
+        return true
+    }
+    let hasOperator = meaningful.contains { value in
+        if case .token(.delim) = value { return true }
+        return false
+    }
+    if hasOperator {
+        let tokens = meaningful.compactMap { value -> Token? in
+            if case .token(let t) = value { return t }
+            if case .function(let f) = value { return .function(f.name) }
+            if case .block(let b) = value {
+                if case .paren(let contents) = b {
+                    // Flatten the paren block's contents.
+                    return .openParen
+                }
+                return nil
+            }
+            return nil
+        }
+        // Re-serialize the group and evaluate it as a calc expression.
+        let raw = group.map { componentRawText($0) }.joined(separator: " ")
+        guard let evaluated = evaluateCalc(raw)
+        else { return nil }
+        guard let sub = parseComponentValueList(evaluated).first,
+              case .token(let subToken) = sub else { return nil }
+        switch subToken {
+        case .number(_, let v, _, _):
+            return (v, "")
+        case .dimension(_, let v, _, _, let u):
+            return (v, u)
+        case .percentage(_, let v, _, _):
+            return (v, "%")
+        default:
+            return nil
+        }
+    }
     var numbers: [Double] = []
     var unit = ""
     var sawNone = false
@@ -1742,6 +1783,33 @@ func evaluateConstantNumber(_ group: [ComponentValue]) -> (Double, String)? {
                                                             }.joined(separator: " ")))
             else { return nil }
             // The evaluated form is a number or dimension; re-parse it.
+            guard let sub = parseComponentValueList(evaluated).first,
+                  case .token(let subToken) = sub else { return nil }
+            switch subToken {
+            case .number(_, let v, _, _):
+                numbers.append(v)
+            case .dimension(_, let v, _, _, let u):
+                numbers.append(v)
+                unit = u
+            case .percentage(_, let v, _, _):
+                numbers.append(v)
+                unit = "%"
+            default:
+                return nil
+            }
+        case .block(let block):
+            // A parenthesized expression ((7 - 1) / 3): evaluate its contents
+            // as a calc expression.
+            guard case .paren(let contents) = block else { return nil }
+            let contentsTokens = contents.compactMap { value -> Token? in
+                if case .token(let t) = value { return t }
+                if case .function(let f) = value {
+                    return .function(f.name)
+                }
+                return nil
+            }
+            guard let evaluated = evaluateCalcTokens(contentsTokens)
+            else { return nil }
             guard let sub = parseComponentValueList(evaluated).first,
                   case .token(let subToken) = sub else { return nil }
             switch subToken {
