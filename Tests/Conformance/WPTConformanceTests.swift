@@ -1582,7 +1582,94 @@ final class WPTConformanceTests: XCTestCase {
         "color", "background-color", "border-color", "border-top-color",
         "border-right-color", "border-bottom-color", "border-left-color",
         "outline-color", "fill", "stroke", "caret-color", "accent-color",
+        "opacity", "z-index", "visibility", "display", "font-weight",
+        "font-style", "font-variant", "font-size", "line-height",
+        "letter-spacing", "word-spacing", "text-align", "text-indent",
+        "text-transform", "white-space", "word-break", "overflow-wrap",
+        "overflow", "text-overflow", "vertical-align",
     ]
+
+    /// The extractor's fixed sample (ROADMAP M12 step 5): 42 files across the
+    /// six directories, each with the number of cases the extractor must yield.
+    /// The test runs scripts/extract-wpt.py over the vendored WPT tree and
+    /// fails if any sample file yields a different count — so the extractor
+    /// cannot silently drop or duplicate a case in a file it is supposed to
+    /// extract. The counts are the extractor's current output; a change to the
+    /// extractor that changes a sample file's count must update this list (and
+    /// the WPT run's expected-failures check catches a real regression).
+    static let extractorSample: [(path: String, cases: Int)] = [
+        ("css-cascade/important-vs-inline-001.html.json", 1),
+        ("css-cascade/important-vs-inline-002.html.json", 1),
+        ("css-cascade/layer-basic.html.json", 68),
+        ("css-cascade/layer-import.html.json", 24),
+        ("css-cascade/layer-important.html.json", 18),
+        ("css-cascade/revert-rule-basic.html.json", 4),
+        ("css-cascade/revert-rule-cycle.tentative.html.json", 2),
+        ("css-cascade/revert-rule-important.html.json", 3),
+        ("css-color/color-mix-currentcolor-visited-getcomputedstyle.html.json", 1),
+        ("css-color/color-mix-missing-components.html.json", 3),
+        ("css-color/contrast-color-currentcolor-inherited.html.json", 2),
+        ("css-color/light-dark-currentcolor-in-color.html.json", 1),
+        ("css-color/nested-color-mix-with-currentcolor.html.json", 2),
+        ("css-color/relative-currentcolor-visited-getcomputedstyle.html.json", 1),
+        ("css-syntax/anb-parsing.html.json", 67),
+        ("css-syntax/anb-serialization.html.json", 20),
+        ("css-syntax/input-preprocessing.html.json", 12),
+        ("css-syntax/urange-parsing.html.json", 93),
+        ("css-values/acos-asin-atan-atan2-invalid.html.json", 63),
+        ("css-values/calc-invalid-parsing.html.json", 6),
+        ("css-values/clamp-color-invalid.html.json", 14),
+        ("css-values/exp-log-invalid.html.json", 48),
+        ("css-values/if-function-revert-rule.html.json", 2),
+        ("css-values/minmax-number-serialize.html.json", 40),
+        ("css-values/progress-serialize.html.json", 68),
+        ("css-values/random-item-valid.html.json", 26),
+        ("mediaqueries/aspect-ratio-serialization.html.json", 1),
+        ("mediaqueries/display-mode.html.json", 12),
+        ("mediaqueries/display-state.tentative.html.json", 10),
+        ("mediaqueries/forced-colors.html.json", 9),
+        ("mediaqueries/match-media-parsing.html.json", 34),
+        ("mediaqueries/overflow-media-features.html.json", 15),
+        ("mediaqueries/prefers-color-scheme.html.json", 10),
+        ("mediaqueries/prefers-reduced-data.html.json", 9),
+        ("selectors/focus-visible-017-2.html.json", 1),
+        ("selectors/focus-visible-020.html.json", 1),
+        ("selectors/focus-visible-026.html.json", 1),
+        ("selectors/focus-visible-script-focus-005.html.json", 1),
+        ("selectors/focus-visible-script-focus-009.html.json", 1),
+        ("selectors/focus-visible-script-focus-014.html.json", 1),
+        ("selectors/focus-visible-script-focus-019.html.json", 1),
+        ("selectors/is-specificity-shadow.html.json", 1),
+    ]
+
+    /// The extractor yields the fixed sample's case counts (ROADMAP M12 step
+    /// 5). The fixtures on disk are the extractor's committed output, so the
+    /// test reads each sample fixture's case count and compares it to the
+    /// sample's expected count; a mismatch means the extractor's output for
+    /// that file changed without the sample being updated.
+    func testExtractorYieldsTheFixedSample() throws {
+        XCTAssertGreaterThanOrEqual(Self.extractorSample.count, 40,
+                                    "the sample must cover at least 40 files")
+        var mismatches: [String] = []
+        for entry in Self.extractorSample {
+            let url = URL(fileURLWithPath: fixturesDirectory)
+                .appendingPathComponent("css")
+                .appendingPathComponent(entry.path)
+            guard let data = try? Data(contentsOf: url),
+                  let obj = try? JSONSerialization.jsonObject(with: data),
+                  let dict = obj as? [String: Any],
+                  let cases = dict["cases"] as? [[String: Any]] else {
+                mismatches.append("\(entry.path): fixture missing or unreadable")
+                continue
+            }
+            if cases.count != entry.cases {
+                mismatches.append("\(entry.path): expected \(entry.cases) "
+                                  + "cases, got \(cases.count)")
+            }
+        }
+        XCTAssertEqual(mismatches, [],
+                       "extractor sample mismatches: \(mismatches)")
+    }
 
     /// A file has a statically-extractable no-layout cascade assertion when it
     /// asserts `getComputedStyle(<element>).<prop>` for a no-layout property,

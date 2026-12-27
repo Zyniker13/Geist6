@@ -375,3 +375,90 @@ the declaration_list / blocks_contents / stylesheet oracle files.
 - 2026-12-24: **symbolic alpha() in alpha(), EF 52 -> 48:** commit 95e126a. The alpha() alpha position accepts a symbolic alpha (Color 5): a bare sibling-index()/sibling-count(), var(--…), or a math function (calc, min, max, clamp, round) whose contents include one of those. These resolve at substitution/layout time, so the text is kept unresolved on a new CSSColor.symbolicAlpha field (alpha nil) and serialized as written in the `/ ` position; resolved alphas are unaffected. Non-symbolic junk (r, l, red, calc(r * 0.5), alpha alpha, 0.5 0.5) still rejects. The 4 alpha-color-parsing-valid cases pass (WPT 11370 -> 11374/11422); 0 regressions (EF dump diff: 4 lines removed, 0 added). Tests: AlphaFunctionTests (parse, serialize round-trip, junk rejection). check.sh green; pushed, CI green (95e126a).
 
 Older entries: docs/LOG.md ("M6 status history" and "M5 status history").
+
+## M12 scope-gap detail
+
+## M12 baseline counts (before the scope-gap change)
+
+Recorded 2026-12-27 from `Tests/Conformance/fixtures/wpt/out-of-scope.txt`
+(3279 lines) and the fixture JSON files. In scope now: 11535 cases across 187
+files.
+
+### Per reason (all 3279 out-of-scope lines)
+
+- 1087 "no inline script, not a test"
+- 485 "asserts through computed style or layout" — M12 step 4 target
+  (selectors 190, css-cascade 77+, incl. layers-basic.html)
+- 400 xml-family (.xml/.xht/.xhtml) "matches against a document tree, not a
+  parsing assertion" — M12 step 2 target (selectors 329, css-color 57,
+  css-values 6, mediaqueries 5, css-cascade 2, css-syntax 1)
+- 278 "contains no test() calls"
+- 260 "mutates the tree or listens for events; needs dynamic behavior"
+- 164 duplicate of an earlier case
+- 138 "tests dynamic re-matching"
+- 128 "no statically extractable assertion calls"
+- 84 dynamic arguments
+- 68 "uses CSSOM mutation; needs a live stylesheet"
+- 51 "needs layout or metrics" — re-check per ROADMAP (a layout read no
+  assertion uses does not need layout, e.g. important-vs-inline-001)
+- 44 "uses shadow DOM; needs a shadow tree"
+- 24 "uses an animation; the computed value depends on timing"
+- 21 "needs media query evaluation against a device" — M12 step 3 target
+  (all css/mediaqueries)
+- 17 "uses a container query; needs the container's size (layout)"
+- 10 "needs layout"
+- 7 random() + 5 dynamic condition + 4 random-item() + 3 "no target element"
+
+- **Blocked on:** nothing.
+
+## Remaining failures (EF 5)
+
+The expected-failures list has 5 entries, all singletons (WPT 11754/11759
+across 236 files): scope-overlapping-has (@scope/:has not evaluated),
+scope-start-mixed-case-type-selector, contrast-color-currentcolor-inherited
+(contrast-color() always returns black), nested-color-mix-with-currentcolor
+(child2), and typed_arithmetic_cycle (var(--length) unresolved). Each is a
+library gap, listed in expected-failures.txt with its reason.
+
+## Out-of-scope reasons covering >20 files (ROADMAP M12 step 5)
+
+Why each is true of the files it covers, from out-of-scope.txt (3266 lines):
+
+- **1087 "no inline script, not a test":** the file has no inline `<script>`
+  body — a reference page, a support file, or a data file. Nothing to extract.
+- **553 "no statically extractable assertion calls":** the file has script
+  assertions, but none in a shape the extractor recognizes (a helper it does
+  not know, a dynamic argument, or an assertion the per-case exclusions rule
+  out). The extractors ran and yielded nothing.
+- **321 "contains no test() calls":** the file has a script but no
+  `test()`/`async_test()`/`promise_test()` call — a setup or helper file.
+- **280 "mutates the tree or listens for events; needs dynamic behavior":**
+  the script mutates the tree (className/classList/setAttribute/innerHTML/
+  appendChild), listens for events, or uses requestAnimationFrame/setTimeout/
+  MutationObserver — the computed value depends on a change the static harness
+  cannot model.
+- **211 "reftest: compares rendering":** a `rel="match"`/`rel="mismatch"`
+  link, a `reference/` page, or a `-ref` file — the test compares its
+  rendering against a reference page, which the harness cannot do.
+- **172 "tests dynamic re-matching":** a dynamic pseudo-class (:hover,
+  :active, :focus, :visited) or a template-driven tree — the element
+  re-matches when interaction state changes, which the static harness cannot
+  model.
+- **170 "matches against a document tree, not a parsing assertion":** an
+  xml-family file whose assertions are not statically extractable (the
+  extractors ran and yielded nothing for it).
+- **164 "duplicate of an earlier case":** the case's (kind, input, expected)
+  key was already recorded for an earlier case in the same file.
+- **84 "dynamic arguments":** an assertion's argument does not resolve to a
+  static value (a variable, a computed expression, or a dynamic binding).
+- **69 "uses CSSOM mutation; needs a live stylesheet":** insertRule/
+  deleteRule/replaceSync/adoptedStyleSheets/cssRules/sheet — the stylesheet
+  is mutated at run time, so the static sheet is not the one under test.
+- **44 "uses shadow DOM; needs a shadow tree":** attachShadow/shadowRoot/
+  `<slot>`/::part/::slotted — the assertions run inside a shadow tree the
+  static harness cannot build.
+- **26 "needs layout or metrics":** the property's computed value needs a box
+  size or a font's metrics (a width, a height, a font metric).
+- **24 "uses an animation; the computed value depends on timing":**
+  @keyframes or an animation declaration — the computed value depends on
+  animation timing, which is not reproducible statically.
