@@ -869,9 +869,29 @@ final class MatchingTree: SelectorElement {
             return Self.isPlaceholderField(typeName)
                 && attributes["placeholder"] != nil
                 && attributes["value"] == nil
+        case "checked":
+            // :checked (Selectors 4 §9.4): a form control that is checked —
+            // a checkbox or radio with the `checked` attribute, or a selected
+            // option. The fixture's t1 is <input type="checkbox"
+            // checked="checked">.
+            return Self.isCheckable(typeName, attributes["type"])
+                && attributes["checked"] != nil
         default:
             return false
         }
+    }
+
+    /// Whether an element is a checkable form control: an <input> of type
+    /// checkbox or radio, or an <option>. The `type` attribute refines an
+    /// <input> (a text input is not checkable).
+    static func isCheckable(_ typeName: String?, _ type: String?) -> Bool {
+        guard let typeName else { return false }
+        let lower = typeName.lowercased()
+        if lower == "option" { return true }
+        guard lower == "input" else { return false }
+        guard let type else { return false }
+        let t = type.lowercased()
+        return t == "checkbox" || t == "radio"
     }
 
     /// Whether a tag name is an <input> or <textarea>, the elements the

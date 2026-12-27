@@ -54,6 +54,13 @@ public protocol SelectorElement: AnyObject {
     /// such state returns false for all of them.
     func matchesPseudoClass(_ name: String) -> Bool
 
+    /// The element's own namespace declaration for a prefix (the empty
+    /// prefix is the default namespace), or nil when the element declares no
+    /// such namespace. A tree that models no namespaces returns nil. This is
+    /// a protocol requirement so a conforming type's implementation dispatches
+    /// dynamically (the namespaceURI default walks the parent chain through
+    /// it).
+    func namespaceDeclaration(_ prefix: String) -> String?
 }
 
 public extension SelectorElement {
