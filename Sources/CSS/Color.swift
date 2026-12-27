@@ -3477,10 +3477,16 @@ func resolveColorWithScheme(_ value: String, colorScheme: String?,
         return resolveColorWithScheme(chosen, colorScheme: colorScheme,
                                       inheritedColor: inheritedColor)
     }
-    // currentColor: resolve to the inherited color.
+    // currentColor: resolve to the inherited color. With no inherited color
+    // (the root element, or an ancestor that declares no color), it resolves
+    // to the initial value of `color`: black (Color 4 §8.1, the initial
+    // value in the normal color scheme is canvastext, which is black).
     if value.trimmingCharacters(in: .whitespaces)
         .lowercased() == "currentcolor" {
-        guard let inherited = inheritedColor else { return nil }
+        guard let inherited = inheritedColor else {
+            return CSSColor(space: .sRGB,
+                            components: [.number(0), .number(0), .number(0)])
+        }
         return parseColor(inherited)
     }
     // A color function whose argument contains currentcolor or light-dark()
@@ -5184,7 +5190,22 @@ func serializeNumber(_ v: Double) -> String {
 
 /// Serialize an alpha value: an integer when whole, else a decimal.
 func serializeAlpha(_ v: Double) -> String {
-    serializeNumber(v)
+    // The computed alpha serializes with the shortest decimal that round-trips
+    // to the same 8-bit alpha (Color 4 §8.9.2): an 8-bit hex alpha 0x80 (128)
+    // is 128/255 = 0.50196..., but 0.5 * 255 = 127.5 rounds to 128, so 0.5 is
+    // the shortest decimal that round-trips to the 8-bit value and the browser
+    // serializes it as 0.5. Scan decimal places from fewest to most; the first
+    // whose round-trip to the 8-bit value matches wins.
+    let target = (v * 255.0).rounded()
+    for places in 0...3 {
+        var factor = 1.0
+        for _ in 0..<places { factor *= 10.0 }
+        let candidate = (v * factor).rounded() / factor
+        if (candidate * 255.0).rounded() == target {
+            return serializeNumber(candidate)
+        }
+    }
+    return serializeNumber(v)
 }
 
 /// Rewrite Swift's scientific notation ("6.794727041170567e-05") as plain

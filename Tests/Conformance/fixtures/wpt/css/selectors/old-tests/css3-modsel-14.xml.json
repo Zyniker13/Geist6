@@ -1,0 +1,60 @@
+{
+ "file": "css/selectors/old-tests/css3-modsel-14.xml",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target1|background-color|rgb(0, 255, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 255, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Daniel Glazman\", \"href\": \"http://glazman.org/\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Ian Hickson\", \"href\": \"mailto:ian@hixie.ch\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"target1\", \"tag\": \"p\", \"classes\": [\"t1\", \"t2\"], \"attributes\": {\"id\": \"target1\", \"class\": \"t1 t2\"}, \"children\": []}, {\"id\": \"target2\", \"tag\": \"div\", \"classes\": [\"test\"], \"attributes\": {\"id\": \"target2\", \"class\": \"test\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}]}",
+   "style": "p { background-color : red ; border : thick solid red ; padding : 1em }\np.t1 { background-color : lime }\np.t2 { border : thick solid green }\n\ndiv { background: green; color: white; }\ndiv.teST { background: red; color: yellow; }\ndiv.te { background: red; color: yellow; }\ndiv.st { background: red; color: yellow; }\ndiv.te.st { background: red; color: yellow; }",
+   "targetSelector": "#target1",
+   "targetClasses": [
+    "t1",
+    "t2"
+   ],
+   "targetId": "target1"
+  },
+  {
+   "kind": "cascade",
+   "input": "target1|border-left-color|rgb(0, 128, 0)",
+   "property": "border-left-color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Daniel Glazman\", \"href\": \"http://glazman.org/\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Ian Hickson\", \"href\": \"mailto:ian@hixie.ch\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"target1\", \"tag\": \"p\", \"classes\": [\"t1\", \"t2\"], \"attributes\": {\"id\": \"target1\", \"class\": \"t1 t2\"}, \"children\": []}, {\"id\": \"target2\", \"tag\": \"div\", \"classes\": [\"test\"], \"attributes\": {\"id\": \"target2\", \"class\": \"test\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}]}",
+   "style": "p { background-color : red ; border : thick solid red ; padding : 1em }\np.t1 { background-color : lime }\np.t2 { border : thick solid green }\n\ndiv { background: green; color: white; }\ndiv.teST { background: red; color: yellow; }\ndiv.te { background: red; color: yellow; }\ndiv.st { background: red; color: yellow; }\ndiv.te.st { background: red; color: yellow; }",
+   "targetSelector": "#target1",
+   "targetClasses": [
+    "t1",
+    "t2"
+   ],
+   "targetId": "target1"
+  },
+  {
+   "kind": "cascade",
+   "input": "target1|border-left-style|solid",
+   "property": "border-left-style",
+   "expected": "solid",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Daniel Glazman\", \"href\": \"http://glazman.org/\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Ian Hickson\", \"href\": \"mailto:ian@hixie.ch\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"target1\", \"tag\": \"p\", \"classes\": [\"t1\", \"t2\"], \"attributes\": {\"id\": \"target1\", \"class\": \"t1 t2\"}, \"children\": []}, {\"id\": \"target2\", \"tag\": \"div\", \"classes\": [\"test\"], \"attributes\": {\"id\": \"target2\", \"class\": \"test\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}]}",
+   "style": "p { background-color : red ; border : thick solid red ; padding : 1em }\np.t1 { background-color : lime }\np.t2 { border : thick solid green }\n\ndiv { background: green; color: white; }\ndiv.teST { background: red; color: yellow; }\ndiv.te { background: red; color: yellow; }\ndiv.st { background: red; color: yellow; }\ndiv.te.st { background: red; color: yellow; }",
+   "targetSelector": "#target1",
+   "targetClasses": [
+    "t1",
+    "t2"
+   ],
+   "targetId": "target1"
+  },
+  {
+   "kind": "cascade",
+   "input": "target2|background-color|rgb(0, 128, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Daniel Glazman\", \"href\": \"http://glazman.org/\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Ian Hickson\", \"href\": \"mailto:ian@hixie.ch\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"target1\", \"tag\": \"p\", \"classes\": [\"t1\", \"t2\"], \"attributes\": {\"id\": \"target1\", \"class\": \"t1 t2\"}, \"children\": []}, {\"id\": \"target2\", \"tag\": \"div\", \"classes\": [\"test\"], \"attributes\": {\"id\": \"target2\", \"class\": \"test\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}]}",
+   "style": "p { background-color : red ; border : thick solid red ; padding : 1em }\np.t1 { background-color : lime }\np.t2 { border : thick solid green }\n\ndiv { background: green; color: white; }\ndiv.teST { background: red; color: yellow; }\ndiv.te { background: red; color: yellow; }\ndiv.st { background: red; color: yellow; }\ndiv.te.st { background: red; color: yellow; }",
+   "targetSelector": "#target2",
+   "targetClasses": [
+    "test"
+   ],
+   "targetId": "target2"
+  }
+ ]
+}

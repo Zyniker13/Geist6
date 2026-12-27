@@ -342,8 +342,6 @@ css/css-color/color-svg-visited-ref.html	file	no inline script, not a test
 css/css-color/color-svg-visited.html	file	no inline script, not a test
 css/css-color/composited-filters-under-opacity-ref.html	file	no inline script, not a test
 css/css-color/composited-filters-under-opacity.html	file	no inline script, not a test
-css/css-color/computed-color.html	cascade	no target element
-css/css-color/computed-color.html	file	no statically extractable assertion calls
 css/css-color/contrast-color-001-ref.html	file	no inline script, not a test
 css/css-color/contrast-color-001.html	file	no inline script, not a test
 css/css-color/contrast-color-style-query.html	file	no inline script, not a test
@@ -2871,9 +2869,6 @@ css/selectors/old-tests/css3-modsel-138.xml	file	matches against a document tree
 css/selectors/old-tests/css3-modsel-138b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-139.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-139b.xml	file	matches against a document tree, not a parsing assertion
-css/selectors/old-tests/css3-modsel-14.xml	cascade	needs layout or metrics
-css/selectors/old-tests/css3-modsel-14.xml	cascade	no target element
-css/selectors/old-tests/css3-modsel-14.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-140.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-140b.xml	file	matches against a document tree, not a parsing assertion
 css/selectors/old-tests/css3-modsel-141.xml	file	reftest: compares rendering

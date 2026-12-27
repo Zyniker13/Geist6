@@ -26,6 +26,14 @@ import Foundation
 func keepsCurrentColorKeyword(_ value: String) -> Bool {
     let lower = value.lowercased()
     guard lower.range(of: "currentcolor") != nil else { return false }
+    // A bare currentcolor (the whole value is the keyword) resolves to the
+    // inherited color: its computed value is the resolved color, not the
+    // keyword. Only a currentcolor INSIDE a color function (a
+    // contrast-color(currentcolor) argument) keeps the keyword form so a
+    // child re-resolves it against its own color.
+    if lower.trimmingCharacters(in: .whitespaces) == "currentcolor" {
+        return false
+    }
     // Scan for currentcolor occurrences outside light-dark(...).
     var index = lower.startIndex
     while let range = lower.range(of: "currentcolor", range: index..<lower.endIndex) {
@@ -62,6 +70,34 @@ func keepsCurrentColorKeyword(_ value: String) -> Bool {
         index = range.upperBound
     }
     return false
+}
+
+/// The initial value of a property (Cascade 5 §6.1), for the properties the
+/// computed-style fixtures read. Returns nil for a property with no known
+/// initial value (the walk leaves it absent, and the inheritance walk fills
+/// an inherited property from the parent).
+func propertyInitialValue(_ name: String) -> String? {
+    switch name {
+    case "background-color", "border-color", "border-top-color",
+         "border-right-color", "border-bottom-color", "border-left-color",
+         "outline-color":
+        // The initial background-color and border/outline colors are
+        // currentcolor, which resolves to the initial color: black. The
+        // computed value of background-color: initial is transparent
+        // (rgba(0, 0, 0, 0)); the border/outline colors compute to
+        // currentcolor (black).
+        return name == "background-color"
+            ? "rgba(0, 0, 0, 0)" : "rgb(0, 0, 0)"
+    case "color":
+        // The initial color is canvastext, which in the normal color scheme
+        // is black (Color 4 §8.1).
+        return "rgb(0, 0, 0)"
+    case "border-top-style", "border-right-style", "border-bottom-style",
+         "border-left-style", "border-style", "outline-style":
+        return "none"
+    default:
+        return nil
+    }
 }
 
 /// The color-bearing properties whose values may contain currentcolor or
@@ -182,6 +218,53 @@ public func inheritedValues(parent: [String: String],
         // on the longhands it sets when those have no declaration of their
         // own (the shorthand's own cascade winner is resolved below under
         // the shorthand name).
+        // The `border` shorthand (CSS Borders 3 §border) sets border-color,
+        // border-style, and border-width on every side. A computed-style
+        // assertion reads the longhands (border-left-color,
+        // border-left-style), so the shorthand's color and style also land
+        // on the per-side longhands when those have no declaration of their
+        // own.
+        if resolved.declaration.name == "border" {
+            let (color, style) = borderShorthandColorStyle(resolved.declaration)
+            if color != nil || style != nil {
+            if let color {
+                for side in ["", "-top", "-right", "-bottom", "-left"] {
+                    let longhand = CascadeInputDeclaration(
+                        declaration: Declaration(
+                            name: "border\(side)-color", value: color),
+                        origin: resolved.origin, layer: resolved.layer,
+                        specificity: resolved.specificity,
+                        order: resolved.order, selector: resolved.selector,
+                        ruleID: resolved.ruleID)
+                    byProperty["border\(side)-color", default: []].append(longhand)
+                }
+                let generic = CascadeInputDeclaration(
+                    declaration: Declaration(name: "border-color", value: color),
+                    origin: resolved.origin, layer: resolved.layer,
+                    specificity: resolved.specificity, order: resolved.order,
+                    selector: resolved.selector, ruleID: resolved.ruleID)
+                byProperty["border-color", default: []].append(generic)
+            }
+            if let style {
+                for side in ["", "-top", "-right", "-bottom", "-left"] {
+                    let longhand = CascadeInputDeclaration(
+                        declaration: Declaration(
+                            name: "border\(side)-style", value: style),
+                        origin: resolved.origin, layer: resolved.layer,
+                        specificity: resolved.specificity,
+                        order: resolved.order, selector: resolved.selector,
+                        ruleID: resolved.ruleID)
+                    byProperty["border\(side)-style", default: []].append(longhand)
+                }
+                let generic = CascadeInputDeclaration(
+                    declaration: Declaration(name: "border-style", value: style),
+                    origin: resolved.origin, layer: resolved.layer,
+                    specificity: resolved.specificity, order: resolved.order,
+                    selector: resolved.selector, ruleID: resolved.ruleID)
+                byProperty["border-style", default: []].append(generic)
+            }
+            }
+        }
         if resolved.declaration.name == "background",
            let color = backgroundShorthandColor(resolved.declaration) {
             let longhand = CascadeInputDeclaration(
@@ -329,7 +412,29 @@ public func inheritedValues(parent: [String: String],
             // below only copies the parent's value for inherited properties,
             // so an `inherit` declaration on a non-inherited property is
             // resolved here, directly from the parent's computed value.
-            if declarationCSSWideKeyword(final.declaration) == "inherit" {
+            // The `initial` keyword (Cascade 5 §6.1): the computed value is
+            // the property's initial value. `unset` computes to the initial
+            // value for a non-inherited property and to `inherit` for an
+            // inherited one (Cascade 5 §6.1). The walk resolves the initial
+            // values of the properties the computed-style fixtures read; a
+            // property with no known initial value is left absent (the safe
+            // default, which the inheritance walk then fills).
+            let cssWide = declarationCSSWideKeyword(final.declaration)
+            if cssWide == "initial" || cssWide == "unset" {
+                let inherits = cssPropertyInherits[name] == true
+                if cssWide == "initial" || !inherits {
+                    if let initial = propertyInitialValue(name) {
+                        result[name] = initial
+                        continue
+                    }
+                }
+                // `unset` on an inherited property (or an `initial` with no
+                // known initial value) falls through to the inherit path
+                // below, which copies the parent's value or leaves the
+                // property absent.
+            }
+            if declarationCSSWideKeyword(final.declaration) == "inherit"
+                || (cssWide == "unset" && cssPropertyInherits[name] == true) {
                 if let parentValue = parent[name] {
                     // An inherited color value that resolves against the
                     // element's color (it contains currentcolor or
@@ -617,6 +722,39 @@ func computedValueString(_ declaration: Declaration,
 /// color function) expands — a value with other background terms (an image,
 /// a position) is left alone, since splitting the full shorthand grammar is
 /// beyond what the conformance fixtures need.
+/// The color and line-style of a `border` shorthand (CSS Borders 3 §border):
+/// the value is a sequence of <line-width> | <line-style> | <color> terms in
+/// any order. The color is the term that parses as a color; the style is the
+/// term that is a line-style keyword. Returns (nil, nil) when the value is
+/// not a border shorthand (too few terms, or no color and no style).
+func borderShorthandColorStyle(_ declaration: Declaration)
+    -> ([ComponentValue]?, [ComponentValue]?) {
+    let significant = declaration.value.filter { component in
+        if case .token(let token) = component, case .whitespace = token {
+            return false
+        }
+        return true
+    }
+    guard significant.count >= 2 else { return (nil, nil) }
+    let lineStyles: Set<String> = [
+        "none", "hidden", "dotted", "dashed", "solid", "double", "groove",
+        "ridge", "inset", "outset",
+    ]
+    var color: [ComponentValue]?
+    var style: [ComponentValue]?
+    for component in significant {
+        let text = serialize(componentValues: [component])
+            .trimmingCharacters(in: .whitespaces)
+        if parseColor(text) != nil {
+            color = [component]
+        } else if lineStyles.contains(text.lowercased()) {
+            style = [component]
+        }
+    }
+    guard color != nil || style != nil else { return (nil, nil) }
+    return (color, style)
+}
+
 func backgroundShorthandColor(_ declaration: Declaration) -> [ComponentValue]? {
     let significant = declaration.value.filter { component in
         if case .token(let token) = component, case .whitespace = token {

@@ -1801,6 +1801,8 @@ def expand_matching(js, html, col):
 NO_LAYOUT_PROPERTY_RE = re.compile(
     r"^(color|background-color|border-color|border-top-color|"
     r"border-right-color|border-bottom-color|border-left-color|"
+    r"border-top-style|border-right-style|border-bottom-style|"
+    r"border-left-style|border-style|outline-style|"
     r"outline-color|fill|stroke|caret-color|accent-color|"
     r"opacity|z-index|visibility|display|font-weight|font-style|"
     r"font-variant|font-size|line-height|letter-spacing|word-spacing|"
@@ -2115,15 +2117,26 @@ def cascade_const_vars(js):
     """The `const`/`let`/`var` string bindings of a selectors file (the
     expected-value constants such as `match_color = "rgb(0, 128, 0)"`), as
     {name: value}. A name whose value is not a static string is skipped. The
-    assertions resolve their expected value through these bindings."""
+    assertions resolve their expected value through these bindings. A binding
+    of `document.getElementById('<id>')` maps the name to the element's id, so
+    a `getComputedStyle(<name>)` assertion subject resolves to the id."""
     env = {}
     for vm in re.finditer(r"(?:const|let|var)\s+([\w$]+)\s*=\s*([^;]+);", js):
+        name = vm.group(1)
+        expr = vm.group(2).strip()
+        # An element binding: const t1 = document.getElementById('target1').
+        em = re.fullmatch(
+            r"document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)",
+            expr)
+        if em:
+            env[name] = em.group(1)
+            continue
         try:
-            val = eval_expr(vm.group(2).strip(), env)
+            val = eval_expr(expr, env)
         except Dynamic:
             continue
         if isinstance(val, str):
-            env[vm.group(1)] = val
+            env[name] = val
     return env
 
 
@@ -2134,9 +2147,49 @@ def cascade_element_assertions(js, env):
     exposes an element's id as a global), a `document.getElementById('<id>')`
     call, or a `document.querySelector('<id>')` call, and `<expected>`
     resolves through the file's const string bindings. Returns a list of
-    triples."""
+    triples. A `const <name> = document.getElementById('<id>')` binding is
+    resolved within the test block that declares it (each test binds its own
+    element), falling back to the file-wide bindings."""
     out = []
-    for args, _, _ in find_call(js, "assert_equals"):
+    # Per-test-block element bindings: a test(() => { ... }) block's
+    # getElementById bindings, keyed by the block's start offset. An
+    # assertion resolves its element through the binding of the innermost
+    # enclosing test block.
+    test_blocks = []
+    for tm in re.finditer(r"\btest\s*\(", js):
+        # Find the block's body extent (balanced parens from the test's "(":
+        # the arrow function body).
+        open_paren = js.index("(", tm.start())
+        depth = 0
+        pos = open_paren
+        while pos < len(js):
+            if js[pos] == "(":
+                depth += 1
+            elif js[pos] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            pos += 1
+        body = js[open_paren:pos + 1]
+        bindings = {}
+        for vm in re.finditer(
+                r"(?:const|let|var)\s+([\w$]+)\s*=\s*"
+                r"document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)",
+                body):
+            bindings[vm.group(1)] = vm.group(2)
+        test_blocks.append((tm.start(), pos + 1, bindings))
+
+    def bindings_at(offset):
+        """The element bindings of the innermost test block containing
+        `offset`, merged over the file-wide env (the block wins)."""
+        merged = dict(env)
+        for start, end, bindings in test_blocks:
+            if start <= offset < end:
+                merged.update(bindings)
+        return merged
+
+    for args, call_start, _ in find_call(js, "assert_equals"):
+        offset = call_start
         parts = split_top(args)
         if len(parts) < 2:
             continue
@@ -2155,11 +2208,17 @@ def cascade_element_assertions(js, env):
         elem = gm.group(1) or gm.group(2) or gm.group(3)
         prop = gm.group(4)
         # The element reference must resolve to an id, not a call or a member
-        # expression that is not one of the two forms above.
+        # expression that is not one of the two forms above. A bare
+        # identifier may be a variable bound to an element by id
+        # (const t1 = document.getElementById('target1')); resolve it through
+        # the bindings.
+        block_env = bindings_at(offset)
+        if elem and re.fullmatch(r"[\w$]+", elem) and elem in block_env:
+            elem = block_env[elem]
         if not elem or not re.fullmatch(r"[\w$-]+", elem):
             continue
         try:
-            expected = eval_expr(parts[1].strip(), env)
+            expected = eval_expr(parts[1].strip(), block_env)
         except Dynamic:
             continue
         if not isinstance(expected, str):
