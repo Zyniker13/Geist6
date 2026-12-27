@@ -1714,26 +1714,19 @@ func evaluateConstantNumber(_ group: [ComponentValue]) -> (Double, String)? {
                 || name.lowercased() == "infinity"
                 || name.lowercased() == "-infinity"
                 || name.lowercased() == "+infinity" {
-                // A bare special value: evaluate the whole group as an expression.
-                let groupTokens = group.compactMap { value -> Token? in
-                    if case .token(let t) = value { return t }
-                    return nil
-                }
-                guard let evaluated = evaluateCalcTokens(groupTokens)
-                else { return nil }
-                guard let sub = parseComponentValueList(evaluated).first,
-                      case .token(let subToken) = sub else { return nil }
-                switch subToken {
-                case .number(_, let v, _, _):
-                    numbers.append(v)
-                case .dimension(_, let v, _, _, let u):
-                    numbers.append(v)
-                    unit = u
-                case .percentage(_, let v, _, _):
-                    numbers.append(v)
-                    unit = "%"
-                default:
-                    return nil
+                // A bare special value: evaluate the whole group as an
+                // expression, but take the special value DIRECTLY — the
+                // serializer renders NaN as 0 and infinity as "inf", which
+                // do not re-parse as number tokens (abs(infinity),
+                // round(up, 1, Infinity), and mod(-0, Infinity) are the WPT's
+                // standalone special-float arguments).
+                let lower = name.lowercased()
+                if lower == "nan" {
+                    numbers.append(Double.nan)
+                } else if lower == "-infinity" {
+                    numbers.append(-Double.infinity)
+                } else {
+                    numbers.append(Double.infinity)
                 }
             } else {
                 return nil
@@ -2293,6 +2286,13 @@ func applyMathFunction(_ name: String, _ args: [(Double, String)],
         if args.count >= 2 {
             let (step, _) = args[1]
             guard step != 0 else { return (Double.nan, unit) }
+            // An infinite step: the result is the step's sign for a non-zero
+            // value, 0 for a zero value (the WPT's round-mod-rem comment pins
+            // round(up, 1, Infinity) as +∞ and round(up, 0, Infinity) as 0).
+            if step.isInfinite {
+                if value == 0 { return (0, unit) }
+                return (step > 0 ? Double.infinity : -Double.infinity, unit)
+            }
             let scaled = value / step
             let rounded = towardZero ? roundTowardsZero(scaled)
                                      : scaled.rounded(rule)
@@ -2377,6 +2377,9 @@ func applyMathFunction(_ name: String, _ args: [(Double, String)],
         // product 0 * infinity NaN, so mod(1, 0) is NaN (the WPT
         // round-mod-rem-serialize cases pin calc(mod(1,0)) as NaN).
         guard divisor != 0 else { return (Double.nan, modUnit) }
+        // An infinite divisor: x mod ±∞ = x (the dividend), per IEEE/CSS —
+        // the WPT's mod(-0, Infinity) and mod(4, -Infinity) cases pin it.
+        if divisor.isInfinite { return (dividend, modUnit) }
         // CSS mod(a, b) = a - b * floor(a / b): the result takes the sign of b.
         return (dividend - divisor * (dividend / divisor).rounded(.down), modUnit)
     case "rem":
@@ -2386,6 +2389,8 @@ func applyMathFunction(_ name: String, _ args: [(Double, String)],
         // rem(1, 0) is NaN, like fmod (IEEE 754; the WPT
         // round-mod-rem-serialize cases pin calc(rem(1,0)) as NaN).
         guard divisor != 0 else { return (Double.nan, remUnit) }
+        // An infinite divisor: x rem ±∞ = x (the dividend), like fmod.
+        if divisor.isInfinite { return (dividend, remUnit) }
         // CSS rem(a, b) is the remainder with the sign of a, like fmod.
         return (dividend.truncatingRemainder(dividingBy: divisor), remUnit)
     case "min", "max", "clamp":
