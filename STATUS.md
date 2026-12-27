@@ -4,9 +4,10 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
 ## Counts
 
-- WPT cases: 12620/12620 passed across 385 fixture files.
+- WPT cases: 12626/12626 passed across 387 fixture files.
 - expected-failures.txt: empty (0 lines).
-- Out-of-scope: 3259 files. The numeric-testcommon files yield cases.
+- Out-of-scope: 3255 files. The numeric-testcommon and getPropertyValue files
+  yield cases.
 
 ## Done (M15 steps 1-2, 4 partial)
 
@@ -19,11 +20,13 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   special floats serialize as calc(infinity)/calc(-infinity)/calc(NaN).
 - Step 2 (expander, cb57ba4): the numeric-testcommon helpers
   (test_math_used/test_math_computed) are read as assertion helpers.
-- Step 4 (partial, 9585366 + 3e92ae3 + 26b2873 + 2f36daa + 21aa1f9): the expander
-  allows a no-layout property and reads a quoted option key; custom properties
-  keep their token form; attr(<name> type(<type>), <fallback>) resolves to the
-  attribute's value when present; custom properties always inherit (a revert-rule
-  cycle resolves to unset, inheriting from the parent); percentage reads,
+- Step 4 (9585366 + 3e92ae3 + 26b2873 + 2f36daa + 21aa1f9 + 57e9d34 + bc5fc7d):
+  the expander allows a no-layout property and reads a quoted option key; custom
+  properties keep their token form; attr(<name> type(<type>), <fallback>)
+  resolves to the attribute's value when present; custom properties always
+  inherit (a revert-rule cycle resolves to unset, inheriting from the parent);
+  a declaration inside @scope applies to the scope root's subtree; and
+  getPropertyValue custom-property reads extract. Percentage reads,
   container-query files, and typed arithmetic stay out with a specific reason.
 
 ## Step 3 (template trees): attempted and reverted
@@ -33,16 +36,16 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   resolve yet (@scope scoping, inherit() with a var(), registered custom
   properties). The expander returns once those are fixed.
 
-## Step 4 (getPropertyValue): attempted three times and reverted
+## Step 4 (getPropertyValue): extracted (bc5fc7d)
 
-- The getPropertyValue custom-property extraction was built three times and
-  REVERTED: the remaining failures are run-time mutations the static tree cannot
-  model (a removed stylesheet, a run-time setAttributeNS, run-time attr values).
-  A broad .remove() mutation signal was too aggressive (it dropped benign layer
-  fixtures). The blanket reason stays until per-block run-time analysis lands.
-- Per-block run-time mutation analysis (ce00e96) now tracks whether a test block
-  mutates at run time, so a read in a mutating block is told apart from one in a
-  static block. The extraction stays reverted because of the @scope gap below.
+- A getComputedStyle(<elem>).getPropertyValue("--x") assertion in a static block
+  now extracts as a cascade case, reading the custom property's computed value.
+  The per-block run-time mutation analysis (ce00e96) skips a read in a block
+  that mutates the tree or an attribute at run time; a custom property defined
+  inside an implicit @scope (no prelude) or with a transition stays out.
+- The revert-rule-cycle sample grows from 2 to 4 cases: the custom-property
+  inherit fix (21aa1f9) resolves the --x revert-rule-cycle cases.
+- WPT 12626/12626 across 387 files; expected-failures.txt empty.
 
 ## The @scope gap (the getPropertyValue and template blocker)
 
