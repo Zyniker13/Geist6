@@ -1,0 +1,38 @@
+{
+ "file": "css/css-cascade/layers-basic.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "testP|color|rgb(255, 255, 0)",
+   "property": "color",
+   "expected": "rgb(255, 255, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-5/#layering\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"testP\", \"tag\": \"p\", \"classes\": [], \"attributes\": {\"id\": \"testP\"}, \"children\": [], \"tagAsWritten\": \"p\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n  @layer foo, bar;\n  @layer foo {\n    p {\n      color: yellow;\n    }\n  }\n\n  @layer bar {\n    p {\n      background-color: black;\n    }\n  }\n\n  p {\n    font-size: 4rem;\n  }\n",
+   "targetSelector": "#testP",
+   "targetClasses": [],
+   "targetId": "testP"
+  },
+  {
+   "kind": "cascade",
+   "input": "testP|background-color|rgb(0, 0, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 0, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-5/#layering\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"testP\", \"tag\": \"p\", \"classes\": [], \"attributes\": {\"id\": \"testP\"}, \"children\": [], \"tagAsWritten\": \"p\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n  @layer foo, bar;\n  @layer foo {\n    p {\n      color: yellow;\n    }\n  }\n\n  @layer bar {\n    p {\n      background-color: black;\n    }\n  }\n\n  p {\n    font-size: 4rem;\n  }\n",
+   "targetSelector": "#testP",
+   "targetClasses": [],
+   "targetId": "testP"
+  },
+  {
+   "kind": "cascade",
+   "input": "testP|font-size|64px",
+   "property": "font-size",
+   "expected": "64px",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-5/#layering\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"testP\", \"tag\": \"p\", \"classes\": [], \"attributes\": {\"id\": \"testP\"}, \"children\": [], \"tagAsWritten\": \"p\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n  @layer foo, bar;\n  @layer foo {\n    p {\n      color: yellow;\n    }\n  }\n\n  @layer bar {\n    p {\n      background-color: black;\n    }\n  }\n\n  p {\n    font-size: 4rem;\n  }\n",
+   "targetSelector": "#testP",
+   "targetClasses": [],
+   "targetId": "testP"
+  }
+ ]
+}

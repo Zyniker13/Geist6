@@ -48,6 +48,11 @@ struct WPTCase: Hashable {
     /// the case carries no target id. A harness parameter, not part of the
     /// identity.
     var rootElementTarget: String? = nil
+    /// A case's font-size anchor (the extractor records the font size the
+    /// fixture's <style> gives the element under test): a computed value
+    /// carrying em/rem resolves against it the way the browser does. A
+    /// harness parameter, not part of the identity.
+    var fontSize: String? = nil
 
     /// The identity used by expected-failures.txt: file, kind, and every
     /// field that names the case, so a case that starts passing can be found
@@ -690,6 +695,7 @@ enum WPT {
                 item.hashTargetId = raw["hashTargetId"] as? String
                 item.siblingIndex = raw["siblingIndex"] as? Int
                 item.rootElementTarget = raw["rootElementTarget"] as? String
+                item.fontSize = raw["fontSize"] as? String
             }
             cases.append(item)
         }
@@ -1335,6 +1341,24 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
                 resolved = evaluated
             }
             values[property] = resolved
+        }
+        // A cascade case reading a font-relative unit resolves it against
+        // the root font size the way the browser does at computed-value time
+        // (layers-basic.html: font-size: 4rem computes to 64px at the 16px
+        // default root). The extractor records the file's font-size anchor
+        // when it states one; without an anchor the 16px default applies.
+        if let property = item.property,
+           let value = values[property],
+           value.range(of: "rem", options: .caseInsensitive) != nil
+            || value.range(of: "em", options: .caseInsensitive) != nil {
+            let pxPerEm: Double
+            if let fontSize = item.fontSize, let anchor = WPT.fontSizePx(fontSize) {
+                pxPerEm = anchor
+            } else {
+                pxPerEm = 16  // the default root font size
+            }
+            values[property] = WPT.substituteFontRelativeUnits(value,
+                                                               pxPerEm: pxPerEm)
         }
         guard let property = item.property else {
             return .failure(Failure("a cascade case carries no property"))

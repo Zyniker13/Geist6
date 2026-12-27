@@ -87,7 +87,6 @@ css/css-cascade/layer-stylesheet-sharing-ref.html	file	no inline script, not a t
 css/css-cascade/layer-stylesheet-sharing.html	file	no inline script, not a test
 css/css-cascade/layer-vs-inline-style.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/layer-vs-inline-style.html	file	no statically extractable assertion calls
-css/css-cascade/layers-basic.html	file	no statically extractable assertion calls
 css/css-cascade/parsing/layer-import-parsing.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-cascade/parsing/layer-import-parsing.html	file	no statically extractable assertion calls
 css/css-cascade/parsing/supports-import-parsing.html	cascade	uses CSSOM mutation; needs a live stylesheet

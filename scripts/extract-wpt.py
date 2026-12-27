@@ -2504,14 +2504,31 @@ def fold_style_bindings(js):
     a binding the extractors cannot resolve (a pseudo-element argument, a
     querySelector) is left as-is. Returns the folded script text.
     """
-    # Find `let/const/var <name> = getComputedStyle(<elem>)` bindings.
+    # Find `let/const/var <name> = getComputedStyle(<elem>)` bindings. The
+    # element reference may be `document.getElementById('<id>')` directly, a
+    # `window.getComputedStyle(...)` prefix, or a variable bound to the
+    # element earlier (`const p = getElementById('testP'); const styles =
+    # window.getComputedStyle(p)`); resolve the variable through the element
+    # bindings. A getComputedStyle with a second argument (a pseudo-element)
+    # is NOT folded: the harness has no pseudo-element tree.
+    elem_bindings = {}
+    for em in re.finditer(
+            r"(?:const|let|var)\s+([\w$]+)\s*=\s*"
+            r"document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)\s*;", js):
+        elem_bindings[em.group(1)] = em.group(2)
     bindings = {}
     for bm in re.finditer(
             r"(?:const|let|var)\s+([\w$]+)\s*=\s*"
-            r"getComputedStyle\(\s*"
-            r"(document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\))"
+            r"(?:window\.)?getComputedStyle\(\s*"
+            r"(?:document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)"
+            r"|([\w$]+))"
             r"\s*\)\s*;", js):
-        bindings[bm.group(1)] = bm.group(2)
+        name = bm.group(1)
+        if bm.group(2):
+            bindings[name] = f"document.getElementById('{bm.group(2)}')"
+        elif bm.group(3) and bm.group(3) in elem_bindings:
+            bindings[name] = (
+                f"document.getElementById('{elem_bindings[bm.group(3)]}')")
     if not bindings:
         return js
     # Replace `<name>.<prop>` with `getComputedStyle(<elem>).<prop>` only
@@ -2536,16 +2553,22 @@ def fold_style_bindings(js):
                     break
             pos += 1
         blocks.append((tm.start(), pos + 1))
-    # A block's single-arg bindings: the names bound to a
-    # getComputedStyle(<elem>) with no second argument in this block.
+    # A block's single-arg bindings: the names in `bindings` whose
+    # getComputedStyle binding statement appears in this block (a block that
+    # binds the same name to a pseudo-element argument keeps its references
+    # untouched).
     def single_arg_bindings(block_text):
         found = set()
-        for bm in re.finditer(
-                r"(?:const|let|var)\s+([\w$]+)\s*=\s*"
-                r"getComputedStyle\(\s*"
-                r"(document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\))"
-                r"\s*\)\s*;", block_text):
-            found.add(bm.group(1))
+        for name in bindings:
+            # The binding statement must be a single-argument
+            # getComputedStyle (no comma before the closing paren): a block
+            # that binds the name to a pseudo-element argument keeps its
+            # references untouched.
+            if re.search(r"(?:const|let|var)\s+" + re.escape(name) +
+                         r"\s*=\s*(?:window\.)?getComputedStyle\(\s*"
+                         r"(?:document\.getElementById\(\s*['\"][\w$-]+['\"]\s*\)"
+                         r"|[\w$]+)\s*\)\s*;", block_text):
+                found.add(name)
         return found
     # Replace within each block that has a single-arg binding.
     result = []
