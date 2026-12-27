@@ -2155,6 +2155,16 @@ def cascade_out_of_scope_reason(js, html, relpath):
     # the tree the assertions run against.
     if "<template" in html.lower() or "cloneNode" in js:
         return "mutates the tree or listens for events; needs dynamic behavior"
+    # A getPropertyValue custom-property read defined inside an implicit @scope
+    # (no prelude) needs the harness to pass the scope root (the <style>'s tree
+    # position), which the cascade API does not carry; the read stays out. The
+    # @scope is in the file's <style>, so check the whole html.
+    if "getPropertyValue" in js and re.search(r"@scope\s*\{", html):
+        return "uses CSSOM mutation; needs a live stylesheet"
+    # A getPropertyValue read whose custom property has a transition: the computed
+    # value depends on the transition's timing, which the harness cannot model.
+    if "getPropertyValue" in js and re.search(r"transition\s*:", html):
+        return "uses CSSOM mutation; needs a live stylesheet"
     return None
 
 
@@ -2894,6 +2904,36 @@ def cascade_element_assertions(js, env):
         # reference (a bare identifier id global, a getElementById call, a
         # querySelector call, document.documentElement, or document.body),
         # and a property.
+        # A getPropertyValue subject: getComputedStyle(<elem>).getPropertyValue
+        # ("--x") reads a custom property. A block that mutates the tree or an
+        # attribute at run time depends on the run-time state the static tree
+        # cannot model, and a custom property defined inside an implicit @scope
+        # (no prelude) needs the harness to pass the scope root, so those reads
+        # stay out.
+        gpm = re.match(
+            r"(?:window\.)?getComputedStyle\(\s*"
+            r"(?:document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)"
+            r"|([\w$]+))\s*\)\s*\.\s*getPropertyValue\(\s*['\"](--[\w-]+)['\"]"
+            r"\s*\)",
+            subj)
+        if gpm:
+            if block_mutates_at(call_start):
+                continue
+            elem = gpm.group(1) or gpm.group(2)
+            prop = gpm.group(3)
+            block_env = bindings_at(call_start)
+            if elem and re.fullmatch(r"[\w$]+", elem) and elem in block_env:
+                elem = block_env[elem]
+            if not elem or not re.fullmatch(r"[\w$-]+", elem):
+                continue
+            try:
+                expected = eval_expr(parts[1].strip(), block_env)
+            except Dynamic:
+                continue
+            if not isinstance(expected, str):
+                continue
+            out.append((elem, prop, expected, target_at(call_start)))
+            continue
         gm = re.match(
             r"(?:window\.)?getComputedStyle\(\s*"
             r"(?:document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)"
@@ -3690,11 +3730,6 @@ def dynamic_script_reason(js, html, path=""):
     # the assertion needs a running script (the image load).
     if re.search(r"test_image_referrer_policy|referrer_policy", js):
         return "uses await or a fetch; needs a running script"
-    # getPropertyValue reads a custom property; the extraction stays out until the
-    # cascade resolves a custom property defined inside an @scope block (the
-    # implicit-scope-root case) and the run-time mutations in those files.
-    if "getPropertyValue" in js:
-        return "uses CSSOM mutation; needs a live stylesheet"
     return None
 
 

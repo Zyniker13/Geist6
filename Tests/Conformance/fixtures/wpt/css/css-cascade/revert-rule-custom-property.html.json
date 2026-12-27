@@ -1,0 +1,31 @@
+{
+ "file": "css/css-cascade/revert-rule-custom-property.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "test1|--a|green",
+   "property": "--a",
+   "expected": "green",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-5/#revert-rule-keyword\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"test1\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"test1\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n#test1 {\n  --a: red;\n  --b: green;\n}\n#test1 {\n  --a: green;\n  --b: revert-rule;\n}\n#test1 {\n  --a: revert-rule;\n  --b: revert-rule;\n}\n",
+   "targetSelector": "#test1",
+   "targetClasses": [],
+   "targetId": "test1"
+  },
+  {
+   "kind": "cascade",
+   "input": "test1|--b|green",
+   "property": "--b",
+   "expected": "green",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-5/#revert-rule-keyword\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"test1\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"test1\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n#test1 {\n  --a: red;\n  --b: green;\n}\n#test1 {\n  --a: green;\n  --b: revert-rule;\n}\n#test1 {\n  --a: revert-rule;\n  --b: revert-rule;\n}\n",
+   "targetSelector": "#test1",
+   "targetClasses": [],
+   "targetId": "test1"
+  }
+ ],
+ "vars": {
+  "--a": "revert-rule",
+  "--b": "revert-rule"
+ }
+}

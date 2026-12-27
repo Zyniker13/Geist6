@@ -2033,7 +2033,7 @@ final class WPTConformanceTests: XCTestCase {
         ("css-cascade/layer-import.html.json", 24),
         ("css-cascade/layer-important.html.json", 18),
         ("css-cascade/revert-rule-basic.html.json", 4),
-        ("css-cascade/revert-rule-cycle.tentative.html.json", 2),
+        ("css-cascade/revert-rule-cycle.tentative.html.json", 4),
         ("css-cascade/revert-rule-important.html.json", 3),
         ("css-color/color-mix-currentcolor-visited-getcomputedstyle.html.json", 1),
         ("css-color/color-mix-missing-components.html.json", 3),

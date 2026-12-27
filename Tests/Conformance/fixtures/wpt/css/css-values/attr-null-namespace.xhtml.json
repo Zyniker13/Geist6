@@ -1,0 +1,33 @@
+{
+ "file": "css/css-values/attr-null-namespace.xhtml",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|--x|value3",
+   "property": "--x",
+   "expected": "value3",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\", \"xmlns:nsfoo\": \"http://nsfoo.org\", \"xmlns:nsbar\": \"http://nsbar.org\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-5/#attr-notation\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"head\"}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\", \"nsfoo:data-x\": \"value1\", \"nsbar:data-x\": \"value2\", \"data-x\": \"value3\", \"nsfoo:data-y\": \"value4\", \"nsbar:data-y\": \"value5\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"body\"}], \"tagAsWritten\": \"html\", \"namespaces\": {\"\": \"http://www.w3.org/1999/xhtml\", \"nsfoo\": \"http://nsfoo.org\", \"nsbar\": \"http://nsbar.org\"}}]}",
+   "style": "\n        #target {\n            --x: attr(data-x type(*), fallback);\n            --y: attr(data-y type(*), fallback);\n            --z: attr(data-z type(*), fallback);\n            --w: attr(data-w type(*), fallback);\n        }\n    ",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  },
+  {
+   "kind": "cascade",
+   "input": "target|--y|fallback",
+   "property": "--y",
+   "expected": "fallback",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\", \"xmlns:nsfoo\": \"http://nsfoo.org\", \"xmlns:nsbar\": \"http://nsbar.org\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-values-5/#attr-notation\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"head\"}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\", \"nsfoo:data-x\": \"value1\", \"nsbar:data-x\": \"value2\", \"data-x\": \"value3\", \"nsfoo:data-y\": \"value4\", \"nsbar:data-y\": \"value5\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}], \"tagAsWritten\": \"body\"}], \"tagAsWritten\": \"html\", \"namespaces\": {\"\": \"http://www.w3.org/1999/xhtml\", \"nsfoo\": \"http://nsfoo.org\", \"nsbar\": \"http://nsbar.org\"}}]}",
+   "style": "\n        #target {\n            --x: attr(data-x type(*), fallback);\n            --y: attr(data-y type(*), fallback);\n            --z: attr(data-z type(*), fallback);\n            --w: attr(data-w type(*), fallback);\n        }\n    ",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  }
+ ],
+ "vars": {
+  "--x": "attr(data-x type(*), fallback)",
+  "--y": "attr(data-y type(*), fallback)",
+  "--z": "attr(data-z type(*), fallback)",
+  "--w": "attr(data-w type(*), fallback)"
+ }
+}
