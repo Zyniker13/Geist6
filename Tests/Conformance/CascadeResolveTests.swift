@@ -150,6 +150,50 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertEqual(result["color"], "rgb(0, 128, 0)")
     }
 
+    func testIfFunctionResolvesAgainstComputedStyleCustomProperty() {
+        // The if() function (CSS Values 5 §if()) resolves its condition against
+        // the element's computed custom properties, which the cascade resolves
+        // first (if-function-revert-rule): #test1 { color: red; --x: 3;
+        // color: if(style(--x:1000):red; else:revert-rule); } — --x computes
+        // to 3, so the condition fails and the else branch is revert-rule,
+        // which rolls the cascade back to the previous rule's green.
+        let element = TestElement(typeName: "div", identifier: "test1")
+        let rules = Parser.parseStyleSheet("""
+            #test1 { color: green; }
+            #test1 { color: red; --x: 3;
+                     color: if(style(--x:1000):red; else:revert-rule); }
+            """)
+        let result = cascadeForElement(rules, element: element)
+        XCTAssertEqual(result["color"], "rgb(0, 128, 0)")
+    }
+
+    func testIfFunctionThenBranchWithCustomPropertyMatch() {
+        // The mirror case (if-function-revert-rule test2): --x computes to
+        // 1000, so the condition passes and the then branch is revert-rule,
+        // which rolls back to green.
+        let element = TestElement(typeName: "div", identifier: "test2")
+        let rules = Parser.parseStyleSheet("""
+            #test2 { color: green; }
+            #test2 { color: red; --x: 1000;
+                     color: if(style(--x:1000):revert-rule; else:red); }
+            """)
+        let result = cascadeForElement(rules, element: element)
+        XCTAssertEqual(result["color"], "rgb(0, 128, 0)")
+    }
+
+    func testIfFunctionResolvesToPlainValue() {
+        // An if() whose condition passes resolves to its then value:
+        // #t { --x: 5; color: if(style(--x: 5): red; else: blue); } is red.
+        let element = TestElement(typeName: "div", identifier: "t")
+        let rules = Parser.parseStyleSheet("""
+            #t { --x: 5; color: if(style(--x: 5): red; else: blue); }
+            """)
+        let result = cascadeForElement(rules, element: element)
+        XCTAssertEqual(result["color"], "rgb(255, 0, 0)")
+        // The custom property itself still computes.
+        XCTAssertEqual(result["--x"], "5")
+    }
+
     func testNonMatchingSelectorDoesNotContribute() {
         // A rule whose selector does not match the element does not contribute.
         let element = TestElement(typeName: "span")

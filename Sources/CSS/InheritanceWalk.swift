@@ -73,8 +73,46 @@ public func inheritedValues(parent: [String: String],
         }
         byProperty[resolved.declaration.name, default: []].append(resolved)
     }
+    // The custom properties resolve first (CSS Values 5 §if(), §custom-
+    // properties): they are plain declarations the cascade resolves, and an
+    // `if()` condition (`style(--x: 1000)`) reads their COMPUTED values while
+    // the cascade resolves the property that carries the `if()`. So take the
+    // cascade winner of each custom property here — before the per-property
+    // resolution below — and substitute the `if()` branches against them.
+    let customPropertyValues: [String: String] = {
+        var values: [String: String] = [:]
+        for (name, inputs) in byProperty where name.hasPrefix("--") {
+            if let winner = cascadeWinner(inputs),
+               declarationRevertKeyword(winner.declaration) == nil {
+                values[name] = computedValueString(winner.declaration)
+            }
+        }
+        return values
+    }()
     for (name, inputs) in byProperty {
         if let winner = cascadeWinner(inputs) {
+            // Resolve an `if()` declaration against the computed custom
+            // properties BEFORE the revert loop (CSS Values 5 §if()): the
+            // chosen branch may itself be a revert keyword, which then rolls
+            // the cascade back like the keyword itself.
+            var current: CascadeInputDeclaration? = winner
+            if declarationContainsIf(winner.declaration) {
+                guard let branch = ifBranchSelected(winner.declaration,
+                                                    customProperties: customPropertyValues) else {
+                    // No branch matches and there is no else: the declaration
+                    // is invalid at computed-value time, so the property has
+                    // no declared value (an inherited property inherits).
+                    continue
+                }
+                current = CascadeInputDeclaration(
+                    declaration: Declaration(
+                        name: winner.declaration.name, value: branch,
+                        important: winner.declaration.important),
+                    origin: winner.origin, layer: winner.layer,
+                    specificity: winner.specificity, order: winner.order,
+                    selector: winner.selector, ruleID: winner.ruleID)
+            }
+            var remaining = inputs
             // A revert keyword rolls the cascade back (Cascade 5 §6.4):
             // `revert-rule` rolls back to the previous rule — it discards the
             // declarations before it in the same rule (and itself); `revert-layer`
@@ -92,8 +130,6 @@ public func inheritedValues(parent: [String: String],
             // revert-rule-cycle.tentative behavior (csswg-drafts#13916): a cycle
             // between `revert-rule !important` and `revert-layer` resolves to
             // unset instead of falling through to a lower layer.
-            var current: CascadeInputDeclaration? = winner
-            var remaining = inputs
             // The revert keywords seen in this chain, keyed by (order, important).
             // A repeat means the rollback re-exposed a revert keyword already
             // resolved — a cycle — so the chain resolves to unset.
@@ -304,4 +340,148 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
     // element does not carry resolves to its fallback value).
     return inheritedValues(parent: parent, declarations: matching,
                            attributes: element.attributes)
+}
+
+// MARK: - The if() function (CSS Values 5 §if())
+
+/// Whether a declaration's value contains an `if(` function component.
+func declarationContainsIf(_ declaration: Declaration) -> Bool {
+    declaration.value.contains { component in
+        if case .function(let function) = component,
+           function.name.lowercased() == "if" {
+            return true
+        }
+        return false
+    }
+}
+
+/// The components of a declaration's value with the whitespace between
+/// components dropped (a serialized value has no semantic whitespace).
+func significantComponents(_ values: [ComponentValue]) -> [ComponentValue] {
+    values.filter { component in
+        if case .token(let token) = component, case .whitespace = token {
+            return false
+        }
+        return true
+    }
+}
+
+/// Resolve a declaration that contains an `if()` function (CSS Values 5 §if())
+/// against the element's computed custom properties, returning the value
+/// components of the branch the condition selects, or nil when the
+/// declaration is invalid at computed-value time (no branch matches and there
+/// is no `else`).
+///
+/// The `if()` grammar handled here is the one the conformance fixtures use:
+/// `if(<condition>: <branch>; else: <branch>)`, where the condition is a
+/// `style(--x: <value>)` query and `<value>` is a number, dimension, or ident
+/// compared against the element's computed `--x` (a custom property's
+/// computed value is its specified value with whitespace trimmed). Only a
+/// single top-level `if()` per declaration is resolved; the branch components
+/// are returned as the declaration's new value.
+func ifBranchSelected(_ declaration: Declaration,
+                      customProperties: [String: String])
+    -> [ComponentValue]? {
+    guard let ifFunction = declaration.value.compactMap({ component in
+        if case .function(let function) = component,
+           function.name.lowercased() == "if" {
+            return function
+        }
+        return nil
+    }).first else { return nil }
+    // Split the function's arguments on the top-level semicolon(s): the
+    // condition branch comes first, an optional `else: <branch>` after.
+    var branches: [[ComponentValue]] = [[]]
+    for component in ifFunction.value {
+        if case .token(let token) = component, case .semicolon = token {
+            branches.append([])
+            continue
+        }
+        branches[branches.count - 1].append(component)
+    }
+    // The first branch is the condition's branch: `style(--x: 1000): red`.
+    // The branch is everything after the condition's colon; the condition is
+    // the `style(...)` function before it.
+    guard let first = branches.first else { return nil }
+    var conditionComponents: [ComponentValue] = []
+    var branchComponents: [ComponentValue] = []
+    var seenColon = false
+    for component in first {
+        if case .token(let token) = component, case .colon = token,
+           !seenColon {
+            seenColon = true
+            continue
+        }
+        if seenColon {
+            branchComponents.append(component)
+        } else {
+            conditionComponents.append(component)
+        }
+    }
+    guard seenColon else { return nil }
+    // Evaluate the condition: a `style(--x: <value>)` query. The condition is
+    // true when the element's computed `--x` equals the query value.
+    guard let styleFunction = conditionComponents.compactMap({ component in
+        if case .function(let function) = component,
+           function.name.lowercased() == "style" {
+            return function
+        }
+        return nil
+    }).first else { return nil }
+    // The style() arguments: `--x: <value>` — a custom property name, a
+    // colon, then the value.
+    var propertyName: String?
+    var valueComponents: [ComponentValue] = []
+    var seenStyleColon = false
+    for component in significantComponents(styleFunction.value) {
+        if case .token(let token) = component, case .colon = token,
+           !seenStyleColon {
+            seenStyleColon = true
+            continue
+        }
+        if seenStyleColon {
+            valueComponents.append(component)
+        } else if case .token(let token) = component,
+                  case .ident(let name) = token, name.hasPrefix("--") {
+            propertyName = name
+        }
+    }
+    guard let name = propertyName,
+          let computed = customProperties[name] else {
+        // A query for a property the element does not declare: the condition
+        // is false (the query value does not match the empty computed value).
+        return selectElseBranch(branches: branches, first: first)
+    }
+    let queryText = serialize(componentValues: valueComponents)
+        .trimmingCharacters(in: .whitespaces)
+    if queryText == computed.trimmingCharacters(in: .whitespaces) {
+        // The condition passes: the first branch is the value.
+        return branchComponents
+    }
+    return selectElseBranch(branches: branches, first: first)
+}
+
+/// The else branch of an `if()`: the branch after the `else:` prefix, or nil
+/// when there is no else (the declaration is invalid at computed-value time).
+func selectElseBranch(branches: [[ComponentValue]], first: [ComponentValue])
+    -> [ComponentValue]? {
+    // A branch after the first is `else: <branch>`; take its components after
+    // the `else:` colon.
+    for branch in branches.dropFirst() {
+        let components = significantComponents(branch)
+        // The `else` ident and the colon, then the branch value.
+        var index = 0
+        if index < components.count,
+           case .token(let token) = components[index],
+           case .ident(let name) = token, name.lowercased() == "else" {
+            index += 1
+        }
+        if index < components.count,
+           case .token(let token) = components[index],
+           case .colon = token {
+            index += 1
+        }
+        return Array(components[index...])
+    }
+    return nil
 }
