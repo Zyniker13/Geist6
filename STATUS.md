@@ -4,9 +4,9 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
 ## Counts
 
-- WPT cases: 12626/12626 passed across 387 fixture files.
+- WPT cases: 12627/12627 passed across 388 fixture files.
 - expected-failures.txt: empty (0 lines).
-- Out-of-scope: 3255 files. The numeric-testcommon and getPropertyValue files
+- Out-of-scope: 3253 files. The numeric-testcommon and getPropertyValue files
   yield cases.
 
 ## Done (M15 steps 1-2, 4 partial)
@@ -47,23 +47,19 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   inherit fix (21aa1f9) resolves the --x revert-rule-cycle cases.
 - WPT 12626/12626 across 387 files; expected-failures.txt empty.
 
-## The @scope gap (the getPropertyValue and template blocker)
+## The @scope gap: resolved (57e9d34 + 7df789e)
 
-- A declaration directly inside an `@scope` block is now carried with the enclosing
+- A declaration directly inside an `@scope` block is carried with the enclosing
   scope's scope-start/scope-end, and the cascade's containment check applies it to
   the scope root's subtree (57e9d34): `@scope (.a) { color: red; }` resolves for an
-  element in `.a`'s subtree. Previously the matching filter rejected a declaration
-  with no selector, so it resolved to nothing.
-- An implicit `@scope` (no prelude) still needs the harness to pass the scope root
-  (the `<style>`'s tree position), which the cascade API does not carry; that stays
-  for the getPropertyValue and template work.
+  element in `.a`'s subtree.
+- An implicit `@scope` (no prelude) now resolves (7df789e): the extractor finds the
+  `<style>` containing the @scope, records its parent's id as the case's scopeRoot,
+  and the harness resolves that id in the tree and passes it to the cascade.
+  scope-implicit-remove-sheet.html yields its case.
 
 ## Next step
 
-- The implicit @scope: a declaration inside an implicit @scope (no prelude) needs
-  the harness to pass the scope root (the <style>'s tree position), which the
-  cascade API does not carry. This is the last blocker for the remaining
-  getPropertyValue custom-property reads (scope-implicit-remove-sheet).
 - Step 3 (template trees): fix the cascade's @scope/inherit()/var() resolution
   for template-cloned trees, then rebuild the template expander.
 - Step 4 (rest): review the "mutates the tree" (573) group's inline-style subset.
