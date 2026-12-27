@@ -909,6 +909,33 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
     // against the tree and passes the scope root in `scopeStart`; without it,
     // `:scope` falls back to matching a parentless element.
     let matching = all.filter { input in
+        // A bare declaration (no selector) directly inside an @scope block
+        // applies to the scope root's subtree (CSS Scoping 1 §scope-at-rule).
+        // Handle it before the selector guard, which would reject it.
+        if input.selector == nil {
+            if let scopeStartText = input.scopeStart {
+                // An explicit @scope (<selector>): the scope root is the element
+                // the selector matches; the declaration applies to it and its
+                // descendants.
+                let root = scopeRoot ?? resolveScopeRoot(scopeStartText, element)
+                guard let root else { return false }
+                if element !== root && !isDescendant(of: root, element) {
+                    return false
+                }
+                if let scopeEndText = input.scopeEnd, !scopeEndText.isEmpty,
+                   let scopeEnd = parseSelector(scopeEndText),
+                   crossesScopeEnd(scopeEnd, from: element, to: root) {
+                    return false
+                }
+                return true
+            }
+            // An implicit @scope (empty scope-start): the scope root is the
+            // element's parent (the implicit scope root); the declaration
+            // applies to the parent and its descendants, which includes the
+            // element only when the element is the parent or a descendant.
+            // Without a scope-start, a bare declaration applies to nothing.
+            return false
+        }
         guard let selector = input.selector else { return false }
         // @scope containment (CSS Scoping 1 §scope-at-rule): a declaration
         // inside an @scope block applies only within the scope — the element

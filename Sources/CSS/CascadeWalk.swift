@@ -594,7 +594,12 @@ struct CascadeWalker {
                 result.append(contentsOf: walkRule(r))
             case .declarations(let decls):
                 // A bare declaration list (not inside a qualified rule): emit
-                // each declaration with the current layer and media gate.
+                // each declaration with the current layer, media gate, and the
+                // enclosing @scope's scope-start (CSS Scoping 1 §scope-at-rule):
+                // a declaration directly inside @scope applies to the scope
+                // root's subtree, so it carries the scope for the containment
+                // check even though it has no selector.
+                let scopeEntry = scopeStack.last
                 for decl in decls {
                     if mediaGateMatches() {
                         result.append(CascadeInputDeclaration(
@@ -602,7 +607,9 @@ struct CascadeWalker {
                             origin: .author,
                             layer: currentLayer(),
                             specificity: nil,  // No selector.
-                            order: order
+                            order: order,
+                            scopeStart: scopeEntry?.0,
+                            scopeEnd: scopeEntry?.1
                         ))
                         order += 1
                     }
