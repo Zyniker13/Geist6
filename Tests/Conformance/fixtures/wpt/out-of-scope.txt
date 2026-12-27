@@ -1034,7 +1034,7 @@ css/css-syntax/var-with-blocks.html	cascade	uses CSSOM mutation; needs a live st
 css/css-syntax/var-with-blocks.html	file	uses CSSOM mutation; needs a live stylesheet
 css/css-syntax/vertical-tab-is-not-whitespace.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-syntax/whitespace.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-syntax/whitespace.html	file	no statically extractable assertion calls
+css/css-syntax/whitespace.html	file	uses await or a fetch; needs a running script
 css/css-values/absolute-length-units-001.html	file	needs layout or metrics
 css/css-values/absolute-length-units-manual.html	file	no inline script, not a test
 css/css-values/acos-asin-atan-atan2-computed.html	file	needs layout or metrics
@@ -2004,7 +2004,7 @@ css/selectors/active-shadow-host.html	cascade	uses shadow DOM; needs a shadow tr
 css/selectors/active-shadow-host.html	file	uses await or a fetch; needs a running script
 css/selectors/active-toplayer-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/active-toplayer-001.html	file	uses await or a fetch; needs a running script
-css/selectors/attribute-selector-escape.html	file	no statically extractable assertion calls
+css/selectors/attribute-selector-escape.html	file	uses await or a fetch; needs a running script
 css/selectors/attribute-selectors/attribute-case/cssom.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/selectors/attribute-selectors/attribute-case/cssom.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/attribute-selectors/attribute-case/resources/semantics-quirks.html	file	contains no test() calls
@@ -3117,7 +3117,7 @@ css/selectors/pseudo-where-crash.html	file	no inline script, not a test
 css/selectors/query/query-is.html	file	contains no test() calls
 css/selectors/query/query-where.html	file	contains no test() calls
 css/selectors/quirks-mode-import.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/selectors/quirks-mode-import.html	file	no statically extractable assertion calls
+css/selectors/quirks-mode-import.html	file	uses await or a fetch; needs a running script
 css/selectors/remove-hovered-element-ref.html	file	no inline script, not a test
 css/selectors/remove-hovered-element.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/remove-hovered-element.html	file	mutates the tree or listens for events; needs dynamic behavior

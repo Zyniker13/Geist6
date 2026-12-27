@@ -3363,6 +3363,11 @@ def dynamic_script_reason(js, html):
     # live stylesheet model.
     if re.search(r"CSS\.registerProperty|registerProperty", js):
         return "uses CSSOM mutation; needs a live stylesheet"
+    # A tree or selector built at run time (DOMParser, String.fromCodePoint,
+    # a template literal selector): the assertion needs the script to run.
+    if re.search(r"DOMParser|parseFromString|String\.fromCodePoint"
+                 r"|fromCodePoint|new DOMParser", js):
+        return "uses await or a fetch; needs a running script"
     if re.search(r"offsetWidth|offsetHeight|innerText\s*=|textContent\s*="
                  r"|\.media\s*=", js):
         return "mutates the tree or listens for events; needs dynamic behavior"
