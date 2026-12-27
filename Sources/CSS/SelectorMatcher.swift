@@ -618,23 +618,22 @@ func matchesPseudoClass(_ pseudo: PseudoClass,
 /// or begins with `lang` followed by "-". An empty attribute value never
 /// matches. The search walks up the parent chain.
 func matchesLang(_ element: SelectorElement, _ lang: String) -> Bool {
+    // The element's language is the nearest lang/xml:lang attribute up the
+    // chain, even when it does not match the query: a nearer declaration
+    // fixes the language and stops the search, so :lang(fr) does not match
+    // <p lang="en"> inside <div lang="fr"> (Selectors 4 §8.3 — the element
+    // matches when its language is the query, and its language is the nearest
+    // declaration). An empty lang="" means the element has no language, so
+    // the search stops there too.
     var current: SelectorElement? = element
     while let element = current {
-        // The element's language is the nearest lang/xml:lang attribute, even
-        // when it is empty: an empty lang="" means the element has no language
-        // (Selectors 4 §8.3 — an empty language declaration is not a language),
-        // so the search stops here and does not skip to an ancestor. A
-        // non-empty attribute matches when it equals `lang` or begins with it
-        // followed by "-".
         for name in ["lang", "xml:lang"] {
             if let value = element.attributes[name] {
                 if value.isEmpty {
                     return false
                 }
                 let lowered = value.lowercased()
-                if lowered == lang || lowered.hasPrefix(lang + "-") {
-                    return true
-                }
+                return lowered == lang || lowered.hasPrefix(lang + "-")
             }
         }
         current = element.parentElement
