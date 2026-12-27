@@ -106,6 +106,12 @@ func propertyInitialValue(_ name: String) -> String? {
     case "border-top-style", "border-right-style", "border-bottom-style",
          "border-left-style", "border-style", "outline-style":
         return "none"
+    case "z-index":
+        // The initial z-index is auto (CSS Position 3 §z-index).
+        return "auto"
+    case "overflow", "overflow-x", "overflow-y":
+        // The initial overflow is visible (CSS Overflow 3 §overflow).
+        return "visible"
     default:
         return nil
     }
@@ -472,9 +478,19 @@ public func inheritedValues(parent: [String: String],
                         }
                     }
                     result[name] = parentValue
+                } else {
+                    // A property the parent does not declare: the root
+                    // element's parent is the initial value (Cascade 5
+                    // §6.3), so an `inherit` with no parent value resolves
+                    // to the property's initial value when it is known
+                    // (z-index: auto, overflow: visible on the root). An
+                    // `inherit` on a non-root element whose parent does not
+                    // declare the property also reads the parent's computed
+                    // value, which is the initial value.
+                    if let initial = propertyInitialValue(name) {
+                        result[name] = initial
+                    }
                 }
-                // A property the parent does not declare takes the initial
-                // value, which the walk leaves absent (the safe default).
                 continue
             }
             // The `color` property resolves with the cascade context: the

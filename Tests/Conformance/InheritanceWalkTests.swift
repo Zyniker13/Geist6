@@ -215,11 +215,14 @@ final class InheritanceWalkTests: XCTestCase {
         XCTAssertEqual(result["color"], "rgb(255, 0, 0)")
     }
 
-    func testInheritOfAnUndeclaredParentPropertyIsAbsent() {
-        // A property the parent does not declare takes the initial value,
-        // which the walk leaves absent.
+    func testInheritOfAnUndeclaredParentPropertyTakesTheInitialValue() {
+        // A property the parent does not declare: the root element's parent
+        // is the initial value (Cascade 5 §6.3), so an `inherit` with no
+        // parent value resolves to the property's initial value when it is
+        // known (inherit-initial.html: the root's background-color: inherit
+        // computes to transparent).
         let decls = [decl("background-color", "inherit")]
         let result = inheritedValues(parent: [:], declarations: decls)
-        XCTAssertNil(result["background-color"])
+        XCTAssertEqual(result["background-color"], "rgba(0, 0, 0, 0)")
     }
 }

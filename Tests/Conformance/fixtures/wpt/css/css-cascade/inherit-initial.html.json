@@ -1,0 +1,41 @@
+{
+ "file": "css/css-cascade/inherit-initial.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "html|z-index|auto",
+   "property": "z-index",
+   "expected": "auto",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Rune Lillesveen\", \"href\": \"mailto:rune@opera.com\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-cascade/#inheriting\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\nhtml {\n  z-index: inherit;\n  position: inherit;\n  overflow: inherit;\n  background-color: inherit;\n}\nbody {\n  overflow: scroll;\n  background-color: pink;\n}\n",
+   "targetSelector": "",
+   "targetClasses": [],
+   "targetId": null,
+   "rootElementTarget": "html"
+  },
+  {
+   "kind": "cascade",
+   "input": "html|overflow|visible",
+   "property": "overflow",
+   "expected": "visible",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Rune Lillesveen\", \"href\": \"mailto:rune@opera.com\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-cascade/#inheriting\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\nhtml {\n  z-index: inherit;\n  position: inherit;\n  overflow: inherit;\n  background-color: inherit;\n}\nbody {\n  overflow: scroll;\n  background-color: pink;\n}\n",
+   "targetSelector": "",
+   "targetClasses": [],
+   "targetId": null,
+   "rootElementTarget": "html"
+  },
+  {
+   "kind": "cascade",
+   "input": "html|background-color|rgba(0, 0, 0, 0)",
+   "property": "background-color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Rune Lillesveen\", \"href\": \"mailto:rune@opera.com\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-cascade/#inheriting\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\nhtml {\n  z-index: inherit;\n  position: inherit;\n  overflow: inherit;\n  background-color: inherit;\n}\nbody {\n  overflow: scroll;\n  background-color: pink;\n}\n",
+   "targetSelector": "",
+   "targetClasses": [],
+   "targetId": null,
+   "rootElementTarget": "html"
+  }
+ ]
+}

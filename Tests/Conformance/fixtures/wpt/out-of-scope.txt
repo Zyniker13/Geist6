@@ -42,7 +42,7 @@ css/css-cascade/important-prop.html	file	no inline script, not a test
 css/css-cascade/important-transition-manual.html	file	no inline script, not a test
 css/css-cascade/important-vs-inline-003.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/important-vs-inline-003.html	file	no statically extractable assertion calls
-css/css-cascade/inherit-initial.html	file	no statically extractable assertion calls
+css/css-cascade/inherit-initial.html	cascade	needs layout or metrics
 css/css-cascade/initial-background-color.html	file	no inline script, not a test
 css/css-cascade/initial-color-background-001-ref.html	file	no inline script, not a test
 css/css-cascade/initial-color-background-001.html	file	no inline script, not a test
@@ -1582,6 +1582,7 @@ css/css-values/rex-invalidation.html	file	contains no test() calls
 css/css-values/rgba-011.html	file	no statically extractable assertion calls
 css/css-values/ric-invalidation.html	file	contains no test() calls
 css/css-values/rlh-invalidation.html	file	contains no test() calls
+css/css-values/rlh-on-root-lengths.html	cascade	needs layout or metrics
 css/css-values/rlh-on-root-lengths.html	file	no statically extractable assertion calls
 css/css-values/rlh-unit-001.html	file	no inline script, not a test
 css/css-values/round-function.html	file	contains no test() calls

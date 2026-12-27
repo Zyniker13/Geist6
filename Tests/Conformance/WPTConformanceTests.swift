@@ -42,6 +42,12 @@ struct WPTCase: Hashable {
     /// browser does at layout time. A harness parameter, not part of the
     /// identity.
     var siblingIndex: Int? = nil
+    /// A "cascade" case's root-element target (inherit-initial.html reads
+    /// getComputedStyle(document.documentElement)): the tag name of the
+    /// element the assertion reads ("html" or "body"), found by tag when
+    /// the case carries no target id. A harness parameter, not part of the
+    /// identity.
+    var rootElementTarget: String? = nil
 
     /// The identity used by expected-failures.txt: file, kind, and every
     /// field that names the case, so a case that starts passing can be found
@@ -683,6 +689,7 @@ enum WPT {
                 item.targetId = raw["targetId"] as? String
                 item.hashTargetId = raw["hashTargetId"] as? String
                 item.siblingIndex = raw["siblingIndex"] as? Int
+                item.rootElementTarget = raw["rootElementTarget"] as? String
             }
             cases.append(item)
         }
@@ -835,6 +842,12 @@ final class MatchingTree: SelectorElement {
         let element = MatchingTree(typeName: tag, classes: classes,
                                    identifier: id)
         element.isSyntheticRoot = tag == "#root"
+        // The synthetic #root node stands for the document element: a type
+        // selector "html" matches it (a fragment file has no <html> tag, so
+        // the synthetic root is the document element the selector names).
+        if tag == "#root" {
+            element.typeName = "html"
+        }
         element.isDisabled = (node["disabled"] as? Bool) ?? false
         element.tagAsWritten = node["tagAsWritten"] as? String
         // XML/XHTML tag names are case-sensitive (Selectors 4 §3.3.3): the
@@ -970,6 +983,17 @@ func findTarget(_ root: MatchingTree, classes: [String]) -> MatchingTree? {
     if root.classNames == classes { return root }
     for child in root.childElements {
         if let found = findTarget(child, classes: classes) { return found }
+    }
+    return nil
+}
+
+/// Find the first element in the tree whose tag name is `tag` (a case that
+/// reads getComputedStyle(document.documentElement) or document.body names
+/// the root or body element by tag, since it has no id).
+func findTargetByTag(_ root: MatchingTree, tag: String) -> MatchingTree? {
+    if (root.typeName ?? "").lowercased() == tag.lowercased() { return root }
+    for child in root.childElements {
+        if let found = findTargetByTag(child, tag: tag) { return found }
     }
     return nil
 }
@@ -1240,6 +1264,13 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         let target: MatchingTree?
         if let targetId = item.targetId {
             target = findTargetById(element, id: targetId)
+        } else if let rootTag = item.rootElementTarget {
+            // A documentElement or body reference. A fragment file (no
+            // <html>/<body> tags) has the synthetic #root node stand for the
+            // document element; a body reference falls back to it when the
+            // file has no <body>.
+            target = findTargetByTag(element, tag: rootTag)
+                ?? (rootTag == "html" || element.isSyntheticRoot ? element : nil)
         } else {
             target = findTarget(element, classes: item.targetClasses)
         }

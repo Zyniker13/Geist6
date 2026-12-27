@@ -2839,17 +2839,25 @@ def cascade_element_assertions(js, env):
             continue
         subj = parts[0].strip()
         # getComputedStyle(t1).color — an optional window. prefix, an element
-        # reference (a bare identifier id global, a getElementById call, or a
-        # querySelector call), and a property.
+        # reference (a bare identifier id global, a getElementById call, a
+        # querySelector call, document.documentElement, or document.body),
+        # and a property.
         gm = re.match(
             r"(?:window\.)?getComputedStyle\(\s*"
             r"(?:document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)"
             r"|document\.querySelector\(\s*['\"]#([\w$-]+)['\"]\s*\)"
+            r"|document\.documentElement"
+            r"|document\.body"
             r"|([\w$]+))\s*\)\s*\.\s*([\w-]+)",
             subj)
         if not gm:
             continue
-        elem = gm.group(1) or gm.group(2) or gm.group(3)
+        if gm.group(0).count("documentElement"):
+            elem = ("documentElement",)
+        elif gm.group(0).count("document.body"):
+            elem = ("body",)
+        else:
+            elem = gm.group(1) or gm.group(2) or gm.group(3)
         prop = gm.group(4)
         # The element reference must resolve to an id, not a call or a member
         # expression that is not one of the two forms above. A bare
@@ -2858,6 +2866,17 @@ def cascade_element_assertions(js, env):
         # the bindings.
         block_env = bindings_at(offset)
         selector_binding = None
+        if isinstance(elem, tuple):
+            # A documentElement or body reference: carry it through; the
+            # caller marks the case's target as the root or body element.
+            try:
+                expected = eval_expr(parts[1].strip(), block_env)
+            except Dynamic:
+                continue
+            if not isinstance(expected, str):
+                continue
+            out.append((elem, prop, expected, target_at(offset)))
+            continue
         if elem and re.fullmatch(r"[\w$]+", elem) and elem in block_env:
             binding = block_env[elem]
             if isinstance(binding, tuple) and binding[0] == "selector":
@@ -2984,8 +3003,15 @@ def expand_cascade_elements(js, html, col, relpath=""):
                 col.skip("cascade", f"no element matches {selector}")
                 continue
             elem = node["id"]
+        elif isinstance(assertion[0], tuple):
+            # A documentElement or body reference: ("documentElement",) or
+            # ("body",). Mark the case's target as the root or body element;
+            # the harness finds it by tag name.
+            elem, prop, expected, target_id_assertion = assertion
+            root_elem = elem[0]
         else:
             elem, prop, expected, target_id_assertion = assertion
+            root_elem = None
         # getComputedStyle exposes a property as a camelCase member
         # (backgroundColor); the cascade and the fixtures use the CSS
         # property name (background-color). Normalize before the checks.
@@ -2994,13 +3020,19 @@ def expand_cascade_elements(js, html, col, relpath=""):
         if not NO_LAYOUT_PROPERTY_RE.match(prop):
             col.skip("cascade", f"property {prop} needs layout or metrics")
             continue
-        # The element must exist in the tree (its id is a global).
-        target = by_id.get(elem)
-        if target is None:
-            col.skip("cascade", f"no element with id {elem}")
-            continue
-        target_id = target.get("id")
-        target_classes = target.get("classes", [])
+        # The element must exist in the tree (its id is a global). A
+        # documentElement or body reference has no id: the harness finds the
+        # target by tag name, so the id lookup is skipped.
+        if root_elem:
+            target_id = None
+            target_classes = []
+        else:
+            target = by_id.get(elem)
+            if target is None:
+                col.skip("cascade", f"no element with id {elem}")
+                continue
+            target_id = target.get("id")
+            target_classes = target.get("classes", [])
         # The fragment identifier in effect at the assertion: an assertion
         # after a `window.location.hash = '<id>'` assignment reads the
         # computed value with <id> as the document's :target element. The
@@ -3010,14 +3042,20 @@ def expand_cascade_elements(js, html, col, relpath=""):
         if key in col.seen:
             continue
         col.seen.add(key)
+        # The case input names the element the assertion reads: an id, or
+        # the root/body element for a documentElement/body reference.
+        if root_elem:
+            elem_label = "html" if root_elem == "documentElement" else "body"
+        else:
+            elem_label = elem
         case = {
             "kind": "cascade",
-            "input": f"{elem}|{prop}|{expected}",
+            "input": f"{elem_label}|{prop}|{expected}",
             "property": prop,
             "expected": expected,
             "tree": tree_json,
             "style": sheet,
-            "targetSelector": f"#{target_id}",
+            "targetSelector": f"#{target_id}" if target_id else "",
             "targetClasses": target_classes,
             "targetId": target_id,
         }
@@ -3026,6 +3064,10 @@ def expand_cascade_elements(js, html, col, relpath=""):
         # :target matches it): the harness applies :target to it.
         if target_id_assertion:
             case["hashTargetId"] = case_target_id
+        # A documentElement or body reference: the harness finds the target
+        # by tag name (the root element is "html", the body is "body").
+        if root_elem:
+            case["rootElementTarget"] = "html" if root_elem == "documentElement" else "body"
         col.cases.append(case)
 
 
