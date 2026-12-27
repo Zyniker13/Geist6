@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M11 (Close the scope gaps, 0.2.0), added 2026-12-26 after a review of 0.1.0. Read ROADMAP M11 first.
-- **Last done:** 2026-12-27: M11 step 7 COMPLETE — the if() function resolves against computed custom properties (commit ea4ae2d). inheritedValues now resolves each --* custom property's cascade winner FIRST, substitutes the if() branch whose style(--x: <value>) condition matches the element's computed custom property before the revert loop (the chosen branch may itself be a revert keyword, which then rolls the cascade back), and a declaration with no matching branch and no else is invalid at computed-value time. if-function-revert-rule (2 cases) passes; EF 2 → 0. Full suite green: WPT 11535/11535 across 187 files. check.sh green; CI pending for ea4ae2d.
-- **Next step:** tag v0.2.0 on a CI-green ea4ae2d (or a STATUS follow-up), after confirming expected-failures.txt is empty (it is: 0 bytes) and both platform jobs green; then list the move to BITS-Freeware under Needs the Maintainer.
+- **Last done:** 2026-12-27: M11 COMPLETE — v0.2.0 tagged on 9eed378 (CI green on both platforms; expected-failures.txt empty, 0 bytes; WPT 11535/11535 across 187 files). The last fix (ea4ae2d): the if() function resolves against computed custom properties — inheritedValues resolves each --* custom property's cascade winner FIRST, substitutes the if() branch whose style(--x: <value>) condition matches before the revert loop (the chosen branch may itself be a revert keyword), and no matching branch with no else is invalid at computed-value time.
+- **Next step:** nothing — M11 is done. Post-tag maintainer action: move the repository to BITS-Freeware (see Needs the Maintainer).
 
 
 ## M11 baseline counts (before the scope-gap change)
@@ -62,7 +62,7 @@ The expected-failures list is empty: every in-scope css-values parsing and seria
 
 ## Needs the Maintainer
 
-- Nothing yet. The move to BITS-Freeware waits for v0.2.0 (ROADMAP M11).
+- **Move the repository to BITS-Freeware** (the post-tag action for v0.2.0, ROADMAP M11): the move is Mahler's — record it here, do not perform it.
 
 ## Log
 
