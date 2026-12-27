@@ -246,8 +246,12 @@ func validateFunction(_ function: Function, allowSize: Bool = false) -> Bool {
               validateNumericExpression(groups[1], allowSize: allowSize)
         else { return false }
         guard !containsNonMathFunction(function.value) else { return false }
-        let kind1 = trigArgumentKind(groups[0])
-        let kind2 = trigArgumentKind(groups[1])
+        // atan2 takes two arguments of the same category. The WPT pins atan2
+        // with a length argument (atan2(1px, -1px) = 135deg), so a length is
+        // a category of its own here (trigArgumentKind rejects it for the
+        // other trig functions, which take <angle> or <number>).
+        let kind1 = atan2ArgumentKind(groups[0])
+        let kind2 = atan2ArgumentKind(groups[1])
         guard let k1 = kind1, let k2 = kind2 else { return false }
         return k1 == k2
     case "pow", "hypot":
@@ -550,6 +554,57 @@ func trigArgumentKind(_ group: [ComponentValue]) -> String? {
     if sawNumber && !sawAngle { return "number" }
     if sawAngle && sawNumber { return nil }  // mixed
     return "number"  // empty (no dimensions/numbers found) — treat as number
+}
+
+/// The category of an atan2 argument: angle, number, or length. atan2 takes
+/// two arguments of the same category; the WPT pins atan2 with a length
+/// argument (atan2(1px, -1px) = 135deg), so a length is a category here (the
+/// other trig functions reject it via trigArgumentKind).
+func atan2ArgumentKind(_ group: [ComponentValue]) -> String? {
+    var sawAngle = false
+    var sawNumber = false
+    var sawLength = false
+    var sawOther = false
+    for value in group {
+        switch value {
+        case .token(.dimension(_, _, _, _, let unit)):
+            if unit == "deg" || unit == "grad" || unit == "rad"
+                || unit == "turn" {
+                sawAngle = true
+            } else {
+                sawLength = true
+            }
+        case .token(.number):
+            sawNumber = true
+        case .token(.percentage), .token(.string),
+                .token(.url), .token(.hash), .token(.atKeyword):
+            sawOther = true
+        case .token(.ident(let name)):
+            let lower = name.lowercased()
+            if lower == "infinity" || lower == "-infinity"
+                || lower == "+infinity" || lower == "nan"
+                || lower == "pi" || lower == "e" {
+                break
+            }
+            sawOther = true
+        case .function, .block:
+            break
+        case .token(.delim), .token(.whitespace), .token(.comma),
+                .token(.openParen), .token(.closeParen):
+            break
+        default:
+            sawOther = true
+        }
+    }
+    if sawOther { return nil }
+    var kinds = 0
+    if sawAngle { kinds += 1 }
+    if sawNumber { kinds += 1 }
+    if sawLength { kinds += 1 }
+    if kinds > 1 { return nil }  // mixed
+    if sawAngle { return "angle" }
+    if sawLength { return "length" }
+    return "number"
 }
 
 /// Validate a trig function's argument: it must be an <angle> or <number>, not a
