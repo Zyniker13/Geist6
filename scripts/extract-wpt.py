@@ -2872,7 +2872,7 @@ def cascade_element_assertions(js, env):
         gm = re.match(
             r"(?:window\.)?getComputedStyle\(\s*"
             r"(?:document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)"
-            r"|document\.querySelector\(\s*['\"]#([\w$-]+)['\"]\s*\)"
+            r"|document\.querySelector\(\s*['\"]([^'\"]*)['\"]\s*\)"
             r"|document\.documentElement"
             r"|document\.body"
             r"|([\w$]+))\s*\)\s*\.\s*([\w-]+)",
@@ -2883,8 +2883,12 @@ def cascade_element_assertions(js, env):
             elem = ("documentElement",)
         elif gm.group(0).count("document.body"):
             elem = ("body",)
+        elif gm.group(2):
+            # A querySelector selector: carry it; the caller resolves it
+            # against the static tree.
+            elem = ("selector", gm.group(2))
         else:
-            elem = gm.group(1) or gm.group(2) or gm.group(3)
+            elem = gm.group(1) or gm.group(3)
         prop = gm.group(4)
         # The element reference must resolve to an id, not a call or a member
         # expression that is not one of the two forms above. A bare
@@ -2894,15 +2898,22 @@ def cascade_element_assertions(js, env):
         block_env = bindings_at(offset)
         selector_binding = None
         if isinstance(elem, tuple):
-            # A documentElement or body reference: carry it through; the
-            # caller marks the case's target as the root or body element.
+            # A documentElement, body, or selector reference: carry it
+            # through; the caller resolves it (the root/body element, or the
+            # selector against the static tree).
             try:
                 expected = eval_expr(parts[1].strip(), block_env)
             except Dynamic:
                 continue
             if not isinstance(expected, str):
                 continue
-            out.append((elem, prop, expected, target_at(offset)))
+            if elem[0] == "selector":
+                # A querySelector selector: a 5-tuple the caller resolves
+                # against the static tree (like a selector binding).
+                out.append(("selector", elem[1], prop, expected,
+                            target_at(offset)))
+            else:
+                out.append((elem, prop, expected, target_at(offset)))
             continue
         if elem and re.fullmatch(r"[\w$]+", elem) and elem in block_env:
             binding = block_env[elem]
@@ -3069,6 +3080,17 @@ def expand_cascade_elements(js, html, col, relpath=""):
             # The element may have no id (the scope files' elements are
             # addressed by selector). Carry the selector so the harness finds
             # the target by selector when there is no id.
+            elem = node.get("id") or selector
+            root_elem = None
+        elif isinstance(assertion[0], tuple) and assertion[0][0] == "selector":
+            # A querySelector selector subject: ("selector", sel, prop,
+            # expected, target). Resolve the selector against the static
+            # tree to the first matching element.
+            _, selector, prop, expected, target_id_assertion = assertion
+            node = query_first(by_id, tree, selector)
+            if node is None:
+                col.skip("cascade", f"no element matches {selector}")
+                continue
             elem = node.get("id") or selector
             root_elem = None
         elif isinstance(assertion[0], tuple):

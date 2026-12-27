@@ -1009,10 +1009,8 @@ css/css-syntax/inclusive-ranges.html	file	mutates the tree or listens for events
 css/css-syntax/inclusive-ranges.html	testIdent	dynamic arguments
 css/css-syntax/inclusive-ranges.html	testInteger	dynamic arguments
 css/css-syntax/input-preprocessing.html	cascade	uses CSSOM mutation; needs a live stylesheet
-css/css-syntax/invalid-margin-trim-block-balancing.html	file	no statically extractable assertion calls
 css/css-syntax/invalid-nested-rules.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-syntax/invalid-nested-rules.html	file	uses CSSOM mutation; needs a live stylesheet
-css/css-syntax/invalid-shape-block-balancing.html	file	no statically extractable assertion calls
 css/css-syntax/missing-semicolon-ref.html	file	no inline script, not a test
 css/css-syntax/missing-semicolon.html	file	no inline script, not a test
 css/css-syntax/non-ascii-codepoints.html	file	mutates the tree or listens for events; needs dynamic behavior
@@ -1026,6 +1024,7 @@ css/css-syntax/trailing-braces.html	cascade	uses CSSOM mutation; needs a live st
 css/css-syntax/trailing-braces.html	file	uses CSSOM mutation; needs a live stylesheet
 css/css-syntax/unclosed-constructs.html	file	no statically extractable assertion calls
 css/css-syntax/unclosed-url-at-eof.html	file	no statically extractable assertion calls
+css/css-syntax/unicode-range-selector.html	cascade	no target element
 css/css-syntax/unicode-range-selector.html	file	no statically extractable assertion calls
 css/css-syntax/urange-parsing.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-syntax/url-whitespace-consumption.html	cascade	uses CSSOM mutation; needs a live stylesheet
