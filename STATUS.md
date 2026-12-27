@@ -40,6 +40,18 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   model (a removed stylesheet, a run-time setAttributeNS, run-time attr values).
   A broad .remove() mutation signal was too aggressive (it dropped benign layer
   fixtures). The blanket reason stays until per-block run-time analysis lands.
+- Per-block run-time mutation analysis (ce00e96) now tracks whether a test block
+  mutates at run time, so a read in a mutating block is told apart from one in a
+  static block. The extraction stays reverted because of the @scope gap below.
+
+## The @scope gap (the getPropertyValue and template blocker)
+
+- A declaration directly inside `@scope { --matches-scope: true; }` (an implicit
+  scope root, no prelude) is emitted by the cascade walk with no scopeStart and no
+  selector, so it resolves to nothing. Resolving an implicit-@scope declaration
+  (CSS Scoping 1: the declaration applies to the scope root's subtree) is the
+  next substantial task; it unblocks both the getPropertyValue extraction and the
+  template expander.
 
 ## Next step
 
