@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M12 (Finish the scope gaps, 0.3.0), added after the 0.2.0 review; ROADMAP M11 steps 4-6 were never done. Read ROADMAP M12 first.
-- **Last done:** 2026-12-27: M12 step 1 — recorded the current counts below. Previous: v0.2.0 tagged on 9eed378 (CI green both platforms; EF empty; WPT 11535/11535).
-- **Next step:** M12 step 2 — classify every .xml/.xht/.xhtml file (reftests stay out; script assertions become fixtures).
+- **Last done:** 2026-12-27: M12 step 2 (commit c73fc8a) — the xml-family files are classified: reftests stay out ("reftest: compares rendering"), script assertions become fixtures (CDATA stripped, camelCase normalized). Three library fixes landed: `inherit` copies the parent's value (Cascade 5 §6.2), the `background` shorthand expands onto `background-color`, dynamic pseudo-classes/template trees stay out with per-file reasons. Fixtures 187→196, cases 11535→11552; EF 0→3. check.sh green; pushed, CI pending.
+- **Next step:** M12 step 3 — extract the matchMedia assertions that follow from the query or the fixed viewport (21 css/mediaqueries files). Then fix the 3 EF cases (largest group first) and add the extractor test (step 5).
 
 ## M12 baseline counts (before the scope-gap change)
 
