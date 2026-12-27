@@ -156,6 +156,28 @@ enum WPT {
         return String(out)
     }
 
+    /// Split a computed value into its numeric part and its unit: "44.9deg" ->
+    /// (44.9, "deg"), "1" -> (1, ""), "rgb(...)" -> nil. The fuzzy comparison of
+    /// a numeric-testcommon case compares the numeric parts when the units match.
+    static func splitNumericUnit(_ text: String) -> (Double, String)? {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        var i = trimmed.startIndex
+        if i < trimmed.endIndex, trimmed[i] == "+" || trimmed[i] == "-" {
+            i = trimmed.index(after: i)
+        }
+        let numStart = i
+        while i < trimmed.endIndex,
+              trimmed[i].isNumber || trimmed[i] == "." || trimmed[i] == "e"
+                || trimmed[i] == "E" || trimmed[i] == "+" || trimmed[i] == "-" {
+            i = trimmed.index(after: i)
+        }
+        guard i > numStart else { return nil }
+        let numText = String(trimmed[numStart..<i])
+        guard let num = Double(numText) else { return nil }
+        let unit = String(trimmed[i...])
+        return (num, unit)
+    }
+
     /// Resolve sibling-index() in `input` to the position the fixture's
     /// #target element holds among its element siblings, the way the browser
     /// does at layout time. The extractor records that position per
@@ -1530,6 +1552,21 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         guard let got = values[property] else {
             return .failure(Failure("expected \(expected), got no value for "
                                     + "\(property)"))
+        }
+        // A fuzzy case (the WPT's approx option) compares within the
+        // tolerance: a numeric computed value within epsilon of the expected
+        // number passes (the numeric-testcommon helpers compare with
+        // assert_approx_equals).
+        if item.fuzzy, let eps = item.epsilon,
+           let (gotNum, gotUnit) = WPT.splitNumericUnit(got),
+           let (expNum, expUnit) = WPT.splitNumericUnit(expected),
+           gotUnit == expUnit, abs(gotNum - expNum) <= eps {
+            return .success(())
+        }
+        if item.fuzzy, let eps = item.epsilon,
+           let gotNum = Double(got), let expNum = Double(expected),
+           abs(gotNum - expNum) <= eps {
+            return .success(())
         }
         guard got == expected else {
             return .failure(Failure("expected \(expected), got \(got)"))

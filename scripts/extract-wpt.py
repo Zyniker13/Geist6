@@ -3030,6 +3030,7 @@ def query_first(by_id, tree, selector):
     return out[0] if out else None
 
 
+
 def expand_cascade_elements(js, html, col, relpath=""):
     """Extract cascade cases from a selectors file whose assertions are
     `getComputedStyle(<element>).<prop> == <expected>` against a static

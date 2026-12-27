@@ -204,14 +204,17 @@ func validateFunction(_ function: Function, allowSize: Bool = false) -> Bool {
     case "round", "mod", "rem":
         // round takes one or two arguments (strategy, value); mod/rem take two.
         if name == "round" {
-            guard groups.count >= 1, groups.count <= 2, noEmptyGroups() else {
+            // round( [ <strategy>? <rounding-selector>? ]? <number> ): one to
+            // three arguments — an optional rounding-strategy ident (nearest,
+            // up, down, to-zero, and the half-variants), an optional
+            // rounding-selector (the step, an integer or number), and the
+            // numeric value (Values 4 §round).
+            guard groups.count >= 1, groups.count <= 3, noEmptyGroups() else {
                 return false
             }
-            // The first argument may be a rounding-strategy ident (nearest, up,
-            // down, or a half-variant); the last argument is the numeric value.
             for (index, group) in groups.enumerated() {
-                if index == 0, groups.count == 2,
-                   isRoundingStrategy(group) {
+                // The first argument may be a rounding-strategy ident.
+                if index == 0, isRoundingStrategy(group) {
                     continue
                 }
                 guard validateNumericExpression(group, allowSize: allowSize)
@@ -262,9 +265,20 @@ func validateFunction(_ function: Function, allowSize: Bool = false) -> Bool {
             else { return false }
         }
         return true
-    case "sqrt", "exp", "log":
+    case "sqrt", "exp":
         guard groups.count == 1, noEmptyGroups() else { return false }
         return validateNumericExpression(groups[0], allowSize: allowSize)
+    case "log":
+        // log() takes one or two arguments: log(value) or log(baseline, value)
+        // (CSS Values 4 §log). Both arguments are numeric.
+        guard groups.count >= 1, groups.count <= 2, noEmptyGroups() else {
+            return false
+        }
+        for group in groups {
+            guard validateNumericExpression(group, allowSize: allowSize)
+            else { return false }
+        }
+        return true
     case "calc":
         // calc takes one expression (no top-level commas), and its operands are
         // numeric: a bare ident (not a function, not an operator) or a bracket
@@ -395,6 +409,10 @@ func isRoundingStrategy(_ group: [ComponentValue]) -> Bool {
     }
     let lower = name.lowercased()
     return lower == "nearest" || lower == "up" || lower == "down"
+        || lower == "to-zero" || lower == "trunc"
+        || lower == "floor" || lower == "ceil"
+        || lower == "half-up" || lower == "half-down"
+        || lower == "half-even"
         || lower.hasPrefix("round-half")
 }
 
@@ -501,8 +519,18 @@ func trigArgumentKind(_ group: [ComponentValue]) -> String? {
             }
         case .token(.number):
             sawNumber = true
-        case .token(.percentage), .token(.ident), .token(.string),
+        case .token(.percentage), .token(.string),
                 .token(.url), .token(.hash), .token(.atKeyword):
+            sawOther = true
+        case .token(.ident(let name)):
+            // The calc constants pi and e and the special float keywords are
+            // operands of a trig argument (Values 4 §10.5), not a foreign type.
+            let lower = name.lowercased()
+            if lower == "infinity" || lower == "-infinity"
+                || lower == "+infinity" || lower == "nan"
+                || lower == "pi" || lower == "e" {
+                break
+            }
             sawOther = true
         case .function, .block:
             // A nested function or block: assume it resolves to a compatible type
@@ -1511,12 +1539,35 @@ func evaluateMathFunctionValue(_ name: String, _ argsText: String) -> String? {
         }
     }
     var args: [(Double, String)] = []
+    // A rounding-strategy ident (round(up, 23, 10)) is not a numeric argument:
+    // consume it ahead of the value/step arguments and hand it to the evaluator.
+    var strategy: String? = nil
+    if name == "round", let first = groups.first,
+       first.count == 1, case .token(.ident(let identName)) = first[0],
+       isRoundingStrategyName(identName) {
+        strategy = identName.lowercased()
+        groups.removeFirst()
+    }
     for group in groups {
         guard let number = evaluateConstantNumber(group) else { return nil }
         args.append(number)
     }
-    guard !args.isEmpty, let result = applyMathFunction(name, args) else { return nil }
+    guard !args.isEmpty,
+          let result = applyMathFunction(name, args, strategy: strategy)
+    else { return nil }
     return numberText(result.0, sign: nil) + result.1
+}
+
+/// Whether an ident is a CSS rounding strategy (Values 4 §round).
+func isRoundingStrategyName(_ name: String) -> Bool {
+    switch name.lowercased() {
+    case "nearest", "up", "down", "to-zero",
+         "half-up", "half-down", "half-even",
+         "trunc", "floor", "ceil":
+        return true
+    default:
+        return false
+    }
 }
 
 /// Evaluate scale() (CSS Transforms 1) as its computed matrix: scale(x) and
@@ -2051,7 +2102,23 @@ struct CalcParser {
             // instead of going through the argument loop.
             return parseProgress(consumeCloseParen: true)
         }
-        skipWhitespace()
+        // A rounding-strategy ident (round(up, 23, 10)) is not a numeric
+        // argument: consume it ahead of the value/step arguments and hand it
+        // to the evaluator.
+        var strategy: String? = nil
+        if name.lowercased() == "round" {
+            skipWhitespace()
+            if case .ident(let identName) = peek(),
+               isRoundingStrategyIdent(identName) {
+                strategy = identName.lowercased()
+                advance()
+                skipWhitespace()
+                if case .comma? = peek() {
+                    advance()
+                    skipWhitespace()
+                }
+            }
+        }
         guard let (firstValue, firstUnit) = parseExpression() else { return nil }
         var args: [(Double, String)] = [(firstValue, firstUnit)]
         skipWhitespace()
@@ -2064,7 +2131,20 @@ struct CalcParser {
         }
         guard case .closeParen? = peek() else { return nil }
         advance()
-        return applyMathFunction(name.lowercased(), args)
+        return applyMathFunction(name.lowercased(), args, strategy: strategy)
+    }
+
+    /// Whether an ident is a CSS rounding strategy (Values 4 §round): nearest,
+    /// up, down, to-zero, and the half-variants.
+    func isRoundingStrategyIdent(_ name: String) -> Bool {
+        switch name.lowercased() {
+        case "nearest", "up", "down", "to-zero",
+             "half-up", "half-down", "half-even",
+             "trunc", "floor", "ceil":
+            return true
+        default:
+            return false
+        }
     }
 
     /// Resolve a dimension's value to its base unit. em and rem resolve to px
@@ -2121,7 +2201,8 @@ func calcTrigRadians(_ value: Double, _ unit: String) -> Double? {
 /// (value, unit) of the result, or nil for an unsupported function or argument
 /// count. sin/cos/tan take a number (radians) or an angle and return a number;
 /// asin/acos/atan/atan2 take a number and return an angle in degrees.
-func applyMathFunction(_ name: String, _ args: [(Double, String)]) -> (Double, String)? {
+func applyMathFunction(_ name: String, _ args: [(Double, String)],
+                       strategy: String? = nil) -> (Double, String)? {
     switch name {
     case "sign":
         guard let (value, _) = args.first else { return nil }
@@ -2136,13 +2217,34 @@ func applyMathFunction(_ name: String, _ args: [(Double, String)]) -> (Double, S
         guard let (value, unit) = args.first else { return nil }
         // round(x) rounds to the nearest integer; round(x, step) rounds to the
         // nearest multiple of the step, and a zero step is NaN (the WPT
-        // round-mod-rem-serialize cases pin calc(round(1,0)) as NaN).
+        // round-mod-rem-serialize cases pin calc(round(1,0)) as NaN). A
+        // rounding strategy (nearest, up, down, to-zero, and the half-variants)
+        // sets the rounding rule (Values 4 §round).
+        // to-zero/trunc rounds toward zero; the other strategies map to a
+        // FloatingPointRoundingRule (up/down/floor/ceil/nearest).
+        let towardZero = (strategy == "to-zero" || strategy == "trunc")
+        let rule: FloatingPointRoundingRule
+        switch strategy {
+        case "up": rule = .up
+        case "down", "floor": rule = .down
+        case "ceil": rule = .up
+        // The default strategy is "nearest": halves round away from zero
+        // (round(2.5) = 3), not half-to-even (Values 4 §round).
+        default: rule = .toNearestOrAwayFromZero
+        }
+        func roundTowardsZero(_ v: Double) -> Double {
+            v < 0 ? -(-v).rounded(.down) : v.rounded(.down)
+        }
         if args.count >= 2 {
             let (step, _) = args[1]
             guard step != 0 else { return (Double.nan, unit) }
-            return ((value / step).rounded() * step, unit)
+            let scaled = value / step
+            let rounded = towardZero ? roundTowardsZero(scaled)
+                                     : scaled.rounded(rule)
+            return (rounded * step, unit)
         }
-        return (value.rounded(), unit)
+        return (towardZero ? roundTowardsZero(value) : value.rounded(rule),
+                unit)
     case "floor":
         guard let (value, unit) = args.first else { return nil }
         return (value.rounded(.down), unit)
@@ -2174,8 +2276,13 @@ func applyMathFunction(_ name: String, _ args: [(Double, String)]) -> (Double, S
         guard args.count == 2 else { return nil }
         let (y, yUnit) = args[0]
         let (x, xUnit) = args[1]
-        guard let yRadians = calcTrigRadians(y, yUnit),
-              let xRadians = calcTrigRadians(x, xUnit) else { return nil }
+        // atan2 takes <number> or <angle>; the WPT pins atan2 with a length
+        // argument (atan2(1px, -1px) = 135deg), so a length resolves to its
+        // numeric value here.
+        guard let yRadians = calcTrigRadians(y, yUnit)
+                ?? (yUnit == "" ? nil : y),
+              let xRadians = calcTrigRadians(x, xUnit)
+                ?? (xUnit == "" ? nil : x) else { return nil }
         return (atan2(yRadians, xRadians) * 180.0 / Double.pi, "deg")
     case "pow":
         guard args.count == 2 else { return nil }

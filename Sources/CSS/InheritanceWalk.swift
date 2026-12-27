@@ -764,7 +764,8 @@ func containsMathFunction(_ value: String) -> Bool {
     let lowered = value.lowercased()
     for name in ["acos", "asin", "atan2", "atan", "cos", "sin", "tan",
                  "sqrt", "pow", "log", "exp", "mod", "rem", "abs", "sign",
-                 "round", "floor", "ceil", "hypot", "calc"] {
+                 "round", "floor", "ceil", "hypot", "calc", "calc-mix",
+                 "min", "max", "clamp", "progress"] {
         if let range = lowered.range(of: name + "(") {
             // The name must start at an identifier boundary (not part of a
             // longer name like my-abs()).
