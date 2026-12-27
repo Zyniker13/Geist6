@@ -78,6 +78,10 @@ OUT_OF_SCOPE_REASONS = frozenset({
     # page (a rel="match"/rel="mismatch" link, a -ref page, or a file under
     # reference/), which the harness cannot do.
     "reftest: compares rendering",
+    # The assertion needs the script to run: an await or a fetch, a timer,
+    # a value computed at run time.
+    "uses await or a fetch; needs a running script",
+    "uses a timer; the assertion depends on timing",
     # The extractor could not evaluate the case statically.
     "dynamic arguments",
     "dynamic condition",
@@ -3244,6 +3248,33 @@ def extract_file(path, relpath):
     return col
 
 
+
+def dynamic_script_reason(js, html):
+    """Why a file's script cannot be read without running it, or None when
+    the script has no such signal. The ROADMAP M14 step 4: the two "no
+    assertion" reasons hold only files that truly have none, so a group
+    whose assertions need a running script (an await, a step_timeout, a
+    fetch, a timer, a tree mutation, a live stylesheet, a shadow tree, a
+    value computed at run time) gets the reason that says so."""
+    if re.search(r"\bawait\b|\basync\b|step_timeout|fetch\s*\(|"
+                 r"XMLHttpRequest", js):
+        return "uses await or a fetch; needs a running script"
+    if re.search(r"requestAnimationFrame|setTimeout|setInterval", js):
+        return "uses a timer; the assertion depends on timing"
+    if re.search(r"addEventListener|MutationObserver", js):
+        return "mutates the tree or listens for events; needs dynamic behavior"
+    if re.search(r"\.style\.\w+\s*=|setProperty|cssText", js):
+        return "mutates the tree or listens for events; needs dynamic behavior"
+    if re.search(r"insertRule|deleteRule|replaceSync|adoptedStyleSheets"
+                 r"|\.cssRules\b|new CSSStyleSheet", js):
+        return "uses CSSOM mutation; needs a live stylesheet"
+    if "cloneNode" in js or "<template" in html.lower():
+        return "mutates the tree or listens for events; needs dynamic behavior"
+    if re.search(r"attachShadow|shadowRoot|::part|::slotted", js):
+        return "uses shadow DOM; needs a shadow tree"
+    return None
+
+
 def file_reason(path, has_cases):
     if has_cases:
         return None
@@ -3263,6 +3294,9 @@ def file_reason(path, has_cases):
         js = "\n".join([strip_comments(h) for h in helpers] + [js])
         if not js.strip():
             return "no inline script, not a test"
+        dyn = dynamic_script_reason(js, html)
+        if dyn:
+            return dyn
         if not re.search(r"(?<![\w$.])test\s*\(|\basync_test\s*\(|"
                          r"\bpromise_test\s*\(", js):
             return "contains no test() calls"
@@ -3283,6 +3317,9 @@ def file_reason(path, has_cases):
     # from lands here, with the reason that fits it.
     if "matchMedia" in js:
         return "needs media query evaluation against a device"
+    dyn = dynamic_script_reason(js, html)
+    if dyn:
+        return dyn
     if not re.search(r"(?<![\w$.])test\s*\(|\basync_test\s*\(|"
                      r"\bpromise_test\s*\(", js):
         return "contains no test() calls"
