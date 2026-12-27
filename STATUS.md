@@ -4,14 +4,16 @@ M14 (Read the scripts, 0.3.2). M13 done; v0.3.1 tagged 2026-12-27.
 
 ## Counts
 
-- WPT cases: 12344/12344 passed across 366 fixture files.
+- WPT cases: 12353/12353 passed across 369 fixture files.
 - expected-failures.txt: empty (0 lines).
-- Out-of-scope: 3251 files. The two "no assertion" file reasons: 906
-  (583 "no statically extractable assertion calls" + 323 "contains no
-  test() calls"); target under 300.
-- Before M14: 924 (601 + 323).
+- Out-of-scope: 3245 files. The two "no assertion" file reasons: 277
+  (under the 300 target); before M14: 924.
+- The 277: 163 "no statically extractable assertion calls" (121
+  getComputedStyle — mostly the invalidation/ directory and dynamic
+  re-matching; 42 test()-no-assertion-shape) + 114 "contains no test()
+  calls" (helper/local-var scripts with no test() wrapper).
 
-## Done (M14 steps 1-4, partial)
+## Done (M14 steps 1-4)
 
 - Step 1: counts recorded (9ecd7e8).
 - Step 2: constant fold before extraction — numeric loops, array loops,
@@ -20,22 +22,22 @@ M14 (Read the scripts, 0.3.2). M13 done; v0.3.1 tagged 2026-12-27.
   cascade, constant-calc fold (6bd07b5, 7eb938f, 88d8085).
 - Step 3: the milestone's named files in the extractor sample (60 files)
   (e72d96a).
-- Step 4 (partial): documentElement/body targets, inherit resolves to the
-  initial value, window.getComputedStyle fold, rem/em resolution in
-  cascade (fe92d99, 1565ea9).
+- Step 4: documentElement/body targets, inherit resolves to the initial
+  value, window.getComputedStyle fold, rem/em resolution, selector-resolved
+  targets with combinator matching, and the reason renames (await/fetch,
+  timer, canvas, CSSOM-rule, layout, getPropertyValue, animation,
+  run-time-mutation, async-after-load, used-value-math, animatability,
+  registerProperty) (fe92d99, 1565ea9, 2dd3e76, 8731356, ac0abca, 240a3f5,
+  f8edbd0, bdcc81e).
 
 ## Next step
 
-- Step 4 (rest): review the 906 remaining files by group and rename the
-  reason for groups that truly need a running script. Current breakdown of
-  the 583: 221 getComputedStyle, 95 test()-no-assertion-shape, 93 style
-  mutation, 86 await/async, 40 CSSOM, 22 events, 13 template/clone, 10
-  shadow DOM, 4 timer. The await/async, timer, events, style mutation,
-  CSSOM, template/clone, and shadow groups (~268 files) genuinely need a
-  running script or a live tree — rename them to precise reasons. The 221
-  getComputedStyle and 95 no-assertion-shape groups need case-by-case
-  review.
-- Step 5: fix every new failure, largest group first.
+- Step 5: fix every new failure, largest group first. The remaining 277
+  files in the two reasons are the invalidation/ directory (dynamic
+  re-matching), the test()-no-assertion-shape group (querySelector
+  equality, css-syntax), and the helper/local-var group. The largest
+  actionable group is the 42 test()-no-assertion-shape files (querySelector
+  equality assertions the matcher could read).
 - CHANGELOG 0.3.2 entry; tag v0.3.2 on a green commit.
 
 ## Blocked on
