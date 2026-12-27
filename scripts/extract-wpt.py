@@ -2823,6 +2823,12 @@ def cascade_element_assertions(js, env):
                     break
             pos += 1
         body = js[open_paren:pos + 1]
+        # Whether the block mutates the tree or an attribute at run time (a
+        # removed sheet, a setAttributeNS): a getPropertyValue read in such a
+        # block depends on the run-time state the static tree cannot model.
+        block_mutates = bool(re.search(
+            r"\.remove\(\)|setAttributeNS|removeAttributeNS|\.removeAttribute"
+            r"|appendChild|\.append\(|replaceChildren|innerHTML\s*=", body))
         bindings = {}
         for vm in re.finditer(
                 r"(?:const|let|var)\s+([\w$]+)\s*=\s*"
@@ -2838,16 +2844,26 @@ def cascade_element_assertions(js, env):
                 r"document\.querySelector\(\s*['\"]([^'\"]+)['\"]\s*\)",
                 body):
             bindings[vm.group(1)] = ("selector", vm.group(2))
-        test_blocks.append((tm.start(), pos + 1, bindings))
+        test_blocks.append((tm.start(), pos + 1, bindings, block_mutates))
 
     def bindings_at(offset):
         """The element bindings of the innermost test block containing
         `offset`, merged over the file-wide env (the block wins)."""
         merged = dict(env)
-        for start, end, bindings in test_blocks:
+        for block in test_blocks:
+            start, end, bindings = block[0], block[1], block[2]
             if start <= offset < end:
                 merged.update(bindings)
         return merged
+
+    def block_mutates_at(offset):
+        """Whether the innermost test block containing `offset` mutates the
+        tree or an attribute at run time."""
+        for block in test_blocks:
+            if len(block) > 3 and block[3]:
+                if block[0] <= offset < block[1]:
+                    return True
+        return False
 
     # The fragment identifier in effect at each offset: a
     # `window.location.hash = '<id>'` (or `location.hash = ...`) assignment
@@ -3674,9 +3690,9 @@ def dynamic_script_reason(js, html, path=""):
     # the assertion needs a running script (the image load).
     if re.search(r"test_image_referrer_policy|referrer_policy", js):
         return "uses await or a fetch; needs a running script"
-    # getPropertyValue reads a custom property; the extraction stays out until
-    # the run-time mutations (setAttributeNS, a removed sheet) in those files
-    # are resolved.
+    # getPropertyValue reads a custom property; the extraction stays out until the
+    # cascade resolves a custom property defined inside an @scope block (the
+    # implicit-scope-root case) and the run-time mutations in those files.
     if "getPropertyValue" in js:
         return "uses CSSOM mutation; needs a live stylesheet"
     return None
