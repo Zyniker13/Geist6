@@ -1369,7 +1369,7 @@ public struct Specificity: Sendable, Equatable, Hashable, Comparable {
 
     /// The full specificity (a, b, c) of one pseudo-class (Selectors 4 §17). A
     /// functional pseudo-class that takes a selector list — :is(), :not(),
-    /// :has(), :matches() — contributes the full specificity of its
+    /// :has(), :matches(), :host() — contributes the full specificity of its
     /// highest-specificity argument; :where() contributes nothing; every other
     /// pseudo-class contributes one class (b = 1).
     private static func pseudoClassSpecificity(_ pc: PseudoClass)
@@ -1377,7 +1377,7 @@ public struct Specificity: Sendable, Equatable, Hashable, Comparable {
         switch pc.name.lowercased() {
         case "where":
             return (0, 0, 0)
-        case "is", "not", "has", "matches", "matches-selector":
+        case "is", "not", "has", "matches", "matches-selector", "host":
             guard let argument = pc.argument,
                   case .selectorList(let selectors, _) = argument else {
                 return (0, 1, 0)  // No selector-list argument: one class.

@@ -74,6 +74,12 @@ final class SelectorSpecificityTests: XCTestCase {
                        Specificity(a: 0, b: 1, c: 0))
         XCTAssertEqual(specificity(":is(.foo, #id)"),
                        Specificity(a: 1, b: 0, c: 0))
+        // :host() takes its highest argument's specificity too (Selectors 4
+        // §17, CSS Shadow): :host(#id) is the id, :host(.foo) is one class.
+        XCTAssertEqual(specificity(":host(#id)"),
+                       Specificity(a: 1, b: 0, c: 0))
+        XCTAssertEqual(specificity(":host(.foo)"),
+                       Specificity(a: 0, b: 1, c: 0))
     }
 
     func testPseudoElement() {
