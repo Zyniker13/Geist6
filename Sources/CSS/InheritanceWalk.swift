@@ -539,9 +539,13 @@ public func inheritedValues(parent: [String: String],
         }
     }
 
-    // Inherit each inherited property the element does not declare.
+    // Inherit each inherited property the element does not declare. A custom
+    // property always inherits (CSS Values 5 §custom-properties), even when its
+    // cascade winner resolved to nothing (a revert-rule cycle resolves to unset,
+    // which for a custom property inherits from the parent).
     for (name, parentValue) in parent {
-        if result[name] == nil, cssPropertyInherits[name] == true {
+        if result[name] == nil,
+           name.hasPrefix("--") || cssPropertyInherits[name] == true {
             result[name] = parentValue
         }
     }
