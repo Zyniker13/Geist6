@@ -233,16 +233,24 @@ struct CascadeWalker {
         let text = preludeText(a.prelude)
             .trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return [] }
-        // Split on commas; each part is a layer name. Record each name's first
-        // appearance at the current depth, in order, advancing the order counter
-        // so the names get distinct first orders.
+        // Split on commas; each part is a layer name, which may be a dot
+        // shorthand (`A.B`, the shorthand for `@layer A { @layer B { } }`).
+        // Record each name's first appearance at the current depth, splitting a
+        // dot shorthand into its nested components and pushing them one at a time
+        // (so the statement establishes the same layers the block form would),
+        // in order, advancing the order counter so the names get distinct first
+        // orders.
         for part in text.split(separator: ",") {
             let name = part.trimmingCharacters(in: .whitespaces)
             guard !name.isEmpty else { continue }
-            layerPath.append(name)
-            recordLayerFirstOrder()
-            layerPath.removeLast()
-            order += 1
+            var pushed = 0
+            for component in name.split(separator: ".", omittingEmptySubsequences: false) {
+                layerPath.append(String(component))
+                pushed += 1
+                recordLayerFirstOrder()
+                order += 1
+            }
+            layerPath.removeLast(pushed)
         }
         return []
     }
@@ -258,12 +266,16 @@ struct CascadeWalker {
         let pathKey = layerPathKey()
         guard layerFirstOrder[pathKey] == nil else { return }
         let parentKey = layerPath.dropLast().map { $0 ?? "" }.joined(separator: ".")
-        // The parent's recorded first order (0 for a top-level layer, whose
-        // parent is the unlayered root). A layer re-opened under an
+        // The parent's recorded first order. A top-level layer (its path is
+        // the root nil plus this one component) has the unlayered root as its
+        // parent, whose first order is 0; a layer re-opened under an
         // already-declared parent reads that parent's recorded order, so the
         // composite ranks a layer by its parent chain's declaration order: a
-        // sibling layer under a later-declared parent wins.
-        let parentOrder = layerPath.count == 1
+        // sibling layer under a later-declared parent wins. The root is never
+        // recorded in the map, so a top-level layer's parent order is 0, not
+        // the `order` fallback (which would rank a top-level layer by the
+        // declaration counter instead of treating it as the outermost chain).
+        let parentOrder = layerPath.count == 2
             ? 0
             : (layerFirstOrder[parentKey] ?? order)
         // The composite: the parent's first order in the high bits and this
