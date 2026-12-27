@@ -311,8 +311,10 @@ css/css-color/color-003.html	file	no inline script, not a test
 css/css-color/color-initial-canvastext.html	file	no statically extractable assertion calls
 css/css-color/color-layers-no-blend-mode-ref.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-color/color-layers-no-blend-mode-ref.html	file	contains no test() calls
+css/css-color/color-layers-no-blend-mode-ref.html	if	dynamic condition
 css/css-color/color-layers-no-blend-mode.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-color/color-layers-no-blend-mode.html	file	contains no test() calls
+css/css-color/color-layers-no-blend-mode.html	if	dynamic condition
 css/css-color/color-mix-basic-001-ref.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-color/color-mix-basic-001-ref.html	file	contains no test() calls
 css/css-color/color-mix-basic-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -1615,7 +1617,7 @@ css/css-values/svg-attr-case-sensitivity.html	cascade	mutates the tree or listen
 css/css-values/svg-attr-case-sensitivity.html	file	contains no test() calls
 css/css-values/tree-counting/calc-sibling-function-in-shadow-dom.html	cascade	uses shadow DOM; needs a shadow tree
 css/css-values/tree-counting/calc-sibling-function-in-shadow-dom.html	file	no statically extractable assertion calls
-css/css-values/tree-counting/calc-sibling-function.html	file	no statically extractable assertion calls
+css/css-values/tree-counting/calc-sibling-function.html	cascade	needs layout or metrics
 css/css-values/tree-counting/sibling-count-rule-cache.html	file	no inline script, not a test
 css/css-values/tree-counting/sibling-function-container-query-invalidation.html	cascade	uses a container query; needs the container's size (layout)
 css/css-values/tree-counting/sibling-function-container-query-invalidation.html	file	no statically extractable assertion calls

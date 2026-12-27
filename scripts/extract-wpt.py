@@ -2347,46 +2347,75 @@ FOLD_STEP_BUDGET = 100000
 
 
 def fold_numeric_loops(js, env=None):
-    """Unroll C-style for loops with numeric literal bounds textually:
-    `for (let i = 1; i <= 8; ++i) { assert_background_color(`t${i}`, LIME); }`
-    becomes eight straight-line calls with each `t${i}` folded to its
-    literal (css3-modsel-119.xml). The loop variable binds to each integer
-    in the range; the body is re-emitted once per value with the template
-    literals and bare-variable references to the loop variable folded.
+    """Unroll C-style for loops textually before the extractors scan the
+    script, so the assertions inside a loop become straight-line code the
+    regex-scanning extractors can read. Two loop shapes fold:
 
-    A step budget bounds the total work: a loop whose unrolled body would
-    exceed it leaves the loop as-is (the extractors then see the loop and
-    the file stays out of scope, as before). A nested loop folds inside the
-    unrolled body (recursion), each level under its own budget.
+    - Numeric bounds: `for (let i = 1; i <= 8; ++i) { ... }` (css3-modsel-
+      119.xml). The loop variable binds to each integer in the range.
+    - Array index: `for (var i = 0; i < arr.length; i++) { ... }` where
+      `arr` is a literal array defined earlier in the script (absolute-
+      length-units-001.html: `var test_items = ["t1", ...]`). The loop
+      variable binds to each item in turn, and `arr[i]` references in the
+      body fold to the item.
+
+    Template literals over the loop variable (`t${i}`) fold to their
+    values. A step budget bounds the total work: a loop whose unrolled
+    body would exceed it leaves the loop as-is (the extractors then see
+    the loop and the file stays out of scope, as before). A nested loop
+    folds inside the unrolled body (recursion), each level under its own
+    budget.
 
     Returns the folded script text.
     """
     env = dict(env or {})
     budget = [FOLD_STEP_BUDGET]
 
+    # Literal arrays defined in the script: `var test_items = ["t1", ...]`.
+    arrays = {}
+    for am in re.finditer(
+            r"(?:const|let|var)\s+([\w$]+)\s*=\s*(\[[^\]]*\])\s*;?", js):
+        try:
+            arrays[am.group(1)] = [eval_literal(p.strip())
+                                   for p in split_top(am.group(2)[1:-1])]
+        except Dynamic:
+            continue
+
     def fold(text, depth=0):
         if depth > 8:
             return text
-        # Find the first numeric C-style for loop.
+        # Find the first foldable C-style for loop: numeric bounds or an
+        # array index.
         m = re.search(
             r"for\s*\(\s*(?:const|let|var)\s+([\w$]+)\s*=\s*"
-            r"([-+]?[0-9]+(?:\.[0-9]+)?)\s*;\s*"
-            r"\1\s*(<=|<)\s*([-+]?[0-9]+(?:\.[0-9]+)?)\s*;\s*"
+            r"(?:([-+]?[0-9]+(?:\.[0-9]+)?)|0)\s*;\s*"
+            r"\1\s*(<=|<)\s*"
+            r"(?:([-+]?[0-9]+(?:\.[0-9]+)?)|([\w$]+)\.length)\s*;\s*"
             r"(?:\+\+\s*\1|\1\s*(?:\+\+|\+=\s*1))\s*\)",
             text)
         if not m:
             return text
         var = m.group(1)
-        try:
-            start = int(float(m.group(2)))
-            bound = int(float(m.group(4)))
-        except ValueError:
-            return text
-        inclusive = m.group(3) == "<="
-        stop = bound + 1 if inclusive else bound
-        count = stop - start
-        if count <= 0 or count > 1000:
-            # Too large or empty: leave the loop as-is.
+        # The bound decides the loop kind: a numeric bound (group 4) is a
+        # numeric loop; an `arr.length` bound (group 5) is an array-index
+        # loop. The start (group 2) is numeric in both shapes.
+        if m.group(4) is not None:
+            try:
+                start = int(float(m.group(2)))
+                bound = int(float(m.group(4)))
+            except (ValueError, TypeError):
+                return text
+            inclusive = m.group(3) == "<="
+            stop = bound + 1 if inclusive else bound
+            values = list(range(start, stop))
+        else:
+            # An array-index loop: the bound is arr.length.
+            arr_name = m.group(5)
+            if arr_name not in arrays:
+                return text
+            values = arrays[arr_name]
+        count = len(values)
+        if count == 0 or count > 1000:
             return text
         # The body: after the closing ")".
         i = m.end()
@@ -2410,51 +2439,85 @@ def fold_numeric_loops(js, env=None):
             body = text[i + 1:j]
             after = text[j + 1:]
         else:
-            # A single-statement body: up to the next top-level ";".
             semi = text.find(";", i)
             body = text[i:semi] if semi >= 0 else text[i:]
             after = text[semi + 1:] if semi >= 0 else ""
         # Unroll: emit the body once per value with the loop variable bound,
-        # keeping the text before the loop (the helper definitions and any
-        # code ahead of it).
+        # keeping the text before the loop.
         out = [text[:m.start()]]
-        for n in range(start, stop):
+        for n, value in enumerate(values):
             budget[0] -= 1
             if budget[0] < 0:
                 return text  # budget exhausted: leave the loop as-is
             sub = fold(body, depth + 1)
-            sub = fold_template_literals(sub, var, n)
+            sub = fold_loop_variable(sub, var, value,
+                                     m.group(5) if m.group(4) is None else None,
+                                     arrays)
             out.append(sub)
         out.append(fold(after, depth))
         return "".join(out)
 
-    def fold_template_literals(text, var, n):
-        """Fold `t${i}` template literals and bare `i` references in the
-        body to their values for this iteration."""
+    def fold_loop_variable(text, var, value, arr_name, arrays):
+        """Fold the loop variable's references in the body: template
+        literals (`t${i}`), array indexing (`arr[i]`), and bare references
+        in string contexts."""
         def repl_tm(tm):
-            # A template literal whose only interpolation is the loop var.
             inner = tm.group(1)
             im = re.fullmatch(r"\s*" + re.escape(var) + r"\s*", inner)
             if im:
-                return str(n)
-            # A template with surrounding text: `t${i}` -> t<n>.
+                return "'" + str(value) + "'"
             def sub_im(m2):
                 if m2.group(1).strip() == var:
-                    return str(n)
+                    return str(value)
                 return m2.group(0)
             folded = re.sub(r"\$\{([^}]*)\}", sub_im, inner)
             if "${" not in folded:
-                # Fully folded: emit a quoted string the extractors accept.
                 return "'" + folded.replace("'", "\\'") + "'"
             return "`" + folded + "`"
-        # Fold template literals first.
         text = re.sub(r"`([^`]*)`", repl_tm, text)
-        # Fold bare references to the loop variable in string contexts is
-        # risky; only fold in the template case above. A bare `i` outside a
-        # template stays (the extractors resolve it through the env).
+        # Fold `arr[i]` to the item (a quoted string).
+        if arr_name and arr_name in arrays:
+            arr = arrays[arr_name]
+            if isinstance(value, str):
+                text = re.sub(
+                    r"\b" + re.escape(arr_name) + r"\s*\[\s*"
+                    + re.escape(var) + r"\s*\]",
+                    "'" + value.replace("'", "\\'") + "'", text)
         return text
 
     return fold(js)
+
+
+def fold_style_bindings(js):
+    """Fold `let style = getComputedStyle(<elem>)` bindings so a
+    `style.<prop>` reference in an assertion resolves to the element and
+    property (calc-sibling-function.html: `let style =
+    getComputedStyle(document.getElementById('test')); assert_equals(style.zIndex, '2')`
+    becomes `assert_equals(getComputedStyle(document.getElementById('test')).zIndex, '2')`,
+    which the cascade extractors read).
+
+    A binding whose element is an id global or a getElementById call folds;
+    a binding the extractors cannot resolve (a pseudo-element argument, a
+    querySelector) is left as-is. Returns the folded script text.
+    """
+    # Find `let/const/var <name> = getComputedStyle(<elem>)` bindings.
+    bindings = {}
+    for bm in re.finditer(
+            r"(?:const|let|var)\s+([\w$]+)\s*=\s*"
+            r"getComputedStyle\(\s*"
+            r"(document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\))"
+            r"\s*\)\s*;", js):
+        bindings[bm.group(1)] = bm.group(2)
+    if not bindings:
+        return js
+    out = js
+    for name, elem_expr in bindings.items():
+        # Replace `<name>.<prop>` with `getComputedStyle(<elem>).<prop>`.
+        out = re.sub(
+            r"(?<![\w$.])" + re.escape(name) + r"\s*\.\s*([\w-]+)",
+            lambda m, e=elem_expr: f"getComputedStyle({e}).{m.group(1)}",
+            out)
+    return out
 
 
 def fold_string_concat(js):
@@ -2530,15 +2593,27 @@ def helper_assertion_bodies(js):
         if len(args) < 2:
             continue
         # The subject is getComputedStyle(<element>).<prop>; map the helper's
-        # element parameter to the argument.
+        # element parameter to the argument. The element is a bare
+        # identifier (a parameter), or `<base>.querySelector(<param>)` /
+        # `document.querySelector(<param>)` (scope-evaluation.html's
+        # assert_green(selector) wraps
+        # getComputedStyle(main.querySelector(selector)).backgroundColor).
         subj = args[0].strip()
         sm = re.match(
-            r"getComputedStyle\(\s*([\w$]+)\s*\)\s*\.\s*([\w-]+)",
+            r"getComputedStyle\(\s*"
+            r"(?:([\w$]+)"  # a bare identifier
+            r"|([\w$]+)\.querySelector\(\s*([\w$]+)\s*\))"  # or a querySelector
+            r"\s*\)\s*\.\s*([\w-]+)",
             subj)
         if not sm:
             continue
-        elem_param = sm.group(1)
-        prop = sm.group(2)
+        if sm.group(1):
+            elem_param = sm.group(1)
+            elem_kind = "id"
+        else:
+            elem_param = sm.group(3)
+            elem_kind = "selector"
+        prop = sm.group(4)
         # The helper binds its element parameter through
         # `const element = ... getElementById(elementOrId)`, so the assertion's
         # element argument is the helper's first parameter when the subject's
@@ -2553,7 +2628,8 @@ def helper_assertion_bodies(js):
         # The expected value is the helper's second parameter (or the
         # assertion's second argument when it is a literal).
         expected_arg = args[1].strip()
-        out[name] = (am.group(1), elem_index, params, prop, expected_arg)
+        out[name] = (am.group(1), elem_index, params, prop, expected_arg,
+                     elem_kind)
     return out
 
 
@@ -2565,7 +2641,8 @@ def expand_helper_calls(js, helpers):
     if not helpers:
         return js
     out = js
-    for name, (assert_fn, elem_index, params, prop, expected_arg) in helpers.items():
+    for name, (assert_fn, elem_index, params, prop, expected_arg,
+               elem_kind) in helpers.items():
         # Find calls of the helper with literal arguments.
         pattern = re.compile(
             r"(?<![\w$.])" + re.escape(name) + r"\s*\(")
@@ -2590,6 +2667,12 @@ def expand_helper_calls(js, helpers):
                 i += 1
             args_text = out[start + 1:i]
             args = split_top(args_text)
+            # A single-argument helper (assert_green(selector)) carries its
+            # expected value in the definition (expected_arg); a
+            # two-argument helper (assert_background_color(t1, LIME)) takes
+            # it from the call.
+            if len(args) < 2 and expected_arg:
+                args = args + [expected_arg]
             if len(args) < 2:
                 result.append(out[pos:i + 1])
                 pos = i + 1
@@ -2603,9 +2686,17 @@ def expand_helper_calls(js, helpers):
                 continue
             elem_id = elem_arg.strip("'\"")
             expected = args[1].strip()
-            replacement = (
-                f"{assert_fn}(getComputedStyle(document.getElementById("
-                f"'{elem_id}')).{prop}, {expected})")
+            if elem_kind == "selector":
+                # The element argument is a selector; the wrapped assertion
+                # reads it through querySelector, which the cascade
+                # extractors resolve against the static tree.
+                replacement = (
+                    f"{assert_fn}(getComputedStyle(document.querySelector("
+                    f"'{elem_id}')).{prop}, {expected})")
+            else:
+                replacement = (
+                    f"{assert_fn}(getComputedStyle(document.getElementById("
+                    f"'{elem_id}')).{prop}, {expected})")
             result.append(out[pos:m.start()])
             result.append(replacement)
             pos = i + 1
@@ -2947,6 +3038,7 @@ def extract_file(path, relpath):
     # BEFORE the helper expansion so the unrolled calls (now with literal
     # arguments) expand.
     js = fold_numeric_loops(js)
+    js = fold_style_bindings(js)
     helpers = helper_assertion_bodies(js)
     js = expand_helper_calls(js, helpers)
     # The functions a loaded local helper script defines: a call to one is
