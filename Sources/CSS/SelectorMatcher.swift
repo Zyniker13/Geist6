@@ -761,36 +761,27 @@ func siblingCount(_ element: SelectorElement) -> Int {
 }
 
 /// The 0-based index of an element among its parent's children of the same
-/// type. An element hidden by the `hidden` attribute (or a display:none the
-/// stylesheet sets through it) does not count in the nth-of-type sequence
-/// (CSS Selectors 4 §nth-of-type counts the element's siblings of the same
-/// type that are not display:none).
+/// type. The sequence counts every same-type sibling in document order: a
+/// sibling hidden by the `hidden` attribute (display:none) still occupies its
+/// place in the nth-of-type sequence (CSS Selectors 4 §nth-of-type counts the
+/// element's siblings of the same type; display affects rendering, not the
+/// sibling structure).
 func typeIndex(_ element: SelectorElement) -> Int {
     guard let parent = element.parentElement,
           let typeName = element.typeName else { return 0 }
     let sameType = parent.children.filter {
         $0.typeName?.lowercased() == typeName.lowercased()
-            && !isHiddenFromNthCount($0)
     }
     return sameType.firstIndex { $0 === element } ?? 0
 }
 
-/// The number of the element's siblings of the same type (including itself),
-/// excluding those hidden by the `hidden` attribute.
+/// The number of the element's siblings of the same type (including itself).
 func typeCount(_ element: SelectorElement) -> Int {
     guard let parent = element.parentElement,
           let typeName = element.typeName else { return 1 }
     return parent.children.filter {
         $0.typeName?.lowercased() == typeName.lowercased()
-            && !isHiddenFromNthCount($0)
     }.count
-}
-
-/// Whether an element is hidden from the nth-of-type count: it carries the
-/// `hidden` attribute (the HTML `hidden` attribute maps to display:none by
-/// the UA stylesheet, and the fixtures declare [hidden] { display: none }).
-func isHiddenFromNthCount(_ element: SelectorElement) -> Bool {
-    return element.attributes["hidden"] != nil
 }
 
 /// Match a :has() pseudo-class against an element: the element has a
