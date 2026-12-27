@@ -806,6 +806,10 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
     // Flatten the stylesheet into cascade input declarations, keeping the
     // media gate and layer context.
     let all = cascadeDeclarations(rules, environment: environment)
+    // The stylesheet's @namespace declarations (Selectors 4 §4): a selector's
+    // namespace prefix resolves through them when the element's own namespace
+    // declarations do not bind it.
+    let namespaces = stylesheetNamespaceDeclarations(rules)
     // Filter to the declarations whose selector matches the element. A
     // declaration with no selector (the style attribute or a bare declaration
     // list) does not match an element by selector, so it is excluded here; a
@@ -837,9 +841,11 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
                crossesScopeEnd(scopeEnd, from: element, to: root) {
                 return false
             }
-            return matches(selector, element, mode: mode, scopeRoot: root)
+            return matches(selector, element, mode: mode, scopeRoot: root,
+                           namespaces: namespaces)
         }
-        return matches(selector, element, mode: mode, scopeRoot: scopeRoot)
+        return matches(selector, element, mode: mode, scopeRoot: scopeRoot,
+                       namespaces: namespaces)
     }
     // Resolve the computed values with the inheritance walk. The element's
     // attributes drive attr() resolution (a declaration whose attribute the
