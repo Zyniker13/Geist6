@@ -134,6 +134,22 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertEqual(result["color"], "rgb(255, 0, 0)")
     }
 
+    func testAttrFallbackResolvesToRevertRule() {
+        // An attr() declaration whose attribute the element does not carry
+        // resolves to its fallback value (CSS Values 4 §attr()); a
+        // revert-rule fallback rolls the cascade back to the previous rule
+        // (attr-revert-rule): #test1 { color: green; } #test1 { color: red;
+        // color: attr(data-unknown, revert-rule); } — the element has no
+        // data-unknown, so the fallback revert-rule rolls back to green.
+        let element = TestElement(typeName: "div", identifier: "test1")
+        let rules = Parser.parseStyleSheet("""
+            #test1 { color: green; }
+            #test1 { color: red; color: attr(data-unknown, revert-rule); }
+            """)
+        let result = cascadeForElement(rules, element: element)
+        XCTAssertEqual(result["color"], "rgb(0, 128, 0)")
+    }
+
     func testNonMatchingSelectorDoesNotContribute() {
         // A rule whose selector does not match the element does not contribute.
         let element = TestElement(typeName: "span")

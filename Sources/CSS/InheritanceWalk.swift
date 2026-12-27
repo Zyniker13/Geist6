@@ -34,7 +34,8 @@ import Foundation
 ///   value; an inherited property with no declared value maps to the parent's
 ///   value; anything else is absent.
 public func inheritedValues(parent: [String: String],
-                            declarations: [CascadeInputDeclaration])
+                            declarations: [CascadeInputDeclaration],
+                            attributes: [String: String] = [:])
     -> [String: String] {
     var result: [String: String] = [:]
 
@@ -54,9 +55,23 @@ public func inheritedValues(parent: [String: String],
     // Group the declarations by property name and take the cascade winner per
     // property. The cascade sort orders by origin/importance/layer/specificity/
     // order, so the last element of the sorted list is the winner.
+    //
+    // An attr() declaration whose attribute the element does not carry
+    // resolves to its fallback value (CSS Values 4 §attr()): the fallback is
+    // the declaration's value, so a `revert-rule`/`revert-layer` fallback
+    // rolls the cascade back like the keyword itself (attr-revert-rule).
     var byProperty: [String: [CascadeInputDeclaration]] = [:]
     for input in declarations {
-        byProperty[input.declaration.name, default: []].append(input)
+        var resolved = input
+        if let fallback = resolveAttrFallback(input.declaration,
+                                             attributes: attributes) {
+            resolved = CascadeInputDeclaration(
+                declaration: fallback,
+                origin: input.origin, layer: input.layer,
+                specificity: input.specificity, order: input.order,
+                selector: input.selector, ruleID: input.ruleID)
+        }
+        byProperty[resolved.declaration.name, default: []].append(resolved)
     }
     for (name, inputs) in byProperty {
         if let winner = cascadeWinner(inputs) {
@@ -128,6 +143,64 @@ public func inheritedValues(parent: [String: String],
     return result
 }
 
+/// Resolve a declaration whose value is `attr(<name>, <fallback>)` (or
+/// `attr(<name> <fallback>)`) to its fallback value when the element does not
+/// carry the attribute (CSS Values 4 §attr()). The fallback becomes the
+/// declaration's value, so a `revert-rule`/`revert-layer` fallback rolls the
+/// cascade back like the keyword itself (attr-revert-rule). Returns nil when
+/// the value is not an attr() call, the attribute is present, or there is no
+/// fallback (a missing attribute with no fallback leaves the declaration
+/// invalid at computed-value time, which the caller treats as no value).
+func resolveAttrFallback(_ declaration: Declaration,
+                         attributes: [String: String]) -> Declaration? {
+    // The value must be a single attr() function.
+    let significant = declaration.value.filter { component in
+        if case .token(let token) = component, case .whitespace = token {
+            return false
+        }
+        return true
+    }
+    guard significant.count == 1, case .function(let function) = significant[0],
+          function.name.lowercased() == "attr" else { return nil }
+    // The arguments: the attribute name, then an optional comma, then the
+    // fallback. Split on the first top-level comma; the name is before it, the
+    // fallback after.
+    var nameComponents: [ComponentValue] = []
+    var fallbackComponents: [ComponentValue] = []
+    var seenComma = false
+    for component in function.value {
+        if case .token(let token) = component, case .comma = token,
+           !seenComma {
+            seenComma = true
+            continue
+        }
+        if seenComma {
+            fallbackComponents.append(component)
+        } else {
+            nameComponents.append(component)
+        }
+    }
+    guard seenComma, !fallbackComponents.isEmpty else { return nil }
+    // The attribute name: a single ident (or a dashed ident) token.
+    let nameSignificant = nameComponents.filter { component in
+        if case .token(let token) = component, case .whitespace = token {
+            return false
+        }
+        return true
+    }
+    guard nameSignificant.count == 1, case .token(let token) = nameSignificant[0],
+          case .ident(let name) = token else { return nil }
+    // An attribute the element carries resolves to its value, not the
+    // fallback; only a missing attribute uses the fallback.
+    if attributes.first(where: { $0.key.lowercased() == name.lowercased() }) != nil {
+        return nil
+    }
+    // The fallback is the declaration's new value.
+    return Declaration(name: declaration.name,
+                       value: fallbackComponents,
+                       important: declaration.important)
+}
+
 /// The computed-value string of a declaration: the serialized value without
 /// the property name, the trailing `;`, or the `!important` flag (the
 /// computed value is the value, not the declaration).
@@ -191,6 +264,9 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
         guard let selector = input.selector else { return false }
         return matches(selector, element)
     }
-    // Resolve the computed values with the inheritance walk.
-    return inheritedValues(parent: parent, declarations: matching)
+    // Resolve the computed values with the inheritance walk. The element's
+    // attributes drive attr() resolution (a declaration whose attribute the
+    // element does not carry resolves to its fallback value).
+    return inheritedValues(parent: parent, declarations: matching,
+                           attributes: element.attributes)
 }
