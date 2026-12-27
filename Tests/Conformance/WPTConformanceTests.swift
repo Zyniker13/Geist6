@@ -908,6 +908,39 @@ func findTargetById(_ root: MatchingTree, id: String) -> MatchingTree? {
     return nil
 }
 
+/// Resolve the cascade for `target` with its ancestor chain's computed values:
+/// walk from `root` down to `target`, resolving each element's cascade with
+/// its parent's computed values, so an inherited property (color) and
+/// currentColor/light-dark() resolve against the parent's computed color.
+/// Returns the target's computed values. The root has no parent (an empty
+/// parent map).
+func cascadeForElementInTree(_ rules: [Rule], root: MatchingTree,
+                             target: MatchingTree) -> [String: String] {
+    // The path from the root to the target (inclusive), so each element is
+    // resolved with its parent's computed values.
+    var path: [MatchingTree] = []
+    func findPath(_ node: MatchingTree, _ trail: [MatchingTree]) -> Bool {
+        var trail = trail
+        trail.append(node)
+        if node === target { path = trail; return true }
+        for child in node.childElements {
+            if findPath(child, trail) { return true }
+        }
+        return false
+    }
+    guard findPath(root, []) else {
+        return cascadeForElement(rules, element: target)
+    }
+    // Resolve each element down the path with its parent's computed values.
+    var parentValues: [String: String] = [:]
+    var values: [String: String] = [:]
+    for node in path {
+        values = cascadeForElement(rules, element: node, parent: parentValues)
+        parentValues = values
+    }
+    return values
+}
+
 func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
     switch item.kind {
     case "urange", "urange_invalid":
@@ -1126,9 +1159,13 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             let name = item.targetId ?? item.targetClasses.joined(separator: " ")
             return .failure(Failure("no target element for \(name)"))
         }
-        // Parse the style sheet into rules and run the cascade.
+        // Parse the style sheet into rules and run the cascade. The cascade
+        // resolves the target with its ancestor chain's computed values, so an
+        // inherited property (color) and currentColor/light-dark() resolve
+        // against the parent's computed color: walk from the root to the
+        // target, passing each element's parent computed values down.
         let rules = Parser.parseStyleSheet(style)
-        let values = cascadeForElement(rules, element: target)
+        let values = cascadeForElementInTree(rules, root: element, target: target)
         guard let property = item.property else {
             return .failure(Failure("a cascade case carries no property"))
         }

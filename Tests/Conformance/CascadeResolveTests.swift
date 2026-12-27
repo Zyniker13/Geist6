@@ -100,6 +100,40 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertEqual(result["color"], "rgb(0, 128, 0)")
     }
 
+    func testLightDarkHonorsColorSchemeAndCurrentColor() {
+        // light-dark() resolves to its dark argument in a dark color scheme,
+        // and currentColor resolves to the inherited color (Color 4 §9, Color 5
+        // §light-dark, light-dark-currentcolor-in-color): #child has
+        // `color-scheme: dark; color: light-dark(red, currentColor)` and
+        // inherits `color: green` from #parent, so its computed color is green.
+        let parent = TestElement(typeName: "div", identifier: "parent")
+        let child = TestElement(typeName: "div", identifier: "child")
+        parent.add(child)
+        let rules = Parser.parseStyleSheet("""
+            #parent { color: green; }
+            #child { color-scheme: dark; color: light-dark(red, currentColor); }
+            """)
+        // The child inherits the parent's computed color (green).
+        let parentValues = cascadeForElement(rules, element: parent)
+        let result = cascadeForElement(rules, element: child,
+                                       parent: parentValues)
+        // color-scheme: dark selects light-dark()'s dark argument,
+        // currentColor, which resolves to the inherited green.
+        XCTAssertEqual(result["color"], "rgb(0, 128, 0)")
+    }
+
+    func testLightDarkLightSchemePicksLightArgument() {
+        // In a light (or default) color scheme, light-dark() resolves to its
+        // light argument.
+        let element = TestElement(typeName: "div", identifier: "child")
+        let rules = Parser.parseStyleSheet("""
+            #child { color: light-dark(red, currentColor); }
+            """)
+        let result = cascadeForElement(rules, element: element)
+        // No color-scheme (light default) selects the light argument, red.
+        XCTAssertEqual(result["color"], "rgb(255, 0, 0)")
+    }
+
     func testNonMatchingSelectorDoesNotContribute() {
         // A rule whose selector does not match the element does not contribute.
         let element = TestElement(typeName: "span")

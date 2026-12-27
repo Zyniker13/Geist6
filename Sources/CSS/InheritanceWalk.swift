@@ -38,6 +38,19 @@ public func inheritedValues(parent: [String: String],
     -> [String: String] {
     var result: [String: String] = [:]
 
+    // The element's color scheme (from its `color-scheme` declaration), which
+    // light-dark() resolves against, and the inherited `color` (the parent's
+    // computed color), which currentColor resolves to. Both are cascade
+    // context the computed value of `color` needs (Color 4 §9, Color 5
+    // §light-dark).
+    let colorScheme = declarations
+        .compactMap { $0.declaration.name == "color-scheme"
+            ? serialize(componentValues: $0.declaration.value)
+                .trimmingCharacters(in: .whitespaces)
+            : nil }
+        .last
+    let inheritedColor = parent["color"]
+
     // Group the declarations by property name and take the cascade winner per
     // property. The cascade sort orders by origin/importance/layer/specificity/
     // order, so the last element of the sorted list is the winner.
@@ -86,6 +99,20 @@ public func inheritedValues(parent: [String: String],
                 // nothing to roll back): the property has no declared value (an
                 // inherited property then takes the parent's value).
                 continue
+            }
+            // The `color` property resolves with the cascade context: the
+            // element's color scheme (for light-dark()) and the inherited color
+            // (for currentColor). Every other property resolves its color
+            // without that context.
+            if name == "color" {
+                let text = serialize(componentValues: final.declaration.value)
+                    .trimmingCharacters(in: .whitespaces)
+                if let color = resolveColorWithScheme(text,
+                                                      colorScheme: colorScheme,
+                                                      inheritedColor: inheritedColor) {
+                    result[name] = serialize(color: color)
+                    continue
+                }
             }
             result[name] = computedValueString(final.declaration)
         }

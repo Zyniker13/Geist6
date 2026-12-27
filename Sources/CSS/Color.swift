@@ -3414,6 +3414,50 @@ func parseLightDark(args: String) -> CSSColor? {
     return light
 }
 
+/// Resolve a declaration's color value to its computed form, given the
+/// element's color scheme and the inherited `color` (the value `currentColor`
+/// resolves to). This is the cascade-context resolution the computed value of
+/// `color` needs (Color 4 §9, Color 5 §light-dark):
+///
+/// - `light-dark(<light>, <dark>)` resolves to `<dark>` in a dark color scheme
+///   and `<light>` otherwise (the light scheme is the default); the chosen
+///   argument is then resolved for `currentColor`.
+/// - `currentColor` resolves to the inherited `color` (the parent's computed
+///   color), which the caller passes as `inheritedColor`.
+///
+/// `inheritedColor` is the serialized computed value of the inherited `color`
+/// (an `rgb()`/`rgba()` string or a color keyword); it is parsed back to a
+/// color to resolve `currentColor`. When neither `light-dark()` nor
+/// `currentColor` appears, the value resolves through `parseColor` as usual.
+/// Returns nil when the value does not resolve to a color, so the caller
+/// serializes it unchanged.
+func resolveColorWithScheme(_ value: String, colorScheme: String?,
+                            inheritedColor: String?) -> CSSColor? {
+    // light-dark(<light>, <dark>): pick the argument by the color scheme.
+    if let funcName = functionName(value), funcName.lowercased() == "light-dark" {
+        // Extract the arguments from the function's raw text.
+        guard let open = value.firstIndex(of: "("),
+              let close = value.lastIndex(of: ")"),
+              open < close else { return nil }
+        let argsStart = value.index(after: open)
+        let args = String(value[argsStart..<close])
+        let parts = splitTopLevelCommas(args)
+        guard parts.count == 2 else { return nil }
+        let isDark = colorScheme?.lowercased() == "dark"
+        let chosen = isDark ? cssTrim(parts[1]) : cssTrim(parts[0])
+        return resolveColorWithScheme(chosen, colorScheme: colorScheme,
+                                      inheritedColor: inheritedColor)
+    }
+    // currentColor: resolve to the inherited color.
+    if value.trimmingCharacters(in: .whitespaces)
+        .lowercased() == "currentcolor" {
+        guard let inherited = inheritedColor else { return nil }
+        return parseColor(inherited)
+    }
+    // Otherwise: the plain color resolution.
+    return parseColor(value)
+}
+
 /// The 16 blend-mode keywords of color-layers() (CSS Compositing 1).
 let colorLayersBlendModes: Set<String> = [
     "normal", "multiply", "screen", "overlay", "darken", "lighten",
