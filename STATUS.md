@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M12 (Finish the scope gaps, 0.3.0), added after the 0.2.0 review; ROADMAP M11 steps 4-6 were never done. Read ROADMAP M12 first.
-- **Last done:** 2026-12-27: M12 step 2 (commit c73fc8a) — the xml-family files are classified: reftests stay out ("reftest: compares rendering"), script assertions become fixtures (CDATA stripped, camelCase normalized). Three library fixes landed: `inherit` copies the parent's value (Cascade 5 §6.2), the `background` shorthand expands onto `background-color`, dynamic pseudo-classes/template trees stay out with per-file reasons. Fixtures 187→196, cases 11535→11552; EF 0→3. check.sh green; pushed, CI pending.
-- **Next step:** M12 step 3 — extract the matchMedia assertions that follow from the query or the fixed viewport (21 css/mediaqueries files). Then fix the 3 EF cases (largest group first) and add the extractor test (step 5).
+- **Last done:** 2026-12-27: M12 step 3 (commit 1c9a0c6) — the matchMedia grammar assertions are extracted: the mediaqueries files' query_should_be_known/unknown helpers assert query grammar (parseable + known feature + valid value), answered by a new mediaQueryKnown in the library (per-feature value sets, ident features take only boolean/colon form). 163 cases across the 21 matchMedia files, which drop out of scope. Fixtures 196→215, cases 11552→11715; EF stays 3. check.sh green; pushed, CI pending.
+- **Next step:** M12 step 4 — take back the 485 computed-style files (a layout read no assertion uses is no layout; a static el.style change is an inline style). Then fix the 3 EF cases and add the extractor test (step 5).
 
 ## M12 baseline counts (before the scope-gap change)
 
