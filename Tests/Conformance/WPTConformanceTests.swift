@@ -1801,6 +1801,28 @@ final class WPTConformanceTests: XCTestCase {
         ("selectors/focus-visible-script-focus-014.html.json", 1),
         ("selectors/focus-visible-script-focus-019.html.json", 1),
         ("selectors/is-specificity-shadow.html.json", 1),
+        // M14 step 3: the files the milestone names, each with the cases the
+        // extractor must yield. The fold work (numeric/array loops, style
+        // bindings, in-file selector helpers) pulled these out of the two
+        // "no assertion" reasons.
+        ("css-cascade/at-scope-parsing.html.json", 43),
+        ("css-values/tree-counting/calc-sibling-function.html.json", 1),
+        ("selectors/old-tests/css3-modsel-100.xml.json", 2),
+        ("selectors/old-tests/css3-modsel-119.xml.json", 8),
+        ("selectors/old-tests/css3-modsel-28.xml.json", 19),
+        ("selectors/old-tests/css3-modsel-28b.xml.json", 19),
+        ("selectors/old-tests/css3-modsel-29.xml.json", 19),
+        ("selectors/old-tests/css3-modsel-29b.xml.json", 19),
+        ("selectors/old-tests/css3-modsel-73.xml.json", 23),
+        ("selectors/old-tests/css3-modsel-73b.xml.json", 23),
+        ("selectors/old-tests/css3-modsel-74.xml.json", 23),
+        ("selectors/old-tests/css3-modsel-74b.xml.json", 23),
+        ("selectors/old-tests/css3-modsel-75b.xml.json", 10),
+        ("selectors/old-tests/css3-modsel-76b.xml.json", 9),
+        ("selectors/old-tests/css3-modsel-146a.xml.json", 7),
+        ("selectors/old-tests/css3-modsel-146b.xml.json", 7),
+        ("selectors/old-tests/css3-modsel-147a.xml.json", 7),
+        ("selectors/old-tests/css3-modsel-147b.xml.json", 7),
     ]
 
     /// The extractor yields the fixed sample's case counts (ROADMAP M12 step
