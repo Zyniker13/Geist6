@@ -1,0 +1,16 @@
+{
+ "file": "css/selectors/has-where-computed.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": ".baz|background-color|rgb(226, 232, 240)",
+   "property": "background-color",
+   "expected": "rgb(226, 232, 240)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": [], \"tagAsWritten\": \"meta\"}, {\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/selectors/#logical-combination\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"foo\"], \"attributes\": {\"class\": \"foo\"}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"bar\"], \"attributes\": {\"class\": \"bar\"}, \"children\": [], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"baz\"], \"attributes\": {\"class\": \"baz\"}, \"children\": [], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n  div.foo:has(div:where(.bar)) div:where(.baz) {\n    background-color: rgb(226 232 240);\n  }\n",
+   "targetSelector": ".baz",
+   "targetClasses": [],
+   "targetId": null
+  }
+ ]
+}

@@ -2307,8 +2307,6 @@ css/selectors/has-style-sharing-pseudo-008-ref.html	file	no inline script, not a
 css/selectors/has-style-sharing-pseudo-008.html	file	no inline script, not a test
 css/selectors/has-visited-ref.html	file	no inline script, not a test
 css/selectors/has-visited.html	file	no inline script, not a test
-css/selectors/has-where-computed.html	cascade	no target element
-css/selectors/has-where-computed.html	file	no statically extractable assertion calls
 css/selectors/hash-collision-cssom.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/selectors/hash-collision-cssom.html	file	uses CSSOM mutation; needs a live stylesheet
 css/selectors/hash-collision.html	file	uses CSSOM mutation; needs a live stylesheet

@@ -2619,6 +2619,15 @@ def cascade_const_vars(js):
         if em:
             env[name] = em.group(1)
             continue
+        # A querySelector binding: const div = document.querySelector('.baz').
+        # Map the name to the selector; the caller resolves it against the
+        # static tree (has-where-computed.html).
+        qm = re.fullmatch(
+            r"document\.querySelector\(\s*['\"]([^'\"]+)['\"]\s*\)",
+            expr)
+        if qm:
+            env[name] = ("selector", qm.group(1))
+            continue
         try:
             val = eval_expr(expr, env)
         except Dynamic:
