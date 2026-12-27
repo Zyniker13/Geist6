@@ -1,0 +1,16 @@
+{
+ "file": "css/css-color/relative-color-with-zoom.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|color|oklch(0.995 0.005 257)",
+   "property": "color",
+   "expected": "oklch(0.995 0.005 257)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-color-5/#relative-colors\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/css/support/numeric-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/css/support/computed-testcommon.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n:root {\n  zoom: 200%;\n}\n\n#target { color: oklch(from oklch(calc(0.54 + 0.01) 0.04 257) calc(0.994 + 0.001) calc(0.001 + 0.004) calc(h / alpha)); }",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  }
+ ]
+}

@@ -774,8 +774,6 @@ css/css-color/rec2020-gamma-010.html	file	no inline script, not a test
 css/css-color/reference/system-color-hightlights-vs-getSelection-001-ref.html	file	no inline script, not a test
 css/css-color/reference/system-color-hightlights-vs-getSelection-002-ref.html	file	no inline script, not a test
 css/css-color/relative-color-with-system-color.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-color/relative-color-with-zoom.html	cascade	needs layout or metrics
-css/css-color/relative-color-with-zoom.html	file	needs layout or metrics
 css/css-color/relative-currentcolor-a98rgb-01.html	file	no inline script, not a test
 css/css-color/relative-currentcolor-displayp3-01.html	file	no inline script, not a test
 css/css-color/relative-currentcolor-hsl-01.html	file	no inline script, not a test
@@ -1674,8 +1672,6 @@ css/css-values/typed-arithmetic-inside-calc-crash.html	file	no inline script, no
 css/css-values/typed-arithmetic-mixed-units-crash.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/typed-arithmetic-negated-product.html	cascade	needs layout or metrics
 css/css-values/typed-arithmetic-negated-product.html	file	needs layout or metrics
-css/css-values/typed_arithmetic.html	cascade	dynamic arguments
-css/css-values/typed_arithmetic.html	cascade	needs layout or metrics
 css/css-values/typed_arithmetic.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/update-subpixel-rem-unit.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/urls/cross-origin/url-font-cross-origin-anonymous-credentials.sub.html	cascade	mutates the tree or listens for events; needs dynamic behavior

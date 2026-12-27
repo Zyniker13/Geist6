@@ -3125,6 +3125,10 @@ def expand_math_tests(js, html, col, relpath=""):
     literal."""
     if "test_math_used" not in js and "test_math_computed" not in js:
         return
+    # A file whose style uses a container query needs the container's size
+    # (layout): its cases stay out (the ROADMAP M15).
+    if re.search(r"@container|container-type\s*:|container\s*:", html):
+        return
     js = expand_math_wrapper_calls(js)
     tree = parse_html_tree(html)
     if tree is None:
@@ -3176,7 +3180,10 @@ def expand_math_tests(js, html, col, relpath=""):
                 opts_src = parts[2].strip()
                 if opts_src.startswith("{") and opts_src.endswith("}"):
                     for kv in split_top(opts_src[1:-1]):
-                        km = re.match(r"\s*([\w$]+)\s*:\s*(.*)", kv, re.S)
+                        # The key may be quoted ({"prop": "color"}) or bare
+                        # ({type: "angle"}).
+                        km = re.match(r"\s*['\"]?([\w$-]+)['\"]?\s*:\s*(.*)",
+                                      kv, re.S)
                         if not km:
                             continue
                         try:
@@ -3205,6 +3212,16 @@ def expand_math_tests(js, html, col, relpath=""):
             # A test string with a percentage needs the containing block's size
             # (the ROADMAP M15: a percentage read is out for layout).
             if re.search(r"\d(?:\.\d+)?%", test_val):
+                col.skip("cascade", "needs layout or metrics")
+                continue
+            # A test string with typed arithmetic the evaluator does not do: an
+            # angle in a length context (calc(1px * 2deg / 1deg)), a container
+            # unit (cqw/cqh), or a line-height unit (lh) in a length expression.
+            if re.search(r"\b\d(?:\.\d+)?(?:deg|grad|rad|turn)\b", test_val) \
+                    and re.search(r"\b(?:px|cqw|cqh|lh)\b", test_val):
+                col.skip("cascade", "dynamic arguments")
+                continue
+            if re.search(r"\b\d(?:\.\d+)?cqw\b|\b\d(?:\.\d+)?cqh\b", test_val):
                 col.skip("cascade", "needs layout or metrics")
                 continue
             if re.search(r"sibling-(index|count)\s*\(", test_val):
