@@ -1,37 +1,32 @@
-# Status
+# STATUS
 
-- **Current milestone:** M13 (No blanket reasons, 0.3.1), added after the 0.3.0 review: 169 scripted xml-family files are still out of scope with one reason. Read ROADMAP M13 first.
-- **Last done:** 2026-12-27: M12 step 6 complete plus the take-backs — extractor fixes (border-*-style no-layout, getElementById element bindings resolved per test block) took back computed-color.html and css3-modsel-14.xml; library fixes (border shorthand longhand expansion, bare currentcolor initial resolution, 8-bit hex alpha shortest round-trip serialization, initial/unset keyword resolution) close the last EF cases. WPT 11782/11782 across 238 files; expected-failures.txt empty.
-- **Last done:** 2026-12-27: M13 step 5 (partial) — :checked matching (a checkable form control with the checked attribute) and namespaceDeclaration as a protocol requirement (dynamic dispatch so an element's xmlns="" resolves to the empty namespace, fixing the |* no-namespace matching the css3-modsel-96 universal-selector cases need). WPT 12079/12107 across 348 files; EF 28. check.sh green.
-- **Next step:** M13 step 5 (continue) — fix the remaining 28 EF cases (largest group first), then tag v0.3.1.
+M13 (No blanket reasons, 0.3.1).
 
-## M13 baseline counts (2026-12-27, 3261 out-of-scope entries)
+## Counts
 
-- no inline script, not a test: 1087
-- no statically extractable assertion calls: 552
-- contains no test() calls: 321
-- mutates the tree or listens for events; needs dynamic behavior: 280
-- reftest: compares rendering: 211
-- tests dynamic re-matching: 172
-- matches against a document tree, not a parsing assertion: 169 (160 in css/selectors/old-tests, 3 in css/mediaqueries, 6 elsewhere; 169 are .xml/.xht/.xhtml)
-- duplicate of an earlier case: 164
-- dynamic arguments: 84
-- uses CSSOM mutation; needs a live stylesheet: 69
-- uses shadow DOM; needs a shadow tree: 44
-- needs layout or metrics: 25
-- uses an animation; the computed value depends on timing: 24
-- uses a container query; needs the container's size (layout): 17
-- needs layout: 10
-- needs media query evaluation against a device: 9
-- no target element: 7
-- uses random(); the computed value is not deterministic: 7
-- dynamic condition: 5
-- uses random-item(); the computed value is not deterministic: 4
+- WPT cases: 12114/12114 passed across 348 fixture files (2026-12-27).
+- expected-failures.txt: empty (0 lines).
+- Out-of-scope entries: 3231 (reftests + document-tree matching; no blanket reason).
+- The "matches against a document tree" blanket reason is gone: every
+  scripted .xml/.xht/.xhtml file is classified or extracted.
 
-## Needs the Maintainer
+## Done this push (M13 step 5, continued)
 
-- **Move the repository to BITS-Freeware** (after M13 and `v0.3.1`): the move is the maintainer's; record it here, do not perform it.
+- `6022ac5` :root matches the element under the fixture's synthetic root
+  (the synthetic #root is transparent to the parent chain).
+- `45f1c18` :lang stops at the nearest language declaration (a nearer
+  lang fixes the language even when it does not match the query).
+- `f55d792` nth-of-type counts hidden siblings in the sequence.
+- `3232ea8` an unstyled property computes to its initial value (the
+  cascade keeps its contract; the harness fills the initial values).
+- `302349c` :target follows the fragment identifier (hashTargetId);
+  unstyled computed values read the initial values.
 
-## Log
+## Next step
 
-- 2026-12-27: **M12 step 1:** recorded the current counts per reason (above) and moved the older M6/M7/M8 log entries to docs/LOG.md ("M11 status history"). No code change.
+- Tag v0.3.1 on the green commit (stop condition: expected-failures.txt
+  empty + tag). Check CI on main first.
+
+## Blocked on
+
+- Nothing.
