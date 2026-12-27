@@ -528,17 +528,6 @@ public func inheritedValues(parent: [String: String],
         }
     }
 
-    // A property the element neither declares nor inherits takes its INITIAL
-    // value (CSS Cascade 5 §6.1): getComputedStyle returns the initial value
-    // for an unstyled property (an element no rule matches reads
-    // background-color: transparent, color: black). Fill the properties the
-    // computed-style fixtures read whose initial value is known.
-    for name in propertyInitialValuesTracked {
-        if result[name] == nil, let initial = propertyInitialValue(name) {
-            result[name] = initial
-        }
-    }
-
     return result
 }
 

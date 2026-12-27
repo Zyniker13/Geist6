@@ -2393,15 +2393,20 @@ def expand_helper_calls(js, helpers):
 
 
 def cascade_element_assertions(js, env):
-    """The (element_id, property, expected) triples of a selectors file's
-    `getComputedStyle(<element>).<prop> == <expected>` assertions, where
-    `<element>` is a bare identifier bound to an element by its id (HTML
-    exposes an element's id as a global), a `document.getElementById('<id>')`
-    call, or a `document.querySelector('<id>')` call, and `<expected>`
-    resolves through the file's const string bindings. Returns a list of
-    triples. A `const <name> = document.getElementById('<id>')` binding is
-    resolved within the test block that declares it (each test binds its own
-    element), falling back to the file-wide bindings."""
+    """The (element_id, property, expected, target) triples of a selectors
+    file's `getComputedStyle(<element>).<prop> == <expected>` assertions,
+    where `<element>` is a bare identifier bound to an element by its id
+    (HTML exposes an element's id as a global), a
+    `document.getElementById('<id>')` call, or a `document.querySelector('<id>')`
+    call, and `<expected>` resolves through the file's const string bindings.
+    Returns a list of quadruples whose last item is the element id the
+    document's fragment identifier (:target) names at the assertion's
+    position — `window.location.hash = '<id>'` assignments are tracked, so an
+    assertion after a hash assignment carries that id as the target (the
+    :target-dependent cases, e.g. css3-modsel-66). A `const <name> =
+    document.getElementById('<id>')` binding is resolved within the test block
+    that declares it (each test binds its own element), falling back to the
+    file-wide bindings."""
     out = []
     # Per-test-block element bindings: a test(() => { ... }) block's
     # getElementById bindings, keyed by the block's start offset. An
@@ -2440,6 +2445,25 @@ def cascade_element_assertions(js, env):
                 merged.update(bindings)
         return merged
 
+    # The fragment identifier in effect at each offset: a
+    # `window.location.hash = '<id>'` (or `location.hash = ...`) assignment
+    # sets it from the assignment's position until the next one (or the end).
+    hash_assignments = []
+    for hm in re.finditer(
+            r"(?:window\.)?location\.hash\s*=\s*(['\"])([^'\"]*)\1", js):
+        hash_assignments.append((hm.start(), hm.group(2).lstrip("#")))
+
+    def target_at(offset):
+        """The element id the fragment identifier names at `offset`, or None
+        when no hash is set there."""
+        target = None
+        for pos, id_ in hash_assignments:
+            if pos <= offset:
+                target = id_
+            else:
+                break
+        return target or None
+
     for args, call_start, _ in find_call(js, "assert_equals"):
         offset = call_start
         parts = split_top(args)
@@ -2475,7 +2499,7 @@ def cascade_element_assertions(js, env):
             continue
         if not isinstance(expected, str):
             continue
-        out.append((elem, prop, expected))
+        out.append((elem, prop, expected, target_at(offset)))
     return out
 
 
@@ -2525,7 +2549,7 @@ def expand_cascade_elements(js, html, col, relpath=""):
     # Encode the tree once (the harness builds it per case).
     tree_json = json.dumps(encode_node(tree), ensure_ascii=False)
     sheet = "\n".join(styles)
-    for elem, prop, expected in assertions:
+    for elem, prop, expected, target_id_assertion in assertions:
         # getComputedStyle exposes a property as a camelCase member
         # (backgroundColor); the cascade and the fixtures use the CSS
         # property name (background-color). Normalize before the checks.
@@ -2541,11 +2565,16 @@ def expand_cascade_elements(js, html, col, relpath=""):
             continue
         target_id = target.get("id")
         target_classes = target.get("classes", [])
-        key = ("cascade", elem, prop, expected)
+        # The fragment identifier in effect at the assertion: an assertion
+        # after a `window.location.hash = '<id>'` assignment reads the
+        # computed value with <id> as the document's :target element. The
+        # harness applies :target to that element (css3-modsel-66).
+        case_target_id = target_id_assertion or target_id
+        key = ("cascade", elem, prop, expected, case_target_id)
         if key in col.seen:
             continue
         col.seen.add(key)
-        col.cases.append({
+        case = {
             "kind": "cascade",
             "input": f"{elem}|{prop}|{expected}",
             "property": prop,
@@ -2555,7 +2584,13 @@ def expand_cascade_elements(js, html, col, relpath=""):
             "targetSelector": f"#{target_id}",
             "targetClasses": target_classes,
             "targetId": target_id,
-        })
+        }
+        # Record the fragment-identifier target whenever a hash is in effect
+        # at the assertion (even when it names the element being read, so
+        # :target matches it): the harness applies :target to it.
+        if target_id_assertion:
+            case["hashTargetId"] = case_target_id
+        col.cases.append(case)
 
 
 def is_reftest(html, relpath=""):

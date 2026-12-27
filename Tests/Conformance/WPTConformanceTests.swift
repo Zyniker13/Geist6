@@ -31,6 +31,11 @@ struct WPTCase: Hashable {
     /// target by its id, which HTML exposes as a global), or nil. A harness
     /// parameter, not part of the identity.
     var targetId: String? = nil
+    /// A "cascade" case's fragment-identifier target (css3-modsel-66): the
+    /// element id the document's hash names at the assertion's position, so
+    /// `:target` matches that element while the cascade runs. A harness
+    /// parameter, not part of the identity.
+    var hashTargetId: String? = nil
 
     /// The identity used by expected-failures.txt: file, kind, and every
     /// field that names the case, so a case that starts passing can be found
@@ -670,6 +675,7 @@ enum WPT {
                 item.targetSelector = raw["targetSelector"] as? String
                 item.targetClasses = (raw["targetClasses"] as? [String]) ?? []
                 item.targetId = raw["targetId"] as? String
+                item.hashTargetId = raw["hashTargetId"] as? String
             }
             cases.append(item)
         }
@@ -794,6 +800,10 @@ final class MatchingTree: SelectorElement {
     /// The element's namespace declarations: prefix to URI, inherited from
     /// the ancestors (the empty prefix is the default namespace).
     var namespaces: [String: String] = [:]
+    /// Whether the element is the document's :target element (the fragment
+    /// identifier names its id). The harness sets this before the cascade for
+    /// a case whose assertions run under a `window.location.hash` assignment.
+    var isTargetElement: Bool = false
 
     /// The element's own namespace declaration for a prefix.
     func namespaceDeclaration(_ prefix: String) -> String? {
@@ -895,6 +905,11 @@ final class MatchingTree: SelectorElement {
             // checked="checked">.
             return Self.isCheckable(typeName, attributes["type"])
                 && attributes["checked"] != nil
+        case "target":
+            // :target (Selectors 4 §8.7): the element the document's fragment
+            // identifier names. The harness marks the element a case's
+            // `window.location.hash` assignment names before the cascade.
+            return isTargetElement
         default:
             return false
         }
@@ -1225,6 +1240,15 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             let name = item.targetId ?? item.targetClasses.joined(separator: " ")
             return .failure(Failure("no target element for \(name)"))
         }
+        // The fragment identifier in effect at the assertion (css3-modsel-66):
+        // mark the element the hash names so :target matches it while the
+        // cascade runs. A hash naming no element leaves every element
+        // non-target (the :target element is gone, as when the hash names a
+        // missing id).
+        if let hashTargetId = item.hashTargetId,
+           let hashTarget = findTargetById(element, id: hashTargetId) {
+            hashTarget.isTargetElement = true
+        }
         // Parse the style sheet into rules and run the cascade. The cascade
         // resolves the target with its ancestor chain's computed values, so an
         // inherited property (color) and currentColor/light-dark() resolve
@@ -1257,6 +1281,16 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         }
         guard let property = item.property else {
             return .failure(Failure("a cascade case carries no property"))
+        }
+        // getComputedStyle returns the initial value for a property the
+        // cascade leaves unset (Cascade 5 §6.1): an element no rule matches
+        // reads background-color: rgba(0, 0, 0, 0), color: rgb(0, 0, 0),
+        // border-*-style: none. The cascade itself keeps its "no declaration,
+        // no value" contract; the computed-style read fills the initial
+        // values here.
+        if values[property] == nil,
+           let initial = WPTConformanceTests.propertyInitialValues[property] {
+            values[property] = initial
         }
         guard let expected = item.expected else {
             return .failure(Failure("a cascade case carries no expected value"))
@@ -1336,6 +1370,26 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
 /// directions: a failing case must be listed, and a listed case that
 /// passes fails the run.
 final class WPTConformanceTests: XCTestCase {
+
+    /// The initial values of the properties a computed-style case reads
+    /// (Cascade 5 §6.1). A property the cascade leaves unset reads its
+    /// initial value, as getComputedStyle does.
+    static let propertyInitialValues: [String: String] = [
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "border-color": "rgb(0, 0, 0)",
+        "outline-color": "rgb(0, 0, 0)",
+        "border-top-style": "none",
+        "border-right-style": "none",
+        "border-bottom-style": "none",
+        "border-left-style": "none",
+        "border-style": "none",
+        "outline-style": "none",
+    ]
     /// The package root: swift test runs with the package root as its
     /// working directory, and CI checks out to a different path than the
     /// machine that runs it, so the compiled-in source path cannot be
