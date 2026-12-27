@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M12 (Finish the scope gaps, 0.3.0), added after the 0.2.0 review; ROADMAP M11 steps 4-6 were never done. Read ROADMAP M12 first.
-- **Last done:** 2026-12-27: M12 step 3 (commit 1c9a0c6) — the matchMedia grammar assertions are extracted: the mediaqueries files' query_should_be_known/unknown helpers assert query grammar (parseable + known feature + valid value), answered by a new mediaQueryKnown in the library (per-feature value sets, ident features take only boolean/colon form). 163 cases across the 21 matchMedia files, which drop out of scope. Fixtures 196→215, cases 11552→11715; EF stays 3. check.sh green; pushed, CI pending.
-- **Next step:** M12 step 4 — take back the 485 computed-style files (a layout read no assertion uses is no layout; a static el.style change is an inline style). Then fix the 3 EF cases and add the extractor test (step 5).
+- **Last done:** 2026-12-27: M12 step 4 (commit 9918640) — the computed-style files are taken back: the file-level getComputedStyle gate is gone (per-case exclusion decides), and five library fixes landed (the em serializer bug, em/rem resolution against the element's font size, :lang() matching, attribute-name case sensitivity by document mode, and a parser bug where a declaration's value swallowed the block's closing brace). Fixtures 215→236, cases 11715→11759; EF 3→5. check.sh green; pushed, CI pending.
+- **Next step:** M12 step 5 — the extractor test over ≥40 sample files. Then fix the 5 EF cases (largest group first) and tag v0.3.0.
 
 ## M12 baseline counts (before the scope-gap change)
 
