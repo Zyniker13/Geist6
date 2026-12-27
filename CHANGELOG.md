@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-27
+
+The check-the-new-reasons milestone. The WPT conformance run is green end
+to end: 12626/12626 cases across 387 fixture files, with no expected
+failures. The numeric-testcommon helpers (test_math_used, test_math_computed)
+are read as assertion helpers, so the math-function files yield cascade cases.
+Custom properties keep their token form, always inherit, and attr() resolves
+to the attribute's value when present. A declaration inside @scope applies to
+the scope root's subtree. getPropertyValue custom-property reads extract from
+static blocks, with per-block run-time mutation analysis skipping the reads
+that depend on a run-time change.
+
 ## [0.3.2] - 2026-12-27
 
 The read-the-scripts milestone. The WPT conformance run is green end to
