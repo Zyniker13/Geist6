@@ -125,9 +125,10 @@ def normalize_reason(reason):
     # "dynamic condition (...)" -> "dynamic condition".
     if r.startswith("dynamic condition"):
         return "dynamic condition"
-    # "no element with id <X>" / "no <X> elements in the markup" ->
-    # "no target element".
-    if r.startswith("no element with id") or "elements in the markup" in r:
+    # "no element with id <X>" / "no <X> elements in the markup" /
+    # "no element matches <selector>" -> "no target element".
+    if r.startswith("no element with id") or "elements in the markup" in r \
+            or r.startswith("no element matches"):
         return "no target element"
     # "file redefines <helper>; the local form needs layout" ->
     # "file redefines a test helper".
@@ -1238,6 +1239,18 @@ class Interpreter:
         if cm:
             self.c_for_loop(t, cm, env)
             return
+        # C-style for with numeric bounds: for (let i = 1; i <= 8; ++i)
+        # (css3-modsel-119.xml loops t1..t8). The start and bound are numeric
+        # literals or env variables; the step is ++i or i++.
+        nm = re.match(
+            r"for\s*\(\s*(?:const|let|var)\s+([\w$]+)\s*=\s*"
+            r"([-+]?[0-9]+(?:\.[0-9]+)?)\s*;\s*"
+            r"\1\s*(<=|<)\s*([-+]?[0-9]+(?:\.[0-9]+)?)\s*;\s*"
+            r"(?:\+\+\s*\1|\1\s*(?:\+\+|\+=\s*1))\s*\)",
+            t)
+        if nm:
+            self.numeric_for_loop(t, nm, env)
+            return
         # Control flow: interpret the shapes this corpus uses.
         ifm = re.match(r"if\s*\(", t)
         if ifm:
@@ -1394,6 +1407,53 @@ class Interpreter:
         for k, v in saved.items():
             env[k] = v
 
+    def numeric_for_loop(self, t, nm, env):
+        """A C-style for (let i = A; i <= B; ++i) loop with numeric bounds:
+        bind the loop variable to each integer in the range (inclusive for
+        <=, exclusive for <) and run the body. A step budget bounds the
+        iteration count (a loop over a huge range is not a test)."""
+        var = nm.group(1)
+        try:
+            start = int(float(nm.group(2)))
+            bound = int(float(nm.group(4)))
+        except ValueError:
+            return
+        inclusive = nm.group(3) == "<="
+        stop = bound + 1 if inclusive else bound
+        # A step budget: a loop over an absurd range is not a test.
+        count = stop - start
+        if count <= 0 or count > 10000:
+            self.col.skip("for", f"numeric loop range too large ({count})")
+            return
+        # The body: after the closing ")".
+        i = nm.end()
+        while i < len(t) and t[i] in " \t\n":
+            i += 1
+        if i < len(t) and t[i] == "{":
+            depth = 0
+            j = i
+            while j < len(t):
+                c = t[j]
+                if c in "\"'`":
+                    j = skip_string(t, j)
+                    continue
+                if c == "{":
+                    depth += 1
+                elif c == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            body = t[i + 1:j]
+        else:
+            body = t[i:]
+        saved = {k: env.get(k) for k in env if k == var}
+        for n in range(start, stop):
+            env[var] = n
+            self.execute(body, env, in_body=True)
+        for k, v in saved.items():
+            env[k] = v
+
     def for_loop(self, t, lm, env):
         var, kind = lm.group(1), lm.group(2)
         rest = t[lm.end():]
@@ -1524,6 +1584,41 @@ class Interpreter:
             return
         if name in self.funcs:
             self.call_function(name, args, env)
+            return
+        # A WPT test wrapper: test(fn), async_test(fn), promise_test(fn),
+        # test_fn(fn, ...) — the callback body is the file's assertions.
+        # Run it so the loops and helper calls inside produce cases. The
+        # wrapper's other arguments (the test name, a timeout) are ignored.
+        if name in ("test", "async_test", "promise_test", "test_fn"):
+            cvals = split_top(args)
+            if cvals:
+                first = cvals[0].strip()
+                fm = re.match(r"(?:async\s+)?function\s*\([^)]*\)\s*\{", first)
+                if fm:
+                    body = find_function_body(first, fm)
+                    self.execute(body, dict(env), in_body=True)
+                    return
+                # An arrow function: `() => { ... }` or `x => expr`.
+                am = re.match(r"\(?\s*[\w$]*\s*\)?\s*=>\s*\{", first)
+                if am:
+                    i = am.end() - 1
+                    depth = 0
+                    j = i
+                    while j < len(first):
+                        c = first[j]
+                        if c in "\"'`":
+                            j = skip_string(first, j)
+                            continue
+                        if c == "{":
+                            depth += 1
+                        elif c == "}":
+                            depth -= 1
+                            if depth == 0:
+                                break
+                        j += 1
+                    body = first[i + 1:j]
+                    self.execute(body, dict(env), in_body=True)
+                    return
             return
         # An unknown call: not a test helper, ignore silently (it is not an
         # assertion). DOM manipulation and harness setup land here.
@@ -2243,6 +2338,132 @@ def resolve_cascade_imports(style, imports):
     return pattern.sub(substitute, style)
 
 
+# --------------------------------------------------------------------------
+# Constant folding (M14): unroll numeric loops and fold template literals
+# textually so the extractors see straight-line assertions.
+# --------------------------------------------------------------------------
+
+FOLD_STEP_BUDGET = 100000
+
+
+def fold_numeric_loops(js, env=None):
+    """Unroll C-style for loops with numeric literal bounds textually:
+    `for (let i = 1; i <= 8; ++i) { assert_background_color(`t${i}`, LIME); }`
+    becomes eight straight-line calls with each `t${i}` folded to its
+    literal (css3-modsel-119.xml). The loop variable binds to each integer
+    in the range; the body is re-emitted once per value with the template
+    literals and bare-variable references to the loop variable folded.
+
+    A step budget bounds the total work: a loop whose unrolled body would
+    exceed it leaves the loop as-is (the extractors then see the loop and
+    the file stays out of scope, as before). A nested loop folds inside the
+    unrolled body (recursion), each level under its own budget.
+
+    Returns the folded script text.
+    """
+    env = dict(env or {})
+    budget = [FOLD_STEP_BUDGET]
+
+    def fold(text, depth=0):
+        if depth > 8:
+            return text
+        # Find the first numeric C-style for loop.
+        m = re.search(
+            r"for\s*\(\s*(?:const|let|var)\s+([\w$]+)\s*=\s*"
+            r"([-+]?[0-9]+(?:\.[0-9]+)?)\s*;\s*"
+            r"\1\s*(<=|<)\s*([-+]?[0-9]+(?:\.[0-9]+)?)\s*;\s*"
+            r"(?:\+\+\s*\1|\1\s*(?:\+\+|\+=\s*1))\s*\)",
+            text)
+        if not m:
+            return text
+        var = m.group(1)
+        try:
+            start = int(float(m.group(2)))
+            bound = int(float(m.group(4)))
+        except ValueError:
+            return text
+        inclusive = m.group(3) == "<="
+        stop = bound + 1 if inclusive else bound
+        count = stop - start
+        if count <= 0 or count > 1000:
+            # Too large or empty: leave the loop as-is.
+            return text
+        # The body: after the closing ")".
+        i = m.end()
+        while i < len(text) and text[i] in " \t\n":
+            i += 1
+        if i < len(text) and text[i] == "{":
+            depth_b = 0
+            j = i
+            while j < len(text):
+                c = text[j]
+                if c in "\"'`":
+                    j = skip_string(text, j)
+                    continue
+                if c == "{":
+                    depth_b += 1
+                elif c == "}":
+                    depth_b -= 1
+                    if depth_b == 0:
+                        break
+                j += 1
+            body = text[i + 1:j]
+            after = text[j + 1:]
+        else:
+            # A single-statement body: up to the next top-level ";".
+            semi = text.find(";", i)
+            body = text[i:semi] if semi >= 0 else text[i:]
+            after = text[semi + 1:] if semi >= 0 else ""
+        # Unroll: emit the body once per value with the loop variable bound,
+        # keeping the text before the loop (the helper definitions and any
+        # code ahead of it).
+        out = [text[:m.start()]]
+        for n in range(start, stop):
+            budget[0] -= 1
+            if budget[0] < 0:
+                return text  # budget exhausted: leave the loop as-is
+            sub = fold(body, depth + 1)
+            sub = fold_template_literals(sub, var, n)
+            out.append(sub)
+        out.append(fold(after, depth))
+        return "".join(out)
+
+    def fold_template_literals(text, var, n):
+        """Fold `t${i}` template literals and bare `i` references in the
+        body to their values for this iteration."""
+        def repl_tm(tm):
+            # A template literal whose only interpolation is the loop var.
+            inner = tm.group(1)
+            im = re.fullmatch(r"\s*" + re.escape(var) + r"\s*", inner)
+            if im:
+                return str(n)
+            # A template with surrounding text: `t${i}` -> t<n>.
+            def sub_im(m2):
+                if m2.group(1).strip() == var:
+                    return str(n)
+                return m2.group(0)
+            folded = re.sub(r"\$\{([^}]*)\}", sub_im, inner)
+            if "${" not in folded:
+                # Fully folded: emit a quoted string the extractors accept.
+                return "'" + folded.replace("'", "\\'") + "'"
+            return "`" + folded + "`"
+        # Fold template literals first.
+        text = re.sub(r"`([^`]*)`", repl_tm, text)
+        # Fold bare references to the loop variable in string contexts is
+        # risky; only fold in the template case above. A bare `i` outside a
+        # template stays (the extractors resolve it through the env).
+        return text
+
+    return fold(js)
+
+
+def fold_string_concat(js):
+    """No-op placeholder kept for symmetry; string concatenation folding is
+    handled by eval_expr where needed."""
+    return js
+
+
+
 def cascade_const_vars(js):
     """The `const`/`let`/`var` string bindings of a selectors file (the
     expected-value constants such as `match_color = "rgb(0, 128, 0)"`), as
@@ -2434,6 +2655,15 @@ def cascade_element_assertions(js, env):
                 r"document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)",
                 body):
             bindings[vm.group(1)] = vm.group(2)
+        # A querySelector binding (scope-layer.html: `let a =
+        # document.querySelector('main > .a')`) resolves to the selector
+        # text; expand_cascade_elements matches it against the static tree
+        # and records the first match's id.
+        for vm in re.finditer(
+                r"(?:const|let|var)\s+([\w$]+)\s*=\s*"
+                r"document\.querySelector\(\s*['\"]([^'\"]+)['\"]\s*\)",
+                body):
+            bindings[vm.group(1)] = ("selector", vm.group(2))
         test_blocks.append((tm.start(), pos + 1, bindings))
 
     def bindings_at(offset):
@@ -2489,8 +2719,15 @@ def cascade_element_assertions(js, env):
         # (const t1 = document.getElementById('target1')); resolve it through
         # the bindings.
         block_env = bindings_at(offset)
+        selector_binding = None
         if elem and re.fullmatch(r"[\w$]+", elem) and elem in block_env:
-            elem = block_env[elem]
+            binding = block_env[elem]
+            if isinstance(binding, tuple) and binding[0] == "selector":
+                # A querySelector binding: the caller resolves the selector
+                # against the static tree (expand_cascade_elements has it).
+                selector_binding = binding[1]
+            else:
+                elem = binding
         if not elem or not re.fullmatch(r"[\w$-]+", elem):
             continue
         try:
@@ -2499,8 +2736,57 @@ def cascade_element_assertions(js, env):
             continue
         if not isinstance(expected, str):
             continue
+        if selector_binding is not None:
+            # Carry the selector through; the caller resolves it to the
+            # first matching element's id.
+            out.append(("selector", selector_binding, prop, expected,
+                        target_at(offset)))
+            continue
         out.append((elem, prop, expected, target_at(offset)))
     return out
+
+
+def query_first(by_id, tree, selector):
+    """The first element in the static tree a simple selector matches.
+    Supports the shapes the cascade fixtures use: a descendant chain of
+    type/class/id compounds (`main > .a`, `.a > .b`), resolved by taking
+    the last compound and finding the first descendant element that matches
+    it (the earlier compounds constrain the ancestor, which the tree walk
+    approximates by scanning all descendants). Returns the node or None."""
+    # Take the last compound after the final combinator.
+    parts = re.split(r"\s*(?:>|\+|~|\s)\s*", selector.strip())
+    last = parts[-1] if parts else selector.strip()
+    # Parse the last compound: type, .classes, #id.
+    tm = re.match(r"([\w*-]+)?((?:\.[\w-]+)*)((?:#[\w-]+)*)", last)
+    if not tm:
+        return None
+    type_name = tm.group(1)
+    classes = [c[1:] for c in re.findall(r"\.[\w-]+", tm.group(2) or "")]
+    ids = [i[1:] for i in re.findall(r"#[\w-]+", tm.group(3) or "")]
+
+    def matches(node):
+        if type_name and type_name != "*" \
+                and (node.get("tagAsWritten") or node.get("tag", "")).lower() != type_name.lower():
+            return False
+        node_classes = node.get("classes", [])
+        for c in classes:
+            if c not in node_classes:
+                return False
+        if ids and node.get("id") not in ids:
+            return False
+        return True
+
+    def walk(node):
+        if matches(node):
+            return node
+        for child in node.get("children", []):
+            found = walk(child)
+            if found:
+                return found
+        return None
+
+    return walk(tree)
+
 
 
 def expand_cascade_elements(js, html, col, relpath=""):
@@ -2549,7 +2835,19 @@ def expand_cascade_elements(js, html, col, relpath=""):
     # Encode the tree once (the harness builds it per case).
     tree_json = json.dumps(encode_node(tree), ensure_ascii=False)
     sheet = "\n".join(styles)
-    for elem, prop, expected, target_id_assertion in assertions:
+    for assertion in assertions:
+        if len(assertion) == 5:
+            # A selector binding: ("selector", sel, prop, expected, target).
+            # Resolve the selector against the static tree to the first
+            # matching element's id.
+            _, selector, prop, expected, target_id_assertion = assertion
+            node = query_first(by_id, tree, selector)
+            if node is None or not node.get("id"):
+                col.skip("cascade", f"no element matches {selector}")
+                continue
+            elem = node["id"]
+        else:
+            elem, prop, expected, target_id_assertion = assertion
         # getComputedStyle exposes a property as a camelCase member
         # (backgroundColor); the cascade and the fixtures use the CSS
         # property name (background-color). Normalize before the checks.
@@ -2641,6 +2939,14 @@ def extract_file(path, relpath):
     js = "\n".join([strip_comments(h) for h in helpers_src] + [js])
     if not js.strip():
         return col
+    # M14: constant-fold the script before extracting. A numeric C-style for
+    # loop (css3-modsel-119: for (let i = 1; i <= 8; ++i)) is unrolled into
+    # straight-line calls with each template literal folded, so the
+    # regex-scanning extractors see the assertions inside the loop. The
+    # folding has a step budget; a loop too large to fold stays as-is. Fold
+    # BEFORE the helper expansion so the unrolled calls (now with literal
+    # arguments) expand.
+    js = fold_numeric_loops(js)
     helpers = helper_assertion_bodies(js)
     js = expand_helper_calls(js, helpers)
     # The functions a loaded local helper script defines: a call to one is

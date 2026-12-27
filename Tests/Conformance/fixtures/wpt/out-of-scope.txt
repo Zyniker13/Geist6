@@ -23,6 +23,7 @@ css/css-cascade/at-scope-parsing.html	cascade	uses CSSOM mutation; needs a live 
 css/css-cascade/at-scope-relative-syntax.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-cascade/at-scope-relative-syntax.html	file	no statically extractable assertion calls
 css/css-cascade/declaration-context.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-cascade/declaration-context.html	checkPositionTry	dynamic arguments
 css/css-cascade/declaration-context.html	file	no statically extractable assertion calls
 css/css-cascade/duplicate-stylesheets.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/duplicate-stylesheets.html	file	no statically extractable assertion calls
@@ -63,6 +64,7 @@ css/css-cascade/layer-media-query.html	cascade	no target element
 css/css-cascade/layer-media-query.html	file	no statically extractable assertion calls
 css/css-cascade/layer-media-toggle.html	file	contains no test() calls
 css/css-cascade/layer-namespace-sandwich-crash.html	file	no inline script, not a test
+css/css-cascade/layer-order-invalidation-shadow-dom.html	assertLayerOrderChangeUpdatesColor	dynamic arguments
 css/css-cascade/layer-order-invalidation-shadow-dom.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-cascade/layer-order-invalidation-shadow-dom.html	file	no statically extractable assertion calls
 css/css-cascade/layer-property-override.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -166,6 +168,7 @@ css/css-cascade/scope-implicit-003-print.html	file	no inline script, not a test
 css/css-cascade/scope-implicit-004-print.xhtml	file	reftest: compares rendering
 css/css-cascade/scope-implicit-005-print.html	file	no inline script, not a test
 css/css-cascade/scope-implicit-006-print.html	file	no inline script, not a test
+css/css-cascade/scope-implicit-constructed-document.html	adopt	dynamic arguments
 css/css-cascade/scope-implicit-constructed-document.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-cascade/scope-implicit-constructed-document.html	file	no statically extractable assertion calls
 css/css-cascade/scope-implicit-crash-print.html	file	no inline script, not a test
@@ -233,7 +236,7 @@ css/css-cascade/scope-slotted.html	file	contains no test() calls
 css/css-cascade/scope-specificity.html	cascade	no target element
 css/css-cascade/scope-specificity.html	file	no statically extractable assertion calls
 css/css-cascade/scope-specificity.html	test_scope_specificity	dynamic arguments
-css/css-cascade/scope-starting-style.html	cascade	needs layout or metrics
+css/css-cascade/scope-starting-style.html	cascade	no target element
 css/css-cascade/scope-starting-style.html	file	no statically extractable assertion calls
 css/css-cascade/scope-style-sharing-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-style-sharing-001.html	file	no statically extractable assertion calls
@@ -485,6 +488,7 @@ css/css-color/light-dark-image-none-interpolation.html	file	contains no test() c
 css/css-color/light-dark-image-none-ref.html	file	no inline script, not a test
 css/css-color/light-dark-image-none.html	file	no inline script, not a test
 css/css-color/light-dark-image.html	file	no statically extractable assertion calls
+css/css-color/light-dark-image.html	if	dynamic condition
 css/css-color/light-dark-inheritance.html	file	no inline script, not a test
 css/css-color/mossgreensquare-ref.html	file	no inline script, not a test
 css/css-color/named-001.html	file	no inline script, not a test
@@ -1007,6 +1011,8 @@ css/css-syntax/escaped-eof.html	file	no statically extractable assertion calls
 css/css-syntax/ident-three-code-points.html	file	no statically extractable assertion calls
 css/css-syntax/inclusive-ranges.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-syntax/inclusive-ranges.html	file	no statically extractable assertion calls
+css/css-syntax/inclusive-ranges.html	testIdent	dynamic arguments
+css/css-syntax/inclusive-ranges.html	testInteger	dynamic arguments
 css/css-syntax/input-preprocessing.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-syntax/invalid-margin-trim-block-balancing.html	file	no statically extractable assertion calls
 css/css-syntax/invalid-nested-rules.html	cascade	uses CSSOM mutation; needs a live stylesheet
@@ -1110,8 +1116,10 @@ css/css-values/attr-security-animation.html	cascade	uses an animation; the compu
 css/css-values/attr-security-animation.html	file	no statically extractable assertion calls
 css/css-values/attr-security-if.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-security-if.html	file	no statically extractable assertion calls
+css/css-values/attr-security-if.html	if	dynamic condition
 css/css-values/attr-security-image-set.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-security-image-set.html	file	no statically extractable assertion calls
+css/css-values/attr-security-image-set.html	if	dynamic condition
 css/css-values/attr-security-transition-2.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-security-transition-2.html	file	no statically extractable assertion calls
 css/css-values/attr-security-transition-discrete.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -1124,6 +1132,7 @@ css/css-values/attr-security-transition.html	cascade	needs layout or metrics
 css/css-values/attr-security-transition.html	file	no statically extractable assertion calls
 css/css-values/attr-security.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/attr-security.html	file	no statically extractable assertion calls
+css/css-values/attr-security.html	if	dynamic condition
 css/css-values/attr-style-sharing-1-ref.html	file	no inline script, not a test
 css/css-values/attr-style-sharing-1.html	file	no inline script, not a test
 css/css-values/attr-style-sharing-2-ref.html	file	no inline script, not a test
@@ -1411,6 +1420,7 @@ css/css-values/inherit-function-basic.html	cascade	mutates the tree or listens f
 css/css-values/inherit-function-basic.html	file	no statically extractable assertion calls
 css/css-values/inherit-function-invalidation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/inherit-function-invalidation.html	file	no statically extractable assertion calls
+css/css-values/inherit-function-rule-recovery.html	assert_following_rules	dynamic arguments
 css/css-values/inherit-function-rule-recovery.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/inherit-function-rule-recovery.html	file	no statically extractable assertion calls
 css/css-values/inline-cache-base-uri-cssom-ref.html	file	no inline script, not a test
@@ -1491,6 +1501,8 @@ css/css-values/random-in-container-query.tentative.html	cascade	uses a container
 css/css-values/random-in-container-query.tentative.html	file	no statically extractable assertion calls
 css/css-values/random-in-custom-function.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/random-in-custom-function.tentative.html	file	no statically extractable assertion calls
+css/css-values/random-in-custom-function.tentative.html	test_random_equals	dynamic arguments
+css/css-values/random-in-custom-function.tentative.html	test_random_not_equals	dynamic arguments
 css/css-values/random-in-descriptors.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/random-in-descriptors.tentative.html	file	no statically extractable assertion calls
 css/css-values/random-in-ident.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -1522,6 +1534,7 @@ css/css-values/random-item-unresolvable-argument.html	cascade	uses random-item()
 css/css-values/random-item-unresolvable-argument.html	file	no statically extractable assertion calls
 css/css-values/random-item-valid.html	cascade	uses random-item(); the computed value is not deterministic
 css/css-values/random-serialize.tentative.html	cascade	uses CSSOM mutation; needs a live stylesheet
+css/css-values/random-ua-ident-custom-property.html	assert_random_values_equal	dynamic arguments
 css/css-values/random-ua-ident-custom-property.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/random-ua-ident-custom-property.html	file	no statically extractable assertion calls
 css/css-values/random-unresolvable-argument.tentative.html	cascade	uses random(); the computed value is not deterministic
@@ -2010,6 +2023,8 @@ css/selectors/attribute-selectors/attribute-case/value-case-sensitivity-svg.html
 css/selectors/attribute-selectors/attribute-case/value-case-sensitivity-svg.html	file	no statically extractable assertion calls
 css/selectors/attribute-selectors/style-attribute-selector.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/attribute-selectors/style-attribute-selector.html	file	no statically extractable assertion calls
+css/selectors/attribute-selectors/style-attribute-selector.html	reset_style	dynamic arguments
+css/selectors/attribute-selectors/style-attribute-selector.html	set_style	dynamic arguments
 css/selectors/backdrop-input-crash.html	file	contains no test() calls
 css/selectors/caret-color-visited-inheritance-ref.html	cascade	tests dynamic re-matching
 css/selectors/caret-color-visited-inheritance-ref.html	file	contains no test() calls
@@ -2092,6 +2107,7 @@ css/selectors/featureless-007.html	cascade	uses shadow DOM; needs a shadow tree
 css/selectors/featureless-007.html	file	no statically extractable assertion calls
 css/selectors/featureless-007.html	test_host	dynamic arguments
 css/selectors/first-child.html	file	no statically extractable assertion calls
+css/selectors/first-child.html	if	dynamic condition
 css/selectors/first-letter-flag-001-ref.html	file	no inline script, not a test
 css/selectors/first-letter-flag-001.html	file	no inline script, not a test
 css/selectors/first-line-bidi-001-ref.html	file	no inline script, not a test
@@ -2099,6 +2115,7 @@ css/selectors/first-line-bidi-001.html	file	no inline script, not a test
 css/selectors/first-line-bidi-002-ref.html	file	no inline script, not a test
 css/selectors/first-line-bidi-002.html	file	no inline script, not a test
 css/selectors/first-of-type.html	file	no statically extractable assertion calls
+css/selectors/first-of-type.html	if	dynamic condition
 css/selectors/floating-first-letter-05d0.html	file	no inline script, not a test
 css/selectors/floating-first-letter-feff.html	file	no inline script, not a test
 css/selectors/floating-first-letter-ref.html	file	no inline script, not a test
@@ -2308,6 +2325,7 @@ css/selectors/historical-xmlid.xht	file	reftest: compares rendering
 css/selectors/hover-001-manual.html	file	no inline script, not a test
 css/selectors/hover-002.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/hover-002.html	file	no statically extractable assertion calls
+css/selectors/hover-002.html	testElementGreen	dynamic arguments
 css/selectors/hover-boundary-events.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/hover-boundary-events.html	file	no statically extractable assertion calls
 css/selectors/hover-toplayer-001.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -2368,6 +2386,8 @@ css/selectors/invalidation/attribute-added-and-removed.html	file	no statically e
 css/selectors/invalidation/attribute-or-elemental-selectors-in-has.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/attribute-or-elemental-selectors-in-has.html	file	no statically extractable assertion calls
 css/selectors/invalidation/attribute-or-elemental-selectors-in-has.html	test_div	dynamic arguments
+css/selectors/invalidation/attribute.html	assertColorful	dynamic arguments
+css/selectors/invalidation/attribute.html	assertGray	dynamic arguments
 css/selectors/invalidation/attribute.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/attribute.html	file	no statically extractable assertion calls
 css/selectors/invalidation/child-indexed-pseudo-classes-in-has.html	cascade	tests dynamic re-matching
@@ -2615,6 +2635,8 @@ css/selectors/invalidation/not-pseudo-containing-complex-in-has.html	file	no sta
 css/selectors/invalidation/not-pseudo-containing-complex-in-has.html	testClassChange	dynamic arguments
 css/selectors/invalidation/not-pseudo-containing-sibling-relationship-in-has.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/not-pseudo-containing-sibling-relationship-in-has.html	file	no statically extractable assertion calls
+css/selectors/invalidation/not-pseudo-containing-sibling-relationship-in-has.html	insertDivItemAfter	dynamic arguments
+css/selectors/invalidation/not-pseudo-containing-sibling-relationship-in-has.html	insertDivItemBefore	dynamic arguments
 css/selectors/invalidation/nth-child-containing-ancestor-ref.html	file	no inline script, not a test
 css/selectors/invalidation/nth-child-containing-ancestor.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/nth-child-containing-ancestor.html	file	contains no test() calls
@@ -2726,6 +2748,7 @@ css/selectors/invalidation/quirks-mode-stylesheet-dynamic-add-001.html	cascade	t
 css/selectors/invalidation/quirks-mode-stylesheet-dynamic-add-001.html	file	no statically extractable assertion calls
 css/selectors/invalidation/selectorText-dynamic-001.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/selectors/invalidation/selectorText-dynamic-001.html	file	no statically extractable assertion calls
+css/selectors/invalidation/sheet-attribute-selector.html	addSheet	dynamic arguments
 css/selectors/invalidation/sheet-attribute-selector.html	cascade	tests dynamic re-matching
 css/selectors/invalidation/sheet-attribute-selector.html	file	no statically extractable assertion calls
 css/selectors/invalidation/sheet-going-away-001.html	cascade	tests dynamic re-matching
@@ -2774,7 +2797,9 @@ css/selectors/is-where-shadow.html	file	no statically extractable assertion call
 css/selectors/is-where-visited-ref.html	file	no inline script, not a test
 css/selectors/is-where-visited.html	file	no inline script, not a test
 css/selectors/last-child.html	file	no statically extractable assertion calls
+css/selectors/last-child.html	if	dynamic condition
 css/selectors/last-of-type.html	file	no statically extractable assertion calls
+css/selectors/last-of-type.html	if	dynamic condition
 css/selectors/link-sharing-crash.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/link-sharing-crash.html	file	contains no test() calls
 css/selectors/media/media-loading-state-timing.sub.html	cascade	mutates the tree or listens for events; needs dynamic behavior
@@ -2895,7 +2920,6 @@ css/selectors/old-tests/css3-modsel-116.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-116b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-117.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-117b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-119.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-122.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-125.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-125b.xml	file	reftest: compares rendering
@@ -2919,10 +2943,6 @@ css/selectors/old-tests/css3-modsel-142.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-142b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-143.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-143b.xml	file	reftest: compares rendering
-css/selectors/old-tests/css3-modsel-146a.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-146b.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-147a.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-147b.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-148.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-149.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-149b.xml	file	reftest: compares rendering
@@ -2996,12 +3016,10 @@ css/selectors/old-tests/css3-modsel-20.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-20.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-21.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-21.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-21c.xml	assert_background_color	dynamic arguments
 css/selectors/old-tests/css3-modsel-21c.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-27a.xml	file	no inline script, not a test
-css/selectors/old-tests/css3-modsel-28.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-28b.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-29.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-29b.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-27b.xml	assert_not_background_color	dynamic arguments
 css/selectors/old-tests/css3-modsel-31.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-31.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-38.xml	file	no statically extractable assertion calls
@@ -3026,16 +3044,12 @@ css/selectors/old-tests/css3-modsel-63.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-63.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-64.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-64.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-65.xml	assert_background_color	dynamic arguments
 css/selectors/old-tests/css3-modsel-65.xml	cascade	tests dynamic re-matching
 css/selectors/old-tests/css3-modsel-65.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-73.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-73b.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-74.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-74b.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-75b.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-72b.xml	assert_not_background_color	dynamic arguments
 css/selectors/old-tests/css3-modsel-76.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-76.xml	file	no statically extractable assertion calls
-css/selectors/old-tests/css3-modsel-76b.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-77b.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-7b.xml	file	reftest: compares rendering
 css/selectors/old-tests/css3-modsel-83-ref.xml	file	reftest: compares rendering
@@ -3054,6 +3068,8 @@ css/selectors/old-tests/css3-modsel-d2.xml	cascade	mutates the tree or listens f
 css/selectors/old-tests/css3-modsel-d2.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/css3-modsel-d3.xml	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/old-tests/css3-modsel-d3.xml	file	no statically extractable assertion calls
+css/selectors/old-tests/css3-modsel-d4.xml	assert_background_color	dynamic arguments
+css/selectors/old-tests/css3-modsel-d4.xml	assert_not_background_color	dynamic arguments
 css/selectors/old-tests/css3-modsel-d4.xml	file	no statically extractable assertion calls
 css/selectors/old-tests/reference/bq-u-u-u-green.xht	file	reftest: compares rendering
 css/selectors/old-tests/reference/br-this-line-green-color.xht	file	reftest: compares rendering
@@ -3077,8 +3093,10 @@ css/selectors/old-tests/reference/three-p-lime-background-except-middle.xht	file
 css/selectors/old-tests/reference/three-paragraph-lime-characters.xht	file	reftest: compares rendering
 css/selectors/only-child.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/only-child.html	file	no statically extractable assertion calls
+css/selectors/only-child.html	if	dynamic condition
 css/selectors/only-of-type.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/only-of-type.html	file	no statically extractable assertion calls
+css/selectors/only-of-type.html	if	dynamic condition
 css/selectors/open-pseudo.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/selectors/open-pseudo.html	file	no statically extractable assertion calls
 css/selectors/parsing/invalid-pseudos.html	cascade	uses CSSOM mutation; needs a live stylesheet
