@@ -3298,7 +3298,7 @@ def extract_file(path, relpath):
 
 
 
-def dynamic_script_reason(js, html):
+def dynamic_script_reason(js, html, path=""):
     """Why a file's script cannot be read without running it, or None when
     the script has no such signal. The ROADMAP M14 step 4: the two "no
     assertion" reasons hold only files that truly have none, so a group
@@ -3380,6 +3380,10 @@ def dynamic_script_reason(js, html):
     if re.search(r"offsetWidth|offsetHeight|innerText\s*=|textContent\s*="
                  r"|\.media\s*=", js):
         return "mutates the tree or listens for events; needs dynamic behavior"
+    # A referrer-policy or image-load helper (test_image_referrer_policy):
+    # the assertion needs a running script (the image load).
+    if re.search(r"test_image_referrer_policy|referrer_policy", js):
+        return "uses await or a fetch; needs a running script"
     # getPropertyValue reads a custom property through the live stylesheet
     # model (the cascade extractor does not resolve a custom property read
     # through getPropertyValue).
@@ -3407,7 +3411,7 @@ def file_reason(path, has_cases):
         js = "\n".join([strip_comments(h) for h in helpers] + [js])
         if not js.strip():
             return "no inline script, not a test"
-        dyn = dynamic_script_reason(js, html)
+        dyn = dynamic_script_reason(js, html, path)
         if dyn:
             return dyn
         if not re.search(r"(?<![\w$.])test\s*\(|\basync_test\s*\(|"
@@ -3430,7 +3434,7 @@ def file_reason(path, has_cases):
     # from lands here, with the reason that fits it.
     if "matchMedia" in js:
         return "needs media query evaluation against a device"
-    dyn = dynamic_script_reason(js, html)
+    dyn = dynamic_script_reason(js, html, path)
     if dyn:
         return dyn
     if not re.search(r"(?<![\w$.])test\s*\(|\basync_test\s*\(|"
