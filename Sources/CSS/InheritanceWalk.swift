@@ -112,6 +112,9 @@ func propertyInitialValue(_ name: String) -> String? {
     case "overflow", "overflow-x", "overflow-y":
         // The initial overflow is visible (CSS Overflow 3 §overflow).
         return "visible"
+    case "position":
+        // The initial position is static (CSS Position 3 §position).
+        return "static"
     default:
         return nil
     }

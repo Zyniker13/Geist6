@@ -2037,7 +2037,7 @@ NO_LAYOUT_PROPERTY_RE = re.compile(
     r"border-top-style|border-right-style|border-bottom-style|"
     r"border-left-style|border-style|outline-style|"
     r"outline-color|fill|stroke|caret-color|accent-color|"
-    r"opacity|z-index|visibility|display|font-weight|font-style|"
+    r"opacity|z-index|visibility|display|position|font-weight|font-style|"
     r"font-variant|font-size|line-height|letter-spacing|word-spacing|"
     r"text-align|text-indent|text-transform|white-space|word-break|"
     r"overflow-wrap|overflow|text-overflow|vertical-align|"
