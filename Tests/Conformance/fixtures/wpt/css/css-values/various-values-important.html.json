@@ -1,0 +1,16 @@
+{
+ "file": "css/css-values/various-values-important.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|font-variant|no-common-ligatures proportional-nums",
+   "property": "font-variant",
+   "expected": "no-common-ligatures proportional-nums",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css-syntax-3/\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}",
+   "style": "\n      #target {\n        font-variant: no-common-ligatures proportional-nums !important;\n        initial-letter: 123 !important;\n        text-box-edge: text !important;\n        view-transition-class: cls !important;\n      }\n    ",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  }
+ ]
+}

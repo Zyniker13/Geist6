@@ -136,6 +136,18 @@ final class InheritanceWalkTests: XCTestCase {
 
     // MARK: - The background shorthand
 
+    func testFontSizeResolvesEmInOtherDeclarations() {
+        // The em dimension of a declaration resolves against the element's own
+        // font size (CSS Values 4 §em): `line-height: 2em` at an 18px font
+        // computes to 36px (important-vs-inline-002).
+        let result = inheritedValues(
+            parent: [:],
+            declarations: [decl("font-size", "18px"),
+                           decl("line-height", "2em")])
+        XCTAssertEqual(result["line-height"], "36px")
+        XCTAssertEqual(result["font-size"], "18px")
+    }
+
     func testBackgroundShorthandSetsBackgroundColor() {
         // The `background` shorthand (CSS Backgrounds 3 §background) sets
         // every background longhand, including `background-color`; a

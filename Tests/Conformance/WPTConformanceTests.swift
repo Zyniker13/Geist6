@@ -915,7 +915,8 @@ func findTargetById(_ root: MatchingTree, id: String) -> MatchingTree? {
 /// Returns the target's computed values. The root has no parent (an empty
 /// parent map).
 func cascadeForElementInTree(_ rules: [Rule], root: MatchingTree,
-                             target: MatchingTree) -> [String: String] {
+                             target: MatchingTree,
+                             mode: DocumentMode = .html) -> [String: String] {
     // The path from the root to the target (inclusive), so each element is
     // resolved with its parent's computed values.
     var path: [MatchingTree] = []
@@ -929,13 +930,14 @@ func cascadeForElementInTree(_ rules: [Rule], root: MatchingTree,
         return false
     }
     guard findPath(root, []) else {
-        return cascadeForElement(rules, element: target)
+        return cascadeForElement(rules, element: target, mode: mode)
     }
     // Resolve each element down the path with its parent's computed values.
     var parentValues: [String: String] = [:]
     var values: [String: String] = [:]
     for node in path {
-        values = cascadeForElement(rules, element: node, parent: parentValues)
+        values = cascadeForElement(rules, element: node, parent: parentValues,
+                                   mode: mode)
         parentValues = values
     }
     return values
@@ -1165,7 +1167,13 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         // against the parent's computed color: walk from the root to the
         // target, passing each element's parent computed values down.
         let rules = Parser.parseStyleSheet(style)
-        let values = cascadeForElementInTree(rules, root: element, target: target)
+        // An XHTML/XML file's attribute names are case-sensitive (Selectors 4
+        // §3.3.3), so its cascade runs in XML mode; an HTML file's are not.
+        let mode: DocumentMode = item.file.lowercased().hasSuffix(".xhtml")
+            || item.file.lowercased().hasSuffix(".xht")
+            || item.file.lowercased().hasSuffix(".xml") ? .xml : .html
+        let values = cascadeForElementInTree(rules, root: element,
+                                             target: target, mode: mode)
         guard let property = item.property else {
             return .failure(Failure("a cascade case carries no property"))
         }

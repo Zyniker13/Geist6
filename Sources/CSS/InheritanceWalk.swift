@@ -51,6 +51,23 @@ public func inheritedValues(parent: [String: String],
             : nil }
         .last
     let inheritedColor = parent["color"]
+    // The element's own font-size (its `font-size` declaration, in px), which
+    // the em/rem dimensions of the element's other declarations resolve
+    // against (CSS Values 4 §em: an em is the element's own font size). The
+    // cascade resolves the font-size declaration itself first, so an em in a
+    // later declaration uses the computed font size.
+    let elementFontSize: Double? = {
+        for input in declarations where input.declaration.name == "font-size" {
+            guard let winner = cascadeWinner([input]) else { continue }
+            let text = serialize(componentValues: winner.declaration.value)
+                .trimmingCharacters(in: .whitespaces)
+            if text.hasSuffix("px"),
+               let value = Double(text.dropLast(2)), value.isFinite {
+                return value
+            }
+        }
+        return nil
+    }()
 
     // Group the declarations by property name and take the cascade winner per
     // property. The cascade sort orders by origin/importance/layer/specificity/
@@ -231,7 +248,8 @@ public func inheritedValues(parent: [String: String],
                     continue
                 }
             }
-            result[name] = computedValueString(final.declaration)
+            result[name] = computedValueString(
+                final.declaration, fontSize: elementFontSize)
         }
     }
 
@@ -315,7 +333,8 @@ func resolveAttrFallback(_ declaration: Declaration,
 /// parses as a color is safe for any property; a value that does not parse as a
 /// color serializes unchanged. `currentColor` is kept as the keyword (its
 /// computed value depends on the `color` property, which the caller resolves).
-func computedValueString(_ declaration: Declaration) -> String {
+func computedValueString(_ declaration: Declaration,
+                         fontSize: Double? = nil) -> String {
     var value = serialize(componentValues: declaration.value)
         .trimmingCharacters(in: .whitespaces)
     // Resolve a color to its computed form. The declaration's value is a
@@ -323,6 +342,13 @@ func computedValueString(_ declaration: Declaration) -> String {
     // parses as a color, serialize the resolved color.
     if let color = parseColor(value) {
         value = serialize(color: color)
+    }
+    // Resolve the em/rem dimensions to px at the element's font size (CSS
+    // Values 4 §em): an em is the element's own font size, so `2em` at an
+    // 18px font computes to `36px`. Only whole dimensions at identifier
+    // boundaries change; a dimension inside a string or a name stays as it is.
+    if let fontSize, value.range(of: "em", options: .caseInsensitive) != nil {
+        value = resolveFontRelativeUnits(value, pxPerEm: fontSize)
     }
     // A declaration's value keeps its leading whitespace; trim it so the
     // computed value is the bare value.
@@ -377,7 +403,8 @@ func backgroundShorthandColor(_ declaration: Declaration) -> [ComponentValue]? {
 /// - Returns: a map of property name to its computed value.
 public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
                               parent: [String: String] = [:],
-                              environment: MediaEnvironment = MediaEnvironment())
+                              environment: MediaEnvironment = MediaEnvironment(),
+                              mode: DocumentMode = .html)
     -> [String: String] {
     // Flatten the stylesheet into cascade input declarations, keeping the
     // media gate and layer context.
@@ -388,7 +415,7 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
     // caller that needs the style attribute resolves it separately.
     let matching = all.filter { input in
         guard let selector = input.selector else { return false }
-        return matches(selector, element)
+        return matches(selector, element, mode: mode)
     }
     // Resolve the computed values with the inheritance walk. The element's
     // attributes drive attr() resolution (a declaration whose attribute the
@@ -539,4 +566,100 @@ func selectElseBranch(branches: [[ComponentValue]], first: [ComponentValue])
         return Array(components[index...])
     }
     return nil
+}
+
+/// Resolve the em/rem dimensions in `text` to px at the element's font size
+/// (CSS Values 4 §em): an em is the element's own font size, so `2em` at an
+/// 18px font computes to `36px`. Only whole dimensions at identifier
+/// boundaries change — a dimension inside a string is content, and text that
+/// only looks like a dimension (test-1em) stays as it is. A rem resolves the
+/// same way here (the root font size is the element's font size in the
+/// cascade's single-element resolution); the harness resolves rem against the
+/// document's root size for the value cases.
+func resolveFontRelativeUnits(_ text: String, pxPerEm: Double) -> String {
+    let chars = Array(text)
+    func partOfName(_ c: Character?) -> Bool {
+        guard let c, c.isASCII else { return false }
+        return c.isLetter || c.isNumber || c == "_" || c == "-"
+    }
+    var out: [Character] = []
+    out.reserveCapacity(chars.count)
+    var i = 0
+    while i < chars.count {
+        let c = chars[i]
+        if c == "\"" || c == "'" {
+            // A string: copy it verbatim.
+            let quote = c
+            out.append(c)
+            i += 1
+            while i < chars.count {
+                out.append(chars[i])
+                if chars[i] == "\\" && i + 1 < chars.count {
+                    out.append(chars[i + 1])
+                    i += 2
+                    continue
+                }
+                if chars[i] == quote { i += 1; break }
+                i += 1
+            }
+            continue
+        }
+        // A dimension: a number followed by `em` or `rem` at a word boundary.
+        if c.isNumber || c == "." || ((c == "+" || c == "-")
+            && i + 1 < chars.count && chars[i + 1].isNumber) {
+            let start = i
+            i += 1
+            while i < chars.count, chars[i].isNumber || chars[i] == "." {
+                i += 1
+            }
+            // A trailing `rem` or `em`? The boundary is the character before
+            // the NUMBER's start (not before the unit): `2em` is a dimension,
+            // but `test-1em` (the `1` part of a name) is not.
+            if i + 2 < chars.count, chars[i] == "r", chars[i + 1] == "e",
+               chars[i + 2] == "m",
+               !partOfName(start > 0 ? chars[start - 1] : nil),
+               (i + 3 >= chars.count || !partOfName(chars[i + 3])) {
+                if let number = Double(String(chars[start..<i])),
+                   number.isFinite {
+                    let px = number * pxPerEm
+                    out.append(contentsOf: formatComputedPx(px))
+                    i += 3
+                    continue
+                }
+            }
+            if i + 1 < chars.count, chars[i] == "e", chars[i + 1] == "m",
+               !partOfName(start > 0 ? chars[start - 1] : nil),
+               (i + 2 >= chars.count || !partOfName(chars[i + 2])) {
+                if let number = Double(String(chars[start..<i])),
+                   number.isFinite {
+                    let px = number * pxPerEm
+                    out.append(contentsOf: formatComputedPx(px))
+                    i += 2
+                    continue
+                }
+            }
+            // Not a font-relative dimension: copy the number verbatim.
+            out.append(contentsOf: chars[start..<i])
+            continue
+        }
+        out.append(c)
+        i += 1
+    }
+    return String(out)
+}
+
+/// The px value of a resolved font-relative dimension: an integer when the
+/// value is whole (`36px`), otherwise the shortest decimal that round-trips.
+func formatComputedPx(_ value: Double) -> [Character] {
+    if value == value.rounded(), abs(value) < 1e15 {
+        return Array("\(Int(value))px")
+    }
+    // Shortest decimal that round-trips.
+    for digits in 1...6 {
+        let text = String(format: "%.\(digits)g", value)
+        if let parsed = Double(text), parsed == value {
+            return Array(text + "px")
+        }
+    }
+    return Array(String(value) + "px")
 }

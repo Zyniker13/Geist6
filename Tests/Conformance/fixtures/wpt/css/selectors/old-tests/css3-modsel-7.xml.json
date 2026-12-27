@@ -1,0 +1,31 @@
+{
+ "file": "css/selectors/old-tests/css3-modsel-7.xml",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "t1|background-color|rgb(0, 255, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 255, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Daniel Glazman\", \"href\": \"http://glazman.org/\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"t1\", \"tag\": \"p\", \"classes\": [\"a\", \"b\", \"c\"], \"attributes\": {\"id\": \"t1\", \"class\": \"a b c\"}, \"children\": []}, {\"id\": \"t2\", \"tag\": \"address\", \"classes\": [], \"attributes\": {\"id\": \"t2\", \"title\": \"tot foo bar\"}, \"children\": [{\"id\": null, \"tag\": \"span\", \"classes\": [\"a\", \"c\"], \"attributes\": {\"class\": \"a c\"}, \"children\": []}, {\"id\": null, \"tag\": \"span\", \"classes\": [\"a\", \"bb\", \"c\"], \"attributes\": {\"class\": \"a bb c\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}]}",
+   "style": "p { background-color : red }\np[class~=\"b\"] { background-color : lime }\naddress { background-color : red }\naddress[title~=\"foo\"] { background-color : lime }\nspan[class~=\"b\"] { background-color : red }",
+   "targetSelector": "#t1",
+   "targetClasses": [
+    "a",
+    "b",
+    "c"
+   ],
+   "targetId": "t1"
+  },
+  {
+   "kind": "cascade",
+   "input": "t2|background-color|rgb(0, 255, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 255, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Daniel Glazman\", \"href\": \"http://glazman.org/\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"t1\", \"tag\": \"p\", \"classes\": [\"a\", \"b\", \"c\"], \"attributes\": {\"id\": \"t1\", \"class\": \"a b c\"}, \"children\": []}, {\"id\": \"t2\", \"tag\": \"address\", \"classes\": [], \"attributes\": {\"id\": \"t2\", \"title\": \"tot foo bar\"}, \"children\": [{\"id\": null, \"tag\": \"span\", \"classes\": [\"a\", \"c\"], \"attributes\": {\"class\": \"a c\"}, \"children\": []}, {\"id\": null, \"tag\": \"span\", \"classes\": [\"a\", \"bb\", \"c\"], \"attributes\": {\"class\": \"a bb c\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}]}",
+   "style": "p { background-color : red }\np[class~=\"b\"] { background-color : lime }\naddress { background-color : red }\naddress[title~=\"foo\"] { background-color : lime }\nspan[class~=\"b\"] { background-color : red }",
+   "targetSelector": "#t2",
+   "targetClasses": [],
+   "targetId": "t2"
+  }
+ ]
+}

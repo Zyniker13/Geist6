@@ -632,7 +632,17 @@ public struct Parser {
             if let stop, token == stop { return values }
             switch token {
             case .closeBrace:
-                if nested { return values }
+                if nested {
+                    // A declaration's value inside a block ends at the
+                    // block's closing brace (Syntax §5.5.6: the value is a
+                    // list of component values; the `}` that ends the block
+                    // is not part of it). Push the brace back so the block
+                    // reader sees it and ends the block, instead of the
+                    // value swallowing it and the block running into the
+                    // next rule.
+                    reconsume(token)
+                    return values
+                }
                 tokenizer.recordParseError("close-brace-in-component-list")
                 values.append(.token(token))
             default:

@@ -238,7 +238,19 @@ func matchesSimple(_ simple: SimpleSelector,
 func matchesAttribute(_ attr: AttributeSelector,
                       _ element: SelectorElement,
                       mode: DocumentMode = .html) -> Bool {
-    guard let value = element.attributes[attr.name] else {
+    // The attribute name is matched case-sensitively in XML/XHTML modes and
+    // case-insensitively in HTML (Selectors 4 §3.3.3): an XHTML document's
+    // [fooBar] selector matches the fooBar attribute but not foobar. In HTML
+    // mode the name is lower-cased on both sides, so [fooBar] matches foobar.
+    let value: String?
+    if mode == .xml {
+        value = element.attributes[attr.name]
+    } else {
+        let lower = attr.name.lowercased()
+        value = element.attributes[lower]
+            ?? element.attributes.first { $0.key.lowercased() == lower }?.value
+    }
+    guard let value else {
         // An absent attribute never matches: the bare [attr] requires the
         // attribute to be present, and every operator requires a value.
         return false
@@ -325,11 +337,53 @@ func matchesPseudoClass(_ pseudo: PseudoClass,
     case "has":
         // :has(S) matches when the element has a matching relative selector.
         return matchesHas(pseudo, element)
+    case "lang":
+        // :lang(x) (Selectors 4 §8.3): the element matches when its language
+        // is x — the element's own `lang` (HTML) or `xml:lang` (XML) attribute,
+        // or an ancestor's, whose value is x or begins with x followed by "-".
+        // An empty lang/xml:lang attribute never matches any :lang(x). The
+        // argument is the language subtag as an ident.
+        guard case .values(let values)? = pseudo.argument,
+              case .token(let token)? = values.first,
+              case .ident(let lang) = token, !lang.isEmpty else {
+            return false
+        }
+        return matchesLang(element, lang.lowercased())
     default:
         // A pseudo-class the matcher does not model (user-action, dynamic,
         // or language) defers to the element.
         return element.matchesPseudoClass(pseudo.name)
     }
+}
+
+/// Whether the element or one of its ancestors carries a language that
+/// matches `lang` (Selectors 4 §8.3): the element's `lang` (HTML) or
+/// `xml:lang` (XML) attribute, or an ancestor's, whose value equals `lang`
+/// or begins with `lang` followed by "-". An empty attribute value never
+/// matches. The search walks up the parent chain.
+func matchesLang(_ element: SelectorElement, _ lang: String) -> Bool {
+    var current: SelectorElement? = element
+    while let element = current {
+        // The element's language is the nearest lang/xml:lang attribute, even
+        // when it is empty: an empty lang="" means the element has no language
+        // (Selectors 4 §8.3 — an empty language declaration is not a language),
+        // so the search stops here and does not skip to an ancestor. A
+        // non-empty attribute matches when it equals `lang` or begins with it
+        // followed by "-".
+        for name in ["lang", "xml:lang"] {
+            if let value = element.attributes[name] {
+                if value.isEmpty {
+                    return false
+                }
+                let lowered = value.lowercased()
+                if lowered == lang || lowered.hasPrefix(lang + "-") {
+                    return true
+                }
+            }
+        }
+        current = element.parentElement
+    }
+    return false
 }
 
 /// The first element of the element's type among its parent's children.

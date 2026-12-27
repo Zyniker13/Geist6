@@ -1,0 +1,47 @@
+{
+ "file": "css/selectors/old-tests/css3-modsel-14e.xml",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "t1|background-color|rgb(0, 128, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Ian Hickson\", \"href\": \"mailto:ian@hixie.ch\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"t1\", \"tag\": \"p\", \"classes\": [\"t1\", \"t2\"], \"attributes\": {\"class\": \"t1 t2\", \"id\": \"t1\"}, \"children\": []}, {\"id\": \"t2\", \"tag\": \"div\", \"classes\": [\"t3\"], \"attributes\": {\"class\": \"t3\", \"id\": \"t2\"}, \"children\": []}, {\"id\": \"t3\", \"tag\": \"address\", \"classes\": [\"t4\", \"t5\", \"t6\"], \"attributes\": {\"class\": \"t4 t5 t6\", \"id\": \"t3\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}]}",
+   "style": "\np { background: green; color: white; }\np:not(.t1):not(.t2) { background: red; color: yellow; }\ndiv { background: red; color: yellow; }\ndiv:not(.t1) { background: green; color: white; }\naddress { background: green; color: white; }\naddress:not(.t5):not(.t5) { background: red; color: yellow; }\n",
+   "targetSelector": "#t1",
+   "targetClasses": [
+    "t1",
+    "t2"
+   ],
+   "targetId": "t1"
+  },
+  {
+   "kind": "cascade",
+   "input": "t2|background-color|rgb(0, 128, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Ian Hickson\", \"href\": \"mailto:ian@hixie.ch\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"t1\", \"tag\": \"p\", \"classes\": [\"t1\", \"t2\"], \"attributes\": {\"class\": \"t1 t2\", \"id\": \"t1\"}, \"children\": []}, {\"id\": \"t2\", \"tag\": \"div\", \"classes\": [\"t3\"], \"attributes\": {\"class\": \"t3\", \"id\": \"t2\"}, \"children\": []}, {\"id\": \"t3\", \"tag\": \"address\", \"classes\": [\"t4\", \"t5\", \"t6\"], \"attributes\": {\"class\": \"t4 t5 t6\", \"id\": \"t3\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}]}",
+   "style": "\np { background: green; color: white; }\np:not(.t1):not(.t2) { background: red; color: yellow; }\ndiv { background: red; color: yellow; }\ndiv:not(.t1) { background: green; color: white; }\naddress { background: green; color: white; }\naddress:not(.t5):not(.t5) { background: red; color: yellow; }\n",
+   "targetSelector": "#t2",
+   "targetClasses": [
+    "t3"
+   ],
+   "targetId": "t2"
+  },
+  {
+   "kind": "cascade",
+   "input": "t3|background-color|rgb(0, 128, 0)",
+   "property": "background-color",
+   "expected": "rgb(0, 128, 0)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {\"xmlns\": \"http://www.w3.org/1999/xhtml\"}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {\"type\": \"text/css\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Ian Hickson\", \"href\": \"mailto:ian@hixie.ch\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css3-selectors/#selectors\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"t1\", \"tag\": \"p\", \"classes\": [\"t1\", \"t2\"], \"attributes\": {\"class\": \"t1 t2\", \"id\": \"t1\"}, \"children\": []}, {\"id\": \"t2\", \"tag\": \"div\", \"classes\": [\"t3\"], \"attributes\": {\"class\": \"t3\", \"id\": \"t2\"}, \"children\": []}, {\"id\": \"t3\", \"tag\": \"address\", \"classes\": [\"t4\", \"t5\", \"t6\"], \"attributes\": {\"class\": \"t4 t5 t6\", \"id\": \"t3\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}]}",
+   "style": "\np { background: green; color: white; }\np:not(.t1):not(.t2) { background: red; color: yellow; }\ndiv { background: red; color: yellow; }\ndiv:not(.t1) { background: green; color: white; }\naddress { background: green; color: white; }\naddress:not(.t5):not(.t5) { background: red; color: yellow; }\n",
+   "targetSelector": "#t3",
+   "targetClasses": [
+    "t4",
+    "t5",
+    "t6"
+   ],
+   "targetId": "t3"
+  }
+ ]
+}

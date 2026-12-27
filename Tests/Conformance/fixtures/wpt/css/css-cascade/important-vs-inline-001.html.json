@@ -1,0 +1,18 @@
+{
+ "file": "css/css-cascade/important-vs-inline-001.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "el|opacity|0.5",
+   "property": "opacity",
+   "expected": "0.5",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"html\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"head\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"utf-8\"}, \"children\": []}, {\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css-cascade-4/#cascade-sort\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"href\": \"mailto:sesse@chromium.org\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}]}, {\"id\": null, \"tag\": \"body\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"el\", \"tag\": \"p\", \"classes\": [\"outer\"], \"attributes\": {\"class\": \"outer\", \"id\": \"el\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}]}",
+   "style": "\n    .outer {\n       opacity: 0.5 !important;\n    }\n  ",
+   "targetSelector": "#el",
+   "targetClasses": [
+    "outer"
+   ],
+   "targetId": "el"
+  }
+ ]
+}

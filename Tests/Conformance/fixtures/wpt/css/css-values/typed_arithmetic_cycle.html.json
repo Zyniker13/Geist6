@@ -1,0 +1,19 @@
+{
+ "file": "css/css-values/typed_arithmetic_cycle.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|font-size|228px",
+   "property": "font-size",
+   "expected": "228px",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css-values-4/#calc-type-checking\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}",
+   "style": "\n@property --length {\n  syntax: \"<length>\";\n  initial-value: 0px;\n  inherits: false;\n}\n:root {\n  font-size: 228px;\n}\ndiv {\n  --length: calc(10px * (2em / 1em));\n  font-size: var(--length);\n}\n",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  }
+ ],
+ "vars": {
+  "--length": "calc(10px * (2em / 1em))"
+ }
+}

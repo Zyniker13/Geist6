@@ -295,20 +295,15 @@ func serializeString(_ value: String) -> String {
 /// scientific notation (§9) and for any character that needs it.
 func serializeDimensionUnit(_ unit: String) -> String {
     if unit.isEmpty { return "" }
-    // A unit that starts with a digit or "e"/"E" followed by a sign or
-    // digit could be read as scientific notation; escape the first
-    // character.
+    // A dimension unit serializes as written: `px`, `em`, `rem`, `%`, and the
+    // other CSS units are plain identifiers, and a unit like `em` (a leading
+    // `e`) is a valid identifier that needs no escape. (An earlier revision
+    // escaped a leading `e`/`E`/digit to avoid scientific-notation confusion,
+    // but that produced `2\em` for `2em`, which is not the dimension's text.)
+    // Only characters that are not ident code points need escaping.
     var result = ""
-    for (index, character) in unit.enumerated() {
-        if index == 0 {
-            if character == "e" || character == "E" || character.isNumber {
-                result += escape(character)
-            } else if needsIdentEscape(character) {
-                result += escape(character)
-            } else {
-                result.append(character)
-            }
-        } else if needsIdentEscape(character) {
+    for character in unit {
+        if needsIdentEscape(character) {
             result += escape(character)
         } else {
             result.append(character)

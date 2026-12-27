@@ -1,0 +1,16 @@
+{
+ "file": "css/css-values/calc-rgb-percent-001.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "target|background-color|rgb(51, 51, 51)",
+   "property": "background-color",
+   "expected": "rgb(51, 51, 51)",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"meta\", \"classes\": [], \"attributes\": {\"charset\": \"UTF-8\"}, \"children\": []}, {\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"author\", \"title\": \"Gérard Talbot\", \"href\": \"http://www.gtalbot.org/BrowserBugsSection/css21testsuite/\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://www.w3.org/TR/css-values-3/#calc-notation\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": \"target\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"target\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}",
+   "style": "\n  div#target\n    {\n      background-color: rgb(calc(5% + 15%), calc(40% / 2), calc(5% * 4));\n      height: 100px;\n    }\n  ",
+   "targetSelector": "#target",
+   "targetClasses": [],
+   "targetId": "target"
+  }
+ ]
+}

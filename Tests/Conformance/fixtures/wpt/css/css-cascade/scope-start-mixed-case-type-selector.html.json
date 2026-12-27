@@ -1,0 +1,31 @@
+{
+ "file": "css/css-cascade/scope-start-mixed-case-type-selector.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "in_foreign_object|z-index|1",
+   "property": "z-index",
+   "expected": "1",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-6/#scope-atrule\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/selectors-4/#type-selectors\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://bugzilla.mozilla.org/show_bug.cgi?id=2102103\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"svg\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"foreignobject\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"in_foreign_object\", \"tag\": \"div\", \"classes\": [\"target\"], \"attributes\": {\"id\": \"in_foreign_object\", \"class\": \"target\"}, \"children\": []}]}]}, {\"id\": null, \"tag\": \"section\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"in_section\", \"tag\": \"div\", \"classes\": [\"target\"], \"attributes\": {\"id\": \"in_section\", \"class\": \"target\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}",
+   "style": "\n  @scope (foreignObject) {\n    .target {\n      z-index: 1;\n    }\n  }\n  @scope (SECTION) {\n    .target {\n      z-index: 2;\n    }\n  }\n",
+   "targetSelector": "#in_foreign_object",
+   "targetClasses": [
+    "target"
+   ],
+   "targetId": "in_foreign_object"
+  },
+  {
+   "kind": "cascade",
+   "input": "in_section|z-index|2",
+   "property": "z-index",
+   "expected": "2",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-6/#scope-atrule\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/selectors-4/#type-selectors\"}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://bugzilla.mozilla.org/show_bug.cgi?id=2102103\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"svg\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"foreignobject\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"in_foreign_object\", \"tag\": \"div\", \"classes\": [\"target\"], \"attributes\": {\"id\": \"in_foreign_object\", \"class\": \"target\"}, \"children\": []}]}]}, {\"id\": null, \"tag\": \"section\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": \"in_section\", \"tag\": \"div\", \"classes\": [\"target\"], \"attributes\": {\"id\": \"in_section\", \"class\": \"target\"}, \"children\": []}]}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}",
+   "style": "\n  @scope (foreignObject) {\n    .target {\n      z-index: 1;\n    }\n  }\n  @scope (SECTION) {\n    .target {\n      z-index: 2;\n    }\n  }\n",
+   "targetSelector": "#in_section",
+   "targetClasses": [
+    "target"
+   ],
+   "targetId": "in_section"
+  }
+ ]
+}

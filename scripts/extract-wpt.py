@@ -1620,12 +1620,42 @@ def parse_html_tree(html):
 
         def handle_starttag(self, tag, attrs):
             attrd = {}
+            # HTMLParser lower-cases attribute names, but an XHTML document's
+            # attribute names are case-sensitive (Selectors 4 §3.3.3, XML
+            # mode): [fooBar] matches the fooBar attribute but not foobar.
+            # Recover the original case from the raw start-tag text with a
+            # regex that keeps each name as written.
+            raw = self.get_starttag_text() or ""
+            raw_attrs = {}
+            for m in re.finditer(
+                    r"""([A-Za-z_:][A-Za-z0-9_:.-]*)\s*=\s*"""
+                    r"""("([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""", raw):
+                name = m.group(1)
+                value = m.group(3)
+                if value is None:
+                    value = m.group(4)
+                if value is None:
+                    value = m.group(5)
+                if value is None:
+                    value = ""
+                raw_attrs[name] = value
             for k, v in attrs:
-                attrd[k.lower()] = v if v is not None else ""
+                # Prefer the raw-case name when it exists; otherwise keep the
+                # parser's lower-cased name (HTML attributes are
+                # case-insensitive, so the lower-cased form is canonical).
+                if k in raw_attrs:
+                    attrd[k] = raw_attrs[k]
+                else:
+                    # Find the raw name that lower-cases to k.
+                    match = next((rn for rn in raw_attrs
+                                  if rn.lower() == k), None)
+                    attrd[match or k] = (raw_attrs.get(match, v)
+                                         if match else v) \
+                        if v is not None else ""
             node = {
-                "id": attrd.get("id"),
+                "id": attrd.get("id") or attrd.get("ID"),
                 "tag": tag.lower(),
-                "classes": (attrd.get("class") or "").split(),
+                "classes": (attrd.get("class") or attrd.get("CLASS") or "").split(),
                 "children": [],
             }
             # The element's attributes drive attribute selectors ([x="y"],
@@ -1633,7 +1663,7 @@ def parse_html_tree(html):
             # `disabled` attribute is also recorded as a boolean (a
             # present-but-empty attribute means the element is disabled).
             node["attributes"] = dict(attrd)
-            if "disabled" in attrd:
+            if "disabled" in attrd or "DISABLED" in attrd:
                 node["disabled"] = True
             self.stack[-1]["children"].append(node)
             if tag.lower() not in self.void:
@@ -1764,11 +1794,18 @@ def expand_matching(js, html, col):
 # A property whose computed value needs no layout: a color, a keyword, a
 # number, a custom property, or a length in an absolute unit or em/rem against
 # a known font size. Anything that needs a box size, a font's metrics, CSSOM
-# mutation, shadow DOM, or timing stays out of scope with that reason.
+# mutation, shadow DOM, or timing stays out of scope with that reason. The
+# list is the set of properties whose computed value is a keyword, a number, a
+# color, or a custom property — the ones the cascade resolves without a box
+# size or a font's metrics (the WPT's computed-style assertions read these).
 NO_LAYOUT_PROPERTY_RE = re.compile(
     r"^(color|background-color|border-color|border-top-color|"
     r"border-right-color|border-bottom-color|border-left-color|"
     r"outline-color|fill|stroke|caret-color|accent-color|"
+    r"opacity|z-index|visibility|display|font-weight|font-style|"
+    r"font-variant|font-size|line-height|letter-spacing|word-spacing|"
+    r"text-align|text-indent|text-transform|white-space|word-break|"
+    r"overflow-wrap|overflow|text-overflow|vertical-align|"
     r"--[A-Za-z0-9_-]+)$",
     re.IGNORECASE)
 
@@ -2094,25 +2131,32 @@ def cascade_element_assertions(js, env):
     """The (element_id, property, expected) triples of a selectors file's
     `getComputedStyle(<element>).<prop> == <expected>` assertions, where
     `<element>` is a bare identifier bound to an element by its id (HTML
-    exposes an element's id as a global) and `<expected>` resolves through
-    the file's const string bindings. Returns a list of triples."""
+    exposes an element's id as a global), a `document.getElementById('<id>')`
+    call, or a `document.querySelector('<id>')` call, and `<expected>`
+    resolves through the file's const string bindings. Returns a list of
+    triples."""
     out = []
     for args, _, _ in find_call(js, "assert_equals"):
         parts = split_top(args)
         if len(parts) < 2:
             continue
         subj = parts[0].strip()
-        # getComputedStyle(t1).color — an optional window. prefix, a bare
-        # identifier element reference, and a property.
+        # getComputedStyle(t1).color — an optional window. prefix, an element
+        # reference (a bare identifier id global, a getElementById call, or a
+        # querySelector call), and a property.
         gm = re.match(
-            r"(?:window\.)?getComputedStyle\(\s*([\w$]+)\s*\)\s*\.\s*([\w-]+)",
+            r"(?:window\.)?getComputedStyle\(\s*"
+            r"(?:document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)"
+            r"|document\.querySelector\(\s*['\"]#([\w$-]+)['\"]\s*\)"
+            r"|([\w$]+))\s*\)\s*\.\s*([\w-]+)",
             subj)
         if not gm:
             continue
-        elem, prop = gm.group(1), gm.group(2)
-        # The element reference must be a bare identifier (an id global), not
-        # a call or a member expression.
-        if not re.fullmatch(r"[\w$]+", elem):
+        elem = gm.group(1) or gm.group(2) or gm.group(3)
+        prop = gm.group(4)
+        # The element reference must resolve to an id, not a call or a member
+        # expression that is not one of the two forms above.
+        if not elem or not re.fullmatch(r"[\w$-]+", elem):
             continue
         try:
             expected = eval_expr(parts[1].strip(), env)
@@ -2330,9 +2374,15 @@ def file_reason(path, has_cases):
     js = "\n".join(strip_comments(b) for b in script_blocks(html))
     if not js.strip():
         return "no inline script, not a test"
-    if re.search(r"getComputedStyle|getBoundingClientRect|offsetWidth|"
-                 r"clientWidth|clientHeight", js):
-        return "asserts through computed style or layout"
+    # M12 step 4: a getComputedStyle assertion is not automatically out of
+    # scope. The cascade extractors (expand_cascade, expand_cascade_elements)
+    # answer the ones whose computed value needs no layout — a color, a
+    # keyword, a number, a custom property — per case, and the per-case
+    # cascade_out_of_scope_reason excludes the ones that need a box size, a
+    # font's metrics, CSSOM mutation, shadow DOM, or timing. A layout read no
+    # assertion uses (an `el.offsetTop` that only flushes style) does not put
+    # the case out of scope either. Only a file the extractors yield nothing
+    # from lands here, with the reason that fits it.
     if "matchMedia" in js:
         return "needs media query evaluation against a device"
     if not re.search(r"(?<![\w$.])test\s*\(|\basync_test\s*\(|"

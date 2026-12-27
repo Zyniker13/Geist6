@@ -33,6 +33,17 @@
    "targetSelector": "#test3",
    "targetClasses": [],
    "targetId": "test3"
+  },
+  {
+   "kind": "cascade",
+   "input": "test4|z-index|2",
+   "property": "z-index",
+   "expected": "2",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-5/#revert-rule-keyword\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": \"test1\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"test1\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": \"test2\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"test2\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": \"test3\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"test3\", \"style\": \"color:red; color:revert-rule\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": []}, {\"id\": \"test4\", \"tag\": \"div\", \"classes\": [], \"attributes\": {\"id\": \"test4\"}, \"children\": []}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": []}]}",
+   "style": "\n  #test1 {\n    color: green;\n  }\n  #test1 {\n    color: red;\n    color: revert-rule;\n  }\n\n\n  #test2 { /* Specificity: (0, 0, 1) */\n    color: red;\n  }\n  #test2#test2#test2 { /* Specificity: (0, 0, 3) */\n    color: red;\n    color: revert-rule;\n  }\n  #test2#test2 { /* Specificity: (0, 0, 2) */\n    color: green;\n  }\n\n\n  #test3 {\n    color: red;\n  }\n  #test3 {\n    color: green;\n  }\n\n\n  #test4 {              z-index: 1; }\n  #test4 {              z-index: 2; }\n  #test4 { z-index: -1; z-index: revert-rule; }\n  #test4 { z-index: -1; z-index: revert-rule; }\n  #test4 { z-index: -1; z-index: revert-rule; }\n",
+   "targetSelector": "#test4",
+   "targetClasses": [],
+   "targetId": "test4"
   }
  ]
 }
