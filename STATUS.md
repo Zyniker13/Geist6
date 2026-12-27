@@ -2,12 +2,11 @@
 
 M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
-## Counts (before, 2026-12-27)
+## Counts
 
 - WPT cases: 12638/12638 passed across 384 fixture files.
 - expected-failures.txt: empty (0 lines).
-- Out-of-scope: 3263 files. The two "no assertion" file reasons: 240 before
-  M15; the numeric-testcommon files now yield cases.
+- Out-of-scope: 3263 files. The numeric-testcommon files yield cases.
 
 ## Done (M15 steps 1-2)
 
@@ -24,10 +23,19 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   units, calc(-0)/calc(NaN) operand forms, nested progress, round()-with-step
   on z-index) stay out with a specific reason.
 
+## Step 3 (template trees): attempted and reverted
+
+- The named-template expander (main.append(<name>.content.cloneNode(true)))
+  was built and REVERTED: it created 60 failing cases because the template
+  tests rely on cascade features the library does not resolve yet (@scope
+  scoping, inherit() with a var(), registered custom properties). The cases
+  need the cascade to resolve the template's @scope/inherit/var before they
+  can pass; the expander returns once those are fixed.
+
 ## Next step
 
-- Step 3: treat a literal template or innerHTML tree set before the assertions
-  as static (scope-evaluation.html's test_scope inserts a template's content).
+- Step 3 (template trees): fix the cascade's @scope/inherit()/var() resolution
+  for template-cloned trees, then rebuild the template expander.
 - Steps 4-5: review the reasons that grew in M14, fix every failure.
 - CHANGELOG 0.3.3 entry; tag v0.3.3 on a green commit.
 
