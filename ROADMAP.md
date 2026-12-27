@@ -149,3 +149,21 @@ Steps, one commit each with `scripts/check.sh` green:
 7. Fix every listed failure, largest group first. The WPT files are right when they disagree with the code.
 
 Done when: steps 1 to 6 are committed, `STATUS.md` shows the before and after counts, `expected-failures.txt` is empty again, `CHANGELOG.md` has a 0.2.0 entry, and tag `v0.2.0` is pushed on a commit whose CI is green on both platforms. Then list "Move to BITS-Freeware" under Needs the Maintainer again.
+
+## M12: Finish the scope gaps, 0.3.0
+A review of 0.2.0 found that M11's steps 4 to 6 weren't done, though `STATUS.md` marks M11 complete:
+- All 401 `.xml`, `.xht`, and `.xhtml` files are still out of scope with one reason, "matches against a document tree, not a parsing assertion". Only the "(M4)" was dropped from the text. Step 4 asked for each file to be classified by what it is.
+- All 21 `matchMedia` files are still out of scope as "needs media query evaluation against a device". Step 5 wasn't started.
+- 485 files are still out of scope as "asserts through computed style or layout", 190 of them in `css/selectors` and 77 in `css/css-cascade`, among them `layers-basic.html`, which M11 named.
+- Cases are dropped for reasons that aren't true of them. In `important-vs-inline-001.html`, the first test checks a plain `!important` cascade and reads `el.offsetTop` only to flush style, yet the case is out of scope as "needs layout or metrics". A read of a layout property that no assertion uses doesn't need layout.
+- Step 6's test, that the extractor never puts a file with an extractable no-layout assertion out of scope, doesn't exist.
+
+Steps, one commit each with `scripts/check.sh` green:
+1. Record the current counts per directory and per reason in `STATUS.md`, beside M11's baseline.
+2. Do M11 step 4: classify every `.xml`, `.xht`, and `.xhtml` file. A reftest (a `<link rel="match">` or `rel="mismatch">`, or a file under `reference/`) stays out as "reftest: compares rendering". A file with script assertions on `matches()`, `querySelector()`, `querySelectorAll()`, or computed style becomes fixtures, with XML namespaces in the markup reader where the file needs them.
+3. Do M11 step 5: extract each `matchMedia` assertion whose answer follows from the query alone or from the fixed viewport `docs/SPEC.md` names, and evaluate it against `MediaEnvironment`. Only an assertion that needs the real device stays out, per case.
+4. Take back the remaining computed-style files. A layout-property read that no assertion uses, such as `el.offsetTop` to flush style, doesn't put a case out of scope. A test that changes inline style through `el.style` before asserting becomes a cascade case with that inline style (the change is static). `layers-basic.html` and the rest of `css/css-cascade` are in scope unless a case really needs layout, script beyond the assertion helpers, or a live tree.
+5. Do M11 step 6: add the extractor test. For a fixed sample of at least 40 files across the directories, it names the cases each must yield and fails if the extractor puts one out of scope. Then review every reason in `out-of-scope.txt` that covers more than 20 files, and write in `STATUS.md` why it's true of those files.
+6. Fix every new failure, largest group first. The WPT files are right when they disagree with the code.
+
+Done when: steps 1 to 6 are committed, no `.xml`, `.xht`, or `.xhtml` file is out of scope except as a reftest or for a per-case reason, `STATUS.md` shows the before and after counts, `expected-failures.txt` is empty again, `CHANGELOG.md` has a 0.3.0 entry, and tag `v0.3.0` is pushed on a commit whose CI is green on both platforms. Then list "Move to BITS-Freeware" under Needs the Maintainer again.
