@@ -780,6 +780,11 @@ final class MatchingTree: SelectorElement {
     var attributes: [String: String]
     weak var parent: MatchingTree?
     var childElements: [MatchingTree] = []
+    /// Whether this node is the fixture's synthetic tree root (tag
+    /// "#root"), which stands for the document rather than an element. The
+    /// root is transparent to the parent chain: an element directly under it
+    /// has no parent element, so :root matches it (Selectors 4 §8.5).
+    var isSyntheticRoot: Bool = false
     /// Whether the element carries the `disabled` attribute (drives
     /// :enabled/:disabled matching).
     var isDisabled: Bool = false
@@ -812,6 +817,7 @@ final class MatchingTree: SelectorElement {
         let classes = (node["classes"] as? [String]) ?? []
         let element = MatchingTree(typeName: tag, classes: classes,
                                    identifier: id)
+        element.isSyntheticRoot = tag == "#root"
         element.isDisabled = (node["disabled"] as? Bool) ?? false
         element.tagAsWritten = node["tagAsWritten"] as? String
         // XML/XHTML tag names are case-sensitive (Selectors 4 §3.3.3): the
@@ -839,7 +845,14 @@ final class MatchingTree: SelectorElement {
     }
 
     var children: [SelectorElement] { childElements }
-    var parentElement: SelectorElement? { parent }
+
+    /// The parent element, skipping the fixture's synthetic tree root: an
+    /// element directly under "#root" has no parent element, so :root matches
+    /// it. The synthetic root itself has no parent.
+    var parentElement: SelectorElement? {
+        guard let parent else { return nil }
+        return parent.isSyntheticRoot ? nil : parent
+    }
 
     var previousElementSibling: SelectorElement? {
         guard let parent,
