@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M12 (Finish the scope gaps, 0.3.0), added after the 0.2.0 review; ROADMAP M11 steps 4-6 were never done. Read ROADMAP M12 first.
-- **Last done:** 2026-12-27: M12 step 6 part 1 — @scope support in the element-level cascade: the scope stack carries scope-start and scope-end text, declarations carry them, the matcher threads a scopeRoot so `:scope` matches the scope-start element, and @scope containment (subtree + scope-end boundary) filters declarations. Both scope WPT files pass (2/2 each); WPT 11756/11759, EF 3.
-- **Next step:** M12 step 6 part 2 — fix the 3 remaining EF cases (contrast-color-currentcolor-inherited, nested-color-mix-with-currentcolor, typed_arithmetic_cycle), then tag v0.3.0.
+- **Last done:** 2026-12-27: M12 step 6 complete — all 5 EF cases fixed. contrast-color/light-dark/color-mix with currentcolor resolve through the cascade context (the keyword form survives inheritance and re-resolves per element; the harness resolves it for the read); var() substitution at computed-value time resolves the typed_arithmetic_cycle case (the cycle invalidates font-size, which inherits 228px). WPT 11759/11759 across 236 files; expected-failures.txt empty.
+- **Next step:** tag v0.3.0 on a green commit.
 
 ## Needs the Maintainer
 

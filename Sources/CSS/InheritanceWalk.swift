@@ -18,6 +18,63 @@
 
 import Foundation
 
+/// Whether a color value keeps the currentcolor keyword as its computed
+/// value (Color 5 §contrast-color): the value contains a currentcolor that is
+/// NOT inside a light-dark() — a currentcolor inside light-dark() resolves to
+/// the inherited color and the choice is made by the element's color scheme,
+/// so the computed value is the chosen color, never the keyword form.
+func keepsCurrentColorKeyword(_ value: String) -> Bool {
+    let lower = value.lowercased()
+    guard lower.range(of: "currentcolor") != nil else { return false }
+    // Scan for currentcolor occurrences outside light-dark(...).
+    var index = lower.startIndex
+    while let range = lower.range(of: "currentcolor", range: index..<lower.endIndex) {
+        // Check whether the occurrence is inside a light-dark(...) call: walk
+        // back to the nearest unclosed "(" and check the function name.
+        var depth = 0
+        var pos = range.lowerBound
+        var insideLightDark = false
+        while pos > lower.startIndex {
+            pos = lower.index(before: pos)
+            let c = lower[pos]
+            if c == ")" { depth += 1 }
+            else if c == "(" {
+                if depth == 0 {
+                    // Check the function name before "(".
+                    let nameEnd = pos
+                    var nameStart = pos
+                    while nameStart > lower.startIndex {
+                        let prev = lower[lower.index(before: nameStart)]
+                        if prev.isLetter || prev == "-" || prev.isNumber {
+                            nameStart = lower.index(before: nameStart)
+                        } else {
+                            break
+                        }
+                    }
+                    let name = String(lower[nameStart..<nameEnd])
+                    if name == "light-dark" { insideLightDark = true }
+                    break
+                }
+                depth -= 1
+            }
+        }
+        if !insideLightDark { return true }
+        index = range.upperBound
+    }
+    return false
+}
+
+/// The color-bearing properties whose values may contain currentcolor or
+/// light-dark() and so resolve with the cascade context (the element's color
+/// scheme and the inherited color) like `color` does (Color 5 §contrast-color,
+/// §color-mix, §light-dark).
+let colorFunctionsNeedingSchemeContext: Set<String> = [
+    "background-color", "border-color", "outline-color", "color",
+    "caret-color", "fill", "stroke", "text-decoration-color",
+    "text-emphasis-color", "column-rule-color", "scrollbar-color",
+    "accent-color",
+]
+
 /// Resolve an element's computed values: the cascade winner per declared
 /// property, plus the inherited value of each inherited property the element
 /// does not declare.
@@ -51,6 +108,26 @@ public func inheritedValues(parent: [String: String],
             : nil }
         .last
     let inheritedColor = parent["color"]
+    // The element's OWN computed color: its `color` declaration resolved
+    // against the inherited color and color scheme. A color property whose
+    // value contains currentcolor/light-dark() re-resolves against THIS
+    // element's computed color (Color 5 §contrast-color: the inherited value
+    // re-resolves currentcolor against each element's color), so resolve the
+    // element's color before the per-property loop.
+    let ownColor: String? = {
+        if let colorDecl = declarations.first(where: {
+            $0.declaration.name == "color"
+        }), declarationRevertKeyword(colorDecl.declaration) == nil {
+            let text = serialize(componentValues: colorDecl.declaration.value)
+                .trimmingCharacters(in: .whitespaces)
+            if let color = resolveColorWithScheme(text,
+                                                  colorScheme: colorScheme,
+                                                  inheritedColor: inheritedColor) {
+                return serialize(color: color)
+            }
+        }
+        return inheritedColor
+    }()
     // The element's font size, which the em/rem dimensions of the element's
     // declarations resolve against (CSS Values 4 §em). For a `font-size`
     // declaration the em resolves against the PARENT's font size (the
@@ -140,6 +217,22 @@ public func inheritedValues(parent: [String: String],
             // chosen branch may itself be a revert keyword, which then rolls
             // the cascade back like the keyword itself.
             var current: CascadeInputDeclaration? = winner
+            // var() substitution at computed-value time (CSS Values 5
+            // §using-css-variables): a var(--x) reference in the declaration's
+            // value resolves to the computed value of the custom property
+            // --x before the value is resolved. A reference to an undefined
+            // property uses its fallback; a reference with no fallback and no
+            // definition makes the declaration invalid at computed-value time
+            // (the property has no computed value and inherits).
+            if let substituted = substituteVarsInDeclaration(
+                winner.declaration, customProperties: customPropertyValues) {
+                current = substituted
+            } else if serialize(componentValues: winner.declaration.value)
+                .contains("var(") {
+                // A var() reference with no definition and no fallback: the
+                // declaration is invalid at computed-value time.
+                continue
+            }
             if declarationContainsIf(winner.declaration) {
                 guard let branch = ifBranchSelected(winner.declaration,
                                                     customProperties: customPropertyValues) else {
@@ -238,6 +331,25 @@ public func inheritedValues(parent: [String: String],
             // resolved here, directly from the parent's computed value.
             if declarationCSSWideKeyword(final.declaration) == "inherit" {
                 if let parentValue = parent[name] {
+                    // An inherited color value that resolves against the
+                    // element's color (it contains currentcolor or
+                    // light-dark()) re-resolves against THIS element's
+                    // inherited color (Color 5 §contrast-color: "inherited
+                    // contrast-color() re-resolving currentcolor"). The
+                    // parent's computed value keeps the keyword form, so the
+                    // child resolves it against its own color.
+                    if colorFunctionsNeedingSchemeContext.contains(name),
+                       parentValue.range(of: "currentcolor",
+                                         options: .caseInsensitive) != nil
+                        || parentValue.range(of: "light-dark",
+                                             options: .caseInsensitive) != nil {
+                        if let color = resolveColorWithScheme(
+                            parentValue, colorScheme: colorScheme,
+                            inheritedColor: ownColor) {
+                            result[name] = serialize(color: color)
+                            continue
+                        }
+                    }
                     result[name] = parentValue
                 }
                 // A property the parent does not declare takes the initial
@@ -246,15 +358,35 @@ public func inheritedValues(parent: [String: String],
             }
             // The `color` property resolves with the cascade context: the
             // element's color scheme (for light-dark()) and the inherited color
-            // (for currentColor). Every other property resolves its color
-            // without that context.
-            if name == "color" {
+            // (for currentColor). A color property whose value contains
+            // currentcolor or light-dark() (contrast-color(currentcolor),
+            // color-mix(in srgb, currentcolor 50%, white)) resolves the same
+            // way (Color 5 §contrast-color, §color-mix): currentColor inside
+            // the function computes to the inherited color before the outer
+            // function resolves.
+            if name == "color"
+                || colorFunctionsNeedingSchemeContext.contains(name) {
                 let text = serialize(componentValues: final.declaration.value)
                     .trimmingCharacters(in: .whitespaces)
                 if let color = resolveColorWithScheme(text,
                                                       colorScheme: colorScheme,
                                                       inheritedColor: inheritedColor) {
-                    result[name] = serialize(color: color)
+                    // A color value that contains a currentcolor OUTSIDE
+                    // light-dark() keeps the keyword form as its computed
+                    // value (Color 5 §contrast-color: the inherited value
+                    // re-resolves currentcolor against each element's color),
+                    // so a child that inherits it resolves it against its own
+                    // color. light-dark() resolves fully against the element's
+                    // own color scheme and the inherited color (Color 5
+                    // §light-dark), so its computed value is the chosen color,
+                    // never the unresolved form — a currentcolor INSIDE
+                    // light-dark() resolves to the inherited color and does
+                    // not keep the keyword.
+                    if keepsCurrentColorKeyword(text) {
+                        result[name] = text
+                    } else {
+                        result[name] = serialize(color: color)
+                    }
                     continue
                 }
             }
@@ -334,6 +466,112 @@ func resolveAttrFallback(_ declaration: Declaration,
     return Declaration(name: declaration.name,
                        value: fallbackComponents,
                        important: declaration.important)
+}
+
+/// Substitute the var(…) references in a declaration's value against the
+/// computed custom properties (CSS Values 5 §using-css-variables): a
+/// var(--x) reference resolves to the computed value of --x, and the
+/// substitution repeats so a value that itself contains var(…) resolves too.
+/// A reference to an undefined property uses its fallback; a reference with
+/// no fallback and no definition makes the declaration invalid at
+/// computed-value time, so the function returns nil (the property has no
+/// computed value and inherits).
+func substituteVarsInDeclaration(_ declaration: Declaration,
+                                 customProperties: [String: String])
+    -> CascadeInputDeclaration? {
+    let text = serialize(componentValues: declaration.value)
+        .trimmingCharacters(in: .whitespaces)
+    guard text.contains("var(") else { return nil }
+    var current = text
+    var passes = 0
+    while passes < 64 {
+        passes += 1
+        let next = substituteVarsInText(current, customProperties: customProperties)
+        switch next {
+        case .invalid:
+            return nil
+        case .resolved(let value):
+            if value == current { return nil }  // no change; stop
+            current = value
+        }
+    }
+    return nil
+}
+
+/// One pass of var() substitution over a text value. Returns .invalid when a
+/// var() reference has no definition and no fallback, or .resolved with the
+/// substituted text.
+enum VarSubstitutionResult {
+    case invalid
+    case resolved(String)
+}
+
+func substituteVarsInText(_ input: String,
+                          customProperties: [String: String])
+    -> VarSubstitutionResult {
+    var result = ""
+    var index = input.startIndex
+    while index < input.endIndex {
+        // Find a var( function.
+        guard let open = input[index...].range(of: "var(") else {
+            result += input[index...]
+            break
+        }
+        result += input[index..<open.lowerBound]
+        // Find the matching close paren.
+        var depth = 1
+        var pos = open.upperBound
+        while pos < input.endIndex, depth > 0 {
+            let c = input[pos]
+            if c == "(" { depth += 1 }
+            else if c == ")" { depth -= 1 }
+            if depth == 0 { break }
+            pos = input.index(after: pos)
+        }
+        guard pos < input.endIndex else {
+            // Unbalanced: leave the rest as-is.
+            result += input[open.lowerBound...]
+            break
+        }
+        let args = String(input[open.upperBound..<pos])
+        // Split on the first top-level comma: the name, then the fallback.
+        let (name, fallback) = splitVarArgs(args)
+        if let value = customProperties[name] {
+            result += value
+        } else if let fallback, !fallback.isEmpty {
+            result += fallback
+        } else {
+            return .invalid
+        }
+        index = input.index(after: pos)
+    }
+    return .resolved(result)
+}
+
+/// Split a var() argument list on the first top-level comma: the custom
+/// property name, then the fallback (nil when there is no comma).
+func splitVarArgs(_ args: String) -> (String, String?) {
+    var depth = 0
+    var commaIndex: String.Index?
+    var i = args.startIndex
+    while i < args.endIndex {
+        let c = args[i]
+        if c == "(" { depth += 1 }
+        else if c == ")" { depth -= 1 }
+        else if c == ",", depth == 0 {
+            commaIndex = i
+            break
+        }
+        i = args.index(after: i)
+    }
+    guard let comma = commaIndex else {
+        return (args.trimmingCharacters(in: .whitespaces), nil)
+    }
+    let name = String(args[args.startIndex..<comma])
+        .trimmingCharacters(in: .whitespaces)
+    let fallback = String(args[args.index(after: comma)...])
+        .trimmingCharacters(in: .whitespaces)
+    return (name, fallback.isEmpty ? nil : fallback)
 }
 
 /// The computed-value string of a declaration: the serialized value without

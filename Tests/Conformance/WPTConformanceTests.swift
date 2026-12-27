@@ -914,6 +914,16 @@ func findTargetById(_ root: MatchingTree, id: String) -> MatchingTree? {
 /// currentColor/light-dark() resolve against the parent's computed color.
 /// Returns the target's computed values. The root has no parent (an empty
 /// parent map).
+/// Resolve a computed value that carries currentcolor or light-dark() against
+/// the element's own color, for the harness's comparison. The library's
+/// computed-value map keeps the keyword form through inheritance (so a child
+/// re-resolves it against its own color); the element whose value is read
+/// resolves it against its own color (Color 5 §contrast-color, §light-dark).
+func resolveColorWithSchemeForHarness(_ value: String,
+                                      ownColor: String?) -> CSSColor? {
+    resolveColorWithScheme(value, colorScheme: nil, inheritedColor: ownColor)
+}
+
 func cascadeForElementInTree(_ rules: [Rule], root: MatchingTree,
                              target: MatchingTree,
                              mode: DocumentMode = .html) -> [String: String] {
@@ -1172,8 +1182,25 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         let mode: DocumentMode = item.file.lowercased().hasSuffix(".xhtml")
             || item.file.lowercased().hasSuffix(".xht")
             || item.file.lowercased().hasSuffix(".xml") ? .xml : .html
-        let values = cascadeForElementInTree(rules, root: element,
-                                             target: target, mode: mode)
+        let cascadeValues = cascadeForElementInTree(rules, root: element,
+                                                    target: target, mode: mode)
+        // Resolve a computed value that still carries currentcolor or
+        // light-dark() against the target's own color (Color 5
+        // §contrast-color, §light-dark): the computed value of a color
+        // containing currentcolor keeps the keyword through inheritance so a
+        // child re-resolves it against its own color; the element whose
+        // computed value is read resolves it against its own color.
+        var values = cascadeValues
+        if let property = item.property,
+           let value = values[property],
+           value.range(of: "currentcolor", options: .caseInsensitive) != nil
+            || value.range(of: "light-dark", options: .caseInsensitive) != nil {
+            let ownColor = values["color"]
+            if let color = resolveColorWithSchemeForHarness(value,
+                                                            ownColor: ownColor) {
+                values[property] = serialize(color: color)
+            }
+        }
         guard let property = item.property else {
             return .failure(Failure("a cascade case carries no property"))
         }

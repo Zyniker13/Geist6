@@ -3483,8 +3483,66 @@ func resolveColorWithScheme(_ value: String, colorScheme: String?,
         guard let inherited = inheritedColor else { return nil }
         return parseColor(inherited)
     }
+    // A color function whose argument contains currentcolor or light-dark()
+    // (contrast-color(currentcolor), color-mix(in srgb, currentColor 50%,
+    // white), ...) resolves the inner keyword first (Color 5 §contrast-color,
+    // §color-mix): currentColor computes to the inherited color BEFORE the
+    // outer function resolves. Replace the inner currentcolor/light-dark()
+    // with the inherited color's serialization, then parse the outer function.
+    if let funcName = functionName(value),
+       let args = functionArgs(value),
+       funcName.lowercased() != "currentcolor",
+       args.range(of: "currentcolor", options: .caseInsensitive) != nil
+        || args.range(of: "light-dark", options: .caseInsensitive) != nil {
+        let resolvedArgs = resolveCurrentColorInArgs(
+            args, inheritedColor: inheritedColor)
+        let rewritten = funcName + "(" + resolvedArgs + ")"
+        return parseColor(rewritten)
+    }
     // Otherwise: the plain color resolution.
     return parseColor(value)
+}
+
+/// Replace every `currentcolor` ident in a color function's argument list with
+/// the inherited color's serialized value, so the outer function parses with
+/// the inherited color already substituted (Color 5 §contrast-color,
+/// §color-mix). The replacement is the inherited color's serialization, which
+/// is itself a valid <color>.
+func resolveCurrentColorInArgs(_ args: String, inheritedColor: String?)
+    -> String {
+    guard let inherited = inheritedColor,
+          let inheritedColor = parseColor(inherited),
+          inheritedColor.systemColorName == nil else {
+        return args
+    }
+    let replacement = serialize(color: inheritedColor)
+    // Replace whole currentcolor idents (word boundaries: not inside a longer
+    // name). The scan is case-insensitive.
+    var result = ""
+    let lower = args.lowercased()
+    let needle = "currentcolor"
+    var searchStart = lower.startIndex
+    while let range = lower.range(of: needle, range: searchStart..<lower.endIndex) {
+        // Whole-ident check: the character before and after the match is not
+        // an identifier character (a letter, digit, or hyphen).
+        let beforeIsIdentChar = range.lowerBound > lower.startIndex
+            && (lower[lower.index(before: range.lowerBound)].isLetter
+                || lower[lower.index(before: range.lowerBound)].isNumber
+                || lower[lower.index(before: range.lowerBound)] == "-")
+        let afterIsIdentChar = range.upperBound < lower.endIndex
+            && (lower[range.upperBound].isLetter
+                || lower[range.upperBound].isNumber
+                || lower[range.upperBound] == "-")
+        result += args[args.startIndex..<range.lowerBound]
+        if !beforeIsIdentChar && !afterIsIdentChar {
+            result += replacement
+        } else {
+            result += args[range]
+        }
+        searchStart = range.upperBound
+    }
+    result += args[searchStart...]
+    return result
 }
 
 /// The 16 blend-mode keywords of color-layers() (CSS Compositing 1).
