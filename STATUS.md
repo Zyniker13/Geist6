@@ -60,12 +60,15 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
 ## Next step
 
+- The implicit @scope: a declaration inside an implicit @scope (no prelude) needs
+  the harness to pass the scope root (the <style>'s tree position), which the
+  cascade API does not carry. This is the last blocker for the remaining
+  getPropertyValue custom-property reads (scope-implicit-remove-sheet).
 - Step 3 (template trees): fix the cascade's @scope/inherit()/var() resolution
   for template-cloned trees, then rebuild the template expander.
-- Step 4 (rest): per-block run-time analysis to skip the mutating getPropertyValue
-  cases; review the "mutates the tree" (573) group's inline-style subset.
+- Step 4 (rest): review the "mutates the tree" (573) group's inline-style subset.
 - Step 5: fix every new failure, largest group first.
-- CHANGELOG 0.3.3 entry; tag v0.3.3 on a green commit.
+- Tag v0.3.3 on a green commit (CHANGELOG 0.3.3 entry added, 4e8bbf4).
 
 ## Blocked on
 
