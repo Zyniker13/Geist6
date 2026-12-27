@@ -1,6 +1,6 @@
 # STATUS
 
-v0.3.2 tagged on green CI (2026-12-27). M14 (Read the scripts) done.
+Current milestone: M15 (Check the new reasons, 0.3.3), added after the 0.3.2 review: M14 renamed more files than it took back. Read ROADMAP M15 first. (v0.3.2 is tagged on green CI, 2026-12-27.)
 
 ## Counts
 
@@ -30,9 +30,7 @@ v0.3.2 tagged on green CI (2026-12-27). M14 (Read the scripts) done.
 
 ## Next milestone
 
-- ROADMAP.md has no M15 yet. The remaining out-of-scope files are reftests,
-  document-tree matching, and the running-script groups — a rendering
-  engine's job. The next wakeup picks up M15 when the maintainer adds it.
+- M15 (ROADMAP.md): start with step 1, recording the counts per directory and per reason.
 
 ## Blocked on
 
