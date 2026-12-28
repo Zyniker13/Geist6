@@ -34,12 +34,18 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   getPropertyValue custom-property reads extract. Percentage reads,
   container-query files, and typed arithmetic stay out with a specific reason.
 
-## Step 3 (template trees): attempted and reverted
+## Step 3 (template trees): attempted twice and reverted
 
 - The named-template expander was built and REVERTED: it created 60 failing
   cases because the template tests rely on cascade features the library does not
   resolve yet (@scope scoping, inherit() with a var(), registered custom
-  properties). The expander returns once those are fixed.
+  properties).
+- After the @scope (57e9d34) and inherit() (37b16d2) fixes, the expander was
+  rebuilt and emitted cases for scope-declarations.html, but they exposed a
+  cascade ORDERING bug: a bare declaration inside @scope (z-index: 2) must beat
+  an earlier :where(:scope) rule (z-index: 1) by source order, and the cascade
+  returns the wrong winner. The expander returns once the @scope declaration
+  ordering is fixed.
 
 ## Step 4 (getPropertyValue): extracted (bc5fc7d)
 
