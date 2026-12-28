@@ -4,9 +4,9 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
 ## Counts
 
-- WPT cases: 12627/12627 passed across 388 fixture files.
+- WPT cases: 12628/12628 passed across 388 fixture files.
 - expected-failures.txt: empty (0 lines).
-- Out-of-scope: 3253 files. The numeric-testcommon and getPropertyValue files
+- Out-of-scope: 3252 files. The numeric-testcommon and getPropertyValue files
   yield cases.
 
 ## Done (M15 steps 1-2, 4 partial)
@@ -22,6 +22,9 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   (test_math_used/test_math_computed) are read as assertion helpers.
 - Step 3 (library, 37b16d2): inherit(<custom-property>) resolves to the
   inherited value of the named custom property (CSS Values 5 §inherit).
+- Step 4 (6a20270): position joins the no-layout properties and its initial
+  value (static) resolves, so inherit-initial.html's position: inherit on the
+  root element extracts.
 - Step 4 (9585366 + 3e92ae3 + 26b2873 + 2f36daa + 21aa1f9 + 57e9d34 + bc5fc7d):
   the expander allows a no-layout property and reads a quoted option key; custom
   properties keep their token form; attr(<name> type(<type>), <fallback>)
