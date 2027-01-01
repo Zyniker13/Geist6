@@ -160,6 +160,24 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
     selectors in @scope) before the file can be taken back. The harness crash
     fix above is independent and kept.
 
+## The three ROADMAP-named files (M15 step 4 status)
+
+- `css/css-values/acos-asin-atan-atan2-computed.html` — EXTRACTED (35 cases
+  via the numeric-testcommon `test_math_used`/`test_angle_equals` helpers);
+  the 16 skipped cases genuinely need layout (percentage / flex-basis values).
+- `css/css-values/absolute-length-units-001.html` — still out of scope. It
+  asserts `getComputedStyle(el).width == getComputedStyle(el).height` for boxes
+  sized in absolute units (96px == 2.54cm == 25.4mm == 101.6q == 1in == 6pc ==
+  72pt). Two gaps block it: (1) the library does not convert absolute lengths
+  to px (`2.54cm` computes to `2.54cm`, `101.6q` does not even parse), and
+  `getComputedStyle().width` returns the USED value (px), which the cascade
+  does not compute for width/height (layout properties); (2) the assertion is
+  a computed-value COMPARISON (two getComputedStyle reads), a shape the
+  extractor does not handle. Needs absolute-length px conversion + a
+  computed-value-comparison extraction shape.
+- `css/css-cascade/scope-evaluation.html` — still out of scope; the deep
+  CSS Scoping gaps above.
+
 ## Blocked on
 
 - Nothing.
