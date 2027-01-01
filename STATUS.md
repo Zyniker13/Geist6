@@ -202,6 +202,55 @@ bug. The fix was REVERTED to keep the tree green (EF must be empty and every
 push green); re-land it together with the color-computation fixes. The ternary
 fix itself is correct and tested by the +236 cases it extracts.
 
+### Color-computation fixes identified and verified (M15 step 5)
+
+A later session traced the 79 failures to specific, fixable causes and verified
+each fix against the WPT (each took the failure count down with NO regression to
+any other file; the count fell 79 → 37):
+
+1. **none-component sRGB serialization** (18 cases, FIXED & verified): a color
+   with a `none` component serializes in the `color(srgb ...)` form, not
+   `rgb(none, ...)` (Color 4 §8.9). In `serialize(color:)`'s sRGB path, when any
+   component is `.none`, normalize the 0-255 number components by 255 (the
+   color() form uses [0, 1] fractions) and route through
+   `serializeColorFunction`. `rgb(128 none none)` → `color(srgb 0.501961 none
+   none)`.
+2. **none ALPHA preserves hsl/hwb** (2 cases, FIXED & verified): `hsl(120 100%
+   50% / none)` and `hwb(120 30% 50% / none)` keep their polar form (a none
+   alpha cannot serialize in legacy rgb()). In `parseHSLish` and `parseHWB`, a
+   none ALPHA also keeps the polar form (the existing none-COMPONENT check did
+   not cover a none alpha).
+3. **polar hue normalization** (FIXED & verified): an lch()/oklch() hue is an
+   angle normalized to [0, 360) in the computed value (Color 4 §8.4). In
+   `serializeLabLike`, normalize the third component (lch/oklch index 2) via
+   `((v % 360) + 360) % 360` (Swift: `truncatingRemainder`). `lch(10 20 -700)`
+   → `lch(10 20 20)`.
+
+**PITFALL found — lightness clamping must NOT be in serialization**: clamping
+the lightness (index 0) to [0, range] in `serializeLabLike` fixed
+`lab(400 0 10)` → `lab(100 0 10)` but BROKE 2 existing
+`color-computed-powerless.html` color-mix cases: `color-mix(in lch, oklch(0
+0.2 0))` expects `lch(-0.00996014 ...)` — a tiny NEGATIVE lightness from
+interpolation that must be preserved, not clamped to 0. The clamp belongs at
+PARSE/compute time for a SPECIFIED lab/lch value, not in serialization (which
+also covers color-mix results). REVERTED; do not re-add serialization-level
+lightness clamping.
+
+**Remaining after fixes 1-3 (37 failures)**: calc-in-color (26) — `hsl(calc(...),
+...)` / `hwb(calc(...), ...)` do not parse because the hsl/hwb parsers do not
+evaluate calc() in their components (the rgb() parser DOES: `rgb(calc(1+1),0,0)`
+→ `rgb(2,0,0)`); the fix is to evaluate calc() (with `sign()`, font-relative
+units) in the hsl/hwb component parsers. Plus nuanced lab rounding/clamping (11):
+hwb→sRGB off-by-one rounding (`rgb(77,127,...)` vs `rgb(77,128,...)` — the
+double-rounding trap), hue precision (`73.33859777674536` vs `73.3386`), negative
+chroma clamp (`lch(20 -20 0)` → `lch(20 0 0)`), color-mix precision. These are
+per-component nuances; each risks a regression, so pin each against the WPT.
+
+All of the above were REVERTED to keep the tree green (the extraction is blocked
+until calc-in-color and the lab nuances land). Re-land fixes 1-3 + the ternary
+extraction together with the calc-in-color evaluator support and the lab
+nuances. The tree is clean at 12631/12631.
+
 ## Blocked on
 
 - Nothing.
