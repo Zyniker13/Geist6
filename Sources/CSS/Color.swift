@@ -611,14 +611,21 @@ func parsePercentage(_ token: String) -> ColorComponent? {
 /// float precision: rounding to 8-bit happens only when an sRGB color
 /// serializes as rgb(), so relative-color keywords and color-mix() see the
 /// exact channel values.
-func hslToSRGB(hue: Double, s: ColorComponent, l: ColorComponent)
+///
+/// `clamp` controls whether the saturation and lightness clamp to [0, 100%]
+/// (Color 4 §8.4.5). A standalone hsl() color clamps (the default); the
+/// color-mix() and relative-color interpolation paths pass `false` so they
+/// interpolate the components as written (clamping during interpolation would
+/// change the mix result — the WPT color-mix-in-hsl and out-of-gamut cases).
+func hslToSRGB(hue: Double, s: ColorComponent, l: ColorComponent,
+               clamp: Bool = true)
     -> [ColorComponent]? {
     guard case .percentage(let satP) = s,
           case .percentage(let litP) = l else { return nil }
     let h = ((hue.truncatingRemainder(dividingBy: 360)) + 360)
         .truncatingRemainder(dividingBy: 360)
-    let sat = satP / 100.0
-    let lit = litP / 100.0
+    let sat = (clamp ? min(max(satP, 0), 100) : satP) / 100.0
+    let lit = (clamp ? min(max(litP, 0), 100) : litP) / 100.0
     let c = (1 - abs(2 * lit - 1)) * sat
     let x = c * (1 - abs((h / 60).truncatingRemainder(dividingBy: 2) - 1))
     let m = lit - c / 2
@@ -1529,7 +1536,7 @@ func rcHWBTargetNone(_ source: CSSColor, _ index: Int) -> ColorComponent? {
             }
         }
         guard let rgb = hslToSRGB(hue: h, s: .percentage(s),
-                                  l: .percentage(l)),
+                                  l: .percentage(l), clamp: false),
               rgb.count == 3 else { return nil }
         srgb = rgb.map(rcChannelToUnit)
         hueNone = isNone(comps[0]) || rcHSLZeroAchromatic(comps)
@@ -1636,7 +1643,7 @@ func rcZeroFilledViaSRGB(_ source: CSSColor,
             }
         }
         guard let rgb = hslToSRGB(hue: h, s: .percentage(s),
-                                  l: .percentage(l)),
+                                  l: .percentage(l), clamp: false),
               rgb.count == 3 else { return nil }
         srgb = rgb.map(rcChannelToUnit)
     case .hwb:
@@ -3012,7 +3019,8 @@ func parseRelativeNotation(funcName: String, args: String) -> CSSColor? {
                 break
             }
         }
-        if let rgb = hslToSRGB(hue: h, s: .percentage(s), l: .percentage(l)) {
+        if let rgb = hslToSRGB(hue: h, s: .percentage(s), l: .percentage(l),
+                               clamp: false) {
             let normalized = rgb.map { component -> ColorComponent in
                 switch component {
                 case .number(let v): return .number(v / 255.0)
@@ -3751,7 +3759,8 @@ func parseColorMix(args: String) -> CSSColor? {
                                 alpha: color.alpha, isColorFunction: false)
             }
             guard case .number(let h) = hsl[0],
-                  let rgb = hslToSRGB(hue: h, s: hsl[1], l: hsl[2]) else {
+                  let rgb = hslToSRGB(hue: h, s: hsl[1], l: hsl[2],
+                                      clamp: false) else {
                 return color
             }
             let channels: [ColorComponent] = rgb.map { component in
@@ -3784,7 +3793,8 @@ func parseColorMix(args: String) -> CSSColor? {
                                 alpha: color.alpha, isColorFunction: false)
             }
             guard case .number(let h) = hsl[0],
-                  let rgb = hslToSRGB(hue: h, s: hsl[1], l: hsl[2]) else {
+                  let rgb = hslToSRGB(hue: h, s: hsl[1], l: hsl[2],
+                                      clamp: false) else {
                 return color
             }
             let channels: [ColorComponent] = rgb.map { component in
@@ -4363,7 +4373,7 @@ func mixColors(_ c1: CSSColor, _ c2: CSSColor, space: ColorSpace,
                             alpha: resultAlpha)
         }
         guard let rgb = hslToSRGB(hue: h, s: .percentage(s),
-                                  l: .percentage(l)) else {
+                                  l: .percentage(l), clamp: false) else {
             return nil
         }
         // hslToSRGB returns 0-255; a color() value's sRGB components are in
@@ -5227,7 +5237,7 @@ public func srgbChannels(_ color: CSSColor) -> [Double]? {
         }
         guard let hh = h, let ss = s, let ll = l,
               let rgb = hslToSRGB(hue: hh, s: .percentage(ss),
-                                  l: .percentage(ll)) else { return nil }
+                                  l: .percentage(ll), clamp: false) else { return nil }
         var result: [Double] = []
         for c in rgb {
             switch c {
