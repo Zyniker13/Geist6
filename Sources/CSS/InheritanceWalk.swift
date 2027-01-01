@@ -769,6 +769,14 @@ func computedValueString(_ declaration: Declaration,
     if let fontSize, value.range(of: "em", options: .caseInsensitive) != nil {
         value = resolveFontRelativeUnits(value, pxPerEm: fontSize)
     }
+    // Resolve the absolute length units to px at 96dpi (CSS Values 3 §4.3):
+    // the computed value of an absolute length is its px value, so `2.54cm`
+    // computes to `96px`. This is pure arithmetic (no layout), so a width or
+    // height sized in absolute units needs no layout to compute.
+    if value.range(of: #"[-+]?\d(?:\.\d+)?(?:cm|mm|q|in|pc|pt)\b"#,
+                   options: .regularExpression) != nil {
+        value = resolveAbsoluteUnits(value)
+    }
     // Evaluate a math function to its computed value (CSS Values 4
     // §math-functions: a math function computes to its resolved value at
     // computed-value time). acos(1) computes to 0deg; calc(asin(sin(pi/2)))
@@ -1273,4 +1281,87 @@ func formatComputedPx(_ value: Double) -> [Character] {
         }
     }
     return Array(String(value) + "px")
+}
+
+/// The absolute length units whose computed value resolves to px at 96dpi
+/// (CSS Values 3 §4.3). The keys are the unit spellings; `mediaUnitToPixels`
+/// holds the conversion (a q is a quarter of a millimetre).
+let absoluteLengthUnits: [String] = ["cm", "mm", "q", "in", "pc", "pt"]
+
+/// Resolve the absolute length units (cm, mm, q, in, pc, pt) in a computed
+/// value to px at 96dpi (CSS Values 3 §4.3). A dimension is a number followed
+/// by one of these units at a word boundary; the boundary is the character
+/// before the NUMBER's start, so `2in` converts but `test-1in` (the `1` part
+/// of a name) does not. A dimension inside a string stays verbatim. The
+/// relative units (em, rem) and percentages are left untouched — em/rem
+/// resolve against the font size elsewhere, and a percentage needs the
+/// container (a layout read).
+func resolveAbsoluteUnits(_ text: String) -> String {
+    let chars = Array(text)
+    func partOfName(_ c: Character?) -> Bool {
+        guard let c, c.isASCII else { return false }
+        return c.isLetter || c.isNumber || c == "_" || c == "-"
+    }
+    var out: [Character] = []
+    out.reserveCapacity(chars.count)
+    var i = 0
+    while i < chars.count {
+        let c = chars[i]
+        if c == "\"" || c == "'" {
+            // A string: copy it verbatim.
+            let quote = c
+            out.append(c)
+            i += 1
+            while i < chars.count {
+                out.append(chars[i])
+                if chars[i] == "\\" && i + 1 < chars.count {
+                    out.append(chars[i + 1])
+                    i += 2
+                    continue
+                }
+                if chars[i] == quote { i += 1; break }
+                i += 1
+            }
+            continue
+        }
+        // A dimension: a number followed by an absolute unit at a word
+        // boundary.
+        if c.isNumber || c == "." || ((c == "+" || c == "-")
+            && i + 1 < chars.count && chars[i + 1].isNumber) {
+            let start = i
+            i += 1
+            while i < chars.count, chars[i].isNumber || chars[i] == "." {
+                i += 1
+            }
+            // Try each absolute unit at this position. The boundary is the
+            // character before the NUMBER's start, and the character after
+            // the unit must not continue a name.
+            var matched = false
+            if !partOfName(start > 0 ? chars[start - 1] : nil) {
+                for unit in absoluteLengthUnits {
+                    let unitChars = Array(unit)
+                    if i + unitChars.count <= chars.count,
+                       Array(chars[i..<(i + unitChars.count)]) == unitChars,
+                       (i + unitChars.count >= chars.count
+                           || !partOfName(chars[i + unitChars.count])) {
+                        if let number = Double(String(chars[start..<i])),
+                           number.isFinite {
+                            let px = number * mediaUnitToPixels(unit)
+                            out.append(contentsOf: formatComputedPx(px))
+                            i += unitChars.count
+                            matched = true
+                        }
+                        break
+                    }
+                }
+            }
+            if matched { continue }
+            // Not an absolute dimension: copy the number verbatim.
+            out.append(contentsOf: chars[start..<i])
+            continue
+        }
+        out.append(c)
+        i += 1
+    }
+    return String(out)
 }

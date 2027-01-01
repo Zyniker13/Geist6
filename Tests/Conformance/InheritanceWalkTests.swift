@@ -70,6 +70,55 @@ final class InheritanceWalkTests: XCTestCase {
         XCTAssertEqual(result["width"], "10px")
     }
 
+    // MARK: - Absolute lengths resolve to px (CSS Values 3 §4.3)
+
+    func testAbsoluteLengthsResolveToPixels() {
+        // The computed value of an absolute length resolves to px at 96dpi
+        // (CSS Values 3 §4.3: the CSS inch is 96px, a pc is 1/6 in, a pt is
+        // 1/72 in, a cm is 1/2.54 in, a mm is 1/25.4 in, a q is 1/4 mm). The
+        // WPT's absolute-length-units-001 pins these: 96px == 2.54cm ==
+        // 25.4mm == 101.6q == 1in == 6pc == 72pt, so every one of these
+        // computes to the same px value.
+        let cases: [(String, String)] = [
+            ("96px", "96px"),
+            ("2.54cm", "96px"),
+            ("25.4mm", "96px"),
+            ("101.6q", "96px"),
+            ("1in", "96px"),
+            ("6pc", "96px"),
+            ("72pt", "96px"),
+            ("1px", "1px"),
+            ("0.5in", "48px"),
+            ("12pt", "16px"),
+        ]
+        for (input, expected) in cases {
+            let result = inheritedValues(parent: [:],
+                                         declarations: [decl("width", input)])
+            XCTAssertEqual(result["width"], expected,
+                           "width: \(input) should compute to \(expected)")
+        }
+    }
+
+    func testAbsoluteLengthInsideCalcResolvesToPixels() {
+        // An absolute length inside a calc() also resolves: the computed
+        // value of calc(1in + 1px) is 97px.
+        let result = inheritedValues(parent: [:],
+                                     declarations: [decl("width", "calc(1in + 1px)")])
+        XCTAssertEqual(result["width"], "97px")
+    }
+
+    func testRelativeLengthsAreNotConvertedByThisRule() {
+        // em/rem stay relative (resolved elsewhere against the font size);
+        // a percentage stays a percentage (needs the container, which is a
+        // layout read). This rule converts only the absolute units.
+        let em = inheritedValues(parent: [:],
+                                 declarations: [decl("width", "2em")])
+        XCTAssertEqual(em["width"], "2em")
+        let pct = inheritedValues(parent: [:],
+                                  declarations: [decl("width", "50%")])
+        XCTAssertEqual(pct["width"], "50%")
+    }
+
     // MARK: - Inherited properties inherit
 
     func testInheritedPropertyInheritsFromParent() {
