@@ -91,16 +91,33 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   right-to-left walk indexed past the end (Index out of range). A unit test
   pins the descendant-combinator case. WPT 12631/12631, EF empty.
 - Investigated the `test_scope` extraction for scope-evaluation.html (a
-  ROADMAP-named file): an anonymous `<template>` followed by a
+  ROADMAP-named file): an anonymous `<template>` followed by
   `test_scope(document.currentScript, callback)` script. The extractor was
   built (template content as the static tree under `<main id=main>`, the
   callback's `assert_green`/`assert_not_green` as cascade cases) and yielded
-  60 cases, but 31 failed on genuine library gaps — `@scope ... to ...`
-  scope-end exclusion, `:has()`/`:scope` inside a scope prelude, and
-  `:where(main *)` base-rule application. Reverted the extraction (the file
-  stays out of scope) because EF must be empty for the v0.3.3 tag and these
-  31 failures need a focused @scope/:has() library effort first. The harness
-  crash fix above is independent and kept.
+  60 cases. Two real fixes landed from the investigation, then the extraction
+  was reverted because the remaining failures need deep CSS Scoping work and
+  EF must be empty for the v0.3.3 tag:
+  - A `#id` target (`.a`-style selectors like `#above`) must carry its id in
+    `targetId`, not `targetSelector`: the harness's class-based finder matches
+    the synthetic root's empty class list for a `#id` left in targetSelector.
+    This alone took the failures from 31 to 15.
+  - The "scope can not match its own root without :scope" rule (CSS Scoping 1
+    §scope-at-rule): a selector inside `@scope` that does not contain `:scope`
+    does not match the scope root, only its descendants. Implemented as
+    `selectorContainsScope` + a root-exclusion check in the cascade's scope
+    containment; it took the failures from 15 to 11. Both fixes were reverted
+    with the extraction (untested without it); re-land them with the
+    extraction.
+  - The remaining 11 failures are deep CSS Scoping semantics, each verified
+    correct-by-hand against the WPT: NESTED `@scope` (an inner scope whose
+    root is an ancestor of the outer scope's root must be empty — the inner
+    root is not in the outer scope's subtree), `:has()`/`:scope` inside a
+    scope prelude, and `:scope`-leading target selectors (`:scope > span`,
+    which `findTargetBySelector` cannot resolve because `:scope` is not an
+    element attribute). These need a focused CSS Scoping library effort
+    (nested-scope containment, `:scope` target resolution) before the file can
+    be taken back. The harness crash fix above is independent and kept.
 
 ## Blocked on
 
