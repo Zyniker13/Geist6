@@ -1047,30 +1047,51 @@ func findTarget(_ root: MatchingTree, classes: [String]) -> MatchingTree? {
 func findTargetBySelector(_ root: MatchingTree, selector: String) -> MatchingTree? {
     // Parse the selector into compounds and the combinators between them.
     // A combinator is `>`, `+`, `~`, or whitespace; the compounds are the
-    // type/class/id chains between them.
+    // type/class/id chains between them. A RUN of combinators (the spaces
+    // around a `>`, for example) collapses to ONE combinator: a non-space
+    // combinator (`>`/`+`/`~`) in the run wins over a space, so `a > b` and
+    // `a>b` both give one child combinator. The pending combinator is
+    // committed when the next compound starts, so each gap between two
+    // compounds carries exactly one combinator (the right-to-left walk
+    // indexes combinators[i] against the gap between compounds[i] and
+    // compounds[i+1]).
     var compounds: [String] = []
     var combinators: [Character] = []
     var current = ""
+    var pending: Character? = nil
     var i = selector.startIndex
     while i < selector.endIndex {
         let c = selector[i]
         if c == " " || c == ">" || c == "+" || c == "~" {
-            if !current.isEmpty {
-                compounds.append(current)
-                current = ""
+            // In a combinator run: a space sets the pending descendant
+            // combinator (if none set yet); a `>`/`+`/`~` overrides it.
+            if c == " " {
+                if pending == nil { pending = " " }
+            } else {
+                pending = c
             }
-            // A run of combinators: the first non-whitespace one wins (a
-            // space around `>` is the same as `>`).
-            if c != " " {
-                if combinators.isEmpty || combinators.last != c {
-                    combinators.append(c)
+            i = selector.index(after: i)
+            continue
+        }
+        // A compound character: commit any pending combinator before the
+        // compound. The compound before the combinator (current) is flushed
+        // to compounds when the combinator commits. A pending combinator with
+        // no preceding compound is a leading combinator (a relative selector's
+        // first compound), which this scanner does not model, so it is
+        // dropped.
+        if !current.isEmpty || !compounds.isEmpty {
+            if let p = pending {
+                if !current.isEmpty {
+                    compounds.append(current)
+                    current = ""
                 }
-            } else if !combinators.isEmpty && combinators.last != " " {
-                combinators.append(" ")
+                combinators.append(p)
+                pending = nil
             }
         } else {
-            current.append(c)
+            pending = nil
         }
+        current.append(c)
         i = selector.index(after: i)
     }
     if !current.isEmpty { compounds.append(current) }
@@ -2239,6 +2260,37 @@ final class WPTConformanceTests: XCTestCase {
             searchRange = idx..<html.endIndex
         }
         return false
+    }
+
+    /// findTargetBySelector resolves a descendant-combinator target (`.first
+    /// .a`) without tripping on the combinator/compound counts: a space
+    /// combinator between two compounds is recorded even when it is the first
+    /// combinator, so the right-to-left walk has a combinator for every gap.
+    /// (A regression guard: the space was dropped when the combinators array
+    /// was empty, so `.first .a` left one fewer combinator than compound gaps
+    /// and the walk indexed past the end.)
+    func testFindTargetBySelectorDescendantCombinator() {
+        let tree: [String: Any] = [
+            "tag": "#root", "classes": [], "children": [
+                ["tag": "main", "classes": [], "children": [
+                    ["tag": "div", "classes": ["first"], "children": [
+                        ["tag": "div", "classes": ["a"], "children": []]
+                    ]],
+                    ["tag": "div", "classes": ["second"], "children": [
+                        ["tag": "div", "classes": ["a"], "children": []]
+                    ]]
+                ]]
+            ]
+        ]
+        let root = MatchingTree.build(from: tree)
+        // The first `.a` (under `.first`) is found; the selector does not
+        // crash on the descendant combinator.
+        let target = findTargetBySelector(root, selector: ".first .a")
+        XCTAssertNotNil(target)
+        XCTAssertTrue(target?.classNames.contains("a") ?? false)
+        // A child combinator and a single compound still resolve.
+        XCTAssertNotNil(findTargetBySelector(root, selector: ".a"))
+        XCTAssertNil(findTargetBySelector(root, selector: ".missing .a"))
     }
 }
 
