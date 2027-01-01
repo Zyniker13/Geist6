@@ -594,6 +594,25 @@ their blockers, investigated:
     relative-color serialization and color-mix parsed forms block the take-back.
     The mapping was reverted (EF must be empty); tree green at 12867/12867.
 
+  - A LATER session investigated the `calc(0 / 0)` → `0px` gap: `normalizeNaNUnit("")`
+    (a unitless NaN) falls through to `default: return "px"`, so `calc(0 / 0)`
+    serializes as `0px`. Changing it to `case "": return ""` (a unitless NaN →
+    a unitless 0, Values 4 §10.4) fixed the WPT color-valid hue cases
+    (`hsl(calc(0 / 0) 100% 50%)` → `rgb(255, 0, 0)`, `hwb(calc(0 / 0) 20% 10%)`
+    → `rgb(230, 51, 51)`) with no WPT regression — BUT it broke 4 existing unit
+    tests in ValueMathTests.swift (`testExactCalcKeepsFullPrecision`,
+    `testModAndRem`, `testPreExistingFunctionsStillWork`,
+    `testRoundModRemZeroDivisorIsNaN`) that explicitly expect
+    `evaluateCalc("0 / 0")` → `"0px"` (a deliberate prior design: "unitless
+    resolves to px"). This is a genuine conflict between the existing unit tests
+    and the WPT color-valid cases. REVERTED to keep the tree green (the
+    color-valid take-back is blocked by 1629 other failures — relative-color,
+    color-mix — so the `calc(0 / 0)` cases are a tiny subset that would not
+    unblock it). Resolving the conflict needs a decision on whether
+    `calc(0 / 0)` is `0` or `0px` in different contexts (a standalone unitless
+    calc vs an angle/hue context), and updating the conflicting unit tests if
+    the WPT-aligned `0` is correct. Tree green at 12867/12867.
+
 ## Blocked on
 
 - Nothing.
