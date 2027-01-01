@@ -1485,6 +1485,19 @@ final class ColorTests: XCTestCase {
         assertColorComputes("rgba(0, 0, 0, calc(0 / 0))", to: "rgba(0, 0, 0, 0)")
     }
 
+    // A non-finite hue (calc(infinity), calc(-infinity)) has no direction, so
+    // it normalizes to 0 (Color 4 §8.4.5/§8.4.9; the WPT color-valid-hsl /
+    // color-valid-hwb cases). Without the guard in hslToSRGB / hwbToSRGB the
+    // truncatingRemainder on an infinite hue yields NaN and the channels come
+    // out NaN. (calc(0 / 0) is a separate evaluator gap — division by zero —
+    // and does not parse yet.)
+    func testNonFiniteHueNormalizesToZero() {
+        assertColorComputes("hsl(calc(infinity) 100% 50%)", to: "rgb(255, 0, 0)")
+        assertColorComputes("hsl(calc(-infinity) 100% 50%)", to: "rgb(255, 0, 0)")
+        assertColorComputes("hwb(calc(infinity) 20% 10%)", to: "rgb(230, 51, 51)")
+        assertColorComputes("hwb(calc(-infinity) 20% 10%)", to: "rgb(230, 51, 51)")
+    }
+
     // CSS comments may appear anywhere whitespace is allowed, including inside a
     // color function; they must not affect parsing (CSS Syntax 3.1; the WPT
     // color-computed-rgb and color-computed-named-color cases pin this).

@@ -622,8 +622,18 @@ func hslToSRGB(hue: Double, s: ColorComponent, l: ColorComponent,
     -> [ColorComponent]? {
     guard case .percentage(let satP) = s,
           case .percentage(let litP) = l else { return nil }
-    let h = ((hue.truncatingRemainder(dividingBy: 360)) + 360)
-        .truncatingRemainder(dividingBy: 360)
+    // A non-finite hue (calc(infinity), calc(0 / 0), a NaN) has no direction,
+    // so it normalizes to 0 (Color 4 §8.4.5; the WPT
+    // `hsl(calc(infinity) 100% 50%)` computes to `rgb(255, 0, 0)`). Without
+    // this guard truncatingRemainder on an infinite hue yields NaN and the
+    // channels come out NaN.
+    let h: Double
+    if hue.isFinite {
+        h = ((hue.truncatingRemainder(dividingBy: 360)) + 360)
+            .truncatingRemainder(dividingBy: 360)
+    } else {
+        h = 0
+    }
     let sat = (clamp ? min(max(satP, 0), 100) : satP) / 100.0
     let lit = (clamp ? min(max(litP, 0), 100) : litP) / 100.0
     let c = (1 - abs(2 * lit - 1)) * sat
@@ -782,8 +792,17 @@ func hwbToSRGB(hue: Double, wh: ColorComponent, bl: ColorComponent,
                round8: Bool = false) -> [ColorComponent]? {
     guard case .percentage(let whP) = wh,
           case .percentage(let blP) = bl else { return nil }
-    let h = ((hue.truncatingRemainder(dividingBy: 360)) + 360)
-        .truncatingRemainder(dividingBy: 360)
+    // A non-finite hue (calc(infinity), calc(0 / 0), a NaN) has no direction,
+    // so it normalizes to 0 (Color 4 §8.4.9; the WPT
+    // `hwb(calc(infinity) 20% 10%)` computes to `rgb(230, 51, 51)`). Without
+    // this guard truncatingRemainder on an infinite hue yields NaN.
+    let h: Double
+    if hue.isFinite {
+        h = ((hue.truncatingRemainder(dividingBy: 360)) + 360)
+            .truncatingRemainder(dividingBy: 360)
+    } else {
+        h = 0
+    }
     let w = whP / 100.0
     let b = blP / 100.0
     if w + b >= 1 {
