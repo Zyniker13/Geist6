@@ -542,6 +542,22 @@ their blockers, investigated:
     needs the clamp confined to the standalone-hsl path (a flag or a separate
     conversion for color-mix), not a blanket clamp in `hslToSRGB`.
 
+  - A LATER session landed the path-confined clamp (928ef55): `hslToSRGB`
+    gained a `clamp: Bool = true` parameter; the standalone hsl() parse
+    (`parseHSLish`, `plainHSLToSRGBColor`) clamps (the default), and the seven
+    color-mix / relative-color / interpolation call sites pass `clamp: false`
+    so they interpolate the components as written. This fixed the standalone
+    negative-saturation cases (`hsl(0 -50% 40%)` → `rgb(102, 102, 102)`) with
+    ZERO regressions (12867/12867, check.sh ok, CI green). It is a genuine,
+    correct improvement landed on its own.
+  - The color-valid mapping was re-tested against the landed clamp and still
+    exposes 1633 failures (down only 4 from 1637 — the negative-saturation
+    cases): relative-color (906), color-mix (677), and the remaining rgb/hsl/hwb
+    special-float-hue and calc-preservation cases. So the clamp alone does not
+    unblock the take-back; it still needs relative-color and color-mix parsed
+    forms, special-float hue, and calc-preservation-when-layout-dependent. The
+    mapping was reverted (EF must be empty); tree green at 12867/12867.
+
 ## Blocked on
 
 - Nothing.
