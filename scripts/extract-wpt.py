@@ -3514,6 +3514,119 @@ def expand_template_cascade(js, html, col, relpath=""):
         col.cases.append(case)
 
 
+def expand_test_scope_cascade(js, html, col, relpath=""):
+    """Extract cascade cases from a scope-evaluation file: each
+    `test_scope(document.currentScript, () => {...})` call appends the
+    <template> immediately before its <script> into <main>, then runs the
+    callback's assertions. The template's content is a static tree for that
+    test (the ROADMAP M15: a literal template set before the assertions is
+    static), so the tree under test is <main> + the template's content, and
+    the stylesheet is the file's <style> + the template's <style> (the
+    @scope block). The assertions are `assert_green(selector)` /
+    `assert_not_green(selector)` helpers: green is `rgb(0, 128, 0)`,
+    not-green is `rgb(0, 0, 0)`. The test_scope third argument names the
+    test; it is part of the case identity so cases from different tests keep
+    distinct identities instead of collapsing."""
+    if "test_scope(" not in js or "assert_green(" not in js:
+        return
+    extracted = False
+    html_no_scripts = re.sub(r"(<script\b[^>]*>).*?(</script\s*>)",
+                             r"\1\2", html, flags=re.S | re.I)
+    html_no_templates = re.sub(r"<template\b[^>]*>.*?</template\s*>", "",
+                               html_no_scripts, flags=re.S | re.I)
+    file_styles = style_blocks(html_no_templates)
+    base_style = "\n".join(file_styles)
+    main_m = re.search(r"<main\b[^>]*>(.*?)</main\s*>", html, re.S | re.I)
+    if not main_m:
+        return
+    main_inner = main_m.group(1)
+    script_ranges = [(m.start(), m.end())
+                     for m in re.finditer(r"<script\b[^>]*>.*?</script\s*>",
+                                          html, re.S | re.I)]
+
+    def in_script(pos):
+        return any(s <= pos < e for s, e in script_ranges)
+
+    pos = 0
+    while pos < len(html):
+        tpl_m = re.search(r"<template\b[^>]*>(.*?)</template\s*>",
+                          html[pos:], re.S | re.I)
+        if not tpl_m:
+            break
+        tpl_start = pos + tpl_m.start()
+        if in_script(tpl_start):
+            enclosing = [e for s, e in script_ranges if s <= tpl_start < e]
+            pos = max(enclosing) if enclosing else pos + tpl_m.end()
+            continue
+        tpl_end = pos + tpl_m.end()
+        template_body = tpl_m.group(1)
+        after = html[tpl_end:]
+        script_m = re.match(r"\s*<script\b[^>]*>(.*?)</script\s*>", after,
+                            re.S | re.I)
+        if not script_m or "test_scope(document.currentScript" not in \
+                script_m.group(1):
+            pos = tpl_end
+            continue
+        script_body = script_m.group(1)
+        template_style = ""
+        sm = re.search(r"<style\b[^>]*>(.*?)</style\s*>", template_body,
+                       re.S | re.I)
+        if sm:
+            template_style = sm.group(1)
+        content_no_style = re.sub(r"<style\b[^>]*>.*?</style\s*>", "",
+                                  template_body, flags=re.S | re.I)
+        tree = parse_html_tree(f"<main>{main_inner}{content_no_style}</main>")
+        if tree is None:
+            pos = tpl_end + (script_m.end() if script_m else 0)
+            continue
+        style = base_style + "\n" + template_style
+        name_m = re.search(
+            r"test_scope\(document\.currentScript,\s*\(\)\s*=>\s*\{.*?\}\s*,"
+            r"\s*['\"]([^'\"]+)['\"]",
+            script_body, re.S)
+        test_name = name_m.group(1) if name_m else ""
+        for am in re.finditer(
+                r"\bassert_(green|not_green)\(\s*['\"]([^'\"]+)['\"]\s*\)",
+                script_body):
+            kind, selector = am.group(1), am.group(2)
+            expected = ("rgb(0, 128, 0)" if kind == "green"
+                        else "rgb(0, 0, 0)")
+            prop = "background-color"
+            has_combinator = re.search(r"[>+~]|\s", selector) is not None
+            node = None if has_combinator else query_first({}, tree, selector)
+            target_id = node.get("id") if node else None
+            tree_json = json.dumps(encode_node(tree), ensure_ascii=False)
+            target_label = target_id or selector
+            if test_name:
+                target_label = f"{target_label} [{test_name}]"
+            case = {
+                "kind": "cascade",
+                "input": f"{target_label}|{prop}|{expected}",
+                "property": prop,
+                "expected": expected,
+                "tree": tree_json,
+                "style": style,
+                "targetSelector": (f"#{target_id}" if target_id else selector),
+                "targetClasses": [],
+                "targetId": target_id,
+            }
+            key = ("cascade", target_label, prop, expected, style)
+            if key in col.seen:
+                continue
+            col.seen.add(key)
+            col.cases.append(case)
+            extracted = True
+        pos = tpl_end + (script_m.end() if script_m else 0)
+    # The test_scope expander extracted the file's cases: the general cascade
+    # extractors' conservative "mutates the tree" / "dynamic arguments" skips
+    # (the test harness's own appendChild/cloneNode plumbing and the
+    # test_scope helper's dynamic arguments) are redundant for a file this
+    # expander handles, so drop them.
+    if extracted:
+        col.skips = [(d, r) for (d, r) in col.skips
+                     if d not in ("cascade", "test_scope")]
+
+
 def resolve_selector_to_id(tree, selector):
     """The id of the element in the tree that the selector matches (a simple
     .class or #id or tag selector)."""
@@ -3805,6 +3918,7 @@ def extract_file(path, relpath):
     expand_cascade(js, html, col, relpath)
     expand_cascade_elements(js, html, col, relpath)
     expand_template_cascade(js, html, col, relpath)
+    expand_test_scope_cascade(js, html, col, relpath)
     expand_math_tests(js, html, col, relpath)
     # currentcolor context set in a <style> block rather than in script:
     # attach it to cases that use the keyword and have no per-case color,

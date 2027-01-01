@@ -143,9 +143,6 @@ css/css-cascade/scope-declaration-list-crash.html	file	no inline script, not a t
 css/css-cascade/scope-declarations.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-cascade/scope-deep.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-deep.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-cascade/scope-evaluation.html	cascade	mutates the tree or listens for events; needs dynamic behavior
-css/css-cascade/scope-evaluation.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-cascade/scope-evaluation.html	test_scope	dynamic arguments
 css/css-cascade/scope-featureless-ref.html	file	no inline script, not a test
 css/css-cascade/scope-featureless.html	file	no inline script, not a test
 css/css-cascade/scope-focus.html	cascade	tests dynamic re-matching

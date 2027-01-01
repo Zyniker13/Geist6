@@ -1053,6 +1053,14 @@ func findTarget(_ root: MatchingTree, classes: [String]) -> MatchingTree? {
 /// combinator names the target; the earlier compounds constrain the
 /// ancestor, which the walk approximates by scanning all descendants.
 func findTargetBySelector(_ root: MatchingTree, selector: String) -> MatchingTree? {
+    // The :scope context: the element the WPT's querySelector runs on. The
+    // fixture tree is #root > main > ... with the synthetic #root transparent,
+    // so the context is the synthetic root's first element child (main), or
+    // the root itself when it is not synthetic (scope-evaluation:
+    // main.querySelector(':scope > span')).
+    let scopeContext: MatchingTree = root.isSyntheticRoot
+        ? (root.childElements.first ?? root)
+        : root
     // Parse the selector into compounds and the combinators between them.
     // A combinator is `>`, `+`, `~`, or whitespace; the compounds are the
     // type/class/id chains between them. A RUN of combinators (the spaces
@@ -1134,6 +1142,13 @@ func findTargetBySelector(_ root: MatchingTree, selector: String) -> MatchingTre
         }
     }
     func matchesCompound(_ node: MatchingTree, _ compound: String) -> Bool {
+        // :scope in a target selector is the querySelector's context, not the
+        // @scope root (scope-evaluation: main.querySelector(':scope > span')
+        // — :scope is main). The manual compound parser below would read
+        // ":scope" as a type name and never match, so check it first.
+        if compound.contains(":scope") {
+            return node === scopeContext
+        }
         var t: String?
         var cs: [String] = []
         var is_: String?
