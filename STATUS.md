@@ -37,12 +37,16 @@ the three named files to yield cases. Two of three named files now yield cases
   combinator handling is unreliable (`.a > div` wrongly resolved to #above),
   so the expander now records a target id only for a SIMPLE selector and
   carries a combinator selector as targetSelector for the harness. The
-  remaining 10 failures are :scope target resolution in the harness (3:
-  `:scope > span`, `:scope > .b > span`) and scope-end / nested containment
-  edge cases in the library (7: `.a > .b > span`, `.a > div`, `.b`, `inner`,
-  `.a > span` under `to (...)` limits). Landing it needs those 10 green (EF
-  must stay empty for the tag). The expander + the duplication fix are
-  reverted to keep green; re-apply them with the 10 fixes.
+  remaining 10 failures are NOT library scope-end bugs — the scope-end
+  containment is correct (pinned by testScopeEndExcludesTheScopeEndElement and
+  testScopeEndScopeExcludesEverything, d4e5bd1, both pass). They are
+  extraction/harness target-resolution issues: the case points at the wrong
+  element or the harness resolves the target/scope root differently than the
+  direct cascade (the `to (:scope > .b)` and `to (:scope)` scope-ends, and the
+  `.b`/`inner`/`.a > div`/`.a > span` targets). Landing it needs the harness
+  target/scope resolution fixed so the extracted cases match the direct-cascade
+  result (EF must stay empty for the tag). The expander is reverted to keep
+  green; re-apply it with the harness fix.
 - color-valid (5 files): blocked on ONE architectural decision — whether
   color-mix()/relative-color computed values resolve to a concrete color or
   preserve their function form. 1117 of the 1163 remaining failures.
