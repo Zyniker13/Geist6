@@ -121,6 +121,17 @@ final class ValueMathTests: XCTestCase {
         XCTAssertNil(evaluateCalc("max()"))
     }
 
+    // The quarter-millimetre length unit is case-insensitive: both `q` and
+    // `Q` are valid (CSS Syntax 4.3.3; Values 4 §10.4 absolute lengths). The
+    // value parser listed only `Q`, so `101.6q` was rejected; both cases are
+    // now accepted as lengths.
+    func testQuarterMillimetreUnitIsCaseInsensitive() {
+        XCTAssertNotNil(parseValue("101.6q"))
+        XCTAssertNotNil(parseValue("101.6Q"))
+        // It is a length: it participates in length arithmetic.
+        XCTAssertEqual(evaluateCalc("101.6q - 1.6q"), "100q")
+    }
+
     func testClamp() {
         // clamp(min, val, max) = max(min, min(val, max)).
         XCTAssertEqual(evaluateCalc("clamp(1, 5, 9)"), "5")

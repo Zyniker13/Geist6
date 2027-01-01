@@ -68,9 +68,9 @@ public func parseValue(_ input: String) -> CSSValue? {
 let knownValueUnits: Set<String> = [
     // Lengths.
     "px", "em", "rem", "ex", "ch", "ic", "lh", "rlh", "cap", "cm", "mm", "Q",
-    "pt", "pc", "in", "vb", "vi", "svh", "svb", "svmin", "svmax", "lvh", "lvw",
-    "lvmin", "lvmax", "dvh", "dvw", "dmin", "dmax", "vmin", "vmax", "vh", "vw",
-    "cqw", "cqh", "cqi", "cqb", "cmin", "cmax",
+    "q", "pt", "pc", "in", "vb", "vi", "svh", "svb", "svmin", "svmax", "lvh",
+    "lvw", "lvmin", "lvmax", "dvh", "dvw", "dmin", "dmax", "vmin", "vmax",
+    "vh", "vw", "cqw", "cqh", "cqi", "cqb", "cmin", "cmax",
     // Angles.
     "deg", "grad", "rad", "turn",
     // Time.
@@ -466,10 +466,10 @@ func valueTypeCategory(_ group: [ComponentValue]) -> String? {
 func dimensionCategory(_ unit: String) -> String {
     switch unit {
     case "px", "em", "rem", "ex", "ch", "ic", "lh", "rlh", "cap", "cm", "mm",
-            "Q", "pt", "pc", "in", "vb", "vi", "svh", "svb", "svmin", "svmax",
-            "lvh", "lvw", "lvmin", "lvmax", "dvh", "dvw", "dmin", "dmax",
-            "vmin", "vmax", "vh", "vw", "cqw", "cqh", "cqi", "cqb", "cmin",
-            "cmax":
+            "Q", "q", "pt", "pc", "in", "vb", "vi", "svh", "svb", "svmin",
+            "svmax", "lvh", "lvw", "lvmin", "lvmax", "dvh", "dvw", "dmin",
+            "dmax", "vmin", "vmax", "vh", "vw", "cqw", "cqh", "cqi", "cqb",
+            "cmin", "cmax":
         return "length-percentage"
     case "deg", "grad", "rad", "turn":
         return "angle"
