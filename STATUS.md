@@ -215,6 +215,16 @@ out-of-scope 3251 → 3244.
     an absolute-length width/height to px) and 3 (the computed-value-comparison
     extraction shape) remain before the absolute-length file can be taken back.
     Tree green at 12867/12867.
+  - A LATER session assessed parts 2 + 3 and decided they are NOT worth the
+    effort for the out-of-scope reduction: the absolute-length file has only
+    ONE out-of-scope line, so completing the whole feature removes 1 line
+    (3244 → 3243), far short of the 7+ lines needed to bring the list under
+    M14's 3238. The feature is a real used-value + comparison-extraction
+    improvement, but it does not advance the v0.3.3 tag threshold on its own,
+    and the other remaining files (color-valid, minmax, scope-evaluation) are
+    each blocked by deep architectural work. Parts 2 + 3 are left for a future
+    session that wants the used-value/comparison capability for its own sake,
+    not for the out-of-scope count. Tree green at 12867/12867.
 - `css/css-cascade/scope-evaluation.html` — still out of scope; the deep
   CSS Scoping gaps above.
 
