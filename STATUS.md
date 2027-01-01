@@ -625,6 +625,20 @@ their blockers, investigated:
     parsed-form serialization (444) and color-mix parsed forms (673) plus the
     small rgb/hsl/hwb subset; the single-arg mapping fix and the special-float-hue
     fix are ready to land with them. Tree green at 12867/12867.
+  - A LATER session traced the color-mix group (673 failures) to a FUNDAMENTAL
+    semantic difference: the WPT expects a `color-mix(in srgb, red, blue)`
+    computed value to PRESERVE the color-mix form (`color-mix(in srgb, red,
+    blue)`), but the library RESOLVES it to a single color (`color(srgb 0.5 0
+    0.5)`). The library computes color-mix() to a resolved color; the WPT's
+    parsed-form check expects the color-mix() syntax preserved. This is a deep
+    architectural question (does a color-mix() computed value resolve or stay a
+    function?), not a quick fix — and it contradicts the library's current
+    resolution behavior, so changing it risks every color-mix consumer. Combined
+    with the relative-color parsed-form serialization gap (444), the color-valid
+    take-back is fundamentally blocked by these computed-value semantics. The
+    mapping was reverted (EF must be empty); tree green at 12867/12867. The
+    color-valid take-back needs a deliberate decision on color-mix()/relative-
+    color computed-value preservation before it can proceed.
 
 ## Blocked on
 
