@@ -109,15 +109,36 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
     containment; it took the failures from 15 to 11. Both fixes were reverted
     with the extraction (untested without it); re-land them with the
     extraction.
-  - The remaining 11 failures are deep CSS Scoping semantics, each verified
-    correct-by-hand against the WPT: NESTED `@scope` (an inner scope whose
-    root is an ancestor of the outer scope's root must be empty — the inner
-    root is not in the outer scope's subtree), `:has()`/`:scope` inside a
-    scope prelude, and `:scope`-leading target selectors (`:scope > span`,
-    which `findTargetBySelector` cannot resolve because `:scope` is not an
-    element attribute). These need a focused CSS Scoping library effort
-    (nested-scope containment, `:scope` target resolution) before the file can
-    be taken back. The harness crash fix above is independent and kept.
+  - The remaining failures are deep CSS Scoping semantics, each verified
+    correct-by-hand against the WPT. A follow-up session landed FOUR more
+    correct fixes that took the scope-evaluation failures from 11 to 6 (no
+    other file regressed; WPT otherwise 12631/12631):
+    1. A full scope STACK on the cascade declaration (outermost first) so a
+       nested @scope's containment is checked against EVERY enclosing scope:
+       an inner scope whose root is not within an outer scope's subtree is
+       empty (11 → 10).
+    2. A `:scope` in a scope-START prelude matches the ENCLOSING scope's root
+       (`resolveScopeRoot` threads `enclosingScopeRoot`), so an inner
+       `@scope (:scope > .b)` resolves `.b` under the outer root (10 → 8).
+    3. A `:scope` in a scope-END selector matches the scope root
+       (`crossesScopeEnd` threads the root) (8 → 6).
+    4. (from above) the root-exclusion rule for non-`:scope` selectors.
+    These four were reverted with the extraction (untested without it); re-land
+    them together with the extraction.
+  - The remaining 6 scope-evaluation failures, precisely:
+    - 3 "no target element": `:scope`-LEADING target selectors (`:scope >
+      span`, `:scope > .b > span`). `findTargetBySelector` cannot resolve
+      `:scope` because it is not an element attribute and the case carries no
+      scopeRoot; the harness needs to resolve `:scope` against the style's
+      @scope root for the target.
+    - 3 cascade winners: a RELATIVE selector inside @scope (`@scope (.a) {
+      > span { green } }` — a leading combinator scoped to the root) and
+      nested `@scope (:scope) { span { } }` preludes. These need relative-
+      selector-in-@scope and nested-`:scope`-prelude handling.
+    Together these need a focused CSS Scoping library effort (nested-scope
+    containment, `:scope` target resolution, relative selectors in @scope)
+    before the file can be taken back. The harness crash fix above is
+    independent and kept.
 
 ## Blocked on
 
