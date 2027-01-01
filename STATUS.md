@@ -517,6 +517,19 @@ their blockers, investigated:
     is correct; the library is not ready for these parsed forms. Re-land it
     together with relative-color and color-mix parsed-form support (and the
     rgb/hsl/hwb parsed-form gaps). The tree is clean at 12867/12867.
+  - A LATER session examined the rgb/hsl/hwb subset (54 failures) and confirmed
+    it is ALSO deep, not just relative-color/color-mix: negative-saturation
+    clamping (`hsl(0 -50% 40%)` → `rgb(102, 102, 102)`, the library gives
+    `rgb(51, 153, 153)`), special-float hue (`hsl(calc(infinity) 100% 50%)` →
+    `rgb(255, 0, 0)`, the library gives `rgb(255, 0, nan)`; `calc(0 / 0)`), and
+    calc-PRESERVATION when the calc needs layout —
+    `hsl(calc(50deg + (sign(1em - 10px) * 10deg)) ...)` expects the calc kept
+    as written (the `em` needs a font-size context the static extractor cannot
+    resolve), but the library evaluates it to `rgba(0, 0, 0, 0.5)`. So the
+    color-valid take-back needs negative-saturation clamping, special-float
+    hue, AND a rule that a calc whose arguments need layout stays unresolved —
+    a substantial library effort, not a quick fix. REVERTED; tree green at
+    12867/12867.
 
 ## Blocked on
 
