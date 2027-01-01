@@ -9,7 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.3.3] - 2026-12-27
 
 The check-the-new-reasons milestone. The WPT conformance run is green end
-to end: 12626/12626 cases across 387 fixture files, with no expected
+to end: 12867/12867 cases across 390 fixture files, with no expected
 failures. The numeric-testcommon helpers (test_math_used, test_math_computed)
 are read as assertion helpers, so the math-function files yield cascade cases.
 Custom properties keep their token form, always inherit, and attr() resolves
@@ -17,6 +17,17 @@ to the attribute's value when present. A declaration inside @scope applies to
 the scope root's subtree. getPropertyValue custom-property reads extract from
 static blocks, with per-block run-time mutation analysis skipping the reads
 that depend on a run-time change.
+
+The color-computed WPT files (rgb, hsl, hwb, lab) are taken back: their
+`for (const test of tests)` loop calls `fuzzy_test_computed_color`/
+`test_computed_value` with an optional-title ternary (`test[2] ? ... :
+undefined`), which the extractor now reads as a static case. Their computed
+values exercise the color-computation path end to end: calc() in hsl/hwb
+components, sign() rejecting a percentage, hwb() having no legacy comma
+syntax, lightness and chroma clamping for specified lab/lch/oklab/oklch, a
+none component serializing in the color(srgb ...) form, a none alpha keeping
+the hsl/hwb polar form, polar-hue normalization and rounding, and 8-bit
+channel rounding that snaps float error near a half-integer.
 
 ## [0.3.2] - 2026-12-27
 

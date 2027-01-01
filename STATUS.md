@@ -4,10 +4,30 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
 ## Counts
 
-- WPT cases: 12631/12631 passed across 389 fixture files.
+- WPT cases: 12867/12867 passed across 390 fixture files.
 - expected-failures.txt: empty (0 lines).
-- Out-of-scope: 3251 files. The numeric-testcommon, getPropertyValue, and
-  template files yield cases.
+- Out-of-scope: 3244 files (was 3251 at M15 step 1; the four color-computed
+  files — rgb, hsl, hwb, lab — taken back). M14's baseline was 3238.
+- The numeric-testcommon, getPropertyValue, template, and color-computed
+  files yield cases.
+
+## Milestone: the color-computed files taken back (9cec6e3)
+
+The four `css/css-color/parsing/color-computed-*.html` files (rgb, hsl, hwb,
+lab) were out of scope as "dynamic arguments", but the reason was false. Their
+`for (const test of tests)` loop calls `fuzzy_test_computed_color`/
+`test_computed_value` with an optional-title ternary (`test[2] ? ... :
+undefined`); the extractor's ternary fix (a condition that is an out-of-range
+list index is undefined, so the else branch is taken) makes them statically
+extractable. Their computed values exposed 79 color-computation failures, all
+now fixed (79 → 0, no regressions): calc() in hsl/hwb components, sign()
+rejecting a percentage, hwb() having no legacy comma syntax, lightness/chroma
+clamping for specified lab/lch/oklab/oklch, a none component serializing in
+the color(srgb ...) form, a none alpha keeping the hsl/hwb polar form,
+polar-hue normalization/rounding, a positive-infinite chroma staying as
+`calc(infinity)`, and 8-bit channel rounding that snaps float error near a
+half-integer. WPT 12631 → 12867 cases across 390 files, all passing;
+out-of-scope 3251 → 3244.
 
 ## Done (M15 steps 1-2, 4 partial)
 
