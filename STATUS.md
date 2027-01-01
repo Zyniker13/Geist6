@@ -490,6 +490,18 @@ their blockers, investigated:
   stylesheet the library does not model). The reason is true.
 - **scope-evaluation.html**: the deep CSS Scoping gaps (see the M15 step 4
   notes above) — a focused library effort.
+- **color-valid files** (`color-valid-rgb/hsl/hwb/relative-color/
+  color-mix-function.html`, "contains no test() calls"): they iterate a
+  `tests` array calling `fuzzy_test_valid_color(test[0], test[1])`, a helper
+  the extractor does not recognize. A faithful take-back needs a case that
+  checks BOTH that the color parses AND that its parsed/serialized form matches
+  the second argument (fuzzy, epsilon) — the existing `value_valid` kind only
+  checks that the value parses (it ignores the expected parsed form), so
+  mapping to it would test less than the WPT. The library's color parse +
+  serialize already matches these (the color-computed milestone's none-component
+  fix landed), so the work is an extractor mapping plus a parsed-form (fuzzy)
+  harness kind — a contained but real change. Five files, part of the ~7+
+  needed to bring the list under M14's 3238.
 
 ## Blocked on
 
