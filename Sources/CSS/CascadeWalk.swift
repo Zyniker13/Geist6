@@ -327,7 +327,15 @@ struct CascadeWalker {
         // element-level cascade resolution matches the selector against the
         // element; the pure sort does not need it).
         let specificity = selectorSpecificity(q.prelude)
-        let selector = parseSelector(serialize(componentValues: q.prelude))
+        // Inside an @scope block a rule's selector may be a relative selector
+        // (a leading combinator, CSS Scoping 1 §scope-at-rule:
+        // `@scope (.a) { > span { ... } }`), relative to the scope root; parse
+        // it allowing a leading combinator so the cascade can match it
+        // relative to the scope root. Outside a scope the plain parse applies.
+        let selectorText = serialize(componentValues: q.prelude)
+        let selector = scopeStack.isEmpty
+            ? parseSelector(selectorText)
+            : parseSelectorAllowingLeadingCombinator(selectorText)
         // Each qualified rule gets a unique rule id, so the cascade can group
         // the declarations of one rule together for the `revert-rule` rollback.
         ruleCounter += 1

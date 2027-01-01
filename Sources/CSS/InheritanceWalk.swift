@@ -1016,6 +1016,40 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
                     return false
                 }
             }
+            // A relative selector (a leading combinator) inside @scope is
+            // relative to the scope root (CSS Scoping 1 §scope-at-rule;
+            // scope-evaluation: "Relative selector inside @scope"). The
+            // element matches the selector's subject compound, and the
+            // leading combinator relates the element to the scope root:
+            // `> span` is a span that is a DIRECT child of the root,
+            // ` span` a descendant, `+ span`/`~ span` a following sibling.
+            if selectorHasLeadingCombinator(selector),
+               case .sequence(let compounds, let combinators) = selector {
+                let leading = combinators[0]
+                // The element must match the subject (the last compound) and
+                // the rest of the chain; the leading combinator fixes the
+                // element's relation to the scope root.
+                guard matchesCompound(compounds[compounds.count - 1], element,
+                                      scopeRoot: root,
+                                      namespaces: namespaces) else {
+                    return false
+                }
+                switch leading {
+                case .child:
+                    return element.parentElement === root
+                case .descendant:
+                    return isDescendant(of: root, element)
+                case .nextSibling:
+                    return element.previousElementSibling === root
+                case .subsequentSibling:
+                    var sibling = root.nextElementSibling
+                    while let s = sibling {
+                        if s === element { return true }
+                        sibling = s.nextElementSibling
+                    }
+                    return false
+                }
+            }
             return matches(selector, element, mode: mode, scopeRoot: root,
                            namespaces: namespaces)
         }
@@ -1074,6 +1108,20 @@ func selectorSubjectUsesScope(_ selector: Selector) -> Bool {
         }
     case .list(let items):
         return items.contains { selectorSubjectUsesScope($0) }
+    }
+}
+
+/// Whether a selector is a relative selector with a leading combinator (a
+/// sequence whose compound count equals its combinator count: the leading
+/// combinator has no compound before it). A selector inside an @scope block
+/// written with a leading combinator (`> span`) is relative to the scope root
+/// (CSS Scoping 1 §scope-at-rule).
+func selectorHasLeadingCombinator(_ selector: Selector) -> Bool {
+    switch selector {
+    case .sequence(let compounds, let combinators):
+        return !combinators.isEmpty && compounds.count == combinators.count
+    case .list(let items):
+        return items.contains { selectorHasLeadingCombinator($0) }
     }
 }
 

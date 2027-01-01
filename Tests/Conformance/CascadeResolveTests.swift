@@ -437,4 +437,32 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertNil(outside["background-color"],
                      "a .b outside the .a scope is not in scope")
     }
+
+    func testLeadingCombinatorInsideScopeIsRelativeToTheScopeRoot() {
+        // A relative selector (a leading combinator) inside @scope is
+        // relative to the scope root (scope-evaluation: "Relative selector
+        // inside @scope"): @scope (.a) { > span { green } } applies to a span
+        // that is a DIRECT child of the .a scope root, but not to a span
+        // deeper inside, and not to a span outside the scope.
+        let root = TestElement(typeName: "div", classes: ["a"])
+        let directChild = TestElement(typeName: "span")
+        root.add(directChild)
+        let deeper = TestElement(typeName: "div")
+        let deepSpan = TestElement(typeName: "span")
+        deeper.add(deepSpan)
+        root.add(deeper)
+        let outside = TestElement(typeName: "span")
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) { > span { background-color: green; } }
+            """)
+        let child = cascadeForElement(rules, element: directChild)
+        XCTAssertEqual(child["background-color"], "rgb(0, 128, 0)",
+                       "a span that is a direct child of the scope root matches")
+        let deep = cascadeForElement(rules, element: deepSpan)
+        XCTAssertNil(deep["background-color"],
+                     "a span deeper than a direct child does not match > span")
+        let out = cascadeForElement(rules, element: outside)
+        XCTAssertNil(out["background-color"],
+                     "a span outside the scope does not match")
+    }
 }

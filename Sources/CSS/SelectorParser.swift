@@ -14,6 +14,16 @@ public func parseSelector(_ input: String) -> Selector? {
     return parser.parseSelectorList()
 }
 
+/// Parse a single selector allowing a LEADING combinator (a relative
+/// selector, as CSS Scoping 1 §scope-at-rule allows inside an @scope block:
+/// `@scope (.a) { > span { ... } }`). The leading combinator is relative to
+/// the scope root, which the element-level cascade matches with
+/// `matchesRelative`. Returns nil when the input is not a valid selector.
+public func parseSelectorAllowingLeadingCombinator(_ input: String) -> Selector? {
+    var parser = SelectorParser(input)
+    return parser.parseSelector(allowLeadingCombinator: true)
+}
+
 /// Parse a selector list with the given limits (the ROADMAP's "Safe by
 /// default" clause). Past the selector-list-length limit the parse fails with
 /// a parse error naming the limit, never a crash or a hang. This is the entry
