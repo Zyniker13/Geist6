@@ -35,11 +35,15 @@ the three named files to yield cases. Two of three named files now yield cases
   containment fixes plus the duplication fix lifted it 43 → 50 passing. The
   duplication bug is FIXED in the expander (query_first's combinator handling
   is unreliable, so a target id is recorded only for a SIMPLE selector). The
-  remaining 10 failures are NOT library scope-end bugs — the scope-end
-  containment is correct (pinned by two passing CascadeResolveTests, d4e5bd1).
-  They are harness target/scope-resolution issues: the extracted cases must
-  match the direct-cascade result. Landing it needs that harness fix (EF must
-  stay empty for the tag); the expander is reverted to keep green.
+  remaining 10 failures are NOT library scope-end bugs — a diagnostic
+  (cascadeForElementInTree + cascadeForElement on the .b scope-end case's own
+  fixture tree) returns the correct black, and the scope-end containment is
+  pinned by two passing CascadeResolveTests (d4e5bd1). They are harness
+  target-resolution / case-setup issues: findTargetBySelector or the case's
+  tree/style must differ from the direct-cascade setup (the `to (:scope)`
+  scope-end and the `.b`/`inner`/`.a > div`/`.a > span` targets). Landing it
+  needs that harness fix (EF must stay empty for the tag); the expander is
+  reverted to keep green.
 - color-valid (5 files): blocked on ONE architectural decision — whether
   color-mix()/relative-color computed values resolve to a concrete color or
   preserve their function form. 1117 of the 1163 remaining failures.
