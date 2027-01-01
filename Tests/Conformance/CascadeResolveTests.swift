@@ -545,4 +545,53 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertEqual(result["background-color"], "rgb(0, 128, 0)",
                        ".c is in the outer (unlimited) scope")
     }
+
+    func testInnerScopeWithScopeInFromSelector() {
+        // An inner @scope whose from-selector uses :scope (scope-evaluation:
+        // "Inner @scope with :scope in from-selector"): @scope (.a) {
+        // @scope (:scope > .b) { span { green } } } — the inner scope's root
+        // is a .b that is a direct child of the OUTER scope root .a.
+        let outerA = TestElement(typeName: "div", classes: ["a"])
+        let innerB = TestElement(typeName: "div", classes: ["b"])
+        let span = TestElement(typeName: "span")
+        innerB.add(span)
+        outerA.add(innerB)
+        // A .b deeper inside (not a direct child of the outer .a).
+        let midDiv = TestElement(typeName: "div")
+        let deepB = TestElement(typeName: "div", classes: ["b"])
+        let deepSpan = TestElement(typeName: "span")
+        deepB.add(deepSpan)
+        midDiv.add(deepB)
+        outerA.add(midDiv)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) { @scope (:scope > .b) { span { background-color: green; } } }
+            """)
+        let inside = cascadeForElement(rules, element: span)
+        XCTAssertEqual(inside["background-color"], "rgb(0, 128, 0)",
+                       "a span inside a .b that is a direct child of the outer root is green")
+        let deep = cascadeForElement(rules, element: deepSpan)
+        XCTAssertNil(deep["background-color"],
+                     "a span inside a .b that is not a direct child of the outer root is not green")
+    }
+    func testRelativeSelectorInsideScopeBeatsLowerSpecificityRule() {
+        // A relative selector (leading combinator) inside @scope has the
+        // specificity of its absolute form (:scope > span, CSS Scoping 1
+        // section scope-at-rule; scope-evaluation: "Relative selector inside
+        // @scope"). The file's base black rule (`span { background-color:
+        // black; }`, specificity 0-0-1) must NOT beat the scoped green rule:
+        // the relative selector's specificity counts the type selector, so
+        // green wins. A nil specificity (an unparsed leading combinator)
+        // would sort the declaration below every selector and lose the
+        // cascade.
+        let root = TestElement(typeName: "div", classes: ["a"])
+        let span = TestElement(typeName: "span")
+        root.add(span)
+        let rules = Parser.parseStyleSheet("""
+            span { background-color: black; }
+            @scope (.a) { > span { background-color: green; } }
+            """)
+        let result = cascadeForElement(rules, element: span)
+        XCTAssertEqual(result["background-color"], "rgb(0, 128, 0)",
+                       "the scoped relative selector wins on specificity")
+    }
 }

@@ -326,7 +326,8 @@ struct CascadeWalker {
         // Resolve the selector to its specificity and the selector itself (the
         // element-level cascade resolution matches the selector against the
         // element; the pure sort does not need it).
-        let specificity = selectorSpecificity(q.prelude)
+        let specificity = selectorSpecificity(q.prelude,
+                                              insideScope: !scopeStack.isEmpty)
         // Inside an @scope block a rule's selector may be a relative selector
         // (a leading combinator, CSS Scoping 1 §scope-at-rule:
         // `@scope (.a) { > span { ... } }`), relative to the scope root; parse
@@ -704,9 +705,18 @@ struct CascadeWalker {
     /// parsed. The prelude is serialized with the full serializer (which
     /// escapes an id hash's `#`, an url's `url(...)`, and so on), not with
     /// `componentRawText` (which drops the `#` from a hash token).
-    func selectorSpecificity(_ prelude: [ComponentValue]) -> Specificity? {
+    /// `insideScope` allows a leading combinator: inside an @scope block a
+    /// relative selector (`> span`) has the specificity of its absolute form
+    /// (`:scope > span`, CSS Scoping 1 §scope-at-rule), so it must parse and
+    /// count — a nil specificity would sort the declaration below every
+    /// selector and lose the cascade.
+    func selectorSpecificity(_ prelude: [ComponentValue],
+                             insideScope: Bool = false) -> Specificity? {
         let selectorText = serialize(componentValues: prelude)
-        guard let selector = parseSelector(selectorText) else { return nil }
+        let selector = insideScope
+            ? parseSelectorAllowingLeadingCombinator(selectorText)
+            : parseSelector(selectorText)
+        guard let selector else { return nil }
         return Specificity.of(selector)
     }
 }
