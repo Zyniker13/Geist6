@@ -28,8 +28,7 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
     root even when the root has ancestors — crossesScopeEnd threads the scope
     root into the match.
   - 512cbc1: a relative selector (leading combinator) inside @scope is relative
-    to the scope root (@scope (.a) { > span } matches a direct-child span) —
-    parseSelectorAllowingLeadingCombinator + the cascade anchors it to the root.
+    to the scope root (@scope (.a) { > span } matches a direct-child span).
   - 4093a5e: an element is in scope if inside ANY scope from one @scope rule
     (resolveAllScopeRoots; the cascade checks containment against each candidate
     root). Scope-evaluation 43 → 57 with the expander.
@@ -43,11 +42,10 @@ the three named files to yield cases. Two of three yield cases
 - scope-evaluation.html: the test_scope expander extracts 60 cases; the five
   containment fixes plus a :scope target-resolution harness fix lifted it
   43 → 57 passing, zero regressions. The remaining 3 are deep nested-scope
-  edge cases: `:has(:scope)` in an inner from-selector and the inner scope root
-  must be inside the outer scope ("Nested scopes, inner scoping root must be in
-  the outer scope"). The library's @scope logic is verified correct by ten
-  passing CascadeResolveTests. Landing it needs those 3 green (EF must stay
-  empty); expander + harness fix reverted.
+  edge cases (`:has(:scope)` in an inner from-selector; the inner scope root
+  must be inside the outer scope). The library's @scope logic is verified
+  correct by ten passing CascadeResolveTests. Landing it needs those 3 green
+  (EF must stay empty); expander + harness fix reverted.
 - color-valid (5 files): blocked on whether color-mix()/relative-color
   computed values resolve to a concrete color or preserve their function form
   (1117 of the 1163 remaining failures).
