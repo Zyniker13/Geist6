@@ -195,6 +195,18 @@ out-of-scope 3251 → 3244.
   a computed-value COMPARISON (two getComputedStyle reads), a shape the
   extractor does not handle. Needs absolute-length px conversion + a
   computed-value-comparison extraction shape.
+  - A LATER session confirmed the px-conversion infrastructure ALREADY EXISTS:
+    `mediaUnitToPixels` (MediaQueryMatch.swift) converts every absolute unit —
+    px, cm, mm, q (`96 / 25.4 / 4`), in, pc, pt — to px, and a length-conversion
+    path uses it. What is missing is (1) the `q` unit in the VALUE parser
+    (`101.6q` does not parse — the tokenizer/value parser lack the quarter-
+    millimetre unit, though `mediaUnitToPixels` handles it), (2) a used-value
+    path that converts an absolute-length width/height to px (the cascade
+    computes the computed value `2.54cm`, not the used value `96px`), and
+    (3) the computed-value-comparison extraction shape. This is the most
+    tractable remaining named file (the ROADMAP names it and it needs no
+    layout), but it is a three-part feature, not a quick fix. Tree green at
+    12867/12867.
 - `css/css-cascade/scope-evaluation.html` — still out of scope; the deep
   CSS Scoping gaps above.
 
