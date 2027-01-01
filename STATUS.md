@@ -207,6 +207,14 @@ out-of-scope 3251 → 3244.
     tractable remaining named file (the ROADMAP names it and it needs no
     layout), but it is a three-part feature, not a quick fix. Tree green at
     12867/12867.
+  - A LATER session landed part 1 of the three (cc5e5b8): the lowercase `q`
+    quarter-millimetre unit is now accepted by the value parser (CSS Syntax
+    4.3.3 case-insensitivity; `knownValueUnits` and `dimensionCategory` listed
+    only `Q`), covered by `testQuarterMillimetreUnitIsCaseInsensitive`.
+    check.sh ok, 12867/12867, CI green. Parts 2 (a used-value path converting
+    an absolute-length width/height to px) and 3 (the computed-value-comparison
+    extraction shape) remain before the absolute-length file can be taken back.
+    Tree green at 12867/12867.
 - `css/css-cascade/scope-evaluation.html` — still out of scope; the deep
   CSS Scoping gaps above.
 
