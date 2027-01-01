@@ -303,6 +303,52 @@ All REVERTED to keep the tree green. Re-land fixes 1-4 + the ternary extraction
 together with the remaining edge cases (hwb rounding, chroma clamp, special
 floats, hue precision). The tree is clean at 12631/12631.
 
+### 79 → 4 color failures (M15 step 5, verified, no regressions)
+
+A later session drove the color-computed failures from 23 to **4** with NO
+regression to any other file (79 → 23 → 13 → 4, each step verified):
+
+5. **negative chroma clamp** (parseLabLike): lch()/oklch()'s chroma (index 1)
+   clamps its lower bound to 0 (`lch(calc(50*3) calc(0.5-1) ...)` → chroma -0.5
+   → 0). Same parse-time-vs-serialization reasoning as lightness.
+6. **non-finite hue resolves to 0** (serializeLabLike): a polar hue that is
+   infinite or NaN (from calc(infinity)/calc(-infinity)) serializes as 0
+   (`lch(50 10 calc(infinity))` → `lch(50 10 0)`); `truncatingRemainder` on an
+   infinite hue yields NaN otherwise.
+7. **8-bit channel rounding snaps float error** (the `channel` function in
+   `serialize(color:)`'s sRGB path): a channel computed by a color conversion
+   carries float error near a half-integer (hwb(120 30% 50%)'s green is
+   127.49999999999999, mathematically 127.5), which tipped the round down to
+   127. Snap to 10 decimal places first (`(v * 1e10).rounded() / 1e10`) to
+   absorb the error (→ 127.5), then round to the nearest integer (→ 128). This
+   fixed the whole hwb→sRGB off-by-one group (9 cases) with no regression.
+
+**Remaining 4 failures** (2 false, 2 real):
+- **hue precision (2, FALSE failures)**: `lch(10 20 1.28rad)` → the library
+  computes `73.33859777674536`, the WPT expects `73.3386`. These cases use
+  `fuzzy_test_computed_color` (color-testcommon.js), which compares the numbers
+  with `assert_array_approx_equals(..., epsilon)` (default epsilon 0.01) and the
+  non-number text exactly — so `73.3386` vs `73.33859777674536` (differ by
+  ~2e-6) PASSES under fuzzy comparison. The extractor extracts them as EXACT
+  string cases, so they are false failures. The fix is for the extractor/harness
+  to apply the WPT's fuzzy numeric comparison to `fuzzy_test_computed_color`
+  cases (mark them fuzzy; the harness compares numbers within epsilon), NOT a
+  library change.
+- **calc(infinity) chroma preservation (2, REAL)**: `lch(50 calc(infinity) 0)`
+  → the WPT expects the computed value `lch(50 calc(infinity) 0)` (the chroma
+  stays as the UNRESOLVED calc text, because infinity is not a valid component
+  value), but the library resolves it to `inf`. This needs an architectural
+  change: CSSColor stores `ColorComponent` (number/percentage/none) with no way
+  to carry unresolved calc text, so preserving `calc(infinity)` needs a new
+  component form (or text storage). Note the per-component special-float rule
+  the WPT pins: lightness calc(infinity) → clamps to the max (100), chroma
+  calc(infinity) → PRESERVED as text, hue calc(infinity) → 0.
+
+All REVERTED to keep the tree green (EF must be empty). Re-land fixes 5-7 + the
+ternary extraction together with the fuzzy-comparison harness support (for the 2
+false failures) and the calc-text preservation (for the 2 real ones). The tree
+is clean at 12631/12631.
+
 ## Blocked on
 
 - Nothing.
