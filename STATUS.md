@@ -18,6 +18,12 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   computed-value time (CSS Values 3 §4.3, 96dpi), and a new computed-vs-
   computed extractor shape handles `getComputedStyle(e).width ==
   getComputedStyle(e).height`. 7 cases, all pass. Out-of-scope 3244 → 3243.
+- Two CSS Scoping containment fixes, each unit-tested (CascadeResolveTests):
+  - 10e5a99: a scope rule's selector does not match its own scope root unless
+    the selector's subject uses :scope (CSS Scoping 1 §scope-at-rule).
+  - 1373e4f: a declaration inside nested @scope blocks applies only within
+    EVERY enclosing scope — CascadeInputDeclaration now carries the full
+    scopeChain and the cascade checks containment against each scope root.
 
 ## Next step
 
@@ -25,13 +31,12 @@ The ROADMAP done condition needs the out-of-scope list under M14's 3238 AND
 the three named files to yield cases. Two of three named files now yield cases
 (numeric-testcommon, absolute-length-units-001); scope-evaluation does not yet.
 
-- scope-evaluation.html: the test_scope expander was built and tested — it
-  extracts 59 cases (43 pass), but 16 fail on deep CSS Scoping: 13 are
-  @scope containment bugs (a scope rule's selector must not match the scope
-  root itself without :scope; scope-end containment) and 3 are :scope target
-  resolution in the harness. These are the "5 verified fixes" previously
-  reverted; landing them is the next substantial step. Reverted to keep green
-  (EF must stay empty for the tag).
+- scope-evaluation.html: the test_scope expander extracts 59 cases; the two
+  containment fixes above lifted it 43 → 48 passing. The remaining 11 are
+  :scope target resolution in the harness (3) and scope-end / nested
+  containment edge cases (8), plus an expander template/callback pairing bug
+  to fix. Landing it needs the expander's pairing corrected AND those library
+  cases green (EF must stay empty for the tag). Reverted to keep green.
 - color-valid (5 files): blocked on ONE architectural decision — whether
   color-mix()/relative-color computed values resolve to a concrete color or
   preserve their function form. 1117 of the 1163 remaining failures.
