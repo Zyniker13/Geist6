@@ -639,6 +639,20 @@ their blockers, investigated:
     mapping was reverted (EF must be empty); tree green at 12867/12867. The
     color-valid take-back needs a deliberate decision on color-mix()/relative-
     color computed-value preservation before it can proceed.
+  - A LATER session confirmed the relative-color group (444 failures) has the
+    SAME root cause as color-mix: the library RESOLVES a relative color
+    (`color(from red srgb 0.5 0 0)` → `color(srgb 0.5 0 0)`,
+    `rgb(from rgb(255,0,0) r g b)` → `color(srgb 1 0 0)`), but the WPT's
+    parsed-form check expects the `color(from ...)` / `rgb(from ...)` syntax
+    PRESERVED. So both color-mix (673) and relative-color (444) — 1117 of the
+    1163 remaining color-valid failures — are blocked by ONE architectural
+    decision: whether color-mix()/relative-color computed values resolve to a
+    concrete color or preserve their function form. The library resolves (its
+    current behavior, which every consumer depends on); the WPT color-valid
+    parsed-form check expects preservation. This is a deliberate design decision,
+    not a quick fix, and changing it risks every color-mix/relative-color
+    consumer. The color-valid take-back is fundamentally blocked on this decision.
+    Tree green at 12867/12867.
 
 ## Blocked on
 
