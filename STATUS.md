@@ -178,6 +178,30 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 - `css/css-cascade/scope-evaluation.html` — still out of scope; the deep
   CSS Scoping gaps above.
 
+## A real extractor fix found (M15 step 4): the optional-title ternary
+
+The four `css/css-color/parsing/color-computed-*.html` files (rgb, hsl, hwb,
+lab) were out of scope as "dynamic arguments", but the reason is FALSE: they
+are statically extractable. Their `for (const test of tests)` loop calls
+`fuzzy_test_computed_color(test[0], test[1], undefined, test[2] ? ... :
+undefined)`, and `test[2]` (the optional title) is out of range for a 2-element
+row, so `eval_expr(test[2])` raised Dynamic and skipped the whole call.
+
+The fix (in `eval_expr`'s ternary handling): a ternary CONDITION that is an
+out-of-range list index is undefined (falsy) — take the else branch instead of
+raising. This took the four files from 62 to 96 cases each (+236 cases total,
+12631 → 12867) with NO regression to any other file.
+
+BUT the newly-extracted cases expose 79 REAL library failures across diverse
+color spaces (rgba 16, lch 16, oklch 16, rgb 7, lab 4, oklab 4): none-component
+serialization (`color(srgb none none none)` serializes as `rgb(none, ...)`),
+hue wrapping (`lch(10 20 -700)` instead of `lch(10 20 20)`), rounding
+(`rgba(77, 127, ...)` vs `rgba(77, 128, ...)`), and calc-in-hsl the evaluator
+does not handle. These are deep color-computation/serialization gaps, not one
+bug. The fix was REVERTED to keep the tree green (EF must be empty and every
+push green); re-land it together with the color-computation fixes. The ternary
+fix itself is correct and tested by the +236 cases it extracts.
+
 ## Blocked on
 
 - Nothing.
