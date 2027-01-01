@@ -4,11 +4,10 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
 ## Counts
 
-- WPT cases: 12938/12938 passed across 392 fixture files.
+- WPT cases: 12953/12953 passed across 398 fixture files.
 - expected-failures.txt: empty (0 lines).
-- Out-of-scope: 3240 files (M14's final was 3245; scope-evaluation's take-back
-  brought it to 3240). The M15 step-1 reason refinement reclassified reasons
-  (adding 113 lines) while the take-backs removed 118, netting -5.
+- Out-of-scope: 3227 files (M14's final was 3245; the scope-evaluation and
+  @import scope() take-backs brought it to 3227, below M14 step-1's 3238).
 - scripts/check.sh: ok. CI green on main.
 
 ## Landed this session
