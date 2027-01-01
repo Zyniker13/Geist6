@@ -339,4 +339,44 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertNil(outside["background-color"],
                      "a .b outside the .a scope must not match the inner scope")
     }
+
+    func testScopeEndExcludesTheScopeEndElement() {
+        // The scope ends at the scope-end element: @scope (.a) to (.b) applies
+        // to elements between .a and .b, but NOT to .b itself or below it
+        // (scope-evaluation: "The scoping limit is not in scope").
+        let root = TestElement(typeName: "div", classes: ["a"])
+        let mid = TestElement(typeName: "div")
+        let limit = TestElement(typeName: "div", classes: ["b"])
+        let below = TestElement(typeName: "div")
+        mid.add(limit)
+        limit.add(below)
+        root.add(mid)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) to (.b) { * { background-color: green; } }
+            """)
+        let between = cascadeForElement(rules, element: mid)
+        XCTAssertEqual(between["background-color"], "rgb(0, 128, 0)",
+                       "an element between .a and .b is in scope")
+        let atLimit = cascadeForElement(rules, element: limit)
+        XCTAssertNil(atLimit["background-color"],
+                     "the scope-end element .b is not in scope")
+        let belowLimit = cascadeForElement(rules, element: below)
+        XCTAssertNil(belowLimit["background-color"],
+                     "an element below the scope-end is not in scope")
+    }
+
+    func testScopeEndScopeExcludesEverything() {
+        // @scope (.a) to (:scope): the scope-end is the scope root itself, so
+        // nothing is in scope (scope-evaluation: "Scope with no elements").
+        let root = TestElement(typeName: "div", classes: ["a"])
+        let child = TestElement(typeName: "div")
+        root.add(child)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) to (:scope) { * { background-color: green; } }
+            """)
+        let rootResult = cascadeForElement(rules, element: root)
+        XCTAssertNil(rootResult["background-color"])
+        let childResult = cascadeForElement(rules, element: child)
+        XCTAssertNil(childResult["background-color"])
+    }
 }
