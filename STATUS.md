@@ -571,6 +571,19 @@ their blockers, investigated:
     (the `sign(1em - 10px)` cases that need a font-size context), and
     `calc(0 / 0)` (the evaluator does not handle division by zero). Tree green
     at 12867/12867.
+  - A LATER session broke down the relative-color group (906 failures): 462 are
+    a MAPPING bug — `fuzzy_test_valid_color(specified)` called with ONE argument
+    (no `parsed`) should be a validity-only check (`value_valid`; the WPT
+    helper does `if (!parsed) { test_valid_value("color", specified); return; }`),
+    but the mapping produces `value_computed` with expected=None, which the
+    harness rejects as "no expected value". The fix: a single-argument
+    `fuzzy_test_valid_color` maps to `value_valid` (validity only), a
+    two-argument one to `value_computed` (parse + serialize + compare). The
+    other ~444 are relative-color PARSED-FORM serialization
+    (`color(from color(srgb 0.7 0.5 0.3 / 0.4) srgb ...)`) the library does not
+    produce, and color-mix is 677. So even with the mapping bug fixed, the
+    relative-color serialization and color-mix parsed forms block the take-back.
+    The mapping was reverted (EF must be empty); tree green at 12867/12867.
 
 ## Blocked on
 
