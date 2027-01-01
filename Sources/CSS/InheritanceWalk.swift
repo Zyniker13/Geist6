@@ -979,6 +979,16 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
             if element !== root && !isDescendant(of: root, element) {
                 return false
             }
+            // The scope root is matched by a scope rule's selector only when
+            // the selector's subject uses :scope (CSS Scoping 1
+            // §scope-at-rule; scope-evaluation: "Scope can not match its own
+            // root without :scope"). A descendant of the root is matched by
+            // the selector normally; the root itself is not a descendant of
+            // itself, so a selector like `.a` does not match it — only
+            // `:scope` (or a compound whose subject is :scope) does.
+            if element === root && !selectorSubjectUsesScope(selector) {
+                return false
+            }
             if let scopeEndText = input.scopeEnd, !scopeEndText.isEmpty,
                let scopeEnd = parseSelector(scopeEndText),
                crossesScopeEnd(scopeEnd, from: element, to: root) {
@@ -1026,6 +1036,23 @@ func isDescendant(of root: SelectorElement, _ element: SelectorElement) -> Bool 
         ancestor = current.parentElement
     }
     return false
+}
+
+/// Whether a selector's subject uses `:scope`. The subject is the leftmost
+/// compound of a selector sequence (the compound that names the element the
+/// selector matches); for a selector list, it is true when any item's subject
+/// uses `:scope`. A scope rule matches the scope root itself only when its
+/// subject uses `:scope` (CSS Scoping 1 §scope-at-rule).
+func selectorSubjectUsesScope(_ selector: Selector) -> Bool {
+    switch selector {
+    case .sequence(let compounds, _):
+        guard let subject = compounds.first else { return false }
+        return subject.simples.contains { simple in
+            simple.pseudoClasses.contains { $0.name.lowercased() == "scope" }
+        }
+    case .list(let items):
+        return items.contains { selectorSubjectUsesScope($0) }
+    }
 }
 
 /// Whether a scope-end element sits on the path from `element` up to (and

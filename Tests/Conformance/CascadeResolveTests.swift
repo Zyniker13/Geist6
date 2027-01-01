@@ -258,4 +258,61 @@ final class CascadeResolveTests: XCTestCase {
         let result = cascadeForElement(rules, element: element)
         XCTAssertEqual(result["color"], "rgb(0, 0, 255)")
     }
+
+    // MARK: - @scope containment (CSS Scoping 1 §scope-at-rule)
+
+    func testScopeRuleDoesNotMatchItsOwnRootWithoutScope() {
+        // A scope rule's selector does not match the scope root itself unless
+        // it uses :scope (scope-evaluation: "Scope can not match its own root
+        // without :scope"). @scope (.a) { .a { green } } does not apply to the
+        // .a scope root.
+        let root = TestElement(typeName: "div", classes: ["a"])
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) { .a { background-color: green; } }
+            """)
+        let result = cascadeForElement(rules, element: root)
+        XCTAssertNil(result["background-color"],
+                     "the scope root must not match its own scope rule")
+    }
+
+    func testScopeRuleMatchesItsOwnRootWithScope() {
+        // :scope matches the scope root (scope-evaluation: "Selecting self
+        // with :scope"). @scope (.a) { :scope { green } } applies to the .a
+        // scope root.
+        let root = TestElement(typeName: "div", classes: ["a"])
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) { :scope { background-color: green; } }
+            """)
+        let result = cascadeForElement(rules, element: root)
+        XCTAssertEqual(result["background-color"], "rgb(0, 128, 0)")
+    }
+
+    func testScopeRuleAppliesToDescendants() {
+        // A scope rule's selector applies to the scope root's descendants
+        // (scope-evaluation: "Single scope"). @scope (.a) { span { green } }
+        // applies to a span inside the .a scope root.
+        let root = TestElement(typeName: "div", classes: ["a"])
+        let span = TestElement(typeName: "span")
+        root.add(span)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) { span { background-color: green; } }
+            """)
+        let result = cascadeForElement(rules, element: span)
+        XCTAssertEqual(result["background-color"], "rgb(0, 128, 0)")
+    }
+
+    func testScopeRuleDoesNotApplyOutsideTheScope() {
+        // A scope rule's selector does not apply outside the scope
+        // (scope-evaluation: "Single scope"). @scope (.a) { span { green } }
+        // does not apply to a span outside the .a scope root.
+        let root = TestElement(typeName: "div", classes: ["a"])
+        let outside = TestElement(typeName: "span")
+        let otherRoot = TestElement(typeName: "div", classes: ["b"])
+        otherRoot.add(outside)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) { span { background-color: green; } }
+            """)
+        let result = cascadeForElement(rules, element: outside)
+        XCTAssertNil(result["background-color"])
+    }
 }
