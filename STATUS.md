@@ -502,6 +502,21 @@ their blockers, investigated:
   fix landed), so the work is an extractor mapping plus a parsed-form (fuzzy)
   harness kind — a contained but real change. Five files, part of the ~7+
   needed to bring the list under M14's 3238.
+  - A LATER session implemented the mapping (added `fuzzy_test_valid_color` /
+    `fuzzy_test_valid_color_property` to DIRECT_KINDS and to the
+    `fuzzy_test_computed_color` handler in `call_to_case`, producing
+    `value_computed` cases with fuzzy comparison — the harness's css-color
+    `value_computed` path already parses + serializes + fuzzy-compares). It
+    took back the five files (out-of-scope 3244 → 3239, +1752 cases) but
+    exposed **1637 failures**, so it was REVERTED to keep the tree green
+    (12867/12867). The failures are concentrated in
+    `color-valid-relative-color.html` (906) and
+    `color-valid-color-mix-function.html` (677) — the library does not handle
+    the relative-color (`from <color>`) and color-mix PARSED forms these files
+    assert — plus smaller groups in rgb (22), hsl (25), hwb (7). The mapping
+    is correct; the library is not ready for these parsed forms. Re-land it
+    together with relative-color and color-mix parsed-form support (and the
+    rgb/hsl/hwb parsed-form gaps). The tree is clean at 12867/12867.
 
 ## Blocked on
 
