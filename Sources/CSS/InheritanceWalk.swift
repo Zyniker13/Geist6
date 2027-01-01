@@ -1080,12 +1080,14 @@ func selectorSubjectUsesScope(_ selector: Selector) -> Bool {
 /// Whether a scope-end element sits on the path from `element` up to (and
 /// including) the scope `root`: the scope ends at the scope-end element, so
 /// the declaration does not apply to the element or anything below a
-/// scope-end match inside the scope.
+/// scope-end match inside the scope. The scope root is threaded as the match's
+/// `scopeRoot`, so a `:scope` scope-end matches the scope root itself (CSS
+/// Scoping 1 §scope-at-rule; scope-evaluation: "Scope with no elements").
 func crossesScopeEnd(_ scopeEnd: Selector, from element: SelectorElement,
                      to root: SelectorElement) -> Bool {
     var current: SelectorElement? = element
     while let node = current {
-        if matches(scopeEnd, node) { return true }
+        if matches(scopeEnd, node, scopeRoot: root) { return true }
         if node === root { return false }
         current = node.parentElement
     }

@@ -379,4 +379,28 @@ final class CascadeResolveTests: XCTestCase {
         let childResult = cascadeForElement(rules, element: child)
         XCTAssertNil(childResult["background-color"])
     }
+
+    func testScopeEndScopeExcludesEverythingWhenRootHasAncestors() {
+        // The same, but the scope root has ancestors (the WPT harness tree:
+        // main > div#above > div.a > ...). The scope-end :scope must still
+        // match the scope root, so nothing is in scope. A :scope that falls
+        // back to "an element with no parent" would miss the root here and
+        // wrongly apply the rule.
+        let grandparent = TestElement(typeName: "div")
+        let above = TestElement(typeName: "div", identifier: "above")
+        let root = TestElement(typeName: "div", classes: ["a"])
+        let child = TestElement(typeName: "div")
+        grandparent.add(above)
+        above.add(root)
+        root.add(child)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) to (:scope) { * { background-color: green; } }
+            """)
+        let rootResult = cascadeForElement(rules, element: root)
+        XCTAssertNil(rootResult["background-color"],
+                     "the scope root is the scope-end, so it is not in scope")
+        let childResult = cascadeForElement(rules, element: child)
+        XCTAssertNil(childResult["background-color"],
+                     "nothing below the scope root is in scope")
+    }
 }
