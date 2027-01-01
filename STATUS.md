@@ -557,6 +557,20 @@ their blockers, investigated:
     unblock the take-back; it still needs relative-color and color-mix parsed
     forms, special-float hue, and calc-preservation-when-layout-dependent. The
     mapping was reverted (EF must be empty); tree green at 12867/12867.
+  - A LATER session identified and verified the special-float-hue fix: a
+    non-finite hue (calc(infinity), calc(0 / 0), NaN) normalizes to 0 in
+    `hslToSRGB` and `hwbToSRGB` (an infinite/NaN angle has no direction, as the
+    lch hue fix does), so `hsl(calc(infinity) 100% 50%)` → `rgb(255, 0, 0)` and
+    `hwb(calc(infinity) 20% 10%)` → `rgb(230, 51, 51)` instead of NaN channels.
+    Verified regression-free (the color-valid failures dropped 1633 → 1629 and
+    the existing suite stayed 12867/12867). BUT the fixes are UNTESTED without
+    the color-valid extraction (no currently-extracted case exercises them), so
+    per the TDD rule they were REVERTED rather than landed untested. Land them
+    together with the color-valid extraction. The remaining color-valid work
+    after the hue fix: relative-color (906), color-mix (677), calc-preservation
+    (the `sign(1em - 10px)` cases that need a font-size context), and
+    `calc(0 / 0)` (the evaluator does not handle division by zero). Tree green
+    at 12867/12867.
 
 ## Blocked on
 
