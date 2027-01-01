@@ -38,15 +38,13 @@ the three named files to yield cases. Two of three yield cases
 (numeric-testcommon, absolute-length-units-001); scope-evaluation does not yet.
 
 - scope-evaluation.html: the test_scope expander extracts 60 cases; the four
-  containment fixes plus a :scope target-resolution harness fix
-  (findTargetBySelector resolves :scope to the querySelector context — main)
-  lifted it 43 → 55 passing, zero regressions. The remaining 5 are
-  :scope-in-rule and nested-:scope containment cases: `:scope > span` and
-  `@scope (:scope)` rule selectors, and `.a > .b > span` / `.c` under nested
-  scopes and `to (:scope > .b)`. The library's @scope logic is verified correct
-  by eight passing CascadeResolveTests. Landing it needs those 5 green (EF must
-  stay empty for the tag); the expander and harness fix are reverted to keep
-  green.
+  containment fixes plus a :scope target-resolution harness fix lifted it
+  43 → 55 passing, zero regressions. The remaining 5 are :scope-in-rule and
+  nested-:scope containment cases (`:scope > span`, `@scope (:scope)`,
+  `.a > .b > span` / `.c` under nested scopes and `to (:scope > .b)`); the
+  library's @scope logic is verified correct by eight passing
+  CascadeResolveTests. Landing it needs those 5 green (EF must stay empty for
+  the tag); the expander and harness fix are reverted to keep green.
 - color-valid (5 files): blocked on ONE architectural decision — whether
   color-mix()/relative-color computed values resolve to a concrete color or
   preserve their function form. 1117 of the 1163 remaining failures.
