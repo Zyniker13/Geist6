@@ -4,10 +4,10 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
 ## Counts
 
-- WPT cases: 12628/12628 passed across 388 fixture files.
+- WPT cases: 12631/12631 passed across 389 fixture files.
 - expected-failures.txt: empty (0 lines).
-- Out-of-scope: 3252 files. The numeric-testcommon and getPropertyValue files
-  yield cases.
+- Out-of-scope: 3251 files. The numeric-testcommon, getPropertyValue, and
+  template files yield cases.
 
 ## Done (M15 steps 1-2, 4 partial)
 
@@ -20,8 +20,10 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   special floats serialize as calc(infinity)/calc(-infinity)/calc(NaN).
 - Step 2 (expander, cb57ba4): the numeric-testcommon helpers
   (test_math_used/test_math_computed) are read as assertion helpers.
-- Step 3 (library, 37b16d2): inherit(<custom-property>) resolves to the
-  inherited value of the named custom property (CSS Values 5 §inherit).
+- Step 3 (library 37b16d2 + expander 5148684): inherit(<custom-property>)
+  resolves to the inherited value of the named custom property (CSS Values 5
+  §inherit); template trees extract as static, with the implicit @scope's scope
+  root resolved.
 - Step 4 (6a20270): position joins the no-layout properties and its initial
   value (static) resolves, so inherit-initial.html's position: inherit on the
   root element extracts.
@@ -34,20 +36,19 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   getPropertyValue custom-property reads extract. Percentage reads,
   container-query files, and typed arithmetic stay out with a specific reason.
 
-## Step 3 (template trees): attempted three times and reverted
+## Step 3 (template trees): extracted (5148684)
 
-- The named-template expander was built and REVERTED: it created 60 failing
-  cases because the template tests rely on cascade features the library does not
-  resolve yet (@scope scoping, inherit() with a var(), registered custom
-  properties).
-- After the @scope (57e9d34) and inherit() (37b16d2) fixes, the expander was
-  rebuilt and emitted cases for scope-declarations.html. Two issues surfaced:
-  (1) a bare declaration inside @scope must tie with a :where(:scope) rule at
-  zero specificity and win by source order (fixed in the cascade walk, then
-  reverted with the expander); (2) the harness's cascadeForElementInTree returns
-  no value for a bare declaration inside @scope even though cascadeForElement
-  resolves it — a path-walking bug in the harness. The expander returns once the
-  harness's path-walking cascade resolves a bare @scope declaration.
+- A <template> whose content a test clones before asserting getComputedStyle is
+  read as a static tree: the extractor parses the template's own <style> as the
+  stylesheet and its literal markup as the tree, keeping the <style> element so
+  its parent is findable.
+- Two @scope fixes land with it: a declaration directly inside @scope carries
+  zero specificity (tying with a :where() rule and winning by source order), and
+  the implicit @scope's scope root is the parent of the <style> whose body holds
+  the implicit `@scope {` (recorded as an id or `.class` label, resolved by the
+  harness).
+- scope-declarations.html yields its three cases. WPT 12631/12631 across 389
+  files; expected-failures.txt empty.
 
 ## Step 4 (getPropertyValue): extracted (bc5fc7d)
 
