@@ -448,6 +448,24 @@ their blockers, investigated:
     not a general one — only z-index is an integer). These are evaluator-level
     changes with regression risk across every math-function case, so pin each
     against the WPT. The tree is clean at 12867/12867.
+  - A LATER session implemented the mixed-unit comparison (convert s/ms to
+    seconds and deg/grad/rad/turn to degrees for the comparison, keep the
+    winning operand's own unit) and it FIXED the computed cases
+    (`min(90deg, 0.26turn)` → `90deg`, `min(1ms)` → `1ms`), but it BROKE 4
+    `minmax-time-serialize.html` cases (and would break `minmax-angle-
+    serialize.html`): the WPT has a GENUINE computed-vs-serialize conflict.
+    The COMPUTED files (`minmax-time-computed.html`, `minmax-angle-computed.
+    html`) expect the winning operand's unit PRESERVED (`min(1ms)` → `1ms`),
+    but the SERIALIZE files (`minmax-time-serialize.html`,
+    `minmax-angle-serialize.html`) expect conversion to a CANONICAL unit
+    (`min(1ms)` → `0.001s`, `min(.25turn)` → `calc(90deg)`). The same input
+    `min(1ms)` must compute to `1ms` AND serialize to `0.001s`, so one min/max
+    behavior cannot satisfy both. The library would need to distinguish the
+    computed-value path from the serialize path (the serialize tests run in a
+    matrix/used-value context — `min(.25turn)` → `calc(90deg)` with a
+    `rotateMatrix` argument). REVERTED to keep the tree green (12867/12867).
+    The minmax take-back needs this computed-vs-serialize distinction first.
+    The tree is clean at 12867/12867.
 - **"needs layout or metrics"** (`revert-val-*.html`, `calc-nesting.html`):
   genuinely layout-dependent (used width/height, or a revert to the UA
   stylesheet the library does not model). The reason is true.
