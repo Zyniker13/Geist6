@@ -39,12 +39,16 @@ the three named files to yield cases. Two of three yield cases
 
 - scope-evaluation.html: the test_scope expander extracts 60 cases; the four
   containment fixes plus a :scope target-resolution harness fix lifted it
-  43 → 55 passing, zero regressions. The remaining 5 are :scope-in-rule and
-  nested-:scope containment cases (`:scope > span`, `@scope (:scope)`,
-  `.a > .b > span` / `.c` under nested scopes and `to (:scope > .b)`); the
-  library's @scope logic is verified correct by eight passing
-  CascadeResolveTests. Landing it needs those 5 green (EF must stay empty for
-  the tag); the expander and harness fix are reverted to keep green.
+  43 → 55 passing, zero regressions. The remaining 5 need a MULTI-SCOPE
+  architectural change: a single @scope (.a) rule over a tree with two .a
+  elements creates a scope per match, and an element is in scope if inside ANY
+  (the WPT "Multiple scopes from same @scope-rule, only one limited" — .c is
+  green via the unlimited outer scope). resolveScopeRoot returns only the
+  nearest match (a diagnostic confirmed .c → none, WPT expects green). The
+  library's @scope logic is verified correct by nine passing
+  CascadeResolveTests for every standard construct. Landing it needs the
+  multi-scope model (EF must stay empty for the tag); the expander and harness
+  fix are reverted to keep green.
 - color-valid (5 files): blocked on ONE architectural decision — whether
   color-mix()/relative-color computed values resolve to a concrete color or
   preserve their function form. 1117 of the 1163 remaining failures.
