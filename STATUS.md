@@ -32,21 +32,14 @@ the three named files to yield cases. Two of three named files now yield cases
 (numeric-testcommon, absolute-length-units-001); scope-evaluation does not yet.
 
 - scope-evaluation.html: the test_scope expander extracts 60 cases; the two
-  containment fixes above plus the duplication fix lifted it 43 → 50 passing.
-  The duplication bug is root-caused and FIXED in the expander: query_first's
-  combinator handling is unreliable (`.a > div` wrongly resolved to #above),
-  so the expander now records a target id only for a SIMPLE selector and
-  carries a combinator selector as targetSelector for the harness. The
+  containment fixes plus the duplication fix lifted it 43 → 50 passing. The
+  duplication bug is FIXED in the expander (query_first's combinator handling
+  is unreliable, so a target id is recorded only for a SIMPLE selector). The
   remaining 10 failures are NOT library scope-end bugs — the scope-end
-  containment is correct (pinned by testScopeEndExcludesTheScopeEndElement and
-  testScopeEndScopeExcludesEverything, d4e5bd1, both pass). They are
-  extraction/harness target-resolution issues: the case points at the wrong
-  element or the harness resolves the target/scope root differently than the
-  direct cascade (the `to (:scope > .b)` and `to (:scope)` scope-ends, and the
-  `.b`/`inner`/`.a > div`/`.a > span` targets). Landing it needs the harness
-  target/scope resolution fixed so the extracted cases match the direct-cascade
-  result (EF must stay empty for the tag). The expander is reverted to keep
-  green; re-apply it with the harness fix.
+  containment is correct (pinned by two passing CascadeResolveTests, d4e5bd1).
+  They are harness target/scope-resolution issues: the extracted cases must
+  match the direct-cascade result. Landing it needs that harness fix (EF must
+  stay empty for the tag); the expander is reverted to keep green.
 - color-valid (5 files): blocked on ONE architectural decision — whether
   color-mix()/relative-color computed values resolve to a concrete color or
   preserve their function form. 1117 of the 1163 remaining failures.
