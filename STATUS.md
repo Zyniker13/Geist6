@@ -14,32 +14,17 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
 ## Landed this session
 
-- scope-evaluation.html taken back (8fb8a4f): the test_scope cascade cases
-  (63 cases) extract with the @scope stylesheet and the template's static
-  tree; six CSS Scoping library fixes make them pass. Out-of-scope 3243 →
-  3240.
+- scope-evaluation.html taken back (8fb8a4f): 63 test_scope cascade cases with
+  six CSS Scoping library fixes (scope-root, nested-scope, :scope-scope-end,
+  leading-combinator, multi-scope, nested-:scope binding) plus a relative
+  selector's specificity (f97390a). Out-of-scope 3243 → 3240.
+- @import scope() WPT files taken back (54b5c4c): six files, 15 cases; the
+  extractor resolves the local import and wraps it in @scope, rewrites `&` to
+  `:scope`, and the harness resolves a `#id > …` target and reads an unset
+  custom property as "". Out-of-scope 3240 → 3227.
 - absolute-length-units-001.html taken back (ac19298 + c6f9f09): absolute
-  length units (cm, mm, q, in, pc, pt) resolve to px at computed-value time
-  (CSS Values 3 §4.3, 96dpi), and a computed-vs-computed extractor shape
-  handles `getComputedStyle(e).width == getComputedStyle(e).height`. 7 cases.
-- Six CSS Scoping containment fixes, each unit-tested (CascadeResolveTests):
-  - 10e5a99: a scope rule's selector does not match its own scope root unless
-    the selector's subject uses :scope (CSS Scoping 1 §scope-at-rule).
-  - 1373e4f: a declaration inside nested @scope blocks applies only within
-    EVERY enclosing scope — CascadeInputDeclaration now carries the full
-    scopeChain and the cascade checks containment against each scope root.
-  - 669f4e8: a :scope scope-end (@scope (.a) to (:scope)) matches the scope
-    root even when the root has ancestors — crossesScopeEnd threads the scope
-    root into the match.
-  - 512cbc1: a relative selector (leading combinator) inside @scope is relative
-    to the scope root (@scope (.a) { > span } matches a direct-child span).
-  - 4093a5e: an element is in scope if inside ANY scope from one @scope rule
-    (resolveAllScopeRoots; the cascade checks containment against each candidate
-    root).
-  - e2952f4: a nested @scope's :scope binds to the enclosing scope's root, and
-    the inner scope root must be inside the enclosing scope.
-  - f97390a: a relative selector inside @scope counts its specificity (a nil
-    specificity would sort it below every selector and lose the cascade).
+  length units resolve to px at computed-value time; 7 cases.
+- The full commit list is in docs/LOG.md.
 
 ## Next step
 
