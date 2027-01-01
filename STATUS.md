@@ -434,6 +434,20 @@ their blockers, investigated:
     Re-land the `expand_math_wrapper_calls` fix together with these three
     serialization fixes (z-index rounding, angle unit/precision, time unit).
     The tree is clean at 12867/12867.
+  - A LATER session traced the angle/time failures to their real root cause:
+    the math evaluator's MIXED-UNIT comparison. `evaluateValue("min(90deg)")`
+    alone is correct (`90deg`), but the failing cases mix units —
+    `min(90deg, 0.26turn)` expects `90deg` (90deg = 0.25turn < 0.26turn) and
+    the evaluator returns `0.26turn` (it compares the raw numbers 90 vs 0.26
+    instead of converting to a common unit); `max(91deg, 0.25turn)` expects
+    `91deg`; `min(1ms)` returns `0.001s`. The fix is in the math evaluator's
+    min/max/comparison: convert each operand to a common unit (per dimension)
+    before comparing, and keep the winning operand's own unit and precision.
+    The z-index cases (`min(0.4)` → `0`, `min(0.6)` → `1`) need the z-index
+    computed value rounded to the nearest integer (a property-specific round,
+    not a general one — only z-index is an integer). These are evaluator-level
+    changes with regression risk across every math-function case, so pin each
+    against the WPT. The tree is clean at 12867/12867.
 - **"needs layout or metrics"** (`revert-val-*.html`, `calc-nesting.html`):
   genuinely layout-dependent (used width/height, or a revert to the UA
   stylesheet the library does not model). The reason is true.
