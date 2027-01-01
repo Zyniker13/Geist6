@@ -29,13 +29,12 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
     root into the match.
   - 512cbc1: a relative selector (leading combinator) inside @scope is relative
     to the scope root (@scope (.a) { > span } matches a direct-child span) —
-    parseSelectorAllowingLeadingCombinator + the cascade matches it anchored to
-    the root. Scope-evaluation 43 → 55 with the expander.
+    parseSelectorAllowingLeadingCombinator + the cascade anchors it to the root.
 
 ## Next step
 
 The ROADMAP done condition needs the out-of-scope list under M14's 3238 AND
-the three named files to yield cases. Two of three named files now yield cases
+the three named files to yield cases. Two of three yield cases
 (numeric-testcommon, absolute-length-units-001); scope-evaluation does not yet.
 
 - scope-evaluation.html: the test_scope expander extracts 60 cases; the four
