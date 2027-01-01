@@ -396,6 +396,21 @@ their blockers, investigated:
   missing trailing arg with `undefined`) was tried and is neutral (no
   regression, no count change) because of the separate `{msgExtra}` shorthand
   blocker; it was reverted.
+  - A LATER session found the sharper blocker for the ANGLE files
+    (`minmax-angle-computed.html`, which uses `test_angle_equals` →
+    `test_math_used(value, expected, {type: "angle"})`, property `rotate` — a
+    no-layout property that SHOULD yield cases): `expand_math_wrapper_calls`
+    MANGLES the output. The balanced-paren scan that extracts the wrapped
+    `call_text` truncates `{type: "angle"}` to `{type: "angle"` (dropping the
+    closing brace) and rewrites the wrapper's own function definition, so the
+    expanded script is malformed and `expand_math_tests` skips every call. The
+    fix is in `expand_math_wrapper_calls`: extract the wrapped call's text
+    correctly (the `{...}` options object has no parens, so the scan must not
+    stop early) and rewrite only the CALL SITES, never the wrapper's own
+    definition. Until then the angle files stay out. The LENGTH files
+    (`minmax-length-computed.html`, `clamp-length-computed.html`) use
+    margin-left/flex-basis and are genuinely layout-skipped even once the
+    wrapper works.
 - **"needs layout or metrics"** (`revert-val-*.html`, `calc-nesting.html`):
   genuinely layout-dependent (used width/height, or a revert to the UA
   stylesheet the library does not model). The reason is true.
