@@ -466,6 +466,25 @@ their blockers, investigated:
     `rotateMatrix` argument). REVERTED to keep the tree green (12867/12867).
     The minmax take-back needs this computed-vs-serialize distinction first.
     The tree is clean at 12867/12867.
+  - A LATER session refined the conflict: it is NOT a true contradiction but a
+    USED-VALUE vs COMPUTED-SERIALIZATION distinction. `minmax-time-computed.
+    html` uses `test_math_used(t, e, {type:"time"})`, which sets
+    `style.transitionDelay = t` and reads `getComputedStyle(target).
+    transitionDelay` — the USED value, which the browser returns with the unit
+    preserved (`min(1ms)` → `1ms`). `minmax-time-serialize.html` uses
+    `test_serialization(t, s, c, u, {prop})`, which calls
+    `test_specified_serialization` (the specified value, `calc(0.001s)`),
+    `test_computed_serialization` (the computed serialization, `0.001s`), and
+    `test_used_serialization` (the used value). So the SAME input has a used
+    value of `1ms` (getComputedStyle read) and a computed serialization of
+    `0.001s` (canonical form) — both correct, just different stages. The
+    library's cascade `computedValueString` produces ONE string; to take back
+    both file kinds it would need to expose the used value (unit preserved) and
+    the computed serialization (canonical unit) as distinct outputs, and the
+    extractor would map `test_math_used` to the used value and
+    `test_computed_serialization` to the serialization. That is a real API +
+    extractor change, not a one-line evaluator fix. REVERTED; tree green at
+    12867/12867.
 - **"needs layout or metrics"** (`revert-val-*.html`, `calc-nesting.html`):
   genuinely layout-dependent (used width/height, or a revert to the UA
   stylesheet the library does not model). The reason is true.
