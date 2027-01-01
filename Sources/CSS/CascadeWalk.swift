@@ -344,7 +344,8 @@ struct CascadeWalker {
                     selector: selector,
                     ruleID: ruleID,
                     scopeStart: scopeStack.last?.scopeStart,
-                    scopeEnd: scopeStack.last?.scopeEnd
+                    scopeEnd: scopeStack.last?.scopeEnd,
+                    scopeChain: scopeStack
                 ))
                 order += 1
             }

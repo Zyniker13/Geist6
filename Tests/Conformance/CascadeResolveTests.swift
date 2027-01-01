@@ -315,4 +315,28 @@ final class CascadeResolveTests: XCTestCase {
         let result = cascadeForElement(rules, element: outside)
         XCTAssertNil(result["background-color"])
     }
+
+    func testNestedScopeAppliesOnlyInsideBothScopes() {
+        // A declaration inside nested @scope blocks applies only within EVERY
+        // enclosing scope (scope-evaluation: "Nested scopes").
+        // @scope (.a) { @scope (.b) { span { green } } } applies to a span
+        // inside .a > .b, but not to a .b outside .a.
+        let outerRoot = TestElement(typeName: "div", classes: ["a"])
+        let innerRoot = TestElement(typeName: "div", classes: ["b"])
+        let span = TestElement(typeName: "span")
+        innerRoot.add(span)
+        outerRoot.add(innerRoot)
+        // A .b outside the .a scope.
+        let outsideRoot = TestElement(typeName: "div", classes: ["b"])
+        let outsideSpan = TestElement(typeName: "span")
+        outsideRoot.add(outsideSpan)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) { @scope (.b) { span { background-color: green; } } }
+            """)
+        let inside = cascadeForElement(rules, element: span)
+        XCTAssertEqual(inside["background-color"], "rgb(0, 128, 0)")
+        let outside = cascadeForElement(rules, element: outsideSpan)
+        XCTAssertNil(outside["background-color"],
+                     "a .b outside the .a scope must not match the inner scope")
+    }
 }

@@ -168,11 +168,20 @@ public struct CascadeInputDeclaration: Sendable {
     /// not apply past the scope-end element (the element the scope-end
     /// matches).
     public var scopeEnd: String?
+    /// The full chain of enclosing `@scope (...)` blocks, outermost first
+    /// (CSS Scoping 1 §scope-at-rule). A declaration inside nested @scope
+    /// blocks applies only within EVERY enclosing scope: the element must be
+    /// inside the innermost scope root AND every outer scope root. nil or an
+    /// empty chain means no @scope encloses the declaration. `scopeStart` /
+    /// `scopeEnd` carry the innermost block for `:scope` matching; this chain
+    /// carries the rest for containment.
+    public var scopeChain: [(scopeStart: String, scopeEnd: String?)]
 
     public init(declaration: Declaration, origin: CascadeOrigin,
                 layer: CascadeLayer?, specificity: Specificity?, order: Int,
                 selector: Selector? = nil, ruleID: Int? = nil,
-                scopeStart: String? = nil, scopeEnd: String? = nil) {
+                scopeStart: String? = nil, scopeEnd: String? = nil,
+                scopeChain: [(scopeStart: String, scopeEnd: String?)] = []) {
         self.declaration = declaration
         self.origin = origin
         self.layer = layer
@@ -182,6 +191,7 @@ public struct CascadeInputDeclaration: Sendable {
         self.ruleID = ruleID
         self.scopeStart = scopeStart
         self.scopeEnd = scopeEnd
+        self.scopeChain = scopeChain
     }
 }
 

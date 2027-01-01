@@ -994,6 +994,28 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
                crossesScopeEnd(scopeEnd, from: element, to: root) {
                 return false
             }
+            // Nested scopes (CSS Scoping 1 §scope-at-rule; scope-evaluation:
+            // "Nested scopes"): a declaration inside nested @scope blocks
+            // applies only within EVERY enclosing scope. The innermost scope
+            // is checked above; each OUTER scope in the chain must also
+            // contain the element (the element is the outer scope root or a
+            // descendant of it, with no outer scope-end between).
+            for outer in input.scopeChain.dropLast() {
+                guard let outerRoot = resolveScopeRoot(outer.scopeStart,
+                                                       element) else {
+                    return false
+                }
+                if element !== outerRoot
+                    && !isDescendant(of: outerRoot, element) {
+                    return false
+                }
+                if let outerEndText = outer.scopeEnd,
+                   !outerEndText.isEmpty,
+                   let outerEnd = parseSelector(outerEndText),
+                   crossesScopeEnd(outerEnd, from: element, to: outerRoot) {
+                    return false
+                }
+            }
             return matches(selector, element, mode: mode, scopeRoot: root,
                            namespaces: namespaces)
         }
