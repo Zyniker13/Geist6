@@ -462,3 +462,118 @@ Why each is true of the files it covers, from out-of-scope.txt (3266 lines):
 - **24 "uses an animation; the computed value depends on timing":**
   @keyframes or an animation declaration — the computed value depends on
   animation timing, which is not reproducible statically.
+
+## M15 status history (moved from STATUS.md, 2027-01-01)
+
+M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27. The
+WPT conformance run is green end to end: 12867/12867 cases across 390 fixture
+files, expected-failures.txt empty. Out-of-scope: 3244 files (M14's baseline
+was 3238; M15 step 1 grew it to 3251, the color-computed take-backs brought it
+to 3244). The ROADMAP done condition wants the list SHORTER than 3238 by at
+least the files taken back, so ~7+ more files must come back before v0.3.3.
+
+### Landed (green, tested)
+
+- **Color-computed milestone (9cec6e3 + 7417c30):** the four
+  `css/css-color/parsing/color-computed-*.html` files (rgb, hsl, hwb, lab) were
+  out of scope as "dynamic arguments", but the reason was false. Their
+  `for (const test of tests)` loop calls `fuzzy_test_computed_color`/
+  `test_computed_value` with an optional-title ternary (`test[2] ? ... :
+  undefined`); the extractor's ternary fix (a condition that is an out-of-range
+  list index is undefined, so the else branch is taken) makes them statically
+  extractable. Their computed values exposed 79 color-computation failures, all
+  fixed (79 → 0, no regressions): calc() in hsl/hwb components, sign()
+  rejecting a percentage, hwb() having no legacy comma syntax, lightness/chroma
+  clamping for specified lab/lch/oklab/oklch (at parse time, not serialization —
+  a serialization-level lightness clamp broke color-mix's tiny negative
+  lightness), a none component serializing in the color(srgb ...) form, a none
+  alpha keeping the hsl/hwb polar form, polar-hue normalization/rounding, a
+  positive-infinite chroma staying as `calc(infinity)`, and 8-bit channel
+  rounding that snaps float error near a half-integer. WPT 12631 → 12867 cases
+  across 390 files; out-of-scope 3251 → 3244.
+- **Path-confined hsl clamp (928ef55):** `hslToSRGB` gained a
+  `clamp: Bool = true` parameter; the standalone hsl() parse clamps saturation/
+  lightness to [0, 100%] (Color 4 §8.4.5), and the seven color-mix/relative-
+  color/interpolation call sites pass `clamp: false`. Fixed `hsl(0 -50% 40%)` →
+  `rgb(102, 102, 102)` with zero regressions.
+- **Special-float-hue fix (d851cc5):** `hslToSRGB` and `hwbToSRGB` normalize a
+  non-finite hue (calc(infinity), calc(-infinity)) to 0, covered by
+  `ColorTests.testNonFiniteHueNormalizesToZero`.
+- **q unit (cc5e5b8):** the lowercase `q` quarter-millimetre length unit is
+  accepted by the value parser (CSS Syntax 4.3.3 case-insensitivity), covered
+  by `testQuarterMillimetreUnitIsCaseInsensitive`.
+- **Harness crash fix (1dab2d4):** `findTargetBySelector` collapsed a
+  selector's combinators per run, so a descendant-combinator target
+  (`.first .a`) indexed past the end (Index out of range); a unit test pins it.
+
+### Blocked take-back groups (each needs substantial work; none is a quick win)
+
+- **color-valid** (`color-valid-rgb/hsl/hwb/relative-color/
+  color-mix-function.html`, 5 files): they iterate a `tests` array calling
+  `fuzzy_test_valid_color(test[0], test[1])`. A single-argument call (no
+  `parsed`) is validity-only (`value_valid`); a two-argument one is
+  `value_computed` (parse + serialize + fuzzy compare). The single-arg mapping
+  fix cut the failures 1633 → 1163 (470 pass). The remaining 1163 are
+  color-mix (673) + relative-color (444) + a small rgb/hsl/hwb subset (46).
+  **Fundamental blocker:** the WPT expects a `color-mix(in srgb, red, blue)` /
+  `color(from ...)` / `rgb(from ...)` computed value to PRESERVE its function
+  form, but the library RESOLVES it to a concrete color (`color(srgb 0.5 0
+  0.5)`). Both color-mix (673) and relative-color (444) — 1117 of the 1163 —
+  are blocked by ONE architectural decision: whether color-mix()/relative-color
+  computed values resolve or preserve their function form. The library resolves
+  (its current behavior, which every consumer depends on); changing it risks
+  every consumer. Needs a deliberate design decision. Also open: the
+  `calc(0 / 0)` unitless-NaN serialization (`normalizeNaNUnit("")` → `0px`,
+  conflicting with 4 ValueMathTests that expect `0px`; the WPT color-valid hue
+  cases need `0`), and calc-preservation-when-layout-dependent
+  (`sign(1em - 10px)` needs a font-size context).
+- **minmax** (`minmax-angle/integer/time-computed.html`, 3 files): the
+  `expand_math_wrapper_calls` bug (mangled `call_text`, rewriting the wrapper's
+  own definition) was FIXED (brace-depth body scan, skip the definition), taking
+  back the 3 files (12867 → 12949 cases) but exposing 18 REAL failures — all
+  COMPUTED (used-value) cases needing the unit PRESERVED (`rotate: 90deg` →
+  `90deg`, `1ms` → `1ms`, z-index integer rounding), the opposite of the
+  SERIALIZE cases' canonical conversion (`min(1ms)` → `0.001s`,
+  `min(.25turn)` → `calc(90deg)`). This is a USED-VALUE vs COMPUTED-SERIALIZATION
+  distinction: the same input has a used value of `1ms` (getComputedStyle read)
+  and a computed serialization of `0.001s` (canonical). The library's cascade
+  `computedValueString` produces ONE string; taking back both file kinds needs
+  it to expose the used value and the computed serialization as distinct
+  outputs — a real API + extractor change. The mixed-unit comparison was tried
+  (fixes the computed cases) but broke the serialize cases; reverted.
+- **scope-evaluation.html:** deep CSS Scoping. Five correct fixes were built
+  and verified (scope stack, `:scope` in scope-start/end, root-exclusion,
+  `:scope` target = querySelector context) taking the failures 11 → 3, but they
+  are untested without the extraction and were reverted. The remaining 3 need:
+  `:scope` in a block selector, a relative selector in @scope (a leading
+  combinator — a first attempt regressed 3 → 14; needs a narrower approach
+  confined to the scoped rule's subtree), and a scope-end with `:scope`.
+- **absolute-length-units-001.html:** asserts
+  `getComputedStyle(el).width == getComputedStyle(el).height` for absolute-unit
+  boxes. Part 1 (q unit) landed. Parts 2 (used-value px path) + 3
+  (computed-value-comparison extraction shape) were assessed as NOT worth it:
+  the file has only ONE out-of-scope line, so completing it removes 1 line
+  (3244 → 3243), far short of the 7+ needed. Left for a future session that
+  wants the capability for its own sake.
+- **"no statically extractable assertion calls" (182):** dominated by
+  scope-import files (external `@import url(...)` CSS the extractor does not
+  fetch) and layer/keyframes cases — genuinely not statically extractable.
+- **"needs layout or metrics" (revert-val-*, calc-nesting):** genuinely
+  layout-dependent (used width/height, or a revert to the unmodeled UA
+  stylesheet). Reason true.
+- **"duplicate of an earlier case" (164):** within-file dedup (the case is
+  covered by its first occurrence); correctly classified, left as-is (removing
+  them would be metric-gaming, not a genuine take-back).
+
+### Key pitfalls recorded
+
+- Lightness/chroma clamping must be at PARSE time for a specified lab/lch value,
+  NOT in serialization (serialization also covers color-mix results, whose tiny
+  negative lightness/chroma must be preserved).
+- `hslToSRGB` is used both for a standalone hsl() color AND for color-mix-in-hsl
+  interpolation; a blanket saturation/lightness clamp breaks the interpolation
+  (the role-dependent normalization trap) — confine the clamp to the standalone
+  path.
+- The minmax computed-vs-serialize unit conflict and the color-mix/relative-color
+  computed-value preservation are both deliberate design decisions, not quick
+  fixes.
