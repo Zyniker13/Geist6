@@ -465,4 +465,27 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertNil(out["background-color"],
                      "a span outside the scope does not match")
     }
+
+    func testScopePseudoInRuleInsideScopeMatchesTheScopeRoot() {
+        // :scope in a rule selector inside @scope matches the scope root
+        // (scope-evaluation: "Single scope, :scope pseudo in main selector"):
+        // @scope (.a) { :scope > span { green } } applies to a span that is a
+        // direct child of the .a scope root (:scope is the root).
+        let root = TestElement(typeName: "div", classes: ["a"])
+        let directChild = TestElement(typeName: "span")
+        root.add(directChild)
+        let deeper = TestElement(typeName: "div")
+        let deepSpan = TestElement(typeName: "span")
+        deeper.add(deepSpan)
+        root.add(deeper)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) { :scope > span { background-color: green; } }
+            """)
+        let child = cascadeForElement(rules, element: directChild)
+        XCTAssertEqual(child["background-color"], "rgb(0, 128, 0)",
+                       ":scope > span matches a direct child of the scope root")
+        let deep = cascadeForElement(rules, element: deepSpan)
+        XCTAssertNil(deep["background-color"],
+                     ":scope > span does not match a deeper span")
+    }
 }
