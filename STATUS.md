@@ -13,11 +13,11 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 
 ## Landed this session
 
-- absolute-length-units-001.html taken back (ac19298 + c6f9f09): the library
-  now resolves absolute length units (cm, mm, q, in, pc, pt) to px at
-  computed-value time (CSS Values 3 §4.3, 96dpi), and a new computed-vs-
-  computed extractor shape handles `getComputedStyle(e).width ==
-  getComputedStyle(e).height`. 7 cases, all pass. Out-of-scope 3244 → 3243.
+- absolute-length-units-001.html taken back (ac19298 + c6f9f09): absolute
+  length units (cm, mm, q, in, pc, pt) resolve to px at computed-value time
+  (CSS Values 3 §4.3, 96dpi), and a computed-vs-computed extractor shape
+  handles `getComputedStyle(e).width == getComputedStyle(e).height`. 7 cases.
+  Out-of-scope 3244 → 3243.
 - Three CSS Scoping containment fixes, each unit-tested (CascadeResolveTests):
   - 10e5a99: a scope rule's selector does not match its own scope root unless
     the selector's subject uses :scope (CSS Scoping 1 §scope-at-rule).
