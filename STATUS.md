@@ -612,6 +612,19 @@ their blockers, investigated:
     `calc(0 / 0)` is `0` or `0px` in different contexts (a standalone unitless
     calc vs an angle/hue context), and updating the conflicting unit tests if
     the WPT-aligned `0` is correct. Tree green at 12867/12867.
+  - A LATER session landed the single-arg mapping fix as part of the color-valid
+    mapping: a single-argument `fuzzy_test_valid_color(specified)` (no `parsed`)
+    maps to `value_valid` (validity only — the WPT helper does `if (!parsed)
+    { test_valid_value("color", specified); return; }`), and a two-argument one
+    maps to `value_computed`. This cut the color-valid failures from 1633 to
+    1163 (470 single-arg validity checks now pass). The remaining 1163 are
+    color-mix (673), relative-color (444), and a small rgb/hsl/hwb subset (46:
+    calc-preservation and the special-float cases). The mapping was reverted
+    (EF must be empty — color-mix and relative-color are deep library gaps that
+    block the take-back). The color-valid take-back now needs ONLY relative-color
+    parsed-form serialization (444) and color-mix parsed forms (673) plus the
+    small rgb/hsl/hwb subset; the single-arg mapping fix and the special-float-hue
+    fix are ready to land with them. Tree green at 12867/12867.
 
 ## Blocked on
 
