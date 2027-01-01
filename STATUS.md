@@ -530,6 +530,17 @@ their blockers, investigated:
     hue, AND a rule that a calc whose arguments need layout stays unresolved —
     a substantial library effort, not a quick fix. REVERTED; tree green at
     12867/12867.
+  - A LATER session tried the negative-saturation clamp directly in
+    `hslToSRGB` (clamp saturation/lightness to [0, 100%], Color 4 §8.4.5). It
+    fixed the standalone cases (`hsl(0 -50% 40%)` → `rgb(102, 102, 102)`) but
+    BROKE 39 `color-mix(in hsl, ...)` / out-of-gamut cases: `hslToSRGB` is used
+    BOTH for a standalone hsl() color AND for the color-mix-in-hsl
+    interpolation, and clamping the components during interpolation changes the
+    mix result (the role-dependent normalization trap). The clamp belongs in
+    the standalone hsl() parse/compute path but must NOT apply to the
+    color-mix interpolation. REVERTED; tree green at 12867/12867. A proper fix
+    needs the clamp confined to the standalone-hsl path (a flag or a separate
+    conversion for color-mix), not a blanket clamp in `hslToSRGB`.
 
 ## Blocked on
 
