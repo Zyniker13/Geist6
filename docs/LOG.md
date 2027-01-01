@@ -577,3 +577,36 @@ least the files taken back, so ~7+ more files must come back before v0.3.3.
 - The minmax computed-vs-serialize unit conflict and the color-mix/relative-color
   computed-value preservation are both deliberate design decisions, not quick
   fixes.
+
+## M15 (0.3.3) — the CSS Scoping containment fixes and the take-backs
+
+The six CSS Scoping containment fixes behind scope-evaluation's 63 cases, each
+unit-tested in CascadeResolveTests:
+
+- 10e5a99: a scope rule's selector does not match its own scope root unless the
+  selector's subject uses :scope (CSS Scoping 1 §scope-at-rule).
+- 1373e4f: a declaration inside nested @scope blocks applies only within EVERY
+  enclosing scope — CascadeInputDeclaration carries the full scopeChain and the
+  cascade checks containment against each scope root.
+- 669f4e8: a :scope scope-end (@scope (.a) to (:scope)) matches the scope root
+  even when the root has ancestors — crossesScopeEnd threads the scope root.
+- 512cbc1: a relative selector (leading combinator) inside @scope is relative to
+  the scope root (@scope (.a) { > span } matches a direct-child span).
+- 4093a5e: an element is in scope if inside ANY scope from one @scope rule
+  (resolveAllScopeRoots; the cascade checks containment against each candidate).
+- e2952f4: a nested @scope's :scope binds to the enclosing scope's root, and the
+  inner scope root must be inside the enclosing scope.
+- f97390a: a relative selector inside @scope counts its specificity (a nil
+  specificity would sort it below every selector and lose the cascade).
+
+The @import scope() take-back (54b5c4c): the extractor resolves a local
+`@import url(f) scope((sel))` from disk and wraps the content in @scope,
+rewrites a relative selector's `&` anchor to `:scope` (the scope root), reads an
+unset custom property as "" (CSS Variables 3), and the harness resolves a
+`#id > …` target selector through findTargetBySelector. An implicit `scope()`
+stays unresolved (its scope root is the importing element). Six files, 15 cases;
+out-of-scope 3240 → 3227.
+
+A math-wrapper body-truncation fix (balanced-brace body extraction) was reverted:
+it surfaced the minmax computed-vs-serialize conflict (min(1ms) → 1ms computed
+vs 0.001s serialize) as failures, and minmax is blocked on that API decision.
