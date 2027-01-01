@@ -123,22 +123,30 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
     3. A `:scope` in a scope-END selector matches the scope root
        (`crossesScopeEnd` threads the root) (8 → 6).
     4. (from above) the root-exclusion rule for non-`:scope` selectors.
-    These four were reverted with the extraction (untested without it); re-land
-    them together with the extraction.
-  - The remaining 6 scope-evaluation failures, precisely:
-    - 3 "no target element": `:scope`-LEADING target selectors (`:scope >
-      span`, `:scope > .b > span`). `findTargetBySelector` cannot resolve
-      `:scope` because it is not an element attribute and the case carries no
-      scopeRoot; the harness needs to resolve `:scope` against the style's
-      @scope root for the target.
-    - 3 cascade winners: a RELATIVE selector inside @scope (`@scope (.a) {
-      > span { green } }` — a leading combinator scoped to the root) and
-      nested `@scope (:scope) { span { } }` preludes. These need relative-
-      selector-in-@scope and nested-`:scope`-prelude handling.
-    Together these need a focused CSS Scoping library effort (nested-scope
-    containment, `:scope` target resolution, relative selectors in @scope)
-    before the file can be taken back. The harness crash fix above is
-    independent and kept.
+    A further session resolved the `:scope`-leading TARGET selectors (6 → 3):
+    a `:scope` in a target selector is a querySelector `:scope` — it matches
+    the querySelector's CONTEXT element (the `<main id=main>` wrapper the test
+    clones into, the WPT's `main.querySelector(sel)`), NOT an @scope root, so
+    the extractor substitutes `main` for `:scope` in the target (`:scope >
+    span` → `main > span`). These five fixes were reverted with the extraction
+    (untested without it); re-land them together with the extraction.
+  - The remaining 3 scope-evaluation failures, precisely (the harness and a
+    direct cascade probe AGREE on these — there is NO harness discrepancy; the
+    library genuinely does not resolve them yet):
+    - `:scope` inside a block SELECTOR: `@scope (.a) { :scope > span { green }
+      }` with `.a > span` expected green. The matcher resolves `:scope > span`
+      with the scope root in isolation (verified), but the cascade's scope
+      containment for a single explicit @scope does not thread the root into
+      the block selector's match for this shape.
+    - A RELATIVE selector inside @scope: `@scope (.a) { > span { green } }` —
+      a leading combinator scoped to the root. The selector matcher does not
+      handle a leading combinator in a scoped context.
+    - `@scope (.a) to (:scope > .b) { .c { green } }` — a scope-end with
+      `:scope` interacting with the scope-end exclusion for `.c`.
+    Together these need a focused CSS Scoping library effort (threading the
+    scope root into a single explicit @scope's block-selector match, relative
+    selectors in @scope) before the file can be taken back. The harness crash
+    fix above is independent and kept.
 
 ## Blocked on
 
