@@ -323,17 +323,20 @@ regression to any other file (79 → 23 → 13 → 4, each step verified):
    absorb the error (→ 127.5), then round to the nearest integer (→ 128). This
    fixed the whole hwb→sRGB off-by-one group (9 cases) with no regression.
 
-**Remaining 4 failures** (2 false, 2 real):
-- **hue precision (2, FALSE failures)**: `lch(10 20 1.28rad)` → the library
-  computes `73.33859777674536`, the WPT expects `73.3386`. These cases use
-  `fuzzy_test_computed_color` (color-testcommon.js), which compares the numbers
-  with `assert_array_approx_equals(..., epsilon)` (default epsilon 0.01) and the
-  non-number text exactly — so `73.3386` vs `73.33859777674536` (differ by
-  ~2e-6) PASSES under fuzzy comparison. The extractor extracts them as EXACT
-  string cases, so they are false failures. The fix is for the extractor/harness
-  to apply the WPT's fuzzy numeric comparison to `fuzzy_test_computed_color`
-  cases (mark them fuzzy; the harness compares numbers within epsilon), NOT a
-  library change.
+**Remaining 4 failures** (all REAL; a later session corrected an earlier
+misreading):
+- **hue precision (2, REAL — exact comparison)**: `lch(10 20 1.28rad)` → the
+  library computes `73.33859777674536`, the WPT expects `73.3386`. These cases
+  come from `color-computed-lab.html`, whose loop calls `test_computed_value`
+  (NOT `fuzzy_test_computed_color`), so the harness compares the computed string
+  EXACTLY — the library must round the hue to match the browser's `73.3386`.
+  (An earlier note wrongly called these false failures under fuzzy comparison;
+  the lab file does not use the fuzzy helper. The rgb/hsl/hwb files DO use
+  `fuzzy_test_computed_color`, which is why their hue/precision cases pass.)
+  The fix: round the lch()/oklch() hue in `serializeLabLike` to the precision
+  the browser serializes (4 decimal places for this case; `1.28rad` is the only
+  decimal hue in the WPT, so rounding the hue is contained — verify no other
+  hue case regresses).
 - **calc(infinity) chroma preservation (2, REAL)**: `lch(50 calc(infinity) 0)`
   → the WPT expects the computed value `lch(50 calc(infinity) 0)` (the chroma
   stays as the UNRESOLVED calc text, because infinity is not a valid component
@@ -345,9 +348,9 @@ regression to any other file (79 → 23 → 13 → 4, each step verified):
   calc(infinity) → PRESERVED as text, hue calc(infinity) → 0.
 
 All REVERTED to keep the tree green (EF must be empty). Re-land fixes 5-7 + the
-ternary extraction together with the fuzzy-comparison harness support (for the 2
-false failures) and the calc-text preservation (for the 2 real ones). The tree
-is clean at 12631/12631.
+ternary extraction together with the hue rounding (for the 2 hue-precision
+cases) and the calc-text preservation (for the 2 real ones). The tree is clean
+at 12631/12631.
 
 ## Blocked on
 
