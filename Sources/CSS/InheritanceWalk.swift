@@ -980,9 +980,27 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
             // one limited"): the declaration applies if the element is inside
             // ANY of those scopes. A harness-passed scopeRoot (an implicit
             // @scope's root) is the single scope to check.
+            // A nested @scope whose from-selector uses :scope binds :scope to
+            // the ENCLOSING scope's root (CSS Scoping 1 §scope-at-rule;
+            // scope-evaluation: "Inner @scope with :scope in from-selector"):
+            // the inner scope-start selector is resolved with the outer root
+            // threaded in, so `:scope > .b` matches a .b that is a DIRECT
+            // CHILD of the outer root. An element that is an ANCESTOR of the
+            // outer root (not a descendant) does not match, so a nested scope
+            // rooted above the outer scope stays out of it ("Nested scopes,
+            // inner scoping root must be in the outer scope").
+            let enclosingScopeRoot: SelectorElement? = {
+                for outer in input.scopeChain.dropLast().reversed() {
+                    if let root = resolveScopeRoot(outer.scopeStart, element) {
+                        return root
+                    }
+                }
+                return nil
+            }()
             let candidates: [SelectorElement] = scopeRoot != nil
                 ? [scopeRoot!]
-                : resolveAllScopeRoots(scopeStartText, element)
+                : resolveAllScopeRoots(scopeStartText, element,
+                                       scopeRoot: enclosingScopeRoot)
             guard !candidates.isEmpty else { return false }
             // Nested scopes (CSS Scoping 1 §scope-at-rule; scope-evaluation:
             // "Nested scopes"): a declaration inside nested @scope blocks
@@ -1015,6 +1033,17 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
             // the element with :scope bound to that root.
             for root in candidates {
                 if element !== root && !isDescendant(of: root, element) {
+                    continue
+                }
+                // The inner scope root must be INSIDE the enclosing scope
+                // (CSS Scoping 1 §scope-at-rule; scope-evaluation: "Nested
+                // scopes, inner scoping root must be in the outer scope"): a
+                // nested @scope rooted at an ANCESTOR of the outer scope root
+                // (or outside it) is not in the outer scope, so its
+                // declarations do not apply within the outer scope.
+                if let outerRoot = enclosingScopeRoot,
+                   root !== outerRoot,
+                   !isDescendant(of: outerRoot, root) {
                     continue
                 }
                 if element === root && !selectorSubjectUsesScope(selector) {
@@ -1081,13 +1110,23 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
 /// "Multiple scopes from same @scope-rule, only one limited"); an element is
 /// in scope if it is inside ANY of them.
 func resolveAllScopeRoots(_ scopeStartText: String,
-                          _ element: SelectorElement) -> [SelectorElement] {
+                          _ element: SelectorElement,
+                          scopeRoot: SelectorElement? = nil) -> [SelectorElement] {
+    // A nested @scope whose from-selector uses :scope binds :scope to the
+    // enclosing scope's root: the inner scope-start selector is resolved with
+    // the outer root threaded in, so `:scope > .b` matches a .b that is a
+    // child of the outer root (and an ancestor of the outer root does not
+    // match, keeping a scope rooted above the outer scope out of it).
     guard let selector = parseSelector(scopeStartText) else { return [] }
     var roots: [SelectorElement] = []
-    if matches(selector, element) { roots.append(element) }
+    if matches(selector, element, scopeRoot: scopeRoot) {
+        roots.append(element)
+    }
     var ancestor = element.parentElement
     while let current = ancestor {
-        if matches(selector, current) { roots.append(current) }
+        if matches(selector, current, scopeRoot: scopeRoot) {
+            roots.append(current)
+        }
         ancestor = current.parentElement
     }
     return roots
