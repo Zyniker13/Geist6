@@ -1506,9 +1506,12 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         // An implicit @scope's scope root: the element id the extractor
         // recorded (the parent of the <style> containing the @scope). Resolve
         // it in the tree so a declaration inside the @scope applies to the
-        // scope root's subtree.
-        let scopeRootNode: MatchingTree? = item.scopeRoot.flatMap { id in
-            findTargetById(element, id: id)
+        // scope root's subtree. The label is an id or a `.class` selector.
+        let scopeRootNode: MatchingTree? = item.scopeRoot.flatMap { label in
+            if label.hasPrefix(".") {
+                return findTargetBySelector(element, selector: label)
+            }
+            return findTargetById(element, id: label)
         }
         let cascadeValues = cascadeForElementInTree(rules, root: element,
                                                     target: target, mode: mode,

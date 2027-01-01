@@ -1,0 +1,39 @@
+{
+ "file": "css/css-cascade/scope-declarations.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": ".a|z-index|1",
+   "property": "z-index",
+   "expected": "1",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"a\"], \"attributes\": {\"class\": \"a\"}, \"children\": [], \"tagAsWritten\": \"div\"}]}",
+   "style": "\n    @scope (.a) {\n      z-index: 1;\n    }\n  ",
+   "targetSelector": ".a",
+   "targetClasses": [],
+   "targetId": null
+  },
+  {
+   "kind": "cascade",
+   "input": ".a|z-index|1",
+   "property": "z-index",
+   "expected": "1",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"a\"], \"attributes\": {\"class\": \"a\"}, \"children\": [{\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}], \"tagAsWritten\": \"div\"}]}",
+   "style": "\n      @scope {\n        z-index: 1;\n      }\n    ",
+   "targetSelector": ".a",
+   "targetClasses": [],
+   "targetId": null,
+   "scopeRoot": ".a"
+  },
+  {
+   "kind": "cascade",
+   "input": ".a|z-index|2",
+   "property": "z-index",
+   "expected": "2",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"a\"], \"attributes\": {\"class\": \"a\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"b\"], \"attributes\": {\"class\": \"b\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"c\"], \"attributes\": {\"class\": \"c\"}, \"children\": [], \"tagAsWritten\": \"div\"}]}",
+   "style": "\n    @scope (.a) {\n      :where(:scope) {\n        z-index: 1;\n      }\n      z-index: 2; /* Wins due to order */\n    }\n    @scope (.b) {\n      z-index: 1;\n      :where(:scope) {\n        z-index: 2; /* Wins due to order */\n      }\n    }\n    @scope (.c) {\n      :scope {\n        z-index: 1; /* Wins due to specificity */\n      }\n      z-index: 2;\n    }\n  ",
+   "targetSelector": ".a",
+   "targetClasses": [],
+   "targetId": null
+  }
+ ]
+}

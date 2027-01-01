@@ -602,11 +602,17 @@ struct CascadeWalker {
                 let scopeEntry = scopeStack.last
                 for decl in decls {
                     if mediaGateMatches() {
+                        // A declaration directly inside @scope applies to the
+                        // scope root's subtree with zero specificity (it ties
+                        // with a :where() rule and wins by source order, per
+                        // the WPT's scope-declarations test); a bare
+                        // declaration outside any @scope keeps no selector.
                         result.append(CascadeInputDeclaration(
                             declaration: decl,
                             origin: .author,
                             layer: currentLayer(),
-                            specificity: nil,  // No selector.
+                            specificity: scopeEntry == nil ? nil
+                                                           : Specificity(a: 0, b: 0, c: 0),
                             order: order,
                             scopeStart: scopeEntry?.0,
                             scopeEnd: scopeEntry?.1

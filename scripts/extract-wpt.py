@@ -1896,6 +1896,13 @@ def parse_html_tree(html):
             if tag.lower() not in self.void:
                 self.stack.append(node)
 
+        def handle_data(self, data):
+            # Capture a <style>'s text so the implicit-@scope resolver can find
+            # the <style> whose body holds an implicit `@scope {`.
+            if self.stack and self.stack[-1].get("tag") == "style":
+                node = self.stack[-1]
+                node["text"] = node.get("text", "") + data
+
         def handle_endtag(self, tag):
             # Pop back to the matching open tag.
             if tag.lower() in self.void:
@@ -3337,38 +3344,185 @@ def expand_math_tests(js, html, col, relpath=""):
 
 
 
-def implicit_scope_root_id(html, tree):
-    """The id of the element that is the implicit @scope's scope root: the parent
-    of the <style> element containing an implicit @scope (no prelude). Returns
-    None when there is no implicit @scope or its <style> has no id-bearing
-    parent."""
-    # Find the <style> element containing an implicit @scope.
+def implicit_scope_root_label(html, tree):
+    """The scope root of the file's implicit @scope (no prelude): the element
+    that is the parent of the <style> containing an implicit `@scope {`. Returns
+    a label the harness can resolve — the parent's id, or a `.class` selector
+    when the parent has no id but a class, else None. The <style> must be kept
+    in the tree (the caller does not strip it) so its parent is findable."""
+    # The text of the <style> that holds an implicit @scope (no prelude: the
+    # `@scope` is followed by `{`, not a selector).
+    implicit_style = None
     for m in re.finditer(r"<style\b[^>]*>(.*?)</style>", html, re.S | re.I):
-        if not re.search(r"@scope\s*\{", m.group(1)):
-            continue
-        # Find the <style>'s position in the tree and its parent.
-        style_tag = m.group(0)
-        parent_id = find_style_parent_id(html, tree, style_tag)
-        if parent_id:
-            return parent_id
-    return None
+        if re.search(r"@scope\s*\{", m.group(1)):
+            implicit_style = m.group(1)
+            break
+    if implicit_style is None:
+        return None
+    # Find the <style> element in the tree whose text matches, and return its
+    # parent's label.
+    return find_style_parent_label(tree, implicit_style)
 
 
-def find_style_parent_id(html, tree, style_tag):
-    """The id of the element containing the given <style> tag, found by walking
-    the tree for a <style> child whose parent has an id."""
-    # Walk the tree for a <style> element; its parent is the scope root.
-    def walk(node, parent):
+def find_style_parent_label(tree, style_text):
+    """The parent label (id, or `.class`) of the <style> element whose text is
+    `style_text`."""
+    def norm(s):
+        return re.sub(r"\s+", " ", s).strip()
+    target = norm(style_text)
+
+    def walk(node):
         for child in node.get("children", []):
             if child.get("tag") == "style":
-                # This <style> is a candidate; check if its parent has an id.
-                if parent and parent.get("id"):
-                    return parent["id"]
-            result = walk(child, child)
+                # Compare the style's text content (the tree stores it under
+                # "text" when the parser captured it).
+                child_text = child.get("text", "")
+                if norm(child_text) == target:
+                    return parent_label(node)
+            result = walk(child)
             if result:
                 return result
         return None
-    return walk(tree, None)
+
+    def parent_label(node):
+        if node.get("id"):
+            return node["id"]
+        classes = node.get("classes", [])
+        if classes:
+            return "." + classes[0]
+        return None
+    return walk(tree)
+
+
+
+def expand_template_cascade(js, html, col, relpath=""):
+    """Extract cascade cases from a template-driven file: a <template> whose
+    content a test clones into the document before asserting
+    getComputedStyle(<target>).<prop>. The template carries its own <style>
+    (the stylesheet under test) and its tree; the test clones the template's
+    content, so the tree under test is the template's literal content (the
+    ROADMAP M15: a literal template set before the assertions is static)."""
+    templates = {}
+    for tm in re.finditer(
+            r"<template\b[^>]*\bid\s*=\s*[\"']?([\w$-]+)[\"']?\s*[^>]*>(.*?)</template>",
+            html, re.S | re.I):
+        tid, body = tm.group(1), tm.group(2)
+        style = ""
+        sm = re.search(r"<style\b[^>]*>(.*?)</style\s*>", body, re.S | re.I)
+        if sm:
+            style = sm.group(1)
+        # Keep the <style> in the tree (the implicit-@scope resolver finds the
+        # <style> whose body holds an implicit `@scope {` and returns its
+        # parent); the tree parser captures the <style>'s text.
+        templates[tid] = (style, body)
+    if not templates:
+        return
+    for tm in re.finditer(r"\btest\s*\(", js):
+        open_paren = js.index("(", tm.start())
+        depth = 0
+        pos = open_paren
+        while pos < len(js):
+            if js[pos] == "(":
+                depth += 1
+            elif js[pos] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            pos += 1
+        body = js[open_paren:pos + 1]
+        clone = re.search(r"([\w$]+)\.content\.cloneNode\(true\)", body)
+        if not clone:
+            continue
+        tid = clone.group(1)
+        if tid not in templates:
+            continue
+        style, tree_html = templates[tid]
+        if not style:
+            continue
+        am = re.search(
+            r"getComputedStyle\((.*?)\)\s*\.\s*([\w-]+)",
+            body)
+        if not am:
+            continue
+        target_expr, prop = am.group(1).strip(), am.group(2)
+        prop = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "-", prop).lower()
+        qm = re.search(r"querySelector\(\s*['\"]([^'\"]*)['\"]\s*\)", target_expr)
+        if not qm:
+            continue
+        selector = qm.group(1)
+        em = re.search(
+            r"assert_equals\(\s*getComputedStyle[^,]+,\s*['\"]([^'\"]*)['\"]",
+            body)
+        if not em:
+            continue
+        expected = em.group(1)
+        tree = parse_html_tree(tree_html)
+        if tree is None:
+            continue
+        target_id = resolve_selector_to_id(tree, selector)
+        if not target_id and not matches_selector_in_tree(tree, selector):
+            continue
+        tree_json = json.dumps(encode_node(tree), ensure_ascii=False)
+        target_label = target_id or selector
+        case = {
+            "kind": "cascade",
+            "input": f"{target_label}|{prop}|{expected}",
+            "property": prop,
+            "expected": expected,
+            "tree": tree_json,
+            "style": style,
+            "targetSelector": (f"#{target_id}" if target_id else selector),
+            "targetClasses": [],
+            "targetId": target_id,
+        }
+        # An implicit @scope (no prelude): the scope root is the parent of the
+        # <style> whose body holds the implicit `@scope {`. Record its label
+        # (id, or `.class`) so the harness resolves it in the tree.
+        if re.search(r"@scope\s*\{", style):
+            scope_root = implicit_scope_root_label(html, tree)
+            if scope_root:
+                case["scopeRoot"] = scope_root
+        key = ("cascade", target_label, prop, expected, style)
+        if key in col.seen:
+            continue
+        col.seen.add(key)
+        col.cases.append(case)
+
+
+def resolve_selector_to_id(tree, selector):
+    """The id of the element in the tree that the selector matches (a simple
+    .class or #id or tag selector)."""
+    selector = selector.strip()
+    def walk(node):
+        if node.get("id") and matches_simple(node, selector):
+            return node["id"]
+        for child in node.get("children", []):
+            result = walk(child)
+            if result:
+                return result
+        return None
+    return walk(tree)
+
+
+def matches_simple(node, selector):
+    """Whether a node matches a simple selector (.class, #id, or tag)."""
+    if selector.startswith("."):
+        return selector[1:] in node.get("classes", [])
+    if selector.startswith("#"):
+        return node.get("id") == selector[1:]
+    return node.get("tag") == selector.lower()
+
+
+def matches_selector_in_tree(tree, selector):
+    """Whether any element in the tree matches the simple selector."""
+    def walk(node):
+        if matches_simple(node, selector):
+            return True
+        for child in node.get("children", []):
+            if walk(child):
+                return True
+        return False
+    return walk(tree)
 
 
 def expand_cascade_elements(js, html, col, relpath=""):
@@ -3513,7 +3667,7 @@ def expand_cascade_elements(js, html, col, relpath=""):
         # <style> containing the @scope. Emit it so the harness passes it to the
         # cascade (CSS Scoping 1 §scope-at-rule).
         if prop.startswith("--") and re.search(r"@scope\s*\{", html):
-            scope_root = implicit_scope_root_id(html, tree)
+            scope_root = implicit_scope_root_label(html, tree)
             if scope_root:
                 case["scopeRoot"] = scope_root
         # Record the fragment-identifier target whenever a hash is in effect
@@ -3601,6 +3755,7 @@ def extract_file(path, relpath):
     expand_matching(js, html, col)
     expand_cascade(js, html, col, relpath)
     expand_cascade_elements(js, html, col, relpath)
+    expand_template_cascade(js, html, col, relpath)
     expand_math_tests(js, html, col, relpath)
     # currentcolor context set in a <style> block rather than in script:
     # attach it to cases that use the keyword and have no per-case color,
