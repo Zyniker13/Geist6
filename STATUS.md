@@ -36,18 +36,15 @@ the three named files to yield cases. Two of three named files now yield cases
 
 - scope-evaluation.html: the test_scope expander extracts 60 cases; the three
   containment fixes plus a :scope target-resolution harness fix (findTargetBySelector
-  resolves :scope to the querySelector context — main, the synthetic #root's
-  first element child) lifted it 43 → 55 passing, zero regressions. The
-  remaining 5 failures are nested-scope containment subtleties: a leading
-  combinator (`> span`) inside @scope, :scope in the scope-rule, and
-  :scope-in-scope-end with a combinator (`to (:scope > .b)`). The library's
-  @scope logic is verified correct by seven passing CascadeResolveTests
-  (scope-root, nested-scope, scope-end, nested+scope-end, :scope-scope-end).
-  The leading-combinator case needs a selector-parser relative-selector fix
+  resolves :scope to the querySelector context — main) lifted it 43 → 55
+  passing, zero regressions. The remaining 5 are nested-scope containment
+  subtleties: a leading combinator (`> span`) inside @scope, :scope in the
+  scope-rule, and :scope-in-scope-end with a combinator. The library's @scope
+  logic is verified correct by seven passing CascadeResolveTests. The
+  leading-combinator case needs a selector-parser relative-selector fix
   (parseSelector("> span") is nil at the top level; inside @scope the `>`
-  constraint is not enforced — a RED test showed a grandchild matching). 
-  Landing scope-evaluation needs those 5 green (EF must stay empty for the
-  tag); the expander and harness fix are reverted to keep green.
+  constraint is not enforced). Landing it needs those 5 green (EF must stay
+  empty for the tag); the expander and harness fix are reverted to keep green.
 - color-valid (5 files): blocked on ONE architectural decision — whether
   color-mix()/relative-color computed values resolve to a concrete color or
   preserve their function form. 1117 of the 1163 remaining failures.
