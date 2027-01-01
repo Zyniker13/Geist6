@@ -3,6 +3,198 @@
  "cases": [
   {
    "kind": "value_computed",
+   "input": "hwb(120 30% 50%)",
+   "property": "color",
+   "expected": "rgb(77, 128, 77)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 60% 60%)",
+   "property": "color",
+   "expected": "rgb(128, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 60% 60%)",
+   "property": "color",
+   "expected": "rgb(128, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 100% 0%)",
+   "property": "color",
+   "expected": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 0% 100%)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 30% 50% / 0.5)",
+   "property": "color",
+   "expected": "rgba(77, 128, 77, 0.5)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 30% 50% / 50%)",
+   "property": "color",
+   "expected": "rgba(77, 128, 77, 0.5)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(none none none)",
+   "property": "color",
+   "expected": "hwb(none none none)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 0% 0%)",
+   "property": "color",
+   "expected": "rgb(255, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(none none none / none)",
+   "property": "color",
+   "expected": "hwb(none none none / none)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 0% 0% / 0)",
+   "property": "color",
+   "expected": "rgba(255, 0, 0, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 none none)",
+   "property": "color",
+   "expected": "hwb(120 none none)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 0% 0%)",
+   "property": "color",
+   "expected": "rgb(0, 255, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 80% none)",
+   "property": "color",
+   "expected": "hwb(120 80% none)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 80% 0%)",
+   "property": "color",
+   "expected": "rgb(204, 255, 204)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 none 50%)",
+   "property": "color",
+   "expected": "hwb(120 none 50%)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 0% 50%)",
+   "property": "color",
+   "expected": "rgb(0, 128, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(150 20% 10%)",
+   "property": "color",
+   "expected": "rgb(51, 230, 140)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(45 40% 80%)",
+   "property": "color",
+   "expected": "rgb(85, 85, 85)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 30% 50% / none)",
+   "property": "color",
+   "expected": "hwb(120 30% 50% / none)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 30% 50% / 0)",
+   "property": "color",
+   "expected": "rgba(77, 128, 77, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 30% 50% / 0%)",
+   "property": "color",
+   "expected": "rgba(77, 128, 77, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(none 100% 50% / none)",
+   "property": "color",
+   "expected": "hwb(none 100% 50% / none)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 100% 50% / 0)",
+   "property": "color",
+   "expected": "rgba(170, 170, 170, 0)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 100% 100%)",
+   "property": "color",
+   "expected": "rgb(128, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 70% 60%)",
+   "property": "color",
+   "expected": "rgb(137, 137, 137)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 260% 260%)",
+   "property": "color",
+   "expected": "rgb(128, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 200% 100%)",
+   "property": "color",
+   "expected": "rgb(170, 170, 170)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 100% 200%)",
+   "property": "color",
+   "expected": "rgb(85, 85, 85)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 150% 50%)",
+   "property": "color",
+   "expected": "rgb(191, 191, 191)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 50% 150%)",
+   "property": "color",
+   "expected": "rgb(64, 64, 64)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(0 180% 120%)",
+   "property": "color",
+   "expected": "rgb(153, 153, 153)"
+  },
+  {
+   "kind": "value_computed",
    "input": "hwb(0 50% 50%)",
    "property": "color",
    "expected": "rgb(128, 128, 128)"
@@ -192,6 +384,30 @@
    "input": "hwb(90 50% 50% / 1)",
    "property": "color",
    "expected": "rgb(128, 128, 128)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(calc(110deg + (sign(1em - 10px) * 10deg)) 30% 50% / 50%)",
+   "property": "color",
+   "expected": "rgba(77, 128, 77, 0.5)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(calc(110 + (sign(1em - 10px) * 10)) 30 50 / 0.5)",
+   "property": "color",
+   "expected": "rgba(77, 128, 77, 0.5)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120deg 30% 50% / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "rgba(77, 128, 77, 0.6)"
+  },
+  {
+   "kind": "value_computed",
+   "input": "hwb(120 30 50 / calc(0.75 + (sign(1em - 10px) * 0.1)))",
+   "property": "color",
+   "expected": "rgba(77, 128, 77, 0.85)"
   }
  ]
 }

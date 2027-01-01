@@ -478,8 +478,7 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
             alpha = a
         }
     } else {
-        let tokens = args.split(whereSeparator: { $0.isWhitespace })
-            .map(String.init)
+        let tokens = splitColorTokens(args)
         var seenSlash = false
         for token in tokens {
             if token == "/" { seenSlash = true; continue }
@@ -514,6 +513,7 @@ func parseHSLish(funcName: String, args: String) -> CSSColor? {
     var hasNone = hueNone
     if case .none = components[0] { hasNone = true }
     if case .none = components[1] { hasNone = true }
+    if let a = alpha, case .none = a { hasNone = true }
     if hasNone {
         return CSSColor(space: .hsl, components: [hueComponent, components[0],
                                                   components[1]],
@@ -572,6 +572,14 @@ func parseAlpha(_ token: String) -> ColorComponent? {
 func parseHue(_ token: String) -> Double? {
     let lower = token.lowercased()
     if lower == "none" { return nil }
+    // A calc() hue (Color 4 §8.4.5, §10.1): evaluate the calc and parse the
+    // result as an angle; route it back through this function.
+    if lower.hasPrefix("calc(") {
+        guard token.hasSuffix(")") else { return nil }
+        let inner = String(token.dropFirst(5).dropLast())
+        guard let result = evaluateCalc(inner, exact: true) else { return nil }
+        return parseHue(result)
+    }
     // Angle units (Color 4 §8.4.5): deg, grad, rad, turn. Normalize to degrees.
     if lower.hasSuffix("deg") {
         return Double(token.dropLast(3))
@@ -675,12 +683,14 @@ func plainHSLToSRGBColor(_ color: CSSColor) -> CSSColor? {
 /// the hue is a number (degrees) or none, and wh and bl are a percentage, a
 /// bare number (a percentage), or none.
 func parseHWB(args: String) -> CSSColor? {
+    // hwb() has NO legacy comma syntax (Color 4 §8.4.9): any comma makes the
+    // color invalid (color-invalid-hwb.html pins `hwb(90deg, 50%, 50%)`).
+    if args.contains(",") { return nil }
     var hue: ColorComponent? = nil
     var wh: ColorComponent? = nil
     var bl: ColorComponent? = nil
     var alpha: ColorComponent? = nil
-    let tokens = args.split(whereSeparator: { $0.isWhitespace })
-        .map(String.init)
+    let tokens = splitColorTokens(args)
     var seenSlash = false
     for token in tokens {
         if token == "/" { seenSlash = true; continue }
@@ -707,6 +717,7 @@ func parseHWB(args: String) -> CSSColor? {
     for c in [h, w, b] {
         if case .none = c { hasNone = true }
     }
+    if let a = alpha, case .none = a { hasNone = true }
     if hasNone {
         return CSSColor(space: .hwb, components: [h, w, b], alpha: alpha,
                         isColorFunction: false)
@@ -729,6 +740,14 @@ func parseHWBComponent(_ token: String, isHue: Bool) -> ColorComponent? {
     if isHue {
         guard let h = parseHue(token) else { return nil }
         return .number(h)
+    }
+    // A calc() whiteness/blackness (Color 4 §8.4.9, §10.1): evaluate and
+    // re-parse the result as a percentage.
+    if token.lowercased().hasPrefix("calc(") {
+        guard token.hasSuffix(")") else { return nil }
+        let inner = String(token.dropFirst(5).dropLast())
+        guard let result = evaluateCalc(inner, exact: true) else { return nil }
+        return parseHWBComponent(result, isHue: false)
     }
     if token.hasSuffix("%") {
         guard let v = Double(token.dropLast()) else { return nil }
@@ -3151,7 +3170,27 @@ func parseLabLike(funcName: String, args: String) -> CSSColor? {
         }
     }
     guard components.count == 3 else { return nil }
-    return CSSColor(space: space, components: components, alpha: alpha,
+    // The lightness (first component) clamps to its space's range for a
+    // SPECIFIED lab/lch/oklab/oklch value (Color 4 §8.4/§8.5): [0, 100] for
+    // lab()/lch(), [0, 1] for oklab()/oklch(). The chroma (lch()/oklch()'s
+    // second component) clamps its lower bound to 0. A color-mix() result is
+    // produced by interpolation, not this parser, so it is untouched.
+    let lightnessRange = (space == .oklab || space == .oklch) ? 1.0 : 100.0
+    let isPolarChroma = (space == .lch || space == .oklch)
+    let clampedComponents = components.enumerated().map { (index, c) ->
+        ColorComponent in
+        switch c {
+        case .number(let v) where index == 0:
+            return .number(min(max(v, 0), lightnessRange))
+        case .number(let v) where isPolarChroma && index == 1:
+            return .number(max(v, 0))
+        case .percentage(let v) where index == 0:
+            return .percentage(min(max(v, 0), 100))
+        default:
+            return c
+        }
+    }
+    return CSSColor(space: space, components: clampedComponents, alpha: alpha,
                     isColorFunction: true)
 }
 
@@ -4736,6 +4775,14 @@ func interpolateHue(_ h1: Double, _ h2: Double, t: Double,
 /// or a bare number (treated as a percentage, since the WPT uses "0" for 0%).
 func parseHSLComponent(_ token: String) -> ColorComponent? {
     if token.lowercased() == "none" { return ColorComponent.none }
+    // A calc() saturation/lightness (Color 4 §8.3, §10.1): evaluate and
+    // re-parse the result as a percentage.
+    if token.lowercased().hasPrefix("calc(") {
+        guard token.hasSuffix(")") else { return nil }
+        let inner = String(token.dropFirst(5).dropLast())
+        guard let result = evaluateCalc(inner, exact: true) else { return nil }
+        return parseHSLComponent(result)
+    }
     if token.hasSuffix("%") {
         guard let v = Double(token.dropLast()) else { return nil }
         return .percentage(v)
@@ -4920,14 +4967,41 @@ public func serialize(color: CSSColor) -> String {
         return serializePolar(fnName: "hwb", color)
     }
     guard color.space == .sRGB else { return "" }
+    // A color with a `none` component serializes in the color(srgb ...) form
+    // (Color 4 §8.9); an rgb()-sourced 0-255 number component is normalized
+    // by 255 (the color() form uses [0, 1] fractions).
+    if color.components.contains(where: {
+        if case .none = $0 { return true }
+        return false
+    }) {
+        let normalized = color.components.map { component -> ColorComponent in
+            if case .number(let v) = component {
+                return .number(v / 255.0)
+            }
+            return component
+        }
+        var result = CSSColor(space: .sRGB, components: normalized,
+                              alpha: color.alpha)
+        result.isColorFunction = true
+        return serializeColorFunction(result)
+    }
     func channel(_ c: ColorComponent) -> String {
+        // Round a float channel to 8 bits. A channel computed by a color
+        // conversion carries float error near a half-integer (hwb(120 30%
+        // 50%)'s green is 127.49999999999999, mathematically 127.5), which
+        // tipped the round down; snap to 10 decimal places first to absorb
+        // the error, then round to the nearest integer.
+        func round8Bit(_ v: Double) -> Int {
+            let snapped = (v * 1e10).rounded() / 1e10
+            return Int(snapped.rounded())
+        }
         switch c {
         case .number(let v):
-            return v.isInfinite || v.isNaN ? String(v) : String(Int(v.rounded()))
+            return v.isInfinite || v.isNaN ? String(v) : String(round8Bit(v))
         case .percentage(let v):
             let scaled = v / 100.0 * 255
             return scaled.isInfinite || scaled.isNaN
-                ? String(scaled) : String(Int(scaled.rounded()))
+                ? String(scaled) : String(round8Bit(scaled))
         case .none: return "none"
         }
     }
@@ -5024,7 +5098,36 @@ func serializeLabLike(_ color: CSSColor) -> String {
     }
     func component(_ c: ColorComponent, index: Int) -> String {
         switch c {
-        case .number(let v):     return serializeNumber(v)
+        case .number(let v):
+            // A polar hue (lch()/oklch()'s third component) is an angle,
+            // normalized to [0, 360) (Color 4 §8.4); a non-finite hue
+            // (calc(infinity)) has no direction and resolves to 0. The hue
+            // serializes with the browser's precision: a hue converted from
+            // radians/grads/turns carries a long decimal (1.28rad ->
+            // 73.33859777674536) that the browser rounds to 4 decimal places
+            // (73.3386), so round the normalized hue to 4 places.
+            let isPolarHue = (color.space == .lch || color.space == .oklch)
+                && index == 2
+            if isPolarHue {
+                guard v.isFinite else { return serializeNumber(0) }
+                let normalized =
+                    ((v.truncatingRemainder(dividingBy: 360)) + 360)
+                        .truncatingRemainder(dividingBy: 360)
+                let rounded = (normalized * 1e4).rounded() / 1e4
+                return serializeNumber(rounded)
+            }
+            // An lch()/oklch() chroma that is positive infinity stays as the
+            // unresolved `calc(infinity)` text (Color 4 §8.4): infinity is not
+            // a valid component value, so the browser keeps the calc as
+            // written (`lch(50 calc(infinity) 0)` computes to itself). A
+            // negative-infinity chroma is clamped to 0 at parse time, so only
+            // positive infinity reaches here.
+            let isPolarChroma = (color.space == .lch || color.space == .oklch)
+                && index == 1
+            if isPolarChroma && v.isInfinite && v > 0 {
+                return "calc(infinity)"
+            }
+            return serializeNumber(v)
         case .percentage(let v):
             return serializeNumber(v * labLikePercentRange(color.space, index) / 100.0)
         case .none:              return "none"

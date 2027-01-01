@@ -2327,7 +2327,10 @@ func applyMathFunction(_ name: String, _ args: [(Double, String)],
                        strategy: String? = nil) -> (Double, String)? {
     switch name {
     case "sign":
-        guard let (value, _) = args.first else { return nil }
+        guard let (value, unit) = args.first else { return nil }
+        // sign() takes a <number> (Values 4 §sign): `sign(50%)` is invalid
+        // (percentage-without-context.html pins this).
+        if unit == "%" { return nil }
         return (value > 0 ? 1 : (value < 0 ? -1 : 0), "")
     case "abs":
         guard let (value, unit) = args.first else { return nil }

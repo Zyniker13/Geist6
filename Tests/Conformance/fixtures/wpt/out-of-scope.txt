@@ -545,16 +545,12 @@ css/css-color/parsing/color-computed-color-function.html	value_computed color(sr
 css/css-color/parsing/color-computed-color-function.html	value_computed color(srgb-linear none none none / none)	duplicate of an earlier case
 css/css-color/parsing/color-computed-color-function.html	value_computed color(srgb-linear none none none)	duplicate of an earlier case
 css/css-color/parsing/color-computed-hsl.html	cascade	uses a container query; needs the container's size (layout)
-css/css-color/parsing/color-computed-hsl.html	fuzzy_test_computed_color	dynamic arguments
 css/css-color/parsing/color-computed-hsl.html	fuzzy_test_computed_color	needs layout
 css/css-color/parsing/color-computed-hsl.html	value_computed hsl(300, 50%, 50%)	duplicate of an earlier case
 css/css-color/parsing/color-computed-hsl.html	value_computed hsl(60, 100%, 37.5%)	duplicate of an earlier case
 css/css-color/parsing/color-computed-hwb.html	cascade	uses a container query; needs the container's size (layout)
-css/css-color/parsing/color-computed-hwb.html	test_computed_value	dynamic arguments
 css/css-color/parsing/color-computed-hwb.html	test_computed_value	needs layout
 css/css-color/parsing/color-computed-lab.html	cascade	uses a container query; needs the container's size (layout)
-css/css-color/parsing/color-computed-lab.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-color/parsing/color-computed-lab.html	test_computed_value	dynamic arguments
 css/css-color/parsing/color-computed-lab.html	test_computed_value	needs layout
 css/css-color/parsing/color-computed-named-color.html	value_computed aliceblue	duplicate of an earlier case
 css/css-color/parsing/color-computed-named-color.html	value_computed antiquewhite	duplicate of an earlier case
@@ -708,7 +704,6 @@ css/css-color/parsing/color-computed-none.html	cascade	uses a container query; n
 css/css-color/parsing/color-computed-powerless.html	cascade	uses a container query; needs the container's size (layout)
 css/css-color/parsing/color-computed-relative-color.html	fuzzy_test_computed_color	dynamic arguments
 css/css-color/parsing/color-computed-rgb.html	cascade	uses a container query; needs the container's size (layout)
-css/css-color/parsing/color-computed-rgb.html	fuzzy_test_computed_color	dynamic arguments
 css/css-color/parsing/color-computed-rgb.html	fuzzy_test_computed_color	needs layout
 css/css-color/parsing/color-invalid-contrast-color-function.html	cascade	uses a container query; needs the container's size (layout)
 css/css-color/parsing/color-valid-color-mix-function.html	file	contains no test() calls
@@ -1591,10 +1586,8 @@ css/css-values/sign-in-keyframes-with-relative-units.html	cascade	uses an animat
 css/css-values/sign-in-keyframes-with-relative-units.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-values/signed-zero.html	cascade	dynamic arguments
 css/css-values/signed-zero.html	file	needs layout or metrics
-css/css-values/signed-zero.html	test_math_used	dynamic arguments
 css/css-values/signs-abs-computed.html	cascade	dynamic arguments
 css/css-values/signs-abs-computed.html	cascade	needs layout or metrics
-css/css-values/signs-abs-computed.html	test_math_used	dynamic arguments
 css/css-values/signs-abs-invalid.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-values/sin-cos-tan-computed.html	cascade	dynamic arguments
 css/css-values/sin-cos-tan-computed.html	cascade	needs layout or metrics

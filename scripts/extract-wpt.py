@@ -883,7 +883,10 @@ def eval_expr(text, env):
     if qi >= 0:
         colon = find_top(t[qi + 1:], ":")
         if colon >= 0:
-            cond = eval_expr(t[:qi], env)
+            try:
+                cond = eval_expr(t[:qi], env)
+            except Dynamic:
+                cond = None
             branch = (t[qi + 1:qi + 1 + colon] if truthy(cond)
                       else t[qi + 1 + colon + 1:])
             return eval_expr(branch, env)

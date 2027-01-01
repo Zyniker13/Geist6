@@ -3,6 +3,160 @@
  "cases": [
   {
    "kind": "value_computed",
+   "input": "hsl(120 30% 50%)",
+   "property": "color",
+   "expected": "rgb(89, 166, 89)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 30% 50% / 0.5)",
+   "property": "color",
+   "expected": "rgba(89, 166, 89, 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 30% 50% / 50%)",
+   "property": "color",
+   "expected": "rgba(89, 166, 89, 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(none none none)",
+   "property": "color",
+   "expected": "hsl(none none none)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(0 0% 0%)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(none none none / none)",
+   "property": "color",
+   "expected": "hsl(none none none / none)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(0 0% 0% / 0)",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(none none none)",
+   "property": "color",
+   "expected": "hsl(none none none)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(0 0% 0%)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(none none none / none)",
+   "property": "color",
+   "expected": "hsl(none none none / none)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(0 0% 0% / 0)",
+   "property": "color",
+   "expected": "rgba(0, 0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 none none)",
+   "property": "color",
+   "expected": "hsl(120 none none)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 0% 0%)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 80% none)",
+   "property": "color",
+   "expected": "hsl(120 80% none)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 80% 0%)",
+   "property": "color",
+   "expected": "rgb(0, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 none 50%)",
+   "property": "color",
+   "expected": "hsl(120 none 50%)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 0% 50%)",
+   "property": "color",
+   "expected": "rgb(128, 128, 128)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 100% 50% / none)",
+   "property": "color",
+   "expected": "hsl(120 100% 50% / none)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 100% 50% / 0)",
+   "property": "color",
+   "expected": "rgba(0, 255, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(120 100% 50% / 0%)",
+   "property": "color",
+   "expected": "rgba(0, 255, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(none 100% 50%)",
+   "property": "color",
+   "expected": "hsl(none 100% 50%)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(0 100% 50%)",
+   "property": "color",
+   "expected": "rgb(255, 0, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
    "input": "HSL(0, 0%, 0%)",
    "property": "color",
    "expected": "rgb(0, 0, 0)",
@@ -25976,6 +26130,118 @@
    "input": "hsla(360, 37.5%, 75%, 0)",
    "property": "color",
    "expected": "rgba(215, 167, 167, 0)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(calc(50deg + (sign(1em - 10px) * 10deg)), 100%, 37.5%, 50%)",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(calc(50deg + (sign(1em - 10px) * 10deg)), 100%, 37.5%, 50%)",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(calc(50 + (sign(1em - 10px) * 10)), 100%, 37.5%, 50%)",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(calc(50 + (sign(1em - 10px) * 10)), 100%, 37.5%, 50%)",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(60deg, 100%, 37.5%, calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.6)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(60deg, 100%, 37.5%, calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.6)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(60, 100%, 37.5%, calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.6)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(60, 100%, 37.5%, calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.6)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(calc(50deg + (sign(1em - 10px) * 10deg)) 100% 37.5% / 50%)",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(calc(50deg + (sign(1em - 10px) * 10deg)) 100% 37.5% / 50%)",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(calc(50 + (sign(1em - 10px) * 10)) 100 37.5 / 0.5)",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(calc(50 + (sign(1em - 10px) * 10)) 100 37.5 / 0.5)",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.5)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(60deg 100% 37.5% / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.6)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(60deg 100% 37.5% / calc(50% + (sign(1em - 10px) * 10%)))",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.6)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsl(60 100 37.5 / calc(0.75 + (sign(1em - 10px) * 0.1)))",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.85)",
+   "fuzzy": true
+  },
+  {
+   "kind": "value_computed",
+   "input": "hsla(60 100 37.5 / calc(0.75 + (sign(1em - 10px) * 0.1)))",
+   "property": "color",
+   "expected": "rgba(191, 191, 0, 0.85)",
    "fuzzy": true
   }
  ]
