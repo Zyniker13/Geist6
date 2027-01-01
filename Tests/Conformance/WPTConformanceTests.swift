@@ -58,6 +58,13 @@ struct WPTCase: Hashable {
     /// carrying em/rem resolves against it the way the browser does. A
     /// harness parameter, not part of the identity.
     var fontSize: String? = nil
+    /// A "cascade" case's expected-property comparison (the computed-vs-
+    /// computed shape: the WPT asserts getComputedStyle(e).width ==
+    /// getComputedStyle(e).height, as absolute-length-units-001 does). When
+    /// present, the harness compares this property's computed value to the
+    /// named property's computed value instead of to `expected`. A harness
+    /// parameter, not part of the identity.
+    var expectedProperty: String? = nil
 
     /// The identity used by expected-failures.txt: file, kind, and every
     /// field that names the case, so a case that starts passing can be found
@@ -742,6 +749,7 @@ enum WPT {
                 item.siblingIndex = raw["siblingIndex"] as? Int
                 item.rootElementTarget = raw["rootElementTarget"] as? String
                 item.fontSize = raw["fontSize"] as? String
+                item.expectedProperty = raw["expectedProperty"] as? String
             }
             cases.append(item)
         }
@@ -1603,6 +1611,29 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         if values[property] == nil,
            let initial = WPTConformanceTests.propertyInitialValues[property] {
             values[property] = initial
+        }
+        // The computed-vs-computed shape: the WPT asserts one computed value
+        // equals another (getComputedStyle(e).width == getComputedStyle(e).
+        // height, as absolute-length-units-001 compares a box's width to its
+        // height). Compare the two computed values instead of an expected
+        // literal. Both are cascade-determined (the file-level absolute-size
+        // exemption), so no layout is involved.
+        if let expectedProperty = item.expectedProperty {
+            guard let got = values[property] else {
+                return .failure(Failure("got no value for \(property)"))
+            }
+            if values[expectedProperty] == nil,
+               let initial = WPTConformanceTests.propertyInitialValues[
+                   expectedProperty] {
+                values[expectedProperty] = initial
+            }
+            guard let expectedValue = values[expectedProperty] else {
+                return .failure(Failure("got no value for \(expectedProperty)"))
+            }
+            return got == expectedValue
+                ? .success(())
+                : .failure(Failure("expected \(expectedProperty) to be "
+                                   + "\(expectedValue), got \(got)"))
         }
         guard let expected = item.expected else {
             return .failure(Failure("a cascade case carries no expected value"))

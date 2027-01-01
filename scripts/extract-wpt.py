@@ -2997,6 +2997,28 @@ def cascade_element_assertions(js, env):
         try:
             expected = eval_expr(parts[1].strip(), block_env)
         except Dynamic:
+            # The expected side is not a literal or a const binding. It may
+            # be a second getComputedStyle read (the computed-vs-computed
+            # shape: `getComputedStyle(e).width == getComputedStyle(e).height`,
+            # as absolute-length-units-001 compares a box's width to its
+            # height). Record it as a ("computed", elem2, prop2) tuple the
+            # caller turns into a case comparing the two computed values.
+            em = re.match(
+                r"(?:window\.)?getComputedStyle\(\s*"
+                r"(?:document\.getElementById\(\s*['\"]([\w$-]+)['\"]\s*\)"
+                r"|([\w$]+))\s*\)\s*\.\s*([\w-]+)",
+                parts[1].strip())
+            if em:
+                elem2 = em.group(1) or em.group(2)
+                block_env2 = bindings_at(offset)
+                if elem2 and re.fullmatch(r"[\w$]+", elem2) \
+                        and elem2 in block_env2:
+                    b2 = block_env2[elem2]
+                    elem2 = b2 if not (isinstance(b2, tuple)
+                                       and b2[0] == "selector") else b2
+                if elem2 and re.fullmatch(r"[\w$-]+", elem2):
+                    out.append((elem, prop, ("computed", elem2, em.group(3)),
+                                target_at(offset)))
             continue
         if not isinstance(expected, str):
             continue
@@ -3612,12 +3634,28 @@ def expand_cascade_elements(js, html, col, relpath=""):
             elem, prop, expected, target_id_assertion = assertion
             root_elem = None
             selector_resolved = False
+        # The computed-vs-computed shape: the expected side is a second
+        # getComputedStyle read (("computed", elem2, prop2)), as
+        # absolute-length-units-001 compares a box's width to its height. The
+        # harness compares the two computed values, so record the expected
+        # property; the absolute-size exemption (dynamic_script_reason)
+        # already guarantees both values are cascade-determined (no layout),
+        # so the NO_LAYOUT_PROPERTY gate below does not apply.
+        expected_property = None
+        if isinstance(expected, tuple) and expected[0] == "computed":
+            _, elem2, prop2 = expected
+            prop2 = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "-", prop2).lower()
+            expected_property = prop2
+            expected = None  # the harness compares two computed values
         # getComputedStyle exposes a property as a camelCase member
         # (backgroundColor); the cascade and the fixtures use the CSS
         # property name (background-color). Normalize before the checks.
         prop = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "-", prop).lower()
         # In scope only when the property's computed value needs no layout.
-        if not NO_LAYOUT_PROPERTY_RE.match(prop):
+        # The computed-vs-computed shape is exempt: its values are absolute
+        # lengths the cascade resolves (the file-level exemption above).
+        if expected_property is None \
+                and not NO_LAYOUT_PROPERTY_RE.match(prop):
             col.skip("cascade", f"property {prop} needs layout or metrics")
             continue
         # The element must exist in the tree (its id is a global). A
@@ -3644,7 +3682,8 @@ def expand_cascade_elements(js, html, col, relpath=""):
         # computed value with <id> as the document's :target element. The
         # harness applies :target to that element (css3-modsel-66).
         case_target_id = target_id_assertion or target_id
-        key = ("cascade", elem, prop, expected, case_target_id)
+        key = ("cascade", elem, prop, expected, case_target_id,
+               expected_property)
         if key in col.seen:
             continue
         col.seen.add(key)
@@ -3656,7 +3695,9 @@ def expand_cascade_elements(js, html, col, relpath=""):
             elem_label = elem
         case = {
             "kind": "cascade",
-            "input": f"{elem_label}|{prop}|{expected}",
+            "input": (f"{elem_label}|{prop}|={expected_property}"
+                      if expected_property is not None
+                      else f"{elem_label}|{prop}|{expected}"),
             "property": prop,
             "expected": expected,
             "tree": tree_json,
@@ -3666,6 +3707,11 @@ def expand_cascade_elements(js, html, col, relpath=""):
             "targetClasses": target_classes,
             "targetId": target_id,
         }
+        # The computed-vs-computed shape: the harness compares this property's
+        # computed value to the expected property's computed value (the WPT
+        # asserts getComputedStyle(e).width == getComputedStyle(e).height).
+        if expected_property is not None:
+            case["expectedProperty"] = expected_property
         # An implicit @scope (no prelude): the scope root is the parent of the
         # <style> containing the @scope. Emit it so the harness passes it to the
         # cascade (CSS Scoping 1 §scope-at-rule).
@@ -3838,6 +3884,23 @@ def extract_file(path, relpath):
 
 
 
+def _style_sets_absolute_size(html):
+    """Whether the file's static <style> sets width/height (or their min/max)
+    to an absolute length (px, cm, mm, q, in, pc, pt). Such a box's size is
+    determined by the cascade alone (CSS Values 3 §4.3: an absolute length
+    computes to its px value at 96dpi), so reading its computed width/height
+    needs no layout. A percentage, an auto, or a size no style sets needs the
+    box's metrics and is NOT exempt."""
+    for block in style_blocks(html):
+        # A width/height/min/max declaration whose value is a number followed
+        # by an absolute unit.
+        if re.search(r"(?:min-|max-)?(?:width|height)\s*:\s*"
+                     r"[-+]?\d(?:\.\d+)?(?:px|cm|mm|q|in|pc|pt)\b",
+                     block, re.I):
+            return True
+    return False
+
+
 def dynamic_script_reason(js, html, path=""):
     """Why a file's script cannot be read without running it, or None when
     the script has no such signal. The ROADMAP M14 step 4: the two "no
@@ -3881,7 +3944,25 @@ def dynamic_script_reason(js, html, path=""):
                      r"border_\w+_width|font_size|line_height|offset\w+|"
                      r"client\w+|scroll\w+)", p)
             for p in layout_props):
-        return "needs layout or metrics"
+        # M15: a width/height read of a box whose size the static <style> sets
+        # in ABSOLUTE units needs no layout — the computed value is the
+        # cascade's (CSS Values 3 §4.3: an absolute length computes to its px
+        # value at 96dpi). Only a percentage, an auto, or a size no style sets
+        # needs the box's metrics. So exempt a file whose style sets the read
+        # properties in absolute units (absolute-length-units-001: the width
+        # and height of boxes sized in cm/mm/q/in/pc/pt). The exemption is
+        # narrow: single-argument getComputedStyle reads only (a
+        # getComputedStyle(el, "::before") pseudo-element read needs the
+        # pseudo's own box), and not in the invalidation/ directory (dynamic
+        # re-matching).
+        if all(p in ("width", "height", "min-width", "max-width",
+                     "min-height", "max-height") for p in layout_props) \
+                and not re.search(r"getComputedStyle\([^)]*,", js) \
+                and "invalidation/" not in path \
+                and _style_sets_absolute_size(html):
+            pass  # fall through: the cascade decides per case.
+        else:
+            return "needs layout or metrics"
     # An animation-interpolation helper (test_composition,
     # test_interpolation) or a tree/style mutation at run time (offsetWidth
     # flush, innerText assignment): the assertion needs a running script.

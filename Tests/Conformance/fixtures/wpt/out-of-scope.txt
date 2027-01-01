@@ -1020,7 +1020,6 @@ css/css-syntax/var-with-blocks.html	file	uses CSSOM mutation; needs a live style
 css/css-syntax/vertical-tab-is-not-whitespace.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-syntax/whitespace.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-syntax/whitespace.html	file	uses await or a fetch; needs a running script
-css/css-values/absolute-length-units-001.html	file	needs layout or metrics
 css/css-values/absolute-length-units-manual.html	file	no inline script, not a test
 css/css-values/acos-asin-atan-atan2-computed.html	cascade	dynamic arguments
 css/css-values/acos-asin-atan-atan2-computed.html	cascade	needs layout or metrics
