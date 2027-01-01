@@ -143,6 +143,18 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
       handle a leading combinator in a scoped context.
     - `@scope (.a) to (:scope > .b) { .c { green } }` — a scope-end with
       `:scope` interacting with the scope-end exclusion for `.c`.
+    A later session attempted the RELATIVE-selector fix and it REGRESSED: adding
+    `parseRelativeSelector` (a leading combinator) to the cascade walk plus a
+    `matchesSequence` route for the leading-combinator form took the
+    scope-evaluation failures from 3 to 14 (green applied where black was
+    expected — the leading-combinator match and its specificity were too broad
+    for the other scoped selectors). It was reverted; the tree is clean at
+    12631/12631. The relative-selector fix needs a narrower approach: the
+    leading-combinator match must be confined to the scoped rule's own subtree
+    (the scope root's descendants) and must not change the specificity-based
+    winner for the other scoped selectors. Diagnose with the per-case debug
+    print (the harness and a direct probe agree; the regression is in the
+    matcher's routing, not the harness).
     Together these need a focused CSS Scoping library effort (threading the
     scope root into a single explicit @scope's block-selector match, relative
     selectors in @scope) before the file can be taken back. The harness crash
