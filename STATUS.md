@@ -571,6 +571,15 @@ their blockers, investigated:
     (the `sign(1em - 10px)` cases that need a font-size context), and
     `calc(0 / 0)` (the evaluator does not handle division by zero). Tree green
     at 12867/12867.
+  - A LATER session LANDED the special-float-hue fix with a TDD-compliant unit
+    test (d851cc5): `hslToSRGB` and `hwbToSRGB` normalize a non-finite hue
+    (calc(infinity), calc(-infinity)) to 0, covered by
+    `ColorTests.testNonFiniteHueNormalizesToZero` (hsl/hwb calc(infinity) and
+    calc(-infinity)). check.sh ok, 12867/12867, CI green. (calc(0 / 0) is a
+    separate evaluator gap — division by zero — and does not parse yet; it is
+    left out of the test and still open.) The color-valid take-back still needs
+    relative-color (906), color-mix (677), calc-preservation, and the single-arg
+    mapping fix. Tree green at 12867/12867.
   - A LATER session broke down the relative-color group (906 failures): 462 are
     a MAPPING bug — `fuzzy_test_valid_color(specified)` called with ONE argument
     (no `parsed`) should be a validity-only check (`value_valid`; the WPT
