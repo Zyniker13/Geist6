@@ -34,9 +34,16 @@ the three named files to yield cases. Two of three named files now yield cases
 - scope-evaluation.html: the test_scope expander extracts 59 cases; the two
   containment fixes above lifted it 43 → 48 passing. The remaining 11 are
   :scope target resolution in the harness (3) and scope-end / nested
-  containment edge cases (8), plus an expander template/callback pairing bug
-  to fix. Landing it needs the expander's pairing corrected AND those library
-  cases green (EF must stay empty for the tag). Reverted to keep green.
+  containment edge cases (8). The expander also has a case-duplication bug:
+  the WPT never asserts `#above` green, but the fixture grows two
+  `above|...|rgb(0, 128, 0)` cases (scopes `(.a) to (.b)` and
+  `(.a) to (.b > *)`) alongside the three correct black ones — the walk
+  visits those templates' scripts twice or misreads the assertion kind. The
+  walk itself (skip templates inside <script>, pair each template with the
+  script that immediately follows it in the ORIGINAL html) is correct in
+  isolation; the duplication is unresolved. Landing it needs that bug fixed
+  AND the 11 library cases green (EF must stay empty for the tag). Reverted
+  to keep green.
 - color-valid (5 files): blocked on ONE architectural decision — whether
   color-mix()/relative-color computed values resolve to a concrete color or
   preserve their function form. 1117 of the 1163 remaining failures.
