@@ -488,4 +488,35 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertNil(deep["background-color"],
                      ":scope > span does not match a deeper span")
     }
+
+    func testScopePseudoInScopeEndSelector() {
+        // :scope in the scope-end selector (scope-evaluation: "Single scope,
+        // :scope pseudo in to-selector"): @scope (.a) to (:scope > .b) ends the
+        // scope at a .b that is a DIRECT child of the .a root. A span inside
+        // such a .b is past the scope-end (not green); a span inside a .b that
+        // is NOT a direct child of the root is still in scope (green).
+        let root = TestElement(typeName: "div", classes: ["a"])
+        // .a > .b (a direct child): the scope ends here.
+        let directB = TestElement(typeName: "div", classes: ["b"])
+        let directBSpan = TestElement(typeName: "span")
+        directB.add(directBSpan)
+        root.add(directB)
+        // .a > .c > .b (NOT a direct child of the root): the scope does not
+        // end here.
+        let c = TestElement(typeName: "div", classes: ["c"])
+        let innerB = TestElement(typeName: "div", classes: ["b"])
+        let innerBSpan = TestElement(typeName: "span")
+        innerB.add(innerBSpan)
+        c.add(innerB)
+        root.add(c)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) to (:scope > .b) { span { background-color: green; } }
+            """)
+        let pastEnd = cascadeForElement(rules, element: directBSpan)
+        XCTAssertNil(pastEnd["background-color"],
+                     "a span inside a .b that is a direct child of the root is past the scope-end")
+        let inScope = cascadeForElement(rules, element: innerBSpan)
+        XCTAssertEqual(inScope["background-color"], "rgb(0, 128, 0)",
+                     "a span inside a .b that is not a direct child of the root is in scope")
+    }
 }
