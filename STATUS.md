@@ -18,7 +18,7 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
   (CSS Values 3 §4.3, 96dpi), and a computed-vs-computed extractor shape
   handles `getComputedStyle(e).width == getComputedStyle(e).height`. 7 cases.
   Out-of-scope 3244 → 3243.
-- Three CSS Scoping containment fixes, each unit-tested (CascadeResolveTests):
+- Four CSS Scoping containment fixes, each unit-tested (CascadeResolveTests):
   - 10e5a99: a scope rule's selector does not match its own scope root unless
     the selector's subject uses :scope (CSS Scoping 1 §scope-at-rule).
   - 1373e4f: a declaration inside nested @scope blocks applies only within
@@ -26,7 +26,11 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
     scopeChain and the cascade checks containment against each scope root.
   - 669f4e8: a :scope scope-end (@scope (.a) to (:scope)) matches the scope
     root even when the root has ancestors — crossesScopeEnd threads the scope
-    root into the match. Scope-evaluation 43 → 52 with the expander.
+    root into the match.
+  - 512cbc1: a relative selector (leading combinator) inside @scope is relative
+    to the scope root (@scope (.a) { > span } matches a direct-child span) —
+    parseSelectorAllowingLeadingCombinator + the cascade matches it anchored to
+    the root. Scope-evaluation 43 → 55 with the expander.
 
 ## Next step
 
@@ -34,17 +38,16 @@ The ROADMAP done condition needs the out-of-scope list under M14's 3238 AND
 the three named files to yield cases. Two of three named files now yield cases
 (numeric-testcommon, absolute-length-units-001); scope-evaluation does not yet.
 
-- scope-evaluation.html: the test_scope expander extracts 60 cases; the three
-  containment fixes plus a :scope target-resolution harness fix (findTargetBySelector
-  resolves :scope to the querySelector context — main) lifted it 43 → 55
-  passing, zero regressions. The remaining 5 are nested-scope containment
-  subtleties: a leading combinator (`> span`) inside @scope, :scope in the
-  scope-rule, and :scope-in-scope-end with a combinator. The library's @scope
-  logic is verified correct by seven passing CascadeResolveTests. The
-  leading-combinator case needs a selector-parser relative-selector fix
-  (parseSelector("> span") is nil at the top level; inside @scope the `>`
-  constraint is not enforced). Landing it needs those 5 green (EF must stay
-  empty for the tag); the expander and harness fix are reverted to keep green.
+- scope-evaluation.html: the test_scope expander extracts 60 cases; the four
+  containment fixes plus a :scope target-resolution harness fix
+  (findTargetBySelector resolves :scope to the querySelector context — main)
+  lifted it 43 → 55 passing, zero regressions. The remaining 5 are
+  :scope-in-rule and nested-:scope containment cases: `:scope > span` and
+  `@scope (:scope)` rule selectors, and `.a > .b > span` / `.c` under nested
+  scopes and `to (:scope > .b)`. The library's @scope logic is verified correct
+  by eight passing CascadeResolveTests. Landing it needs those 5 green (EF must
+  stay empty for the tag); the expander and harness fix are reverted to keep
+  green.
 - color-valid (5 files): blocked on ONE architectural decision — whether
   color-mix()/relative-color computed values resolve to a concrete color or
   preserve their function form. 1117 of the 1163 remaining failures.
