@@ -372,6 +372,36 @@ ternary extraction together with the hue rounding (for the 2 hue-precision
 cases) and the calc-text preservation (for the 2 real ones). The tree is clean
 at 12631/12631.
 
+## Next path to the v0.3.3 tag: more out-of-scope take-backs
+
+The color-computed milestone (9cec6e3 + 7417c30) took the list to 3244, but
+the ROADMAP done condition wants it SHORTER than M14's 3238 by at least the
+files taken back — so ~7+ more files must come back. The candidate groups and
+their blockers, investigated:
+
+- **minmax/clamp/hypot "dynamic arguments"** (`minmax-length-computed.html`,
+  `minmax-angle-computed.html`, `clamp-length-computed.html`,
+  `hypot-pow-sqrt-computed.html`): their `test_length_equals(value, expected,
+  msgExtra)` wrapper calls `test_math_used(value, expected, {msgExtra})`. The
+  `{msgExtra}` object SHORTHAND substitutes to invalid `{(undefined)}` when the
+  call passes two arguments (the wrapper's third param is optional), so
+  `expand_math_tests` cannot parse the options object and skips the call. The
+  fix: handle the object shorthand (a bare `{msgExtra}` with no `:` is
+  `{msgExtra: <value>}`), or drop the options argument when it carries no
+  `type`/`prop` (the type defaults to "length"). NOTE: most of these cases are
+  ALSO skipped for "property margin-left/flex-basis needs layout" — only the
+  no-layout properties (scale, z-index, rotate, transition-delay,
+  image-resolution, grid-template-rows) yield cases, so the take-back is
+  partial. An optional-parameter pad in `expand_math_wrapper_calls` (pad a
+  missing trailing arg with `undefined`) was tried and is neutral (no
+  regression, no count change) because of the separate `{msgExtra}` shorthand
+  blocker; it was reverted.
+- **"needs layout or metrics"** (`revert-val-*.html`, `calc-nesting.html`):
+  genuinely layout-dependent (used width/height, or a revert to the UA
+  stylesheet the library does not model). The reason is true.
+- **scope-evaluation.html**: the deep CSS Scoping gaps (see the M15 step 4
+  notes above) — a focused library effort.
+
 ## Blocked on
 
 - Nothing.
