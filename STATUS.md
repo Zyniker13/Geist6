@@ -251,6 +251,58 @@ until calc-in-color and the lab nuances land). Re-land fixes 1-3 + the ternary
 extraction together with the calc-in-color evaluator support and the lab
 nuances. The tree is clean at 12631/12631.
 
+### calc-in-color FIXED: 79 → 23 failures (M15 step 5, verified, no regressions)
+
+A later session landed the calc-in-color evaluator support and drove the
+color-computed failures from 79 to **23** with NO regression to any other file
+(every fix verified against the WPT; the count fell step by step 79 → 40 → 39 →
+25 → 23):
+
+1. **calc() in hsl/hwb components** (the largest cluster): `parseHue`,
+   `parseHSLComponent`, and `parseHWBComponent` now evaluate a `calc()` token
+   via `evaluateCalc(..., exact: true)` and route the result back through
+   themselves; the hsl/hwb modern-syntax token split uses `splitColorTokens`
+   (calc-aware, balanced parens) instead of a plain whitespace split. The calc
+   evaluator already handles `sign()`, angle units, and font-relative units, so
+   `hsl(calc(50deg + (sign(1em - 10px) * 10deg)), 100%, 37.5%)` →
+   `rgb(191, 191, 0)`. The rgb() and hsl() color-computed files are now FULLY
+   fixed (0 failures).
+2. **`sign(<percentage>)` rejected** (regression guard): the evaluator's `sign()`
+   accepted `sign(50%)`, but sign() takes a `<number>` (Values 4 §sign), so
+   `sign(50%)` is invalid. `percentage-without-context.html` pins
+   `hsl(calc(sign(50%) * 1deg) 82% 43%)` as invalid. Fixed by rejecting a "%"
+   unit in the evaluator's `sign()` case.
+3. **hwb() has no legacy comma syntax**: `parseHWB` now rejects any comma up
+   front (Color 4 §8.4.9; `color-invalid-hwb.html` pins `hwb(90deg, 50%, 50%)`
+   as invalid) — needed once the token split became calc-aware.
+4. **lightness clamped at PARSE time for specified lab/lch/oklab/oklch** (NOT in
+   serialization): `parseLabLike` clamps the first component to [0, 100] for
+   lab()/lch() and [0, 1] for oklab()/oklch() (`lab(calc(50 * 3) ...)` →
+   `lab(100 ...)`). This is the parse-time clamp the serialization-level clamp
+   could NOT be (it broke color-mix's tiny negative lightness); a color-mix
+   result is produced by interpolation, not this parser, so it is untouched.
+
+**Remaining 23 failures** (all deep edge cases, each with regression risk):
+- **hwb→sRGB off-by-one rounding** (4 + the hsl/hwb rounding group): `hwb(calc(...))`
+  → `rgba(77, 127, 77)` but the WPT wants `rgba(77, 128, 77)` — the
+  double-rounding trap (the skill's known pitfall: round the float channel once,
+  at rgb() serialization, not twice).
+- **negative chroma clamp** (2): `lch(calc(50*3) calc(0.5-1) ...)` → chroma -0.5
+  should clamp to 0 (`lch(100 0 40)`); add a chroma clamp for lch/oklch index 1
+  at parse time (same parse-time-vs-serialization reasoning as lightness).
+- **calc(infinity) / calc(-infinity) special floats** (8): `lch(50
+  calc(infinity) 0)` should keep the unresolved text `calc(infinity)` (got `inf`);
+  `lch(50 10 calc(infinity))` hue → 0 (got `nan`); `calc(-infinity)` hue → 0.
+  These need special-float handling in the component serialization (infinity is
+  not a valid component value, so it stays unresolved; a hue that is ±infinity
+  or NaN resolves to 0).
+- **lab/lch hue precision + color-mix precision** (the rest): `73.33859777674536`
+  vs `73.3386`, color-mix interpolation rounding.
+
+All REVERTED to keep the tree green. Re-land fixes 1-4 + the ternary extraction
+together with the remaining edge cases (hwb rounding, chroma clamp, special
+floats, hue precision). The tree is clean at 12631/12631.
+
 ## Blocked on
 
 - Nothing.
