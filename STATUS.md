@@ -49,3 +49,9 @@ Maintainer.
 ## Blocked on
 
 Nothing.
+
+## Needs the Maintainer
+
+- Move to BITS-Freeware: swift-css is complete (M15 done, v0.3.3 tagged on a
+  green commit with expected-failures.txt empty). The repository moves to
+  BITS-Freeware when the maintainer is ready.
