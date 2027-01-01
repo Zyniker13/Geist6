@@ -80,6 +80,28 @@ M15 (Check the new reasons, 0.3.3). M14 done; v0.3.2 tagged 2026-12-27.
 - Step 5: fix every new failure, largest group first.
 - Tag v0.3.3 on a green commit (CHANGELOG 0.3.3 entry added, 4e8bbf4).
 
+## This session
+
+- Fixed a latent harness bug (1dab2d4): `findTargetBySelector` collapsed a
+  selector's combinators per run (the spaces around a `>` produce one
+  combinator, a non-space winning over a space), committed when the next
+  compound starts. The old scanner appended a space combinator only when the
+  combinators array was already non-empty, so a descendant-combinator target
+  (`.first .a`) left one fewer combinator than compound gaps and the
+  right-to-left walk indexed past the end (Index out of range). A unit test
+  pins the descendant-combinator case. WPT 12631/12631, EF empty.
+- Investigated the `test_scope` extraction for scope-evaluation.html (a
+  ROADMAP-named file): an anonymous `<template>` followed by a
+  `test_scope(document.currentScript, callback)` script. The extractor was
+  built (template content as the static tree under `<main id=main>`, the
+  callback's `assert_green`/`assert_not_green` as cascade cases) and yielded
+  60 cases, but 31 failed on genuine library gaps — `@scope ... to ...`
+  scope-end exclusion, `:has()`/`:scope` inside a scope prelude, and
+  `:where(main *)` base-rule application. Reverted the extraction (the file
+  stays out of scope) because EF must be empty for the v0.3.3 tag and these
+  31 failures need a focused @scope/:has() library effort first. The harness
+  crash fix above is independent and kept.
+
 ## Blocked on
 
 - Nothing.
