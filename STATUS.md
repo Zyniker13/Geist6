@@ -411,6 +411,29 @@ their blockers, investigated:
     (`minmax-length-computed.html`, `clamp-length-computed.html`) use
     margin-left/flex-basis and are genuinely layout-skipped even once the
     wrapper works.
+  - A LATER session FIXED the `expand_math_wrapper_calls` bug: the function
+    body is now found by brace-depth scan (not a non-greedy `\{(.*?)\}` that
+    stops at the `{type: "angle"}` inner brace), and the call-site rewrite
+    skips the `function <name>(` definition. With the fix, the three
+    no-layout-property files take back: `minmax-angle-computed.html` (rotate),
+    `minmax-integer-computed.html` (z-index), `minmax-time-computed.html`
+    (transition-delay) — 390 → 393 fixtures, 12867 → 12949 cases, out-of-scope
+    3244 → 3242. BUT they expose 18 REAL library failures in computed-value
+    serialization, all reverted to keep the tree green:
+    - **z-index integer rounding** (8): `z-index: min(0.4)` → the WPT expects
+      `0` (z-index is an integer; a non-integer rounds), the library returns
+      `0.4`. Fix: round the z-index computed value to the nearest integer.
+    - **angle unit preservation + precision** (6): `rotate: 90deg` → the WPT
+      expects `90deg`, the library returns `0.26turn` (converts the unit);
+      `rotate: 135deg` → expects `135deg`, returns `135.52733163067deg`
+      (spurious precision). Fix: preserve the input angle unit and do not add
+      precision the browser does not.
+    - **time unit preservation** (4): `transition-delay: 1ms` → the WPT expects
+      `1ms`, the library returns `0.001s` (converts ms to s). Fix: preserve the
+      input time unit.
+    Re-land the `expand_math_wrapper_calls` fix together with these three
+    serialization fixes (z-index rounding, angle unit/precision, time unit).
+    The tree is clean at 12867/12867.
 - **"needs layout or metrics"** (`revert-val-*.html`, `calc-nesting.html`):
   genuinely layout-dependent (used width/height, or a revert to the UA
   stylesheet the library does not model). The reason is true.
