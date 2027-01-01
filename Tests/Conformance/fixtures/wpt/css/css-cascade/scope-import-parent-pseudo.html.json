@@ -1,0 +1,38 @@
+{
+ "file": "css/css-cascade/scope-import-parent-pseudo.html",
+ "cases": [
+  {
+   "kind": "cascade",
+   "input": "#main > .scope > .w|--w|1",
+   "property": "--w",
+   "expected": "1",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-6/#at-import\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"attributes\": {\"id\": \"main\"}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"scope\"], \"attributes\": {\"class\": \"scope\"}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"w\"], \"attributes\": {\"class\": \"w\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"scope\"], \"attributes\": {\"class\": \"scope\"}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"w\"], \"attributes\": {\"class\": \"w\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"u\"], \"attributes\": {\"class\": \"u\"}, \"children\": [], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"main\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n@scope (.scope) {\n.x {\n  --x: 1;\n}\n\n:scope > .y {\n  --y: 1;\n}\n\n@scope (.inner-scope) {\n  .z {\n    --z: 1;\n  }\n}\n\n:scope > .w {\n  --w: 1;\n}\n\n:scope > :scope > .u {\n  --u: 1;\n}\n}\n",
+   "targetSelector": "#main > .scope > .w",
+   "targetClasses": [],
+   "targetId": null
+  },
+  {
+   "kind": "cascade",
+   "input": "#main > .scope > .scope > .w|--w|1",
+   "property": "--w",
+   "expected": "1",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-6/#at-import\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"attributes\": {\"id\": \"main\"}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"scope\"], \"attributes\": {\"class\": \"scope\"}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"w\"], \"attributes\": {\"class\": \"w\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"scope\"], \"attributes\": {\"class\": \"scope\"}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"w\"], \"attributes\": {\"class\": \"w\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"u\"], \"attributes\": {\"class\": \"u\"}, \"children\": [], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"main\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n@scope (.scope) {\n.x {\n  --x: 1;\n}\n\n:scope > .y {\n  --y: 1;\n}\n\n@scope (.inner-scope) {\n  .z {\n    --z: 1;\n  }\n}\n\n:scope > .w {\n  --w: 1;\n}\n\n:scope > :scope > .u {\n  --u: 1;\n}\n}\n",
+   "targetSelector": "#main > .scope > .scope > .w",
+   "targetClasses": [],
+   "targetId": null
+  },
+  {
+   "kind": "cascade",
+   "input": "#main > .scope > .scope > .u|--u|",
+   "property": "--u",
+   "expected": "",
+   "tree": "{\"id\": null, \"tag\": \"#root\", \"classes\": [], \"attributes\": {}, \"children\": [{\"id\": null, \"tag\": \"title\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"title\"}, {\"id\": null, \"tag\": \"link\", \"classes\": [], \"attributes\": {\"rel\": \"help\", \"href\": \"https://drafts.csswg.org/css-cascade-6/#at-import\"}, \"children\": [], \"tagAsWritten\": \"link\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharness.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {\"src\": \"/resources/testharnessreport.js\"}, \"children\": [], \"tagAsWritten\": \"script\"}, {\"id\": null, \"tag\": \"style\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"style\"}, {\"id\": \"main\", \"tag\": \"main\", \"classes\": [], \"attributes\": {\"id\": \"main\"}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"scope\"], \"attributes\": {\"class\": \"scope\"}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"w\"], \"attributes\": {\"class\": \"w\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"scope\"], \"attributes\": {\"class\": \"scope\"}, \"children\": [{\"id\": null, \"tag\": \"div\", \"classes\": [\"w\"], \"attributes\": {\"class\": \"w\"}, \"children\": [], \"tagAsWritten\": \"div\"}, {\"id\": null, \"tag\": \"div\", \"classes\": [\"u\"], \"attributes\": {\"class\": \"u\"}, \"children\": [], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"div\"}], \"tagAsWritten\": \"main\"}, {\"id\": null, \"tag\": \"script\", \"classes\": [], \"attributes\": {}, \"children\": [], \"tagAsWritten\": \"script\"}]}",
+   "style": "\n@scope (.scope) {\n.x {\n  --x: 1;\n}\n\n:scope > .y {\n  --y: 1;\n}\n\n@scope (.inner-scope) {\n  .z {\n    --z: 1;\n  }\n}\n\n:scope > .w {\n  --w: 1;\n}\n\n:scope > :scope > .u {\n  --u: 1;\n}\n}\n",
+   "targetSelector": "#main > .scope > .scope > .u",
+   "targetClasses": [],
+   "targetId": null
+  }
+ ]
+}

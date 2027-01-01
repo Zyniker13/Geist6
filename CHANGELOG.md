@@ -6,10 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.3.3] - 2026-12-27
+## [0.3.3] - 2027-01-01
 
 The check-the-new-reasons milestone. The WPT conformance run is green end
-to end: 12867/12867 cases across 390 fixture files, with no expected
+to end: 12953/12953 cases across 398 fixture files, with no expected
 failures. The numeric-testcommon helpers (test_math_used, test_math_computed)
 are read as assertion helpers, so the math-function files yield cascade cases.
 Custom properties keep their token form, always inherit, and attr() resolves
@@ -17,6 +17,33 @@ to the attribute's value when present. A declaration inside @scope applies to
 the scope root's subtree. getPropertyValue custom-property reads extract from
 static blocks, with per-block run-time mutation analysis skipping the reads
 that depend on a run-time change.
+
+The @import scope() WPT files are taken back: an `@import url(f) scope((sel))`
+brings in f's content scoped to the selector (CSS Cascade 6 §at-import, CSS
+Scoping 1 §scope-at-rule), and the extractor resolves the local import and
+wraps its content in the matching @scope block. A relative selector's `&`
+anchor is the scope root, the same element `:scope` matches inside an @scope
+block, so the extractor rewrites each `&` to `:scope`; an unset custom property
+computes to the empty string, so getPropertyValue reads "" rather than a
+missing value.
+
+The scope-evaluation WPT file is taken back: its test_scope calls append a
+<template>'s content into <main> before each check, a static tree for that
+test, and the @scope block is static, so the assert_green / assert_not_green
+checks become 63 cascade cases. Six CSS Scoping containment fixes make them
+pass (CSS Scoping 1 §scope-at-rule): a scope rule's selector does not match
+its own scope root unless the selector's subject uses :scope; a declaration
+inside nested @scope blocks applies only within EVERY enclosing scope; a :scope
+scope-end matches the scope root even when the root has ancestors; a relative
+selector (leading combinator) inside @scope is relative to the scope root and
+counts its specificity; an element is in scope if inside ANY scope from one
+@scope rule; and a nested @scope's :scope binds to the enclosing scope's root,
+with the inner scope root required to be inside the enclosing scope.
+
+The absolute-length-units-001 WPT file is taken back: absolute length units
+(cm, mm, q, in, pc, pt) resolve to px at computed-value time (CSS Values 3
+§4.3, 96dpi), and a computed-vs-computed extractor shape handles
+`getComputedStyle(e).width == getComputedStyle(e).height`.
 
 The color-computed WPT files (rgb, hsl, hwb, lab) are taken back: their
 `for (const test of tests)` loop calls `fuzzy_test_computed_color`/

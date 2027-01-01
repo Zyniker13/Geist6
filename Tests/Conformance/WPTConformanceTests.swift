@@ -1515,10 +1515,14 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
             target = findTargetByTag(element, tag: rootTag)
                 ?? (rootTag == "html" || element.isSyntheticRoot ? element : nil)
         } else if let selector = item.targetSelector, !selector.isEmpty,
-                  !selector.hasPrefix("#") {
-            // A selector-resolved target (the scope files' elements are
-            // addressed by selector, not id): find the first element the
-            // simple selector matches.
+                  // A selector-resolved target (the scope files' elements are
+                  // addressed by selector, not id): find the first element the
+                  // selector matches. A pure "#id" selector is handled by the
+                  // targetId branch above; a selector that starts with "#" but
+                  // carries a combinator ("#main > .scope > .w") is a real
+                  // selector and resolves here.
+                  (!selector.hasPrefix("#")
+                   || selector.contains(where: { " >+~".contains($0) })) {
             target = findTargetBySelector(element, selector: selector)
         } else {
             target = findTarget(element, classes: item.targetClasses)
@@ -1653,7 +1657,20 @@ func runWPTCase(_ item: WPTCase) -> Result<Void, Failure> {
         guard let expected = item.expected else {
             return .failure(Failure("a cascade case carries no expected value"))
         }
-        guard let got = values[property] else {
+        // A custom property that no rule sets computes to the empty string
+        // (CSS Variables 3 §using: an unset custom property's computed value
+        // is the empty string), so getPropertyValue reads "" rather than a
+        // missing value. The cascade only records properties a rule sets, so
+        // an unset --x reads as "" here.
+        let got: String?
+        if let v = values[property] {
+            got = v
+        } else if property.hasPrefix("--") {
+            got = ""
+        } else {
+            got = nil
+        }
+        guard let got = got else {
             return .failure(Failure("expected \(expected), got no value for "
                                     + "\(property)"))
         }

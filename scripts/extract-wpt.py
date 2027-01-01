@@ -2360,6 +2360,104 @@ def resolve_cascade_imports(style, imports):
     return pattern.sub(substitute, style)
 
 
+# `@import url(f) scope(...)` (CSS Cascade 6 §at-import, CSS Scoping 1
+# §scope-at-rule): the import brings in f's content scoped to the selector(s)
+# in the `scope(...)` modifier. `scope()` (no argument) is an implicit scope
+# rooted at the importing element; `scope((.sel))` roots at the element
+# matching .sel; `scope((.a) to (.b))` adds a scope-end. The modifier's
+# parentheses can nest (`scope((.scope))`, `scope((.a) to (.b))`), so the
+# argument is read with a balanced-paren scan, not a regex. The imported file
+# is loaded from disk relative to the importing file and its content wrapped
+# in the matching @scope block.
+SCOPED_IMPORT_RE = re.compile(
+    r"@import\s+(?:url\(\s*['\"]?([^'\")]+)['\"]?\s*\)|['\"]([^'\"]+)['\"])"
+    r"\s*scope\s*\(")
+
+
+def _balanced_paren_arg(style, open_paren):
+    """The text inside the parentheses that start at `open_paren` (a `(`),
+    with the matching close paren's index, honouring nesting. Returns
+    (inner_text, index_after_close) or (None, open_paren) when unbalanced."""
+    depth = 0
+    i = open_paren
+    while i < len(style):
+        c = style[i]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return style[open_paren + 1:i], i + 1
+        i += 1
+    return None, open_paren
+
+
+def resolve_scoped_imports(style, base_dir):
+    """Resolve each `@import url(f) scope(...)` in a style block by loading f
+    from disk (relative to base_dir) and wrapping its content in the
+    @scope block the modifier names. An import whose file cannot be read
+    contributes nothing. Returns the rewritten style."""
+    out = []
+    pos = 0
+    while pos < len(style):
+        m = SCOPED_IMPORT_RE.search(style, pos)
+        if not m:
+            out.append(style[pos:])
+            break
+        filename = m.group(1) or m.group(2)
+        # The `scope(` open paren is the last char of the match.
+        open_paren = m.end() - 1
+        arg, after = _balanced_paren_arg(style, open_paren)
+        # Skip the trailing `;` if present.
+        end = after
+        while end < len(style) and style[end] in " \t":
+            end += 1
+        if end < len(style) and style[end] == ";":
+            end += 1
+        out.append(style[pos:m.start()])
+        path = os.path.normpath(os.path.join(base_dir, filename))
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                content = f.read()
+        except OSError:
+            content = None
+        # An implicit `scope()` with no argument stays unresolved (the import
+        # stays in the style, the file yields no case, and it remains out of
+        # scope): its scope root is the importing element, which the extractor
+        # cannot resolve without locating the <style> in the tree.
+        if content is not None and not (arg or "").strip():
+            out.append(style[m.start():end])
+            pos = end
+            continue
+        if content is not None:
+            # A relative selector's `&` (CSS Scoping 1 §relative-selector) is
+            # the scope root, the same element `:scope` matches inside an
+            # @scope block (`& > .w` is `:scope > .w`, and `& > & > .u` is
+            # `:scope > :scope > .u`, which never matches). The library's
+            # selector parser does not model `&`, so rewrite each `&` anchor to
+            # `:scope` before wrapping; the cascade then matches it against the
+            # scope root it already threads for `:scope`.
+            content = re.sub(r"(?<![-\w])&(?![-\w])", ":scope", content)
+            # `scope()` (empty) is an implicit scope; `scope((.sel))` and
+            # `scope((.a) to (.b))` carry the selector(s). The modifier's
+            # argument is the @scope prelude content: `(.sel)` is one wrapped
+            # selector (strip to `.sel`, then @scope (.sel)); `(.a) to (.b)`
+            # is already a complete `(<start>) to (<end>)` prelude (use it
+            # directly, @scope (.a) to (.b)).
+            a = (arg or "").strip()
+            if not a:
+                out.append(f"@scope {{\n{content}\n}}")
+            elif re.search(r"\)\s*to\s*\(", a):
+                # A `(<start>) to (<end>)` prelude: use it directly.
+                out.append(f"@scope {a} {{\n{content}\n}}")
+            elif a.startswith("(") and a.endswith(")"):
+                out.append(f"@scope {a} {{\n{content}\n}}")
+            else:
+                out.append(f"@scope ({a}) {{\n{content}\n}}")
+        pos = end
+    return "".join(out)
+
+
 # --------------------------------------------------------------------------
 # Constant folding (M14): unroll numeric loops and fold template literals
 # textually so the extractors see straight-line assertions.
@@ -2855,7 +2953,7 @@ def cascade_element_assertions(js, env):
         # and records the first match's id.
         for vm in re.finditer(
                 r"(?:const|let|var)\s+([\w$]+)\s*=\s*"
-                r"document\.querySelector\(\s*['\"]([^'\"]+)['\"]\s*\)",
+                r"(?:document|[A-Za-z_$][\w$]*)\.querySelector\(\s*['\"]([^'\"]+)['\"]\s*\)",
                 body):
             bindings[vm.group(1)] = ("selector", vm.group(2))
         test_blocks.append((tm.start(), pos + 1, bindings, block_mutates))
@@ -2928,6 +3026,19 @@ def cascade_element_assertions(js, env):
             block_env = bindings_at(call_start)
             if elem and re.fullmatch(r"[\w$]+", elem) and elem in block_env:
                 elem = block_env[elem]
+            # A variable bound to a querySelector selector (scope-import-*.html:
+            # `let e = main.querySelector('.scope > .x')`): carry the selector
+            # so the caller resolves it against the static tree.
+            if isinstance(elem, tuple) and elem[0] == "selector":
+                try:
+                    expected = eval_expr(parts[1].strip(), block_env)
+                except Dynamic:
+                    continue
+                if not isinstance(expected, str):
+                    continue
+                out.append(("selector", elem[1], prop, expected,
+                            target_at(call_start)))
+                continue
             if not elem or not re.fullmatch(r"[\w$-]+", elem):
                 continue
             try:
@@ -3715,7 +3826,19 @@ def expand_cascade_elements(js, html, col, relpath=""):
     index_ids(tree)
     # Encode the tree once (the harness builds it per case).
     tree_json = json.dumps(encode_node(tree), ensure_ascii=False)
-    sheet = "\n".join(styles)
+    # Resolve any `@import url(f) scope(...)` in the file's styles against the
+    # file's directory (CSS Cascade 6 §at-import, CSS Scoping 1 §scope-at-rule):
+    # the imported content is wrapped in the @scope block the modifier names.
+    # relpath is relative to WPT (it starts with "css/").
+    base_dir = os.path.dirname(os.path.join(WPT, relpath))
+    sheet = "\n".join(resolve_scoped_imports(s, base_dir) for s in styles)
+    # A `@import url(f) scope()` whose imported content could not be resolved
+    # (an implicit scope(), whose root is the importing element the extractor
+    # cannot locate) leaves the @import in the sheet: the custom properties the
+    # assertions read are never defined, so the cases would be wrong. Emit no
+    # cases; the file is classified out of scope by file_reason.
+    if re.search(r"@import[^;]*scope\s*\(", sheet):
+        return
     for assertion in assertions:
         if len(assertion) == 5:
             # A selector binding: ("selector", sel, prop, expected, target).

@@ -170,20 +170,7 @@ css/css-cascade/scope-implicit-external.html	test_external	dynamic arguments
 css/css-cascade/scope-implicit-sibling-mutations.html	file	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-implicit.html	cascade	mutates the tree or listens for events; needs dynamic behavior
 css/css-cascade/scope-implicit.html	file	mutates the tree or listens for events; needs dynamic behavior
-css/css-cascade/scope-import-implicit.html	cascade	no target element
 css/css-cascade/scope-import-implicit.html	file	no statically extractable assertion calls
-css/css-cascade/scope-import-inner-scope.html	cascade	no target element
-css/css-cascade/scope-import-inner-scope.html	file	no statically extractable assertion calls
-css/css-cascade/scope-import-multiple.html	cascade	no target element
-css/css-cascade/scope-import-multiple.html	file	no statically extractable assertion calls
-css/css-cascade/scope-import-parent-pseudo.html	cascade	no target element
-css/css-cascade/scope-import-parent-pseudo.html	file	no statically extractable assertion calls
-css/css-cascade/scope-import-scope-end.html	cascade	no target element
-css/css-cascade/scope-import-scope-end.html	file	no statically extractable assertion calls
-css/css-cascade/scope-import-scope-pseudo.html	cascade	no target element
-css/css-cascade/scope-import-scope-pseudo.html	file	no statically extractable assertion calls
-css/css-cascade/scope-import-scope-start.html	cascade	no target element
-css/css-cascade/scope-import-scope-start.html	file	no statically extractable assertion calls
 css/css-cascade/scope-inner-pseudo-scope-crash.html	file	no inline script, not a test
 css/css-cascade/scope-insert-rule.html	cascade	uses CSSOM mutation; needs a live stylesheet
 css/css-cascade/scope-insert-rule.html	file	uses CSSOM mutation; needs a live stylesheet
