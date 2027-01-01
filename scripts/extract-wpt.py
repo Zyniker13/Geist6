@@ -3170,6 +3170,13 @@ def expand_math_wrapper_calls(js):
         result = []
         last = 0
         for wm in pattern.finditer(js):
+            # Skip the wrapper's OWN definition: `function name(...)` also
+            # matches the call pattern, and inlining it would corrupt the
+            # definition (its parameters become the "arguments"). The call
+            # sites are what get expanded.
+            before = js[:wm.start()]
+            if re.search(r"function\s+$", before):
+                continue
             cstart = wm.end() - 1
             depth = 0
             i = cstart
