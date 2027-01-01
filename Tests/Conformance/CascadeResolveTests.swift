@@ -519,4 +519,30 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertEqual(inScope["background-color"], "rgb(0, 128, 0)",
                      "a span inside a .b that is not a direct child of the root is in scope")
     }
+
+    func testMultipleScopesFromOneScopeRuleElementInAnyScope() {
+        // A single @scope (.a) rule over a tree with two .a elements creates a
+        // scope per match, and an element is in scope if inside ANY of them
+        // (scope-evaluation: "Multiple scopes from same @scope-rule, only one
+        // limited"). div.a > div > div.a > div.b > div.c with
+        // @scope (.a) to (:scope > .b) { .c { green } }: the inner .a's scope
+        // ends at its direct-child .b (so .c is past it), but the OUTER .a's
+        // scope is not limited (its :scope > .b has no match — the .b is a
+        // child of the inner .a), so .c is in the outer scope and green.
+        let outerA = TestElement(typeName: "div", classes: ["a"])
+        let mid = TestElement(typeName: "div")
+        let innerA = TestElement(typeName: "div", classes: ["a"])
+        let b = TestElement(typeName: "div", classes: ["b"])
+        let c = TestElement(typeName: "div", classes: ["c"])
+        outerA.add(mid)
+        mid.add(innerA)
+        innerA.add(b)
+        b.add(c)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) to (:scope > .b) { .c { background-color: green; } }
+            """)
+        let result = cascadeForElement(rules, element: c)
+        XCTAssertEqual(result["background-color"], "rgb(0, 128, 0)",
+                       ".c is in the outer (unlimited) scope")
+    }
 }

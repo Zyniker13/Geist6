@@ -974,32 +974,22 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
         // ancestor chain matches it), the scope is empty and the declaration
         // applies to nothing.
         if let scopeStartText = input.scopeStart, !scopeStartText.isEmpty {
-            let root = scopeRoot ?? resolveScopeRoot(scopeStartText, element)
-            guard let root else { return false }
-            if element !== root && !isDescendant(of: root, element) {
-                return false
-            }
-            // The scope root is matched by a scope rule's selector only when
-            // the selector's subject uses :scope (CSS Scoping 1
-            // §scope-at-rule; scope-evaluation: "Scope can not match its own
-            // root without :scope"). A descendant of the root is matched by
-            // the selector normally; the root itself is not a descendant of
-            // itself, so a selector like `.a` does not match it — only
-            // `:scope` (or a compound whose subject is :scope) does.
-            if element === root && !selectorSubjectUsesScope(selector) {
-                return false
-            }
-            if let scopeEndText = input.scopeEnd, !scopeEndText.isEmpty,
-               let scopeEnd = parseSelector(scopeEndText),
-               crossesScopeEnd(scopeEnd, from: element, to: root) {
-                return false
-            }
+            // A single @scope rule whose scope-start matches several elements
+            // creates a scope per match (CSS Scoping 1 §scope-at-rule;
+            // scope-evaluation: "Multiple scopes from same @scope-rule, only
+            // one limited"): the declaration applies if the element is inside
+            // ANY of those scopes. A harness-passed scopeRoot (an implicit
+            // @scope's root) is the single scope to check.
+            let candidates: [SelectorElement] = scopeRoot != nil
+                ? [scopeRoot!]
+                : resolveAllScopeRoots(scopeStartText, element)
+            guard !candidates.isEmpty else { return false }
             // Nested scopes (CSS Scoping 1 §scope-at-rule; scope-evaluation:
             // "Nested scopes"): a declaration inside nested @scope blocks
-            // applies only within EVERY enclosing scope. The innermost scope
-            // is checked above; each OUTER scope in the chain must also
-            // contain the element (the element is the outer scope root or a
-            // descendant of it, with no outer scope-end between).
+            // applies only within EVERY enclosing scope. Each OUTER scope in
+            // the chain must contain the element (the element is the outer
+            // scope root or a descendant of it, with no outer scope-end
+            // between).
             for outer in input.scopeChain.dropLast() {
                 guard let outerRoot = resolveScopeRoot(outer.scopeStart,
                                                        element) else {
@@ -1016,42 +1006,63 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
                     return false
                 }
             }
-            // A relative selector (a leading combinator) inside @scope is
-            // relative to the scope root (CSS Scoping 1 §scope-at-rule;
-            // scope-evaluation: "Relative selector inside @scope"). The
-            // element matches the selector's subject compound, and the
-            // leading combinator relates the element to the scope root:
-            // `> span` is a span that is a DIRECT child of the root,
-            // ` span` a descendant, `+ span`/`~ span` a following sibling.
-            if selectorHasLeadingCombinator(selector),
-               case .sequence(let compounds, let combinators) = selector {
-                let leading = combinators[0]
-                // The element must match the subject (the last compound) and
-                // the rest of the chain; the leading combinator fixes the
-                // element's relation to the scope root.
-                guard matchesCompound(compounds[compounds.count - 1], element,
-                                      scopeRoot: root,
-                                      namespaces: namespaces) else {
-                    return false
+            // The element is in scope if ANY candidate scope root contains it:
+            // the element is the root or a descendant of it, the root is
+            // matched by the selector only when the selector's subject uses
+            // :scope (CSS Scoping 1 §scope-at-rule; scope-evaluation: "Scope
+            // can not match its own root without :scope"), no scope-end element
+            // sits between the root and the element, and the selector matches
+            // the element with :scope bound to that root.
+            for root in candidates {
+                if element !== root && !isDescendant(of: root, element) {
+                    continue
                 }
-                switch leading {
-                case .child:
-                    return element.parentElement === root
-                case .descendant:
-                    return isDescendant(of: root, element)
-                case .nextSibling:
-                    return element.previousElementSibling === root
-                case .subsequentSibling:
-                    var sibling = root.nextElementSibling
-                    while let s = sibling {
-                        if s === element { return true }
-                        sibling = s.nextElementSibling
+                if element === root && !selectorSubjectUsesScope(selector) {
+                    continue
+                }
+                if let scopeEndText = input.scopeEnd,
+                   !scopeEndText.isEmpty,
+                   let scopeEnd = parseSelector(scopeEndText),
+                   crossesScopeEnd(scopeEnd, from: element, to: root) {
+                    continue
+                }
+                // A relative selector (a leading combinator) inside @scope is
+                // relative to the scope root: the element matches the
+                // selector's subject compound, and the leading combinator
+                // relates the element to the scope root (`> span` a direct
+                // child, ` span` a descendant, `+`/`~` a following sibling).
+                if selectorHasLeadingCombinator(selector),
+                   case .sequence(let compounds, let combinators) = selector {
+                    let leading = combinators[0]
+                    guard matchesCompound(
+                        compounds[compounds.count - 1], element,
+                        scopeRoot: root, namespaces: namespaces) else {
+                        continue
                     }
-                    return false
+                    switch leading {
+                    case .child:
+                        if element.parentElement === root { return true }
+                    case .descendant:
+                        if isDescendant(of: root, element) { return true }
+                    case .nextSibling:
+                        if element.previousElementSibling === root {
+                            return true
+                        }
+                    case .subsequentSibling:
+                        var sibling = root.nextElementSibling
+                        while let s = sibling {
+                            if s === element { return true }
+                            sibling = s.nextElementSibling
+                        }
+                    }
+                    continue
+                }
+                if matches(selector, element, mode: mode, scopeRoot: root,
+                           namespaces: namespaces) {
+                    return true
                 }
             }
-            return matches(selector, element, mode: mode, scopeRoot: root,
-                           namespaces: namespaces)
+            return false
         }
         return matches(selector, element, mode: mode, scopeRoot: scopeRoot,
                        namespaces: namespaces)
@@ -1061,6 +1072,25 @@ public func cascadeForElement(_ rules: [Rule], element: SelectorElement,
     // element does not carry resolves to its fallback value).
     return inheritedValues(parent: parent, declarations: matching,
                            attributes: element.attributes)
+}
+
+/// Resolve ALL scope-start roots: every element matching the scope-start
+/// selector that is the cascade element itself or an ancestor of it, nearest
+/// first. A single @scope rule whose scope-start matches several elements
+/// creates a scope per match (CSS Scoping 1 §scope-at-rule; scope-evaluation:
+/// "Multiple scopes from same @scope-rule, only one limited"); an element is
+/// in scope if it is inside ANY of them.
+func resolveAllScopeRoots(_ scopeStartText: String,
+                          _ element: SelectorElement) -> [SelectorElement] {
+    guard let selector = parseSelector(scopeStartText) else { return [] }
+    var roots: [SelectorElement] = []
+    if matches(selector, element) { roots.append(element) }
+    var ancestor = element.parentElement
+    while let current = ancestor {
+        if matches(selector, current) { roots.append(current) }
+        ancestor = current.parentElement
+    }
+    return roots
 }
 
 /// Resolve a scope-start selector's root: the element matching the
