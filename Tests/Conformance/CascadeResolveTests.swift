@@ -403,4 +403,38 @@ final class CascadeResolveTests: XCTestCase {
         XCTAssertNil(childResult["background-color"],
                      "nothing below the scope root is in scope")
     }
+
+    func testNestedScopeWithScopeEnd() {
+        // A nested scope whose inner scope has a scope-end
+        // (scope-evaluation: "Nested scopes, with to-selector"):
+        // @scope (.a) { @scope (.b) to (.c) { span { green } } } applies to a
+        // span inside .a > .b but not past the inner scope-end .c, and not
+        // outside the outer .a scope.
+        let outerRoot = TestElement(typeName: "div", classes: ["a"])
+        let innerRoot = TestElement(typeName: "div", classes: ["b"])
+        let span = TestElement(typeName: "span")
+        innerRoot.add(span)
+        outerRoot.add(innerRoot)
+        // A .c inside the .b scope: a span below it is past the scope-end.
+        let limit = TestElement(typeName: "div", classes: ["c"])
+        let limitSpan = TestElement(typeName: "span")
+        limit.add(limitSpan)
+        innerRoot.add(limit)
+        // A .b outside the .a scope.
+        let outsideRoot = TestElement(typeName: "div", classes: ["b"])
+        let outsideSpan = TestElement(typeName: "span")
+        outsideRoot.add(outsideSpan)
+        let rules = Parser.parseStyleSheet("""
+            @scope (.a) { @scope (.b) to (.c) { span { background-color: green; } } }
+            """)
+        let inside = cascadeForElement(rules, element: span)
+        XCTAssertEqual(inside["background-color"], "rgb(0, 128, 0)",
+                       "a span inside .a > .b is in both scopes")
+        let pastLimit = cascadeForElement(rules, element: limitSpan)
+        XCTAssertNil(pastLimit["background-color"],
+                     "a span below the inner scope-end .c is not in scope")
+        let outside = cascadeForElement(rules, element: outsideSpan)
+        XCTAssertNil(outside["background-color"],
+                     "a .b outside the .a scope is not in scope")
+    }
 }
